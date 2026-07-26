@@ -17,7 +17,7 @@ import { CHARACTERS } from '../constants/characters';
 import { getDiaryDateInfo } from '../utils/dateUtils';
 import { getScoreReaction, getSaveCompleteMessage } from '../utils/speech';
 import { saveDiaryEntry, updateDiaryEntry } from '../storage/diaryStorage';
-import { showDailyInterstitialIfNeeded } from '../services/interstitialAds';
+import { ensureDailyInterstitialPreloadedIfNeeded, showPreloadedInterstitialIfReady } from '../services/interstitialAds';
 import { pendingResumeRef } from '../utils/diaryEditState';
 import { DiaryEntry } from '../types';
 
@@ -77,6 +77,17 @@ export default function DiaryConfirmScreen() {
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: mode !== 'complete' });
   }, [mode, navigation]);
+
+  // Fallback preload: the primary attempt happens at app startup (see
+  // App.tsx), so this normally no-ops (already loading/loaded, or already
+  // shown today). It only does real work if that startup attempt hasn't
+  // finished, failed, or never got a chance to run — same guarded entry
+  // point either way, so this can never stack a duplicate load.
+  useEffect(() => {
+    if (mode === 'complete') {
+      void ensureDailyInterstitialPreloadedIfNeeded();
+    }
+  }, [mode]);
 
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
@@ -151,7 +162,7 @@ export default function DiaryConfirmScreen() {
     isLeavingRef.current = true;
     setIsLeaving(true);
     try {
-      await showDailyInterstitialIfNeeded();
+      await showPreloadedInterstitialIfReady();
     } catch (error) {
       console.warn('[DiaryConfirmScreen] interstitial ad failed', error);
     } finally {

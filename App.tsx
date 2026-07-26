@@ -59,6 +59,21 @@ export default function App() {
         try {
           const mobileAdsModule = await import('react-native-google-mobile-ads');
           await mobileAdsModule.default().initialize();
+
+          // rewardedAds/interstitialAds also import react-native-google-mobile-ads
+          // at their own top level, so they're dynamically imported too —
+          // otherwise a static import here would reintroduce the same
+          // before-ATT evaluation problem. Fire-and-forget: preloading must
+          // never delay showing the app, and each service already handles
+          // its own errors internally (console.warn) and exposes the same
+          // guarded entry point CharacterScreen/DiaryConfirmScreen fall back
+          // to later, so a failure or a skip here is never fatal.
+          const [rewardedAdsModule, interstitialAdsModule] = await Promise.all([
+            import('./src/services/rewardedAds'),
+            import('./src/services/interstitialAds'),
+          ]);
+          void rewardedAdsModule.ensureRewardedAdPreloadedIfNeeded();
+          void interstitialAdsModule.ensureDailyInterstitialPreloadedIfNeeded();
         } catch (error) {
           console.warn('[App] MobileAds initialize failed', error);
         }

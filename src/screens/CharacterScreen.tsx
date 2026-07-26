@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
   View,
@@ -14,7 +14,13 @@ import CharacterAvatar from '../components/CharacterAvatar';
 import { CHARACTERS } from '../constants/characters';
 import { Character } from '../types';
 import { getAppSettings, updateAppSettings } from '../storage/settingsStorage';
-import { showRewardedAdForCharacterUnlock } from '../services/rewardedAds';
+import {
+  getRewardedAdState,
+  subscribeRewardedAdState,
+  preloadRewardedAd,
+  ensureRewardedAdPreloadedIfNeeded,
+  showLoadedRewardedAd,
+} from '../services/rewardedAds';
 
 // Bust avatar dimensions at size=88 — must match CharacterAvatar's bust calculation.
 const AVATAR_WIDTH = 88;
@@ -23,12 +29,34 @@ const AVATAR_HEIGHT = Math.round(88 * 1.3); // 114
 export default function CharacterScreen() {
   const [selectedId, setSelectedId] = useState('leon');
   const [unlockedIds, setUnlockedIds] = useState<string[]>(['leon', 'miria', 'himari', 'chiyobaa']);
-  const [loadingAdCharacterId, setLoadingAdCharacterId] = useState<string | null>(null);
+  // id of the character whose unlock flow is currently busy — covers both
+  // the ad-showing phase and the subsequent save phase, so the card stays
+  // disabled through the whole thing with a single flag.
+  const [showingCharacterId, setShowingCharacterId] = useState<string | null>(null);
   // Prevents useFocusEffect async read from overwriting state while a write is in flight.
   const savingRef = useRef(false);
   // Gates only the very first paint — later refocuses refresh selection/unlocks
   // silently instead of hiding the whole grid again.
   const [loading, setLoading] = useState(true);
+
+  const rewardedState = useSyncExternalStore(subscribeRewardedAdState, getRewardedAdState);
+
+  const mountedRef = useRef(true);
+  // Mirrors `unlockedIds` so runShowFlow always persists against the latest
+  // known-unlocked set, not whatever was captured in its closure when the
+  // ad started showing.
+  const unlockedIdsRef = useRef(unlockedIds);
+  // Synchronous reentry guard for runShowFlow — checked (and set) before any
+  // await, so a double-tap can't enter it twice before React re-renders
+  // with the busy state reflected in showingCharacterId.
+  const showingRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -42,6 +70,20 @@ export default function CharacterScreen() {
         setLoading(false);
       });
       return () => { active = false; };
+    }, []),
+  );
+
+  useEffect(() => {
+    unlockedIdsRef.current = unlockedIds;
+  }, [unlockedIds]);
+
+  // Safety-net preload: the primary attempt happens at app startup (see
+  // App.tsx), so this normally no-ops (already loading/loaded, or nothing
+  // left to unlock). It only does real work if that startup attempt hasn't
+  // finished, failed, or never got a chance to run.
+  useFocusEffect(
+    useCallback(() => {
+      void ensureRewardedAdPreloadedIfNeeded();
     }, []),
   );
 
@@ -59,38 +101,104 @@ export default function CharacterScreen() {
     }
   }
 
+  // Shows the already-loaded ad and, only on a confirmed EARNED_REWARD,
+  // unlocks the character. The whole flow — show, then (if earned) the
+  // persistence step — is covered by a single busy flag, and always ends
+  // by re-checking whether another rewarded ad is worth preloading next.
+  async function runShowFlow(characterId: string) {
+    if (showingRef.current) return; // defense in depth — service layer is the real gate
+    showingRef.current = true;
+    setShowingCharacterId(characterId);
+
+    try {
+      const earned = await showLoadedRewardedAd();
+      if (!mountedRef.current) return;
+      if (!earned) return;
+      if (unlockedIdsRef.current.includes(characterId)) return; // already unlocked via another path
+
+      const ch = CHARACTERS.find((c) => c.id === characterId);
+      const previousIds = unlockedIdsRef.current;
+      const newIds = [...previousIds, characterId];
+
+      savingRef.current = true;
+      setUnlockedIds(newIds);
+      unlockedIdsRef.current = newIds;
+      try {
+        await updateAppSettings({ unlockedCharacterIds: newIds });
+        if (mountedRef.current) {
+          Alert.alert(
+            `${ch?.name ?? characterId}が解放されました！`,
+            'これから話し相手に選べます。',
+            [
+              { text: 'あとで選ぶ', style: 'cancel' },
+              { text: 'このキャラにする', onPress: () => handleSelect(characterId) },
+            ],
+          );
+        }
+      } catch {
+        if (mountedRef.current) {
+          setUnlockedIds(previousIds);
+          unlockedIdsRef.current = previousIds;
+          Alert.alert(
+            '保存できませんでした',
+            '広告の視聴は完了しましたが、キャラクター情報を保存できませんでした。もう一度お試しください。',
+          );
+        }
+        // Unmounted: nothing to roll back visually, and updateAppSettings
+        // having thrown means the persisted value was never actually written
+        // (settingsStorage's write is a single AsyncStorage.setItem call), so
+        // stored data already still reflects `previousIds` — no further
+        // action needed.
+      } finally {
+        savingRef.current = false;
+      }
+    } finally {
+      showingRef.current = false;
+      if (mountedRef.current) setShowingCharacterId(null);
+      // Re-evaluate on every exit path — not earned, already unlocked,
+      // unlock succeeded, or the save failed and the character stayed
+      // locked: in every case, if any reward_ad character is still locked,
+      // get the next ad ready in the background.
+      void ensureRewardedAdPreloadedIfNeeded();
+    }
+  }
+
   async function handleUnlockPress(ch: Character) {
-    if (savingRef.current || loadingAdCharacterId !== null) return;
+    if (savingRef.current || showingCharacterId !== null || showingRef.current) return;
 
-    setLoadingAdCharacterId(ch.id);
-    let earned = false;
-    try {
-      earned = await showRewardedAdForCharacterUnlock(ch.id);
-    } finally {
-      setLoadingAdCharacterId(null);
+    if (rewardedState === 'loaded') {
+      void runShowFlow(ch.id);
+      return;
     }
 
-    if (!earned) return;
-
-    savingRef.current = true;
-    const newIds = [...unlockedIds, ch.id];
-    setUnlockedIds(newIds);
-    try {
-      await updateAppSettings({ unlockedCharacterIds: newIds });
-    } catch {
-      const s = await getAppSettings();
-      setUnlockedIds(s.unlockedCharacterIds);
-    } finally {
-      savingRef.current = false;
+    if (rewardedState === 'loading') {
+      Alert.alert(
+        '広告を準備しています',
+        '広告を準備中です。少し待ってからもう一度お試しください。',
+        [{ text: '閉じる' }],
+      );
+      return;
     }
 
+    if (rewardedState === 'failed') {
+      Alert.alert(
+        '広告を読み込めませんでした',
+        '通信状況を確認して、もう一度お試しください。',
+        [
+          { text: '閉じる', style: 'cancel' },
+          { text: '再試行', onPress: () => preloadRewardedAd() },
+        ],
+      );
+      return;
+    }
+
+    // idle: nothing preloaded yet (e.g. the startup preload hasn't caught up) —
+    // kick one off and let the user know, without waiting for it here.
+    preloadRewardedAd();
     Alert.alert(
-      `${ch.name}が解放されました！`,
-      'これから話し相手に選べます。',
-      [
-        { text: 'あとで選ぶ', style: 'cancel' },
-        { text: 'このキャラにする', onPress: () => handleSelect(ch.id) },
-      ],
+      '広告を準備しています',
+      '広告を準備中です。少し待ってからもう一度お試しください。',
+      [{ text: '閉じる' }],
     );
   }
 
@@ -119,14 +227,14 @@ export default function CharacterScreen() {
           const isActive = isUnlocked && ch.id === selectedId;
 
           if (!isUnlocked) {
-            const isThisAdLoading = loadingAdCharacterId === ch.id;
-            const anyAdLoading = loadingAdCharacterId !== null;
+            const isThisBusy = showingCharacterId === ch.id;
+            const anyBusy = showingCharacterId !== null;
             return (
               <TouchableOpacity
                 key={ch.id}
                 style={[styles.card, styles.cardLocked]}
                 onPress={() => handleUnlockPress(ch)}
-                disabled={anyAdLoading}
+                disabled={anyBusy}
                 activeOpacity={0.85}
               >
                 <View style={styles.lockedAvatarWrap}>
@@ -143,7 +251,7 @@ export default function CharacterScreen() {
                 <Text style={styles.lockedHint}>広告を見ると解放できます</Text>
                 <View style={[styles.badge, styles.badgeLocked]}>
                   <Text style={[styles.badgeText, styles.badgeTextLocked]}>
-                    {isThisAdLoading ? '広告を準備中…' : '広告を見て解放'}
+                    {isThisBusy ? '広告を準備中…' : '広告を見て解放'}
                   </Text>
                 </View>
               </TouchableOpacity>
