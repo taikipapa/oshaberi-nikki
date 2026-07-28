@@ -4,23 +4,29 @@ import { requestPersonalizedAdsPermission } from './trackingPermission';
 import { getAppSettings } from '../storage/settingsStorage';
 import { CHARACTERS } from '../constants/characters';
 import { AdLoadCycle, AdLoadState } from './adLoadCycle';
+import { initializeMobileAds } from './mobileAdsInitialization';
 
 export type { AdLoadState };
 
-// Diagnostic only — logs if OPENED hasn't arrived this long after show() was
-// called. show() has already been accepted natively at that point and
-// cannot be cancelled from here, so a missing OPENED does NOT mean the ad
-// will never display; it must never trigger finish()/cleanup/navigation.
-const SHOW_START_WARN_MS = 8000;
+// Bounds only the caller's UI wait. Native event listeners remain active so
+// a delayed OPENED or EARNED_REWARD can still be handled.
+const SHOW_START_TIMEOUT_MS = 15000;
 
-// Once OPENED does arrive, this bounds how long we wait for a terminal
-// CLOSED/ERROR before giving up — a safety net for the SDK simply never
-// firing either, not a real expectation. 10 minutes comfortably exceeds any
-// real rewarded-video length so it never cuts a normal viewing short.
-const WATCHDOG_MS = 10 * 60 * 1000;
+// Keep observing a timed-out native show long enough for a normal video and
+// delayed terminal callbacks, without retaining the old ten-minute lock.
+const NATIVE_EVENT_MONITOR_MS = 2 * 60 * 1000;
+
+// Grace window kept alive for EARNED_REWARD only, after CLOSED or ERROR
+// arrives before any reward has been observed. On both platforms the SDK
+// normally fires EARNED_REWARD and CLOSED within the same tick or two; the
+// only realistic delay is JS-thread backlog (e.g. mid-navigation) pushing
+// delivery by up to roughly a second on slower devices. 4 seconds gives a
+// comfortable margin over that while staying clearly bounded, so cleanup
+// and the next preload are never held up noticeably.
+const REWARD_GRACE_MS = 4000;
 
 const cycle = new AdLoadCycle<RewardedAd>({
-  label: '[rewardedAds]',
+  label: '[RewardedAd]',
   loadedEventType: RewardedAdEventType.LOADED,
   createAd: async () => {
     const personalized = await requestPersonalizedAdsPermission();
@@ -44,6 +50,10 @@ export function subscribeRewardedAdState(listener: () => void): () => void {
   return cycle.subscribe(listener);
 }
 
+export function isRewardedAdShowInProgress(): boolean {
+  return showInProgress;
+}
+
 /**
  * Starts a background load unconditionally. No-op if already loading or
  * already loaded (idempotent). Use this when the caller already knows an ad
@@ -52,7 +62,25 @@ export function subscribeRewardedAdState(listener: () => void): () => void {
  * ensureRewardedAdPreloadedIfNeeded() instead.
  */
 export function preloadRewardedAd(): void {
-  cycle.preload();
+  void startRewardedLoad(true, 'user-request');
+}
+
+export async function retryRewardedAdPreloadIfNeeded(reason = 'explicit'): Promise<void> {
+  if (!(await hasUnlockableCharacters())) {
+    console.log('[RewardedAd] retry skipped; no unlockable characters remain');
+    return;
+  }
+  await startRewardedLoad(true, reason);
+}
+
+async function startRewardedLoad(force: boolean, reason: string): Promise<void> {
+  const initialized = await initializeMobileAds(`rewarded-${reason}`);
+  if (!initialized) {
+    console.warn('[RewardedAd] preload skipped; Ads SDK initialization unavailable');
+    return;
+  }
+  if (force) cycle.retryNow();
+  else cycle.preload();
 }
 
 async function hasUnlockableCharacters(): Promise<boolean> {
@@ -79,8 +107,11 @@ async function hasUnlockableCharacters(): Promise<boolean> {
  * timer), so a failed load doesn't retry forever on its own.
  */
 export async function ensureRewardedAdPreloadedIfNeeded(): Promise<void> {
-  if (!(await hasUnlockableCharacters())) return;
-  cycle.preload();
+  if (!(await hasUnlockableCharacters())) {
+    console.log('[RewardedAd] preload skipped; no unlockable characters remain');
+    return;
+  }
+  await startRewardedLoad(false, 'ambient');
 }
 
 /**
@@ -94,19 +125,36 @@ export async function ensureRewardedAdPreloadedIfNeeded(): Promise<void> {
  * confirmed reward back to false). The reserved ad is discarded once the
  * show settles, either way — it is never shown a second time.
  */
-export function showLoadedRewardedAd(): Promise<boolean> {
-  if (showInProgress) return Promise.resolve(false);
+export function showLoadedRewardedAd(
+  onLateReward?: () => void | Promise<void>,
+): Promise<boolean> {
+  if (showInProgress) {
+    console.log('[RewardedAd] show skipped; already in progress');
+    return Promise.resolve(false);
+  }
 
   const ad = cycle.takeLoadedAd();
-  if (ad === null) return Promise.resolve(false);
+  if (ad === null) {
+    console.log('[RewardedAd] show skipped; no loaded ad; state:', cycle.getState());
+    return Promise.resolve(false);
+  }
 
   showInProgress = true;
+  console.log('[RewardedAd] show start');
 
   return new Promise((resolve) => {
     let earned = false;
-    let settled = false;
-    let startWarnTimeoutId: ReturnType<typeof setTimeout> | null = null;
-    let watchdogTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let uiSettled = false;
+    let nativeSettled = false;
+    let lateRewardDelivered = false;
+    let openWaitTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let nativeMonitorTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let rewardGraceTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    // Separate from uiSettled: uiSettled can already be true from the
+    // OPENED-timeout path (delayed OPENED still to come) while the terminal
+    // CLOSED/ERROR shutdown below has not run yet. Guards re-entry if CLOSED
+    // and ERROR both fire.
+    let terminalHandled = false;
 
     // Initialized as safe no-ops so that if registration throws partway
     // through (see the outer try/catch below), finish() can unconditionally
@@ -121,31 +169,54 @@ export function showLoadedRewardedAd(): Promise<boolean> {
       try {
         unsub();
       } catch (error) {
-        console.warn('[rewardedAds] unsubscribe threw:', error);
+        console.warn('[RewardedAd] unsubscribe threw:', error);
       }
     };
-    const clearStartWarn = () => {
-      if (startWarnTimeoutId !== null) {
-        clearTimeout(startWarnTimeoutId);
-        startWarnTimeoutId = null;
+    const clearOpenWait = () => {
+      if (openWaitTimeoutId !== null) {
+        clearTimeout(openWaitTimeoutId);
+        openWaitTimeoutId = null;
       }
     };
-    const clearWatchdog = () => {
-      if (watchdogTimeoutId !== null) {
-        clearTimeout(watchdogTimeoutId);
-        watchdogTimeoutId = null;
+    const clearNativeMonitor = () => {
+      if (nativeMonitorTimeoutId !== null) {
+        clearTimeout(nativeMonitorTimeoutId);
+        nativeMonitorTimeoutId = null;
+      }
+    };
+    const clearRewardGrace = () => {
+      if (rewardGraceTimeoutId !== null) {
+        clearTimeout(rewardGraceTimeoutId);
+        rewardGraceTimeoutId = null;
       }
     };
 
-    // Idempotent — every terminal path (event, watchdog, sync throw, async
-    // reject) funnels through here exactly once. Individual cleanup steps
-    // are isolated so one throwing step never skips the rest, and resolve()
-    // always runs last.
-    const finish = (result: boolean) => {
-      if (settled) return;
-      settled = true;
-      try { clearStartWarn(); } catch (error) { console.warn('[rewardedAds] clearStartWarn threw:', error); }
-      try { clearWatchdog(); } catch (error) { console.warn('[rewardedAds] clearWatchdog threw:', error); }
+    // Resolving the UI does not end native observation.
+    const resolveUi = (result: boolean) => {
+      if (uiSettled) return;
+      uiSettled = true;
+      resolve(result);
+    };
+
+    const deliverLateReward = () => {
+      if (!uiSettled || lateRewardDelivered || !onLateReward) return;
+      lateRewardDelivered = true;
+      Promise.resolve(onLateReward()).catch((error) => {
+        console.warn('[RewardedAd] late reward callback failed:', error);
+      });
+    };
+
+    // True end of this attempt: everything (including the reward listener)
+    // is torn down, the reserved ad is released, and — since the cycle is
+    // now idle again — the next rewarded ad can be preloaded. Reached either
+    // immediately (reward already known, or the 2-minute backstop) or after
+    // the short reward-grace window below expires.
+    const finishNative = () => {
+      if (nativeSettled) return;
+      nativeSettled = true;
+      try { clearOpenWait(); } catch (error) { console.warn('[RewardedAd] clear OPENED wait timer threw:', error); }
+      try { clearNativeMonitor(); } catch (error) { console.warn('[RewardedAd] clear native monitor threw:', error); }
+      try { clearRewardGrace(); } catch (error) { console.warn('[RewardedAd] clear reward grace timer threw:', error); }
       safeUnsub(unsubReward);
       safeUnsub(unsubOpened);
       safeUnsub(unsubError);
@@ -153,51 +224,98 @@ export function showLoadedRewardedAd(): Promise<boolean> {
       try {
         cycle.consumeShownAd();
       } catch (error) {
-        console.warn('[rewardedAds] consumeShownAd threw:', error);
+        console.warn('[RewardedAd] consumeShownAd threw:', error);
       }
       showInProgress = false;
-      resolve(result);
+      deliverLateReward();
+      resolveUi(earned);
+      console.log('[RewardedAd] native show observation finished; earned:', earned);
+      // Service-side auto-preload: the OPENED-timeout path's screen-side
+      // finally() runs while this ad is still reserved and no-ops, so this
+      // is the one place that reliably fires once the cycle is idle again.
+      void ensureRewardedAdPreloadedIfNeeded();
+    };
+
+    // CLOSED/ERROR release the UI and the ordinary listeners right away. If
+    // a reward already arrived (or this is a repeat call after settlement)
+    // there is nothing left to wait for. Otherwise EARNED_REWARD may simply
+    // not have been delivered yet — keep only the reward listener alive for
+    // a short, bounded grace window instead of dropping it immediately.
+    const finishUiKeepRewardGrace = () => {
+      if (terminalHandled || nativeSettled) return;
+      terminalHandled = true;
+      clearOpenWait();
+      clearNativeMonitor();
+      safeUnsub(unsubOpened);
+      safeUnsub(unsubError);
+      safeUnsub(unsubClosed);
+      resolveUi(earned); // no-op if the OPENED-timeout already resolved the UI
+      if (earned) {
+        finishNative();
+        return;
+      }
+      console.log('[RewardedAd] terminal UI event before reward; grace window ms:', REWARD_GRACE_MS);
+      rewardGraceTimeoutId = setTimeout(() => {
+        rewardGraceTimeoutId = null;
+        console.log('[RewardedAd] reward grace window elapsed with no EARNED_REWARD');
+        finishNative();
+      }, REWARD_GRACE_MS);
     };
 
     try {
       unsubReward = ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
-        // May fire more than once in theory; `earned` only needs to flip
-        // once and finish() itself is guarded by `settled`.
+        // Multiple reward events are collapsed to one persistence callback.
+        if (nativeSettled || earned) return;
         earned = true;
+        console.log('[RewardedAd] EARNED_REWARD');
+        deliverLateReward();
+        if (rewardGraceTimeoutId !== null) {
+          // The reward we were waiting out the grace window for just arrived.
+          finishNative();
+        }
       });
       unsubOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
-        // Ad actually started presenting — the diagnostic "did show() even
-        // work" timer is no longer meaningful. Arm the real safety net
-        // instead: a bound on how long we wait for CLOSED/ERROR now that
-        // the ad is genuinely on screen.
-        clearStartWarn();
-        clearWatchdog();
-        watchdogTimeoutId = setTimeout(() => {
-          console.warn('[rewardedAds] no CLOSED/ERROR received', WATCHDOG_MS, 'ms after OPENED — releasing via watchdog');
-          finish(earned);
-        }, WATCHDOG_MS);
+        if (nativeSettled) return;
+        console.log('[RewardedAd] OPENED');
+        clearOpenWait();
+        clearNativeMonitor();
+        nativeMonitorTimeoutId = setTimeout(() => {
+          console.warn('[RewardedAd] no CLOSED/ERROR after OPENED within', NATIVE_EVENT_MONITOR_MS, 'ms');
+          finishNative();
+        }, NATIVE_EVENT_MONITOR_MS);
       });
       unsubError = ad.addAdEventListener(AdEventType.ERROR, (error) => {
-        console.warn('[rewardedAds] show failed:', error);
+        if (nativeSettled) return;
+        console.warn('[RewardedAd] ERROR:', error);
         // A reward already confirmed by EARNED_REWARD stands even if the SDK
-        // then reports an error tearing the ad down.
-        finish(earned);
+        // then reports an error tearing the ad down; if not, ERROR gets the
+        // same short reward-grace treatment as CLOSED (safe if both fire).
+        finishUiKeepRewardGrace();
       });
       unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-        finish(earned);
+        if (nativeSettled) return;
+        console.log('[RewardedAd] CLOSED');
+        finishUiKeepRewardGrace();
       });
 
-      startWarnTimeoutId = setTimeout(() => {
-        console.warn('[rewardedAds] OPENED not received within', SHOW_START_WARN_MS, 'ms (diagnostic only — show() was already accepted natively, so this does not fail or cancel anything)');
-      }, SHOW_START_WARN_MS);
+      openWaitTimeoutId = setTimeout(() => {
+        console.warn('[RewardedAd] show timeout; OPENED not received within', SHOW_START_TIMEOUT_MS, 'ms');
+        openWaitTimeoutId = null;
+        resolveUi(false);
+      }, SHOW_START_TIMEOUT_MS);
+
+      nativeMonitorTimeoutId = setTimeout(() => {
+        console.warn('[RewardedAd] native event monitor expired after', NATIVE_EVENT_MONITOR_MS, 'ms');
+        finishNative();
+      }, NATIVE_EVENT_MONITOR_MS);
 
       Promise.resolve(ad.show()).catch((error) => {
-        console.warn('[rewardedAds] show() rejected:', error);
-        finish(earned);
+        console.warn('[RewardedAd] show() rejected:', error);
+        finishNative();
       });
     } catch (error) {
-      console.warn('[rewardedAds] show() threw synchronously:', error);
-      finish(earned);
+      console.warn('[RewardedAd] show() threw synchronously:', error);
+      finishNative();
     }
   });
 }

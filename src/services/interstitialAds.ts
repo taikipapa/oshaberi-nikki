@@ -3,20 +3,21 @@ import { InterstitialAd, AdEventType } from 'react-native-google-mobile-ads';
 import { INTERSTITIAL_AD_UNIT_ID } from '../constants/adUnits';
 import { requestPersonalizedAdsPermission } from './trackingPermission';
 import { AdLoadCycle } from './adLoadCycle';
+import {
+  getMobileAdsInitializationState,
+  initializeMobileAds,
+} from './mobileAdsInitialization';
 
 const STORAGE_KEY = 'interstitial_last_date';
 
-// Diagnostic only — logs if OPENED hasn't arrived this long after show() was
-// called. show() has already been accepted natively at that point and
-// cannot be cancelled from here, so a missing OPENED does NOT mean the ad
-// will never display; it must never trigger finish()/cleanup/navigation.
-const SHOW_START_WARN_MS = 8000;
+// Bounds only navigation delay. Native event listeners remain active so a
+// delayed OPENED can still consume the daily slot correctly.
+const SHOW_START_TIMEOUT_MS = 8000;
+const LOAD_WAIT_BEFORE_NAVIGATION_MS = 1500;
 
-// Once OPENED does arrive, this bounds how long we wait for a terminal
-// CLOSED/ERROR before giving up on navigation ever being able to proceed —
-// a safety net for the SDK simply never firing either. 10 minutes is a
-// worst-case fallback, not a real expectation.
-const WATCHDOG_MS = 10 * 60 * 1000;
+// Continue observing delayed OPENED/terminal callbacks for two minutes. The
+// navigation wait is released independently after SHOW_START_TIMEOUT_MS.
+const NATIVE_EVENT_MONITOR_MS = 2 * 60 * 1000;
 
 function todayString(): string {
   const d = new Date();
@@ -57,12 +58,12 @@ function markShownTodaySync(): void {
   if (inMemoryShownDate === today) return;
   inMemoryShownDate = today;
   AsyncStorage.setItem(STORAGE_KEY, today).catch((error) => {
-    console.warn('[interstitialAds] failed to persist shown-today flag:', error);
+    console.warn('[InterstitialAd] failed to persist shown-today flag:', error);
   });
 }
 
 const cycle = new AdLoadCycle<InterstitialAd>({
-  label: '[interstitialAds]',
+  label: '[InterstitialAd]',
   loadedEventType: AdEventType.LOADED,
   createAd: async () => {
     const personalized = await requestPersonalizedAdsPermission();
@@ -71,6 +72,8 @@ const cycle = new AdLoadCycle<InterstitialAd>({
     });
   },
 });
+
+let showInProgress = false;
 
 /**
  * The single entry point for preloading the daily interstitial — call this
@@ -82,14 +85,30 @@ const cycle = new AdLoadCycle<InterstitialAd>({
  * never stacks duplicate loads.
  */
 export async function ensureDailyInterstitialPreloadedIfNeeded(): Promise<void> {
-  if (await hasShownToday()) return;
-  cycle.preload();
+  await startDailyInterstitialLoad(false, 'ambient');
+}
+
+export async function retryDailyInterstitialPreloadIfNeeded(reason = 'explicit'): Promise<void> {
+  await startDailyInterstitialLoad(true, reason);
+}
+
+async function startDailyInterstitialLoad(force: boolean, reason: string): Promise<void> {
+  if (await hasShownToday()) {
+    console.log('[InterstitialAd] preload skipped; already shown today');
+    return;
+  }
+  const initialized = await initializeMobileAds(`interstitial-${reason}`);
+  if (!initialized) {
+    console.warn('[InterstitialAd] preload skipped; Ads SDK initialization unavailable');
+    return;
+  }
+  if (force) cycle.retryNow();
+  else cycle.preload();
 }
 
 /**
- * Shows the preloaded interstitial if one is ready. Never blocks the caller
- * waiting for a load: if the ad isn't loaded yet (still loading, failed, or
- * never started), resolves immediately so navigation can proceed.
+ * Shows the preloaded interstitial if one is ready. An in-flight load is
+ * allowed at most 1.5 seconds to finish; otherwise navigation proceeds.
  *
  * Today's "shown" flag is recorded (in memory immediately, on disk shortly
  * after) once the ad actually opens (AdEventType.OPENED) rather than waiting
@@ -102,14 +121,35 @@ export async function ensureDailyInterstitialPreloadedIfNeeded(): Promise<void> 
  * not consume the daily slot.
  */
 export async function showPreloadedInterstitialIfReady(): Promise<void> {
+  if (showInProgress) {
+    console.log('[InterstitialAd] show skipped; already in progress');
+    return;
+  }
+  if (getMobileAdsInitializationState() !== 'initialized') {
+    console.log('[InterstitialAd] show skipped; retrying Ads SDK initialization');
+    void initializeMobileAds('interstitial-show');
+    return;
+  }
+
+  if (cycle.getState() === 'loading') {
+    console.log('[InterstitialAd] waiting briefly for in-flight load; ms:', LOAD_WAIT_BEFORE_NAVIGATION_MS);
+    await cycle.waitUntilLoaded(LOAD_WAIT_BEFORE_NAVIGATION_MS);
+  }
+
   const ad = cycle.takeLoadedAd();
-  if (ad === null) return;
+  if (ad === null) {
+    console.log('[InterstitialAd] show skipped; no loaded ad; state:', cycle.getState());
+    return;
+  }
+  showInProgress = true;
+  console.log('[InterstitialAd] show start');
 
   await new Promise<void>((resolve) => {
-    let settled = false;
+    let uiSettled = false;
+    let nativeSettled = false;
     let opened = false;
-    let startWarnTimeoutId: ReturnType<typeof setTimeout> | null = null;
-    let watchdogTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let openWaitTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let nativeMonitorTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
     let unsubOpened: () => void = () => {};
     let unsubClosed: () => void = () => {};
@@ -119,75 +159,91 @@ export async function showPreloadedInterstitialIfReady(): Promise<void> {
       try {
         unsub();
       } catch (error) {
-        console.warn('[interstitialAds] unsubscribe threw:', error);
+        console.warn('[InterstitialAd] unsubscribe threw:', error);
       }
     };
-    const clearStartWarn = () => {
-      if (startWarnTimeoutId !== null) {
-        clearTimeout(startWarnTimeoutId);
-        startWarnTimeoutId = null;
+    const clearOpenWait = () => {
+      if (openWaitTimeoutId !== null) {
+        clearTimeout(openWaitTimeoutId);
+        openWaitTimeoutId = null;
       }
     };
-    const clearWatchdog = () => {
-      if (watchdogTimeoutId !== null) {
-        clearTimeout(watchdogTimeoutId);
-        watchdogTimeoutId = null;
+    const clearNativeMonitor = () => {
+      if (nativeMonitorTimeoutId !== null) {
+        clearTimeout(nativeMonitorTimeoutId);
+        nativeMonitorTimeoutId = null;
       }
     };
 
-    // Idempotent — every terminal path (CLOSED, ERROR, watchdog, sync throw,
-    // async reject) funnels through here exactly once, and never leaves the
-    // caller (ultimately, DiaryConfirmScreen's navigation-home flow) waiting
-    // forever.
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      try { clearStartWarn(); } catch (error) { console.warn('[interstitialAds] clearStartWarn threw:', error); }
-      try { clearWatchdog(); } catch (error) { console.warn('[interstitialAds] clearWatchdog threw:', error); }
+    const resolveUi = () => {
+      if (uiSettled) return;
+      uiSettled = true;
+      resolve();
+    };
+
+    // Native cleanup is idempotent and independent from navigation release.
+    const finishNative = () => {
+      if (nativeSettled) return;
+      nativeSettled = true;
+      try { clearOpenWait(); } catch (error) { console.warn('[InterstitialAd] clear OPENED wait timer threw:', error); }
+      try { clearNativeMonitor(); } catch (error) { console.warn('[InterstitialAd] clear native monitor threw:', error); }
       safeUnsub(unsubOpened);
       safeUnsub(unsubClosed);
       safeUnsub(unsubError);
       try {
         cycle.consumeShownAd();
       } catch (error) {
-        console.warn('[interstitialAds] consumeShownAd threw:', error);
+        console.warn('[InterstitialAd] consumeShownAd threw:', error);
       }
-      resolve();
+      showInProgress = false;
+      console.log('[InterstitialAd] show finished; opened:', opened);
+      resolveUi();
     };
 
     try {
       unsubOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
-        clearStartWarn();
+        if (nativeSettled) return;
+        console.log('[InterstitialAd] OPENED');
+        clearOpenWait();
+        clearNativeMonitor();
+        nativeMonitorTimeoutId = setTimeout(() => {
+          console.warn('[InterstitialAd] no CLOSED/ERROR after OPENED within', NATIVE_EVENT_MONITOR_MS, 'ms');
+          finishNative();
+        }, NATIVE_EVENT_MONITOR_MS);
         if (!opened) {
           opened = true;
           markShownTodaySync();
         }
-        // Real safety net now that the ad is genuinely on screen.
-        clearWatchdog();
-        watchdogTimeoutId = setTimeout(() => {
-          console.warn('[interstitialAds] no CLOSED/ERROR received', WATCHDOG_MS, 'ms after OPENED — releasing via watchdog');
-          finish();
-        }, WATCHDOG_MS);
       });
       unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-        finish();
+        if (nativeSettled) return;
+        console.log('[InterstitialAd] CLOSED');
+        finishNative();
       });
       unsubError = ad.addAdEventListener(AdEventType.ERROR, (error) => {
-        console.warn('[interstitialAds] show failed:', error);
-        finish();
+        if (nativeSettled) return;
+        console.warn('[InterstitialAd] ERROR:', error);
+        finishNative();
       });
 
-      startWarnTimeoutId = setTimeout(() => {
-        console.warn('[interstitialAds] OPENED not received within', SHOW_START_WARN_MS, 'ms (diagnostic only — show() was already accepted natively, so this does not fail or cancel anything)');
-      }, SHOW_START_WARN_MS);
+      openWaitTimeoutId = setTimeout(() => {
+        console.warn('[InterstitialAd] show timeout; OPENED not received within', SHOW_START_TIMEOUT_MS, 'ms');
+        openWaitTimeoutId = null;
+        resolveUi();
+      }, SHOW_START_TIMEOUT_MS);
+
+      nativeMonitorTimeoutId = setTimeout(() => {
+        console.warn('[InterstitialAd] native event monitor expired after', NATIVE_EVENT_MONITOR_MS, 'ms');
+        finishNative();
+      }, NATIVE_EVENT_MONITOR_MS);
 
       Promise.resolve(ad.show()).catch((error) => {
-        console.warn('[interstitialAds] show() rejected:', error);
-        finish();
+        console.warn('[InterstitialAd] show() rejected:', error);
+        finishNative();
       });
     } catch (error) {
-      console.warn('[interstitialAds] show() threw synchronously:', error);
-      finish();
+      console.warn('[InterstitialAd] show() threw synchronously:', error);
+      finishNative();
     }
   });
 }

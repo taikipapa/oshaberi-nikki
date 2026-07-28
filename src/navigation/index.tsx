@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, useSyncExternalStore } from 'react';
 import { Alert, View, Text } from 'react-native';
 import { voiceActiveRef } from '../utils/voiceState';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -11,9 +11,32 @@ import SettingsScreen from '../screens/SettingsScreen';
 import DiaryFlowScreen from '../screens/DiaryFlowScreen';
 import DiaryConfirmScreen from '../screens/DiaryConfirmScreen';
 import DiaryDetailScreen from '../screens/DiaryDetailScreen';
-import AdBanner from '../components/AdBanner';
+import {
+  isTrackingPermissionSettled,
+  subscribeTrackingPermissionSettlement,
+} from '../services/trackingPermission';
 
 import { RootStackParamList, MainTabParamList } from './types';
+
+// Lazy: the import() factory (and therefore evaluation of AdBanner's static
+// `react-native-google-mobile-ads` import) only runs the first time
+// <AdBanner> is actually rendered, which AdBannerSlot below withholds until
+// ATT has genuinely settled — so mounting RootNavigator early (see App.tsx)
+// never pulls in ad modules while tracking permission is still undetermined.
+const AdBanner = React.lazy(() => import('../components/AdBanner'));
+
+function AdBannerSlot() {
+  const settled = useSyncExternalStore(
+    subscribeTrackingPermissionSettlement,
+    isTrackingPermissionSettled,
+  );
+  if (!settled) return null;
+  return (
+    <Suspense fallback={null}>
+      <AdBanner />
+    </Suspense>
+  );
+}
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -115,7 +138,7 @@ export default function RootNavigator() {
         options={{ title: '日記の詳細' }}
       />
     </Stack.Navigator>
-    <AdBanner />
+    <AdBannerSlot />
     </View>
   );
 }

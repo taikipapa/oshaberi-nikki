@@ -1,14 +1,27 @@
 import { AdEventType } from 'react-native-google-mobile-ads';
 
-export type AdLoadState = 'idle' | 'loading' | 'loaded' | 'failed';
+export type AdLoadState = 'idle' | 'loading' | 'loaded' | 'failed' | 'cooldown';
 
 const LOAD_TIMEOUT_MS = 15000;
 const RETRY_DELAYS_MS = [3000, 6000];
 const MAX_ATTEMPTS = 1 + RETRY_DELAYS_MS.length;
+const FAILURE_COOLDOWN_MS = 30000;
+const FINAL_COOLDOWN_MS = 60000;
 
 interface LoadableAd {
   addAdEventListener(eventType: string, listener: (payload?: unknown) => void): () => void;
   load(): void;
+}
+
+function adErrorDetails(error: unknown): { code: string; message: string } {
+  if (error && typeof error === 'object') {
+    const value = error as { code?: unknown; message?: unknown };
+    return {
+      code: typeof value.code === 'string' ? value.code : 'unknown',
+      message: typeof value.message === 'string' ? value.message : String(error),
+    };
+  }
+  return { code: 'unknown', message: String(error) };
 }
 
 interface AdLoadCycleConfig<T extends LoadableAd> {
@@ -44,6 +57,7 @@ export class AdLoadCycle<T extends LoadableAd> {
   private attemptToken = 0;
   private attemptCount = 0;
   private reserved = false;
+  private cooldownRecoveryUsed = false;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Fields describing the current attempt only. Always paired with
@@ -70,7 +84,54 @@ export class AdLoadCycle<T extends LoadableAd> {
 
   /** Starts a fresh load cycle. No-op if already loading or already loaded. */
   preload(): void {
+    if (this.state === 'loading' || this.state === 'loaded' || this.state === 'cooldown') {
+      console.log(`${this.config.label} preload skipped; state:`, this.state);
+      return;
+    }
+    this.cooldownRecoveryUsed = false;
+    this.startCycle();
+  }
+
+  /** User/AppState recovery entry point; bypasses a failure cooldown safely. */
+  retryNow(): void {
     if (this.state === 'loading' || this.state === 'loaded') return;
+    if (this.retryTimer !== null) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+    this.teardownCurrentAttempt();
+    this.cooldownRecoveryUsed = false;
+    this.startCycle();
+  }
+
+  /** Waits briefly for an in-flight load without starting an unbounded UI wait. */
+  waitUntilLoaded(timeoutMs: number): Promise<boolean> {
+    if (this.state === 'loaded') return Promise.resolve(true);
+    if (this.state !== 'loading') return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (loaded: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        unsubscribe();
+        resolve(loaded);
+      };
+      const unsubscribe = this.subscribe(() => {
+        if (this.state === 'loaded') finish(true);
+        else if (this.state === 'failed' || this.state === 'cooldown' || this.state === 'idle') finish(false);
+      });
+      const timer = setTimeout(() => finish(this.state === 'loaded'), timeoutMs);
+    });
+  }
+
+  // Does NOT touch cooldownRecoveryUsed — callers decide that. preload() and
+  // retryNow() reset it (a fresh user/AppState-driven cycle deserves the
+  // full retry+cooldown+one-recovery+final-cooldown sequence); the internal
+  // auto-recovery call in scheduleRetryOrFail() deliberately leaves it
+  // `true` so a second failure goes straight to the final cooldown instead
+  // of resetting back to the short 30s cooldown forever.
+  private startCycle(): void {
     this.generation++;
     this.attemptCount = 0;
     this.beginAttempt();
@@ -129,6 +190,7 @@ export class AdLoadCycle<T extends LoadableAd> {
 
   private setState(next: AdLoadState): void {
     if (this.state === next) return;
+    console.log(`${this.config.label} state:`, this.state, '->', next);
     this.state = next;
     this.listeners.forEach((listener) => listener());
   }
@@ -170,6 +232,12 @@ export class AdLoadCycle<T extends LoadableAd> {
     this.attemptToken++;
     const myAttempt = this.attemptToken;
     this.attemptCount++;
+    console.log(
+      `${this.config.label} load start; attempt:`,
+      this.attemptCount,
+      'of',
+      MAX_ATTEMPTS,
+    );
     this.setState('loading');
 
     this.config
@@ -187,11 +255,18 @@ export class AdLoadCycle<T extends LoadableAd> {
             this.currentLoadTimer = null;
           }
           this.stopListening();
+          console.log(`${this.config.label} load success; attempt:`, this.attemptCount);
+          this.cooldownRecoveryUsed = false;
           this.setState('loaded');
         });
         const unsubError = createdAd.addAdEventListener(AdEventType.ERROR, (error) => {
           if (!this.isCurrentAttempt(myGeneration, myAttempt, createdAd)) return;
-          console.warn(`${this.config.label} failed to load:`, error);
+          const details = adErrorDetails(error);
+          console.warn(
+            `${this.config.label} load failed; attempt:`, this.attemptCount,
+            'code:', details.code,
+            'message:', details.message,
+          );
           this.failAttempt(myGeneration, myAttempt);
         });
         this.currentUnsubscribers = [unsubLoaded, unsubError];
@@ -231,13 +306,38 @@ export class AdLoadCycle<T extends LoadableAd> {
   private scheduleRetryOrFail(myGeneration: number, myAttempt: number): void {
     if (this.attemptCount < MAX_ATTEMPTS) {
       const delay = RETRY_DELAYS_MS[this.attemptCount - 1];
+      console.log(
+        `${this.config.label} retry scheduled; attempt:`,
+        this.attemptCount + 1,
+        'in ms:',
+        delay,
+      );
       this.retryTimer = setTimeout(() => {
         this.retryTimer = null;
         if (myGeneration !== this.generation || myAttempt !== this.attemptToken) return;
         this.beginAttempt();
       }, delay);
     } else {
+      // `failed` is intentionally observable as a transition marker before
+      // entering the timed recovery state.
       this.setState('failed');
+      const cooldownMs = this.cooldownRecoveryUsed
+        ? FINAL_COOLDOWN_MS
+        : FAILURE_COOLDOWN_MS;
+      console.warn(`${this.config.label} entering cooldown; ms:`, cooldownMs);
+      this.setState('cooldown');
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = null;
+        if (myGeneration !== this.generation || myAttempt !== this.attemptToken) return;
+        if (!this.cooldownRecoveryUsed) {
+          this.cooldownRecoveryUsed = true;
+          console.log(`${this.config.label} cooldown complete; starting one recovery cycle`);
+          this.startCycle();
+          return;
+        }
+        console.log(`${this.config.label} final cooldown complete; retry is available`);
+        this.setState('idle');
+      }, cooldownMs);
     }
   }
 }

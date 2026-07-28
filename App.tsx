@@ -4,13 +4,23 @@ import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
-import { requestPersonalizedAdsPermission } from './src/services/trackingPermission';
+import {
+  getTrackingPermissionResult,
+  waitForTrackingUiGate,
+} from './src/services/trackingPermission';
+import {
+  initializeMobileAds,
+  waitForMobileAdsInitialization,
+} from './src/services/mobileAdsInitialization';
 import { getAppSettings } from './src/storage/settingsStorage';
 
-// React.lazy: the import() factory only runs when <RootNavigator> is first rendered,
-// which happens after requestPersonalizedAdsPermission() completes (isReady=true).
-// This defers evaluation of react-native-google-mobile-ads and all ad-related modules
-// until after ATT — no static import of ./src/navigation at module load time.
+// React.lazy: the import() factory only runs when <RootNavigator> is first
+// rendered, which happens once the finite UI wait elapses (isReady=true) —
+// this may be before or after ATT genuinely settles, so the UI is never
+// stuck on a permanently-pending native ATT Promise. AdBanner itself (the
+// only static importer of react-native-google-mobile-ads reachable from
+// here) is separately lazy-loaded inside src/navigation and gated on real
+// ATT settlement — see AdBannerSlot in src/navigation/index.tsx.
 const RootNavigator = React.lazy(() => import('./src/navigation'));
 
 class NavigatorErrorBoundary extends React.Component<
@@ -41,49 +51,75 @@ export default function App() {
   const contentOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    async function prepare() {
-      try {
-        // ATT fires here — before RootNavigator / AdBanner are even imported.
-        // GADDelayAppMeasurementInit=true ensures the AdMob native SDK also waits.
-        // getAppSettings pre-warms the cache so HomeScreen renders with correct data.
-        await Promise.all([
-          requestPersonalizedAdsPermission(),
-          getAppSettings(),
-        ]);
+    let mounted = true;
 
-        // Dynamic import — GADDelayAppMeasurementInit=true means the native SDK
-        // is deliberately left uninitialized until now. A static top-level
-        // import of react-native-google-mobile-ads here would re-introduce the
-        // exact problem the RootNavigator/AdBanner lazy-import was meant to
-        // avoid: ad-SDK code evaluating before ATT has resolved.
-        try {
-          const mobileAdsModule = await import('react-native-google-mobile-ads');
-          await mobileAdsModule.default().initialize();
-
-          // rewardedAds/interstitialAds also import react-native-google-mobile-ads
-          // at their own top level, so they're dynamically imported too —
-          // otherwise a static import here would reintroduce the same
-          // before-ATT evaluation problem. Fire-and-forget: preloading must
-          // never delay showing the app, and each service already handles
-          // its own errors internally (console.warn) and exposes the same
-          // guarded entry point CharacterScreen/DiaryConfirmScreen fall back
-          // to later, so a failure or a skip here is never fatal.
-          const [rewardedAdsModule, interstitialAdsModule] = await Promise.all([
-            import('./src/services/rewardedAds'),
-            import('./src/services/interstitialAds'),
-          ]);
-          void rewardedAdsModule.ensureRewardedAdPreloadedIfNeeded();
-          void interstitialAdsModule.ensureDailyInterstitialPreloadedIfNeeded();
-        } catch (error) {
-          console.warn('[App] MobileAds initialize failed', error);
+    async function initializeAdsAndPreload() {
+      const initialization = initializeMobileAds('app-startup');
+      void waitForMobileAdsInitialization().then((readyWithinWait) => {
+        if (!readyWithinWait) {
+          console.log('[App] Ads initialization continues beyond the UI observation window');
         }
-      } catch {
-        // Never block launch on errors.
-      } finally {
-        setIsReady(true);
+      });
+      const initialized = await initialization;
+      if (!initialized) {
+        console.warn('[App] Ads SDK unavailable at startup; later ad requests can retry');
+        return;
+      }
+
+      try {
+        const [rewardedAdsModule, interstitialAdsModule] = await Promise.all([
+          import('./src/services/rewardedAds'),
+          import('./src/services/interstitialAds'),
+        ]);
+        void rewardedAdsModule.ensureRewardedAdPreloadedIfNeeded();
+        void interstitialAdsModule.ensureDailyInterstitialPreloadedIfNeeded();
+      } catch (error) {
+        console.warn('[App] ad service preload failed', error);
       }
     }
-    prepare();
+
+    async function prepare() {
+      // Starts (or joins) the sole ATT resolution. This Promise is never
+      // raced against a timeout — it keeps running in the background for as
+      // long as it takes, even if the UI stops waiting on it below.
+      const trackingResolution = getTrackingPermissionResult();
+
+      // UI-only, finite wait. Whether or not ATT has settled by the time
+      // this elapses, RootNavigator is shown next — ad-free until ATT
+      // genuinely settles (see the .then() below, which is unaffected by
+      // this timeout).
+      try {
+        const settledWithinUiWait = await waitForTrackingUiGate();
+        if (!settledWithinUiWait) {
+          console.log('[App] ATT still pending after UI wait; showing RootNavigator without ads');
+        }
+      } catch (error) {
+        console.warn('[App] ATT UI gate failed unexpectedly', error);
+      }
+
+      if (!mounted) return;
+      setIsReady(true);
+      console.log('[App] isReady=true');
+
+      // Ads SDK only starts once ATT genuinely settles (granted, denied,
+      // error, or unavailable) — this may resolve well after RootNavigator
+      // is already visible, or even after this component would have
+      // unmounted; initializeAdsAndPreload() itself touches no React state.
+      trackingResolution
+        .then(() => {
+          void initializeAdsAndPreload();
+        })
+        .catch((error) => {
+          console.warn('[App] ATT resolution failed unexpectedly; ads remain disabled', error);
+        });
+    }
+    void getAppSettings().catch((error) => {
+      console.warn('[App] settings cache warm failed', error);
+    });
+    void prepare();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {

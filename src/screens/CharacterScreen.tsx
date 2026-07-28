@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -19,6 +20,8 @@ import {
   subscribeRewardedAdState,
   preloadRewardedAd,
   ensureRewardedAdPreloadedIfNeeded,
+  retryRewardedAdPreloadIfNeeded,
+  isRewardedAdShowInProgress,
   showLoadedRewardedAd,
 } from '../services/rewardedAds';
 
@@ -50,6 +53,7 @@ export default function CharacterScreen() {
   // await, so a double-tap can't enter it twice before React re-renders
   // with the busy state reflected in showingCharacterId.
   const showingRef = useRef(false);
+  const rewardPersistenceRef = useRef(new Set<string>());
 
   useEffect(() => {
     mountedRef.current = true;
@@ -72,6 +76,16 @@ export default function CharacterScreen() {
       return () => { active = false; };
     }, []),
   );
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        console.log('[RewardedAd] AppState active; checking preload');
+        void retryRewardedAdPreloadIfNeeded('app-active');
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     unlockedIdsRef.current = unlockedIds;
@@ -101,6 +115,50 @@ export default function CharacterScreen() {
     }
   }
 
+  async function persistEarnedReward(characterId: string): Promise<void> {
+    if (rewardPersistenceRef.current.has(characterId)) return;
+    rewardPersistenceRef.current.add(characterId);
+    try {
+      // The "already unlocked" check and the merge both happen inside the
+      // updater, atomically within settingsStorage's serialized write queue
+      // — so a concurrent selectedCharacterId save (or another reward from a
+      // second attempt) can never be read-then-overwritten by this save, and
+      // this save can never duplicate an id another queued update just added.
+      let alreadyUnlocked = false;
+      const updated = await updateAppSettings((current) => {
+        if (current.unlockedCharacterIds.includes(characterId)) {
+          alreadyUnlocked = true;
+          return {};
+        }
+        return { unlockedCharacterIds: [...current.unlockedCharacterIds, characterId] };
+      });
+      if (alreadyUnlocked) return;
+      if (!mountedRef.current) return;
+
+      unlockedIdsRef.current = updated.unlockedCharacterIds;
+      setUnlockedIds(updated.unlockedCharacterIds);
+      const ch = CHARACTERS.find((c) => c.id === characterId);
+      Alert.alert(
+        `${ch?.name ?? characterId}が解放されました！`,
+        'これから話し相手に選べます。',
+        [
+          { text: 'あとで選ぶ', style: 'cancel' },
+          { text: 'このキャラにする', onPress: () => handleSelect(characterId) },
+        ],
+      );
+    } catch (error) {
+      console.warn('[RewardedAd] failed to persist earned reward:', error);
+      if (mountedRef.current) {
+        Alert.alert(
+          '保存できませんでした',
+          '広告の視聴は完了しましたが、キャラクター情報を保存できませんでした。もう一度お試しください。',
+        );
+      }
+    } finally {
+      rewardPersistenceRef.current.delete(characterId);
+    }
+  }
+
   // Shows the already-loaded ad and, only on a confirmed EARNED_REWARD,
   // unlocks the character. The whole flow — show, then (if earned) the
   // persistence step — is covered by a single busy flag, and always ends
@@ -111,47 +169,11 @@ export default function CharacterScreen() {
     setShowingCharacterId(characterId);
 
     try {
-      const earned = await showLoadedRewardedAd();
-      if (!mountedRef.current) return;
+      const earned = await showLoadedRewardedAd(
+        () => persistEarnedReward(characterId),
+      );
       if (!earned) return;
-      if (unlockedIdsRef.current.includes(characterId)) return; // already unlocked via another path
-
-      const ch = CHARACTERS.find((c) => c.id === characterId);
-      const previousIds = unlockedIdsRef.current;
-      const newIds = [...previousIds, characterId];
-
-      savingRef.current = true;
-      setUnlockedIds(newIds);
-      unlockedIdsRef.current = newIds;
-      try {
-        await updateAppSettings({ unlockedCharacterIds: newIds });
-        if (mountedRef.current) {
-          Alert.alert(
-            `${ch?.name ?? characterId}が解放されました！`,
-            'これから話し相手に選べます。',
-            [
-              { text: 'あとで選ぶ', style: 'cancel' },
-              { text: 'このキャラにする', onPress: () => handleSelect(characterId) },
-            ],
-          );
-        }
-      } catch {
-        if (mountedRef.current) {
-          setUnlockedIds(previousIds);
-          unlockedIdsRef.current = previousIds;
-          Alert.alert(
-            '保存できませんでした',
-            '広告の視聴は完了しましたが、キャラクター情報を保存できませんでした。もう一度お試しください。',
-          );
-        }
-        // Unmounted: nothing to roll back visually, and updateAppSettings
-        // having thrown means the persisted value was never actually written
-        // (settingsStorage's write is a single AsyncStorage.setItem call), so
-        // stored data already still reflects `previousIds` — no further
-        // action needed.
-      } finally {
-        savingRef.current = false;
-      }
+      await persistEarnedReward(characterId);
     } finally {
       showingRef.current = false;
       if (mountedRef.current) setShowingCharacterId(null);
@@ -165,6 +187,11 @@ export default function CharacterScreen() {
 
   async function handleUnlockPress(ch: Character) {
     if (savingRef.current || showingCharacterId !== null || showingRef.current) return;
+
+    if (isRewardedAdShowInProgress()) {
+      Alert.alert('広告を処理しています', '現在の広告処理が終わるまで少しお待ちください。');
+      return;
+    }
 
     if (rewardedState === 'loaded') {
       void runShowFlow(ch.id);
@@ -180,7 +207,7 @@ export default function CharacterScreen() {
       return;
     }
 
-    if (rewardedState === 'failed') {
+    if (rewardedState === 'failed' || rewardedState === 'cooldown') {
       Alert.alert(
         '広告を読み込めませんでした',
         '通信状況を確認して、もう一度お試しください。',

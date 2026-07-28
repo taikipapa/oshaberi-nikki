@@ -48,11 +48,30 @@ export async function saveAppSettings(settings: AppSettings): Promise<void> {
   await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-export async function updateAppSettings(
-  partial: Partial<AppSettings>,
+export type AppSettingsUpdater =
+  | Partial<AppSettings>
+  | ((current: AppSettings) => Partial<AppSettings>);
+
+// Serializes every read-modify-write through a single module-level queue so
+// concurrent updates (e.g. a delayed rewarded-ad save racing a character
+// selection save) always read the result of whichever update was queued
+// just before them, instead of a stale snapshot that would clobber it.
+// A rejected update does not stall the queue — later updates still run.
+let writeQueue: Promise<void> = Promise.resolve();
+
+export function updateAppSettings(
+  updater: AppSettingsUpdater,
 ): Promise<AppSettings> {
-  const current = await getAppSettings();
-  const updated = { ...current, ...partial };
-  await saveAppSettings(updated);
-  return updated;
+  const result = writeQueue.then(async () => {
+    const current = await getAppSettings();
+    const partial = typeof updater === 'function' ? updater(current) : updater;
+    const updated = { ...current, ...partial };
+    await saveAppSettings(updated);
+    return updated;
+  });
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
 }

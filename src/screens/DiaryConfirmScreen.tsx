@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,7 +18,10 @@ import { CHARACTERS } from '../constants/characters';
 import { getDiaryDateInfo } from '../utils/dateUtils';
 import { getScoreReaction, getSaveCompleteMessage } from '../utils/speech';
 import { saveDiaryEntry, updateDiaryEntry } from '../storage/diaryStorage';
-import { ensureDailyInterstitialPreloadedIfNeeded, showPreloadedInterstitialIfReady } from '../services/interstitialAds';
+import {
+  retryDailyInterstitialPreloadIfNeeded,
+  showPreloadedInterstitialIfReady,
+} from '../services/interstitialAds';
 import { pendingResumeRef } from '../utils/diaryEditState';
 import { DiaryEntry } from '../types';
 
@@ -85,8 +89,19 @@ export default function DiaryConfirmScreen() {
   // point either way, so this can never stack a duplicate load.
   useEffect(() => {
     if (mode === 'complete') {
-      void ensureDailyInterstitialPreloadedIfNeeded();
+      void retryDailyInterstitialPreloadIfNeeded('save-complete');
     }
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'complete') return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        console.log('[InterstitialAd] AppState active; checking daily preload');
+        void retryDailyInterstitialPreloadIfNeeded('app-active');
+      }
+    });
+    return () => subscription.remove();
   }, [mode]);
 
   useEffect(() => {
