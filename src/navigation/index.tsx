@@ -17,6 +17,7 @@ import {
 } from '../services/trackingPermission';
 
 import { RootStackParamList, MainTabParamList } from './types';
+import { ADS_ENABLED } from '../config/featureFlags';
 
 // Lazy: the import() factory (and therefore evaluation of AdBanner's static
 // `react-native-google-mobile-ads` import) only runs the first time
@@ -30,7 +31,11 @@ function AdBannerSlot() {
     subscribeTrackingPermissionSettlement,
     isTrackingPermissionSettled,
   );
-  if (!settled) return null;
+  // ADS_ENABLED=false already keeps ATT from ever settling (App.tsx never
+  // calls getTrackingPermissionResult()), which alone would keep `settled`
+  // false forever — this explicit check just makes that guarantee direct
+  // instead of relying on that side effect.
+  if (!ADS_ENABLED || !settled) return null;
   return (
     <Suspense fallback={null}>
       <AdBanner />

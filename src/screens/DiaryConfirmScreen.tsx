@@ -22,6 +22,7 @@ import {
   retryDailyInterstitialPreloadIfNeeded,
   showPreloadedInterstitialIfReady,
 } from '../services/interstitialAds';
+import { ADS_ENABLED } from '../config/featureFlags';
 import { pendingResumeRef } from '../utils/diaryEditState';
 import { DiaryEntry } from '../types';
 
@@ -88,12 +89,14 @@ export default function DiaryConfirmScreen() {
   // finished, failed, or never got a chance to run — same guarded entry
   // point either way, so this can never stack a duplicate load.
   useEffect(() => {
+    if (!ADS_ENABLED) return;
     if (mode === 'complete') {
       void retryDailyInterstitialPreloadIfNeeded('save-complete');
     }
   }, [mode]);
 
   useEffect(() => {
+    if (!ADS_ENABLED) return;
     if (mode !== 'complete') return;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -177,7 +180,9 @@ export default function DiaryConfirmScreen() {
     isLeavingRef.current = true;
     setIsLeaving(true);
     try {
-      await showPreloadedInterstitialIfReady();
+      if (ADS_ENABLED) {
+        await showPreloadedInterstitialIfReady();
+      }
     } catch (error) {
       console.warn('[DiaryConfirmScreen] interstitial ad failed', error);
     } finally {

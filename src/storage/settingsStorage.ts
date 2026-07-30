@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isCharacterReleaseAvailable } from '../config/featureFlags';
 
 export type InputMethod = 'voice' | 'manual';
 
@@ -33,10 +34,18 @@ export async function getAppSettings(): Promise<AppSettings> {
     const extra = Array.isArray(stored) ? stored : [];
     const unlockedCharacterIds = [...new Set([...DEFAULT_UNLOCKED_IDS, ...extra])];
 
-    // selectedCharacterId must be in the unlocked list; otherwise fall back to leon.
+    // selectedCharacterId must be in the unlocked list AND available in this
+    // release build; otherwise fall back to leon (always unlocked and always
+    // release-available). This never persists the fallback — it's recomputed
+    // on every read, so a future RELEASE_MODE flip that widens availability
+    // naturally lets a previously-saved selection resurface again.
     const storedId = parsed.selectedCharacterId;
     const selectedCharacterId =
-      storedId && unlockedCharacterIds.includes(storedId) ? storedId : 'leon';
+      storedId &&
+      unlockedCharacterIds.includes(storedId) &&
+      isCharacterReleaseAvailable(storedId)
+        ? storedId
+        : 'leon';
 
     return { ...DEFAULT_SETTINGS, ...parsed, selectedCharacterId, unlockedCharacterIds };
   } catch {

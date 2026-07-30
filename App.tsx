@@ -4,6 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+import { ADS_ENABLED } from './src/config/featureFlags';
 import {
   getTrackingPermissionResult,
   waitForTrackingUiGate,
@@ -79,6 +80,18 @@ export default function App() {
     }
 
     async function prepare() {
+      // This release build ships with ads fully paused: ATT is never
+      // prompted and the Ads SDK is never initialized. Show RootNavigator
+      // immediately with no ad-related wait. Flip ADS_ENABLED (via
+      // RELEASE_MODE in src/config/featureFlags.ts) to restore the ATT +
+      // ads startup sequence below.
+      if (!ADS_ENABLED) {
+        if (!mounted) return;
+        setIsReady(true);
+        console.log('[App] isReady=true (ads disabled for this release)');
+        return;
+      }
+
       // Starts (or joins) the sole ATT resolution. This Promise is never
       // raced against a timeout — it keeps running in the background for as
       // long as it takes, even if the UI stops waiting on it below.

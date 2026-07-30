@@ -24,6 +24,11 @@ import {
   isRewardedAdShowInProgress,
   showLoadedRewardedAd,
 } from '../services/rewardedAds';
+import {
+  ADS_ENABLED,
+  REWARDED_CHARACTER_UNLOCK_ENABLED,
+  isCharacterReleaseAvailable,
+} from '../config/featureFlags';
 
 // Bust avatar dimensions at size=88 — must match CharacterAvatar's bust calculation.
 const AVATAR_WIDTH = 88;
@@ -78,6 +83,7 @@ export default function CharacterScreen() {
   );
 
   useEffect(() => {
+    if (!ADS_ENABLED || !REWARDED_CHARACTER_UNLOCK_ENABLED) return;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         console.log('[RewardedAd] AppState active; checking preload');
@@ -97,11 +103,13 @@ export default function CharacterScreen() {
   // finished, failed, or never got a chance to run.
   useFocusEffect(
     useCallback(() => {
+      if (!ADS_ENABLED || !REWARDED_CHARACTER_UNLOCK_ENABLED) return;
       void ensureRewardedAdPreloadedIfNeeded();
     }, []),
   );
 
   async function handleSelect(id: string) {
+    if (!isCharacterReleaseAvailable(id)) return;
     if (id === selectedId || savingRef.current) return;
     savingRef.current = true;
     setSelectedId(id);
@@ -186,6 +194,7 @@ export default function CharacterScreen() {
   }
 
   async function handleUnlockPress(ch: Character) {
+    if (!ADS_ENABLED || !REWARDED_CHARACTER_UNLOCK_ENABLED) return;
     if (savingRef.current || showingCharacterId !== null || showingRef.current) return;
 
     if (isRewardedAdShowInProgress()) {
@@ -250,8 +259,42 @@ export default function CharacterScreen() {
 
       <View style={styles.grid}>
         {sortedCharacters.map((ch) => {
+          const isReleaseAvailable = isCharacterReleaseAvailable(ch.id);
           const isUnlocked = unlockedIds.includes(ch.id);
           const isActive = isUnlocked && ch.id === selectedId;
+
+          if (!isReleaseAvailable) {
+            // This release ships with only a subset of characters available;
+            // storage-level unlock state (isUnlocked) is intentionally not
+            // consulted here so it stays intact for when RELEASE_MODE is
+            // flipped back — see src/config/featureFlags.ts. No onPress at
+            // all (plain View, not TouchableOpacity) so a tap truly does
+            // nothing, and no ad-suggesting text is shown.
+            return (
+              <View
+                key={ch.id}
+                style={[styles.card, styles.cardLocked]}
+                accessible
+                accessibilityRole="text"
+                accessibilityState={{ disabled: true }}
+                accessibilityLabel={`${ch.name}、今後追加予定、現在は利用できません`}
+              >
+                <View style={styles.lockedAvatarWrap}>
+                  <CharacterAvatar characterId={ch.id} size={AVATAR_WIDTH} bust />
+                  <View style={styles.lockedOverlay}>
+                    <Text style={styles.lockEmoji}>🔒</Text>
+                  </View>
+                </View>
+
+                <Text style={[styles.charName, styles.charNameLocked]}>{ch.name}</Text>
+                <Text style={[styles.charDesc, styles.charDescLocked]}>{ch.description}</Text>
+
+                <View style={[styles.badge, styles.badgeLocked]}>
+                  <Text style={[styles.badgeText, styles.badgeTextLocked]}>今後追加予定</Text>
+                </View>
+              </View>
+            );
+          }
 
           if (!isUnlocked) {
             const isThisBusy = showingCharacterId === ch.id;
