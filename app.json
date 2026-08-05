@@ -3,7 +3,7 @@
     "name": "おしゃべり日記",
     "slug": "oshaberi-nikki",
     "scheme": "oshaberi-nikki",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,10 +13,12 @@
         "NSSpeechRecognitionUsageDescription": "日記の音声入力のために音声認識を使用します。",
         "NSMicrophoneUsageDescription": "日記の音声入力のためにマイクを使用します。",
         "ITSAppUsesNonExemptEncryption": false,
+        "NSUserTrackingUsageDescription": "広告のパーソナライズのためにデバイス識別子を使用することがあります。許可しない場合も広告は表示されます。",
         "NSPhotoLibraryUsageDescription": "写真を選択する機能を使用する場合に、写真ライブラリへのアクセスが必要です。",
         "GADDelayAppMeasurementInit": true
       },
-      "bundleIdentifier": "com.daitaina.oshaberi-nikki"
+      "bundleIdentifier": "com.daitaina.oshaberi-nikki",
+      "buildNumber": "13"
     },
     "android": {
       "package": "com.daitaina.oshaberinikki",
@@ -49,6 +51,7 @@
           "delayAppMeasurementInit": true
         }
       ],
+      "expo-tracking-transparency",
       [
         "expo-build-properties",
         {

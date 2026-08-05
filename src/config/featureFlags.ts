@@ -13,7 +13,7 @@ export type ReleaseMode = 'initial_no_ads' | 'ads_enabled';
 // the single literal below — otherwise TypeScript would flag every
 // RELEASE_MODE === 'ads_enabled' comparison as always-false.
 function resolveReleaseMode(): ReleaseMode {
-  return 'initial_no_ads';
+  return 'ads_enabled';
 }
 
 export const RELEASE_MODE: ReleaseMode = resolveReleaseMode();
