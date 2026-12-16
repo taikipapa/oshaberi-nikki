@@ -24,6 +24,7 @@ class VoiceInput extends ChangeNotifier {
   Future<void>? _stopping;
   bool get active => draft.active;
   bool get busy => _busy || _stopping != null;
+  bool get preparing => _busy && _stopping == null && active;
   String get text => draft.visible;
   void _notify() {
     if (!_disposed) notifyListeners();

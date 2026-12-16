@@ -1,0 +1,31 @@
+おしゃべり日記 Flutter移植 / 2026-12-17
+仕事キー: oshaberi-flutter-migration-20261217
+担当: 作業チャット①
+
+今回の結果: 最新ソースの最終検証未完で安全停止。
+最終検証コマンドは同一guardで60分待機後、exit 74:
+WORKSPACE DEFERRED: resource wait timeout; owner retained
+このinvocationではpub get/format/analyze/test/最新iOS build/Android buildを開始していない。
+
+先行版で実施済み:
+- 初期Flutter analyze: No issues found.
+- モデル/保存/音声43件 PASS、画面の修正→保存失敗→再試行1件 PASS。
+- 2つのDartプロセス PID43730→43889: revision3、編集/元ID/日時/選択/書きかけ保持。
+- Swift native reader: 不在、inline、外部UTF-8、複数配置、破損/欠落、原本不変 PASS。
+- 初回iOS debug Simulator build PASS（53.0秒）。
+- 実iPhone17 Simulator iOS26.5、所有fixtureのみ: 2日記（一覧1/孤立1）、全フィールド/raw/SHA照合。
+- native PID47834→49334再起動、revision11、編集内容/元ID/createdAt/Serina/未知解放ID保持。
+- Google公式バナー Test mode の実表示。
+- 同梱60キャラ画像の元SHA一致、整理規約配布写しの正本SHA一致。
+- Python補助構文、Android resource XML parse PASS（Flutter検証の代替ではない）。
+
+未実施/未確認:
+- 先行版確認後に追加した変更のDart format/analyze/全回帰テスト。
+- 保存後のホーム帰還修正等を含む最新iOS binaryの再検証。
+- Android APK buildとnative reader/音声の実行。
+- rename直前の所有DartプロセスをTERMする追加試験。
+- iOS/Android実端末の日本語音声、権限/中断、報酬/全画面広告の実再生。
+- 公開配布binaryとGitHub mainの一致、更新署名、公開版→Flutter上書き更新。
+
+main/Expo sourceは維持。Store配信/採番/実購入/本人端末への導入なし。
+正式repoを保全し、所有SimulatorはShutdown。不要な完了試験2領域を整理済み。

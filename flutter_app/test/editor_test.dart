@@ -79,6 +79,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      for (final invalid in ['7.5','-1','1000']) {
+        await tester.enterText(find.byType(TextField), invalid);
+        await tester.ensureVisible(find.text('この点数で次へ'));
+        await tester.tap(find.text('この点数で次へ')); await tester.pumpAndSettle();
+        expect(find.text('今日の点数'), findsOneWidget);
+        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, invalid);
+      }
       await tester.enterText(find.byType(TextField), '80');
       await tester.ensureVisible(find.text('この点数で次へ'));
       await tester.tap(find.text('この点数で次へ'));
@@ -88,6 +95,7 @@ void main() {
       await tester.tap(find.text('日記を確認する'));
       await tester.pumpAndSettle();
       expect(find.text('修正した日記の本文'), findsOneWidget);
+      final fixedComment = tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text;
       await tester.ensureVisible(find.text('戻って修正する'));
       await tester.tap(find.text('戻って修正する'));
       await tester.pumpAndSettle();
@@ -114,6 +122,7 @@ void main() {
       expect(saved.createdAt, original.createdAt);
       expect(saved.content, '修正した日記の本文');
       expect(saved.score, 80);
+      expect(saved.comment, fixedComment);
       expect(saved.fields['futureField'], original.fields['futureField']);
       expect(store.state.draft, isNull);
       expect(find.text('保存できました'), findsOneWidget);
@@ -131,7 +140,12 @@ void main() {
     tester.view.physicalSize=const Size(420,1000); tester.view.devicePixelRatio=1;
     addTearDown(tester.view.resetPhysicalSize); addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(DiaryApp(store:store,catalog:catalog,ads:NoAds())); await tester.pumpAndSettle();
-    await tester.tap(find.text('書いた日記を見る')); await tester.pumpAndSettle();
+    await tester.tap(find.text('カレンダー'));
+    await tester.pumpAndSettle();
+    if (DateTime.parse(date).month != DateTime.now().month) {
+      await tester.tap(find.byTooltip('前の月')); await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('${DateTime.parse(date).day}')); await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('日記を編集する')); await tester.tap(find.text('日記を編集する')); await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('この点数で次へ')); await tester.tap(find.text('この点数で次へ')); await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('日記を確認する')); await tester.tap(find.text('日記を確認する')); await tester.pumpAndSettle();

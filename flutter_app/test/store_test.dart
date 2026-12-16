@@ -162,4 +162,14 @@ void main() {
       expect(store.state.settings.fields['futureValue'], 5);
     },
   );
+  test('drafts on other dates survive editing and saving one date',() async {
+    final store=DiaryStore(directory,FakeLegacy({})); await store.open();
+    await store.saveDraft({'targetDate':'2026-12-15','content':'先の日の書きかけ'});
+    await store.saveDraft({'targetDate':'2026-12-16','content':'別の日の書きかけ'});
+    await store.open(); expect(store.state.drafts.length,2);
+    await store.save(diary());
+    await store.open(); expect(store.state.drafts.keys,['2026-12-15']);
+    expect(store.state.draft!['content'],'先の日の書きかけ');
+  });
+
 }

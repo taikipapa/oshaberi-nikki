@@ -18,7 +18,10 @@ class LegacyStorage(private val context: Context) {
                 continue
             }
             val files = listOf(source, File(source.path + "-wal"), File(source.path + "-shm"))
-            check(files.all { !it.exists() || (it.isFile && it.canonicalFile == it.absoluteFile) }) { "invalid_database_file" }
+            // Android's /data/user/0 and /data/data may be OS aliases.
+            // Resolve the parent, while rejecting a redirected DB/sidecar itself.
+            val parent = source.parentFile!!.canonicalFile
+            check(files.all { !it.exists() || (it.isFile && it.canonicalFile == File(parent, it.name)) }) { "invalid_database_file" }
             val before = files.associate { it.name to fingerprint(it) }
             val scratch = File(context.cacheDir, "oshaberi-legacy-${UUID.randomUUID()}")
             check(scratch.mkdir()) { "scratch_unavailable" }

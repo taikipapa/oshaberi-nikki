@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:oshaberi_nikki/data/diary_store.dart';
@@ -32,10 +33,21 @@ class ProbeLegacy implements LegacyReader {
 }
 
 Future<void> main(List<String> args) async {
-  final seed = args.first == 'seed';
-  final store = DiaryStore(Directory(args[1]), ProbeLegacy(seed));
+  final mode = args.first;
+  final seed = mode == 'seed';
+  final store = DiaryStore(Directory(args[1]), ProbeLegacy(seed), beforePublish: mode == 'interrupt' ? () async {
+    stdout.writeln(jsonEncode({'checkpoint':'before-rename','pid':pid})); await stdout.flush();
+    Timer.periodic(const Duration(seconds:1), (_) {}); await Completer<void>().future;
+  } : null);
   await store.open();
-  if (seed) {
+  if (mode == 'interrupt' || mode == 'retry') {
+    final old=store.state.entries.values.single;
+    await store.save(DiaryEntry({...old.fields,'content':'中断後に一度だけ再試行','updatedAt':'2026-12-18T02:00:00.000Z'}),expectedUpdatedAt:old.updatedAt);
+  } else if (mode == 'reopenRetry') {
+    if (store.state.entries.length!=1 || store.state.entries.values.single.content!='中断後に一度だけ再試行' || store.state.entries.values.single.id!='probe-original') {
+      throw StateError('Interrupted retry verification failed');
+    }
+  } else if (seed) {
     final old = store.state.entries.values.single;
     await store.save(
       DiaryEntry({

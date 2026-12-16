@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 const baseCharacterIds = ['leon', 'miria', 'himari', 'chiyobaa'];
 String dateKey(DateTime date) =>
@@ -119,75 +120,49 @@ class DiarySettings {
 }
 
 class DiaryState {
-  DiaryState({
-    this.revision = 0,
-    Map<String, DiaryEntry> entries = const {},
-    DiarySettings? settings,
-    this.migration,
-    Map<String, String> legacyRaw = const {},
-    this.lastInterstitialDate,
-    this.draft,
-  }) : entries = Map.unmodifiable(entries),
-       settings = settings ?? DiarySettings(),
-       legacyRaw = Map.unmodifiable(legacyRaw);
+  DiaryState({this.revision = 0, Map<String, DiaryEntry> entries = const {}, DiarySettings? settings,
+    this.migration, Map<String, String> legacyRaw = const {}, this.lastInterstitialDate,
+    Map<String,dynamic>? draft, Map<String,Map<String,dynamic>> drafts=const {}})
+    : entries=Map.unmodifiable(entries), settings=settings??DiarySettings(), legacyRaw=Map.unmodifiable(legacyRaw),
+      drafts=_mergeDrafts(drafts,draft);
   final int revision;
-  final Map<String, DiaryEntry> entries;
+  final Map<String,DiaryEntry> entries;
   final DiarySettings settings;
-  final Map<String, dynamic>? migration;
-  final Map<String, String> legacyRaw;
+  final Map<String,dynamic>? migration;
+  final Map<String,String> legacyRaw;
   final String? lastInterstitialDate;
-  final Map<String, dynamic>? draft;
-  Map<String, dynamic> toJson() => {
-    'schema': 1,
-    'revision': revision,
-    'entries': {
-      for (final item in entries.entries) item.key: item.value.fields,
-    },
-    'settings': settings.stored,
-    'migration': migration,
-    'legacyRaw': legacyRaw,
-    'lastInterstitialDate': lastInterstitialDate,
-    'draft': draft,
-  };
-  factory DiaryState.fromJson(Map<String, dynamic> json) {
-    if (json['schema'] != 1 ||
-        json['revision'] is! int ||
-        (json['revision'] as int) < 1) {
-      throw const FormatException('Unknown storage schema');
+  final Map<String,Map<String,dynamic>> drafts;
+  Map<String,dynamic>? get draft => drafts.isEmpty ? null : drafts.values.last;
+  static Map<String,Map<String,dynamic>> _mergeDrafts(Map<String,Map<String,dynamic>> drafts,Map<String,dynamic>? draft) {
+    final result=<String,Map<String,dynamic>>{...drafts};
+    if (draft!=null) {
+      final date=draft['targetDate'];
+      if (date is! String || !validDate(date)) { throw const FormatException('Invalid draft date'); }
+      result[date]=draft;
     }
-    final entries = {
-      for (final e in jsonMap(json['entries']).entries)
-        e.key: DiaryEntry(jsonMap(e.value)),
-    };
-    if (entries.entries.any((e) => e.key != e.value.date)) {
-      throw const FormatException('Diary index mismatch');
+    for (final item in result.entries) {
+      if (!validDate(item.key) || item.value['targetDate']!=item.key) { throw const FormatException('Invalid draft index'); }
     }
-    return DiaryState(
-      revision: json['revision'] as int,
-      entries: entries,
-      settings: DiarySettings(jsonMap(json['settings'])),
-      migration: json['migration'] == null ? null : jsonMap(json['migration']),
-      legacyRaw: Map<String, String>.from(jsonMap(json['legacyRaw'])),
-      lastInterstitialDate: json['lastInterstitialDate'] as String?,
-      draft: json['draft'] == null ? null : jsonMap(json['draft']),
-    );
+    return Map.unmodifiable({for (final item in result.entries) item.key:Map<String,dynamic>.unmodifiable(item.value)});
   }
-  DiaryState copy({
-    int? revision,
-    Map<String, DiaryEntry>? entries,
-    DiarySettings? settings,
-    String? lastInterstitialDate,
-    Map<String, dynamic>? draft,
-    bool clearDraft = false,
-  }) => DiaryState(
-    revision: revision ?? this.revision,
-    entries: entries ?? this.entries,
-    settings: settings ?? this.settings,
-    migration: migration,
-    legacyRaw: legacyRaw,
-    lastInterstitialDate: lastInterstitialDate ?? this.lastInterstitialDate,
-    draft: clearDraft ? null : draft ?? this.draft,
-  );
+  Map<String,dynamic> toJson()=>{'schema':2,'revision':revision,
+    'entries':{for(final item in entries.entries)item.key:item.value.fields},'settings':settings.stored,
+    'migration':migration,'legacyRaw':legacyRaw,'lastInterstitialDate':lastInterstitialDate,'drafts':drafts};
+  factory DiaryState.fromJson(Map<String,dynamic> json) {
+    if (![1,2].contains(json['schema']) || json['revision'] is! int || (json['revision'] as int)<1) { throw const FormatException('Unknown storage schema'); }
+    final entries={for(final item in jsonMap(json['entries']).entries)item.key:DiaryEntry(jsonMap(item.value))};
+    if (entries.entries.any((item)=>item.key!=item.value.date)) { throw const FormatException('Diary index mismatch'); }
+    final legacyDraft=json['schema']==1 && json['draft']!=null ? jsonMap(json['draft']):null;
+    return DiaryState(revision:json['revision'] as int,entries:entries,settings:DiarySettings(jsonMap(json['settings'])),
+      migration:json['migration']==null?null:jsonMap(json['migration']),legacyRaw:Map<String,String>.from(jsonMap(json['legacyRaw'])),
+      lastInterstitialDate:json['lastInterstitialDate'] as String?,draft:legacyDraft,
+      drafts:json['drafts']==null?{}:{for(final item in jsonMap(json['drafts']).entries)item.key:jsonMap(item.value)});
+  }
+  DiaryState copy({int? revision,Map<String,DiaryEntry>? entries,DiarySettings? settings,String? lastInterstitialDate,
+    Map<String,dynamic>? draft,Map<String,Map<String,dynamic>>? drafts,bool clearDraft=false})=>DiaryState(
+      revision:revision??this.revision,entries:entries??this.entries,settings:settings??this.settings,
+      migration:migration,legacyRaw:legacyRaw,lastInterstitialDate:lastInterstitialDate??this.lastInterstitialDate,
+      drafts:clearDraft?{}:drafts??this.drafts,draft:clearDraft?null:draft);
 }
 
 class CharacterCatalog {
@@ -200,13 +175,15 @@ class CharacterCatalog {
       speech = jsonMap(data['speech']);
   final List<Map<String, dynamic>> characters;
   final Map<String, dynamic> speech;
+  final Random _random = Random();
   String displayId(String id) =>
       characters.any((e) => e['id'] == id) ? id : 'leon';
   String name(String id) =>
       characters.firstWhere((e) => e['id'] == displayId(id))['name'] as String;
   String phrase(String id, String kind) {
     final set = jsonMap(speech[id] ?? speech['leon']);
-    return (set[kind] as List).first as String;
+    final candidates = set[kind] as List;
+    return candidates[_random.nextInt(candidates.length)] as String;
   }
 
   String reaction(String id, int score) => phrase(
@@ -227,7 +204,7 @@ int? parseJapaneseScore(String raw) {
       )
       .replaceAll(RegExp(r'[\s　。!！]'), '')
       .replaceAll(RegExp(r'(点|てん)$'), '');
-  final direct = int.tryParse(value);
+  final direct = RegExp(r'^[0-9]+$').hasMatch(value) ? int.tryParse(value) : null;
   if (direct != null) return direct >= 0 && direct <= 100 ? direct : null;
   if (['百', 'ひゃく', 'いっぴゃく'].contains(value)) return 100;
   const ones = {

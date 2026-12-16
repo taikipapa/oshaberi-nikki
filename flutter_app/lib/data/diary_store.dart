@@ -151,7 +151,7 @@ class DiaryStore {
         }
         return current.copy(
           entries: {...current.entries, entry.date: entry},
-          clearDraft: true,
+          drafts: {...current.drafts}..remove(entry.date),
         );
       });
   Future<DiaryState> delete(String date, String expectedUpdatedAt) =>

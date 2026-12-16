@@ -86,7 +86,9 @@ void main() {
       final voice = VoiceInput();
       final start = voice.start('先にある本文');
       await Future<void>.delayed(Duration.zero);
+      expect(voice.preparing, isTrue);
       await voice.stop();
+      expect(voice.preparing, isFalse);
       permission.complete(true);
       await start;
       expect(voice.active, isFalse);

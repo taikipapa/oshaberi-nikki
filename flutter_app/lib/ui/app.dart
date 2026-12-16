@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../data/diary_store.dart';
 import '../domain/models.dart';
@@ -46,6 +45,7 @@ class DiaryShell extends StatefulWidget {
 }
 
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
+  final Map<String,String> _greetings = {};
   int _tab = 0;
   bool _loaded = false;
   bool _opening = false;
@@ -90,6 +90,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }) async {
     if (_editing) return;
     _editing = true;
+    final resumedDraft = draft ?? widget.store.state.drafts[date];
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DiaryEditor(
@@ -98,7 +99,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           ads: widget.ads,
           date: date,
           entry: entry,
-          restored: draft,
+          restored: resumedDraft,
             onReturnHome: () { if (mounted) { setState(() => _tab = 0); } },
         ),
       ),
@@ -214,7 +215,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         : now.hour >= 11 && now.hour <= 16
         ? 'afternoonComments'
         : 'nightGreetings';
-    final draft = state.draft;
+    final drafts = state.drafts.values.toList()..sort((a,b)=>(b['targetDate'] as String).compareTo(a['targetDate'] as String));
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       children: [
@@ -228,7 +229,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         const SizedBox(height: 18),
         SpeechBubble(
           name: widget.catalog.name(id),
-          text: widget.catalog.phrase(id, kind),
+          text: _greetings.putIfAbsent('$id|$date|$kind', () => widget.catalog.phrase(id, kind)),
         ),
         const SizedBox(height: 28),
         FilledButton(
@@ -240,9 +241,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           onPressed: () => setState(() => _tab = 1),
           child: const Text('カレンダーを見る'),
         ),
-        if (draft != null &&
-            draft['targetDate'] is String &&
-            validDate(draft['targetDate'] as String)) ...[
+        for (final draft in drafts) ...[
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 12),
@@ -467,6 +466,8 @@ class DiaryDetail extends StatefulWidget {
 }
 
 class _DiaryDetailState extends State<DiaryDetail> {
+  final Map<String,String> _comments = {};
+  String _detailComment(String id, int score) => _comments.putIfAbsent('$id|$score', () => widget.catalog.phrase(id, score >= 80 ? 'highScoreReactions' : score > 40 ? 'saveCompleteMessages' : 'lowScoreReactions'));
   bool _busy = false;
   Future<void> _delete(DiaryEntry entry) async {
     final confirmed = await showDialog<bool>(
@@ -522,14 +523,7 @@ class _DiaryDetailState extends State<DiaryDetail> {
             ),
             SpeechBubble(
               name: widget.catalog.name(id),
-              text: widget.catalog.phrase(
-                id,
-                entry.score >= 80
-                    ? 'highScoreReactions'
-                    : entry.score > 40
-                    ? 'saveCompleteMessages'
-                    : 'lowScoreReactions',
-              ),
+              text: _detailComment(id, entry.score),
             ),
             const SizedBox(height: 24),
             Text(
@@ -834,6 +828,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   String _phase = 'score';
   String? _voiceField;
   String? _comment;
+  final Map<String,String> _promptCache = {};
+  String _prompt(String kind) => _promptCache.putIfAbsent(kind, () => widget.catalog.phrase(_character, kind));
   bool _manual = false;
   bool _busy = false;
   bool _leaving = false;
@@ -915,6 +911,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive && _voice.preparing) {
+      // The app's own permission prompt temporarily makes iOS inactive.
+      // A real background transition is still handled below and natively.
+      unawaited(_persistDraft());
+      return;
+    }
     if (state != AppLifecycleState.resumed) {
       unawaited(() async {
         await _stop();
@@ -1082,15 +1084,14 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       _ => '保存できました',
     };
     final message = switch (_phase) {
-      'score' => widget.catalog.phrase(
-        _character,
+      'score' => _prompt(
         widget.date == dateKey(DateTime.now())
             ? 'askTodayScore'
             : 'askYesterdayScore',
       ),
       'content' ||
-      'confirm' => _comment ?? widget.catalog.phrase(_character, 'askContent'),
-      _ => widget.catalog.phrase(_character, 'saveCompleteMessages'),
+      'confirm' => _comment ?? _prompt('askContent'),
+      _ => _prompt('saveCompleteMessages'),
     };
     return PopScope(
       canPop: _allowPop,
@@ -1146,12 +1147,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                   keyboardType: _phase == 'score'
                       ? TextInputType.number
                       : TextInputType.multiline,
-                  inputFormatters: _phase == 'score' && _manual
-                      ? [
-                          FilteringTextInputFormatter.allow(RegExp('[0-9０-９]')),
-                          LengthLimitingTextInputFormatter(3),
-                        ]
-                      : null,
                   minLines: _phase == 'score' ? 1 : 5,
                   maxLines: _phase == 'score' ? 1 : 12,
                   decoration: InputDecoration(
@@ -1176,9 +1171,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                     label: Text(_voice.active ? '音声入力を停止' : '話して入力'),
                   ),
                 if (_voice.active)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Text('聞いています…', textAlign: TextAlign.center),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Text(_voice.preparing ? '音声入力を準備しています…' : _voice.busy ? '音声入力を停止しています…' : '聞いています…', textAlign: TextAlign.center),
                   ),
                 if (_voice.message != null)
                   Padding(

@@ -13,16 +13,16 @@
 - 日記: 1日1件、id/targetDate/0〜100のscore/content/characterId/characterComment/createdAt/updatedAt。作成日時/idは編集で維持。
 - 朝5時〜10時59分は昨日、それ以外は今日。カレンダーは今日以前の日記表示/新規/編集（未来日は新規入力不可）。
 - 基本4キャラは常時解放、選択/解放状態と入力設定を保持。未知の保存フィールド/キャラIDも原本保護。
-- 点数80以上はhigh、41〜79はnormal、40以下はlow。カレンダーの点数色は別に50/80の境界を保持。現行キャラ20名、3表情とセリフを原本から再利用。
+- 点数80以上はhigh、41〜79はnormal、40以下はlow。カレンダーの点数色は別に50/80の境界を保持。現行キャラ20名、3表情とセリフを原本から再利用。3候補の選択を維持し、画面の再描画で質問/反応を抽選し直さない。
 - 確認から戻ると入力を保持。保存成功後だけ完了へ。失敗/二重タップで内容を失わない。
 - 音声途中文字は差替え表示、確定は1回だけ採用。日本語点数認識、音声/手入力切替、停止/中断の本文保護。
 - バナー、報酬キャラ解放、保存後帰還の1日1回全画面。公式テスト広告だけで検証し本番配信設定は作らない。
 
 ## 現在の状態
-repo復旧/専用branch/規約整備、Flutter基盤・保存・両OSの旧領域reader・画面・録音ID付きnative音声bridge・公式テスト広告を実装。②③の調査結果を公式read_threadで確認して反映した。Flutter SDK/pub cacheの他Projectによる有効leaseは同じguardプロセスで待機している。
+repo復旧/専用branch/規約整備、Flutter基盤・保存・両OSの旧領域reader・画面・録音ID付きnative音声bridge・公式テスト広告を実装。②③の調査結果を公式read_threadで確認して反映した。Flutter SDK/pub cacheの他Projectによる有効leaseを同じguardプロセスで60分待機し、exit74の `resource wait timeout; owner retained` で安全停止した。この最終検証invocationではFlutterの子コマンドを開始していない。SDKを使う処理を再実行せず、最新ソースの最終検証を未完のまま保全する。
 
 ### 実際に済んだ検証（2026-12-17）
-- 静的解析問題なし。最初のモデル/保存/音声43件と、画面の修正→保存失敗→再試行1件は合格。追加のホーム帰還/小数/タイムスタンプ/広告例外テストは最終確認中。
+- 静的解析問題なし。最初のモデル/保存/音声43件と、画面の修正→保存失敗→再試行1件は合格。追加のホーム帰還/小数/タイムスタンプ/広告例外テストはSDKリース待機上限により未実施。
 - 別Dartプロセス: seed PID43730→reopen PID43889、revision3、編集本文・元ID/作成日時・選択キャラ・書きかけを保持。移行後に旧readerを再実行しないことを検証。
 - Swift native reader: 不在、inline、MD5名の長い日本語/絵文字、同一/競合複数配置、欠落manifest/別ファイル、不正型/JSON、元バイト保持を合格。
 - iOS Simulator debugビルド成功。汎用の既存iPhone 17 / iOS26.5（UDID57401828-B7F6-4AA0-972B-7E8BE6C04F9B）を再利用し、事前に同アプリのデータ/Bundle containerがないことを確認した。新しいSimulatorは作っていない。
@@ -30,6 +30,11 @@ repo復旧/専用branch/規約整備、Flutter基盤・保存・両OSの旧領�
 - 実画面で既存日記を編集・確認から修正・保存し、PID47834→49334のnative再起動後にも2件/編集内容/元ID/createdAt/選択/解放状態を確認。旧ファイルはSHA不変。revision11。保存後のホーム帰還で詳細に戻る経路を発見し、修正と回帰テストを追加した。最終binaryで再検証する。
 - Google公式バナーのTest mode表示を実画面で確認。報酬/全画面の実再生、実音声の日本語認識、Android native実行は未確認。
 - 実画面: [ホーム](qa/flutter-ios-home.png)、[確認](qa/flutter-ios-confirm.png)。Simulator・OSは上記、所有fixtureのみ。初回iOSビルドの画像であり、後続のホーム帰還/asset配置修正後binaryの画像とは区別する。
+
+### 追加変更（最終検証待ち）
+基盤コミット `d39bb1c0c01fb1bc79491607f955735b6d721613` はfeature branchへpushし、保存・画面・移植台帳のGitHub blob SHAとローカル一致を確認した。その後、AndroidのOSデータパスalias、セリフ候補の選択と画面内固定、初回音声権限のinactive扱い、点数貼付けの非切り詰め、Android adaptive icon、日付別の書きかけ保持を補強した。
+
+新保存schema2はschema1の検証用データも読む。日付別draftsを保持し、保存した日の書きかけだけを除去する。旧snapshotのSHA/原文/移行記録は維持する。公開済み版の保存形式変更を実機で保証したものではない。各追加変更の回帰テストと、実プロセスをrename直前でTERMして再起動/一度の再試行を確認する `tool/check_interrupted_save.py` を用意した。これらは今回SDKのguardを取得できず未実行。最新追加分のDart format/analyze/全回帰テスト、最新iOS binaryでの再確認、Androidビルド、実TERM境界試験は残件であり、完了扱いしない。
 
 ### 保存と移行の実装契約
 旧領域には書き込まない。iOSはApplication Support/<bundleID>/RCTAsyncLocalStorage_V1およびDocumentsの既知旧配置を調べ、異なる複数snapshotを合成しない。AndroidはRKStorage/catalystLocalStorageと任意Room AsyncStorage/Storageを調べ、DB/WAL/SHMを専用cacheへコピーしてコピーだけをSQLiteで開く。コピー前後の原本fingerprintを照合し、未知/破損/競合を不在にしない。
@@ -47,3 +52,8 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 
 ## 今後の課題（自動着手しない）
 新しいテーマ/表情の拡張、プレミアム特典/価格/契約/販売は未確定。現在は拡張可能な構造だけ。
+
+## 今回の停止・整理（2026-12-17）
+最終検証の60分待機上限で安全停止。リースの上書き、他taskの停止、SDKコピー/別環境による回避、再起動ループは行っていない。詳細な末尾receiptとowner情報はGit外 `.qa/wait-receipt.json`、実行済み/未実施の区別は [検証要約](qa/validation-20261217.txt)。
+
+正式repoは今回復旧した継続開発環境で、一時Project/worktree/新規Simulatorは作っていない。再利用したiPhone 17は所有アプリを通常終了後にShutdownへ戻した。既存のSimulator.app本体や他Projectの端末/作業を終了していない。初回の中断した所有FlutterテストもTERMで終了し、残留がないことを確認した。完了したnative reader試験の自作バイナリ/fixtureと、中断した所有Widget fixtureの2領域（論理133,907 bytes）を原本/記録保全後に整理済み。正式ソース・実画像・正常なFlutter/SDK/pub cacheは保護。Simulatorの小さな所有fixtureは、実ユーザーデータに触れず未完の再検証を行うため保持した。未検証を隠して配布・採番・本人端末操作は行っていない。
