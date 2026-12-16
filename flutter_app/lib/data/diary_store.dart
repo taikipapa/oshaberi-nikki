@@ -1,0 +1,179 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+
+import '../domain/models.dart';
+import 'migration.dart';
+
+typedef BeforePublish = Future<void> Function();
+
+/// Single envelope contains data, settings and migration receipt together.
+/// Write+flush a new generation, verify it, then rename within one directory.
+/// Never fall back from a corrupt committed generation to an empty/new store.
+class DiaryStore {
+  DiaryStore(this.directory, this.legacy, {this.beforePublish});
+  final Directory directory;
+  final LegacyReader legacy;
+  final BeforePublish? beforePublish;
+  static final Map<String, Future<void>> _queues = {};
+  DiaryState? _state;
+  DiaryState get state => _state ?? (throw StateError('Store not opened'));
+
+  Future<T> _exclusive<T>(Future<T> Function() action) {
+    final key = directory.absolute.path;
+    final result = (_queues[key] ?? Future<void>.value()).then((_) async {
+      await directory.create(recursive: true);
+      final lock = await File('${directory.path}/store.lock')
+          .open(mode: FileMode.append);
+      try {
+        await lock.lock(FileLock.blockingExclusive);
+        return await action();
+      } finally {
+        await lock.unlock();
+        await lock.close();
+      }
+    });
+    _queues[key] = result.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    return result;
+  }
+
+  Future<DiaryState?> _latest() async {
+    final files = await directory
+        .list(followLinks: false)
+        .where((e) => RegExp(r'/state-\d{12}\.json$').hasMatch(e.path))
+        .toList();
+    files.sort((a, b) => a.path.compareTo(b.path));
+    if (files.isEmpty) return null;
+    final file = files.last;
+    if (file is! File) {
+      throw const FormatException('Unexpected store file type');
+    }
+    final parsed = await _read(file);
+    final expected = int.parse(file.uri.pathSegments.last.substring(6, 18));
+    if (parsed.revision != expected) {
+      throw const FormatException('Store revision mismatch');
+    }
+    return parsed;
+  }
+
+  Future<DiaryState> _read(File file) async {
+    final envelope = jsonMap(jsonDecode(await file.readAsString()));
+    final payload = envelope['payload'];
+    if (payload is! String ||
+        envelope['sha256'] != sha256.convert(utf8.encode(payload)).toString()) {
+      throw const FormatException('Store checksum mismatch');
+    }
+    return DiaryState.fromJson(jsonMap(jsonDecode(payload)));
+  }
+
+  Future<DiaryState> _publish(DiaryState state, int revision) async {
+    final next = state.copy(revision: revision);
+    final payload = canonicalJson(next.toJson());
+    final file = File(
+      '${directory.path}/state-${revision.toString().padLeft(12, '0')}.json',
+    );
+    if (await FileSystemEntity.type(file.path, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      throw StateError('Generation already exists');
+    }
+    final pending = File(
+      '${directory.path}/.pending-$pid-${DateTime.now().microsecondsSinceEpoch}.json',
+    );
+    await pending.writeAsString(
+      jsonEncode({
+        'sha256': sha256.convert(utf8.encode(payload)).toString(),
+        'payload': payload,
+      }),
+      flush: true,
+    );
+    final verified = await _read(pending);
+    if (canonicalJson(verified.toJson()) != payload) {
+      throw const FormatException('Store readback mismatch');
+    }
+    await beforePublish?.call();
+    await pending.rename(file.path);
+    final saved = await _read(file);
+    if (canonicalJson(saved.toJson()) != payload) {
+      throw const FormatException('Published readback mismatch');
+    }
+    _state = saved;
+    // Keep the migration evidence generation and two most recent generations.
+    // Only validated files authored by this store are eligible for pruning.
+    try {
+      await for (final old in directory.list(followLinks: false)) {
+        final match = RegExp(r'/state-(\d{12})\.json$').firstMatch(old.path);
+        if (old is! File || match == null) continue;
+        final number = int.parse(match[1]!);
+        if (number <= 1 || number >= revision - 1) continue;
+        if ((await _read(old)).revision == number) await old.delete();
+      }
+    } catch (_) {
+      /* Cleanup failure cannot turn a committed save into failure. */
+    }
+    return saved;
+  }
+
+  Future<DiaryState> open() => _exclusive(() async {
+    final current = await _latest();
+    if (current != null) return _state = current;
+    final first = await legacy.read();
+    final second = await legacy.read();
+    if (canonicalJson(first) != canonicalJson(second)) {
+      throw StateError('Old store changed during migration');
+    }
+    final migrated = LegacyMigration.convert(first);
+    return _publish(migrated, 1);
+  });
+
+  Future<DiaryState> _change(DiaryState Function(DiaryState) update) =>
+      _exclusive(() async {
+        final current = await _latest();
+        if (current == null) {
+          throw StateError('Store must be opened before writing');
+        }
+        return _publish(update(current), current.revision + 1);
+      });
+
+  Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) =>
+      _change((current) {
+        final old = current.entries[entry.date];
+        if (old?.updatedAt != expectedUpdatedAt) {
+          throw StateError('Diary changed; reload before saving');
+        }
+        if (old != null &&
+            (entry.id != old.id || entry.createdAt != old.createdAt)) {
+          throw StateError('Diary identity changed');
+        }
+        return current.copy(
+          entries: {...current.entries, entry.date: entry},
+          clearDraft: true,
+        );
+      });
+  Future<DiaryState> delete(String date, String expectedUpdatedAt) =>
+      _change((current) {
+        if (current.entries[date]?.updatedAt != expectedUpdatedAt) {
+          throw StateError('Diary changed before deletion');
+        }
+        return current.copy(entries: {...current.entries}..remove(date));
+      });
+  Future<DiaryState> updateSettings(
+    Map<String, dynamic> Function(DiarySettings) change,
+  ) => _change((current) {
+    final settings = DiarySettings({
+      ...current.settings.stored,
+      ...change(current.settings),
+    });
+    return current.copy(settings: settings);
+  });
+  Future<DiaryState> saveDraft(Map<String, dynamic> draft) =>
+      _change((current) => current.copy(draft: draft));
+  Future<DiaryState> clearDraft() =>
+      _change((current) => current.copy(clearDraft: true));
+  Future<DiaryState> markInterstitial(String date) =>
+      _change((current) => current.copy(lastInterstitialDate: date));
+}

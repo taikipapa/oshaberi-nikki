@@ -1,0 +1,25 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'data/diary_store.dart';
+import 'data/platform_legacy_reader.dart';
+import 'domain/models.dart';
+import 'services/ads.dart';
+import 'ui/app.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final directory = await getApplicationSupportDirectory();
+  final store = DiaryStore(
+    Directory('${directory.path}/OshaberiFlutterV1'),
+    PlatformLegacyReader(),
+  );
+  final catalog = CharacterCatalog(
+    jsonMap(jsonDecode(await rootBundle.loadString('assets/characters.json'))),
+  );
+  runApp(DiaryApp(store: store, catalog: catalog, ads: TestAds(store)));
+}

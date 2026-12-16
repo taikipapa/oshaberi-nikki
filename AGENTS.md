@@ -1,3 +1,28 @@
+# おしゃべり日記 開発規約
+
+## 共通整理と保存保護
+[共通整理規約](docs/CODEX_CLEANUP_POLICY.md)（2026-12-08.1、SHA-256 `e96ed77f912166727dcd1ac40a4ce31e7346da4bba4de87ce738dc0a0297bfe9`）を適用する。Mac正本は `/Users/nishiyama/.codex/policies/development-cleanup.md`。既存正式環境を優先し、他task、未保存、ユーザーの日記・設定・素材・署名、正式成果物を保護する。自分の不要な生成物/processだけ安全整理し、一時環境の有無・整理・保留理由を報告する。旧自動往復監査・固定回数監査・新しい承認ゲートを設けない。
+
+## 2026-12-17 本人承認・Flutter移植
+- 正式repo: `taikipapa/oshaberi-nikki`、正式ローカル `/Users/nishiyama/Projects/oshaberi-nikki`。Expo版mainを保持し、`feature/flutter-migration-20261217` の `flutter_app/` で共存開発する。
+- iOS/Android一般公開済みという本人申告を継承。現在GitHubと配布binaryの一致は未検証。iOS `com.daitaina.oshaberi-nikki` / Android `com.daitaina.oshaberinikki` を維持し、署名継続を別途検証する。
+- 今回は実装・検証・開発記録・feature branchの通常commit/pushまで。Store更新、TestFlight/Play upload、配信、採番、本人端末への導入/初期化、新規証明書・実購入は禁止。
+- 旧AsyncStorageを同名shared_preferencesと同一扱いしない。原本を読み取り専用で取り込み、件数・内容・日時照合、冪等性、中断再開、失敗時の保全を検証する。所有fixtureの合格を公開版上書き更新の実機保証と呼ばない。
+- 音声は日本語の途中結果を表示し、確定本文と分離する。停止・追加入力・手入力切替・離脱・権限拒否・中断で消失/二重追記を防ぐ。連続認識時間は保証しない。
+- 既存20キャラ・セリフ・素材を維持。テーマは共通管理し、新素材生成や未確定の課金・価格・特典・販売を実装しない。広告検証は公式テスト構成のみ。
+
+## 固定メインと作業チャット
+- サイドバー「おしゃべり日記」、固定メイン「おしゃべり｜メイン」 `local/01a280ce-3f03-7a03-8dee-dd7e2f9836df` は相談・仕様確定・割振り・公式read_threadによる状態照会・結果集約を担当する。
+- ① `local/01a280cf-b0b2-7033-88bf-8d602bf8608d` は唯一の製品書込み/正式統合担当。
+- ② `local/01a280cf-e9ba-79d2-857f-13969ab3961c` は旧保存/移行の読み取り調査、③ `local/01a280d0-09c1-7cd2-ad80-f89ef2755a4c` は音声/画面の読み取り調査。担当変更は本人/固定メインの明示範囲を確認する。
+- 独立調査は並行、checkout/SDK/Simulator/出力の共有書込みは既存guardに全資源を宣言して直列化。受信と着手を混同せず冒頭に担当と実作業を短く表示。結果は担当チャットに残しメインが公式読取りで回収し、本人に転載させない。自動投稿・監査チャット新設なし。
+- 固定メインの報告末尾は **稼働中 Nチャット・ToDo M件** と単一表 `| 状態 | 内容 |`。最新ターンと動作を確認した実担当だけ🟢 作業中、承認済み実行待ちだけ⬜ ToDo、実機/反映等の検証待ちは🟡 確認としてToDo数から除外。将来案はdocs/FLUTTER_MIGRATION.mdの専用節へ記録し🔵 今後の課題の別行。完了項目を表から外す。依存/資源待ちを明記し、解消後の承認済み作業は追加承認なく継続する。
+- 実ミスは事実を認めて謝罪し、停止/修正と残件を分ける。未確認をPASS/配布完了/移行保証と報告しない。
+- 手順は [WORKFLOW](docs/WORKFLOW.md)、現行仕様と状況は [移植台帳](docs/FLUTTER_MIGRATION.md)。
+
+## Expo版の既存指示（履歴と実依存の区別）
+旧指示のSDK56参照を下に保持する。実packageはExpo `~54.0.35` / RN `0.81.5`。今回SDKアップグレードはしない。旧指示に従いv56入口も閲覧済みだが、実依存の挙動は現行コード/lockとSDK54資料に基づく。FlutterへExpo固有部品選定ルールを転用しない。
+
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before writing any code.

@@ -1,0 +1,181 @@
+import Flutter
+import UIKit
+
+@main
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var voice: VoiceBridge?
+  private var voiceChannel: FlutterMethodChannel?
+  private var legacyChannel: FlutterMethodChannel?
+  override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+  @objc private func interrupted() { voice?.interrupt() }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
+    let messenger = registrar.messenger()
+    let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
+    legacyChannel = legacy
+    legacy.setMethodCallHandler { call, result in
+      guard call.method == "readLegacy" else { result(FlutterMethodNotImplemented); return }
+      DispatchQueue.global(qos: .userInitiated).async {
+        do { let value = try LegacyStorage().read(); DispatchQueue.main.async { result(value) } }
+        catch { DispatchQueue.main.async { result(FlutterError(code: "legacy_read_blocked", message: "Old data could not be read safely", details: nil)) } }
+      }
+    }
+    let channel = FlutterMethodChannel(name: "com.daitaina.oshaberi/voice", binaryMessenger: messenger)
+    voiceChannel = channel
+    let bridge = VoiceBridge { values in channel.invokeMethod("event", arguments: values) }
+    voice = bridge
+    channel.setMethodCallHandler { call, result in
+      guard let args = call.arguments as? [String: Any], let token = args["token"] as? String else { result(FlutterError(code: "invalid_voice_request", message: nil, details: nil)); return }
+      switch call.method {
+      case "start": bridge.start(token) { started in result(started) }
+      case "stop": bridge.stop(token); result(nil)
+      case "cancel": bridge.cancel(token); result(nil)
+      default: result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+import Foundation
+import CryptoKit
+
+struct LegacyStorage {
+    let root: URL
+    let bundleID: String
+    init(root: URL = URL(fileURLWithPath: NSHomeDirectory()), bundleID: String = Bundle.main.bundleIdentifier ?? "") {
+        self.root = root; self.bundleID = bundleID
+    }
+    private func regular(_ url: URL) throws {
+        let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+        guard values.isRegularFile == true, values.isSymbolicLink != true else { throw LegacyReadError.invalid }
+    }
+    func read() throws -> [String: String] {
+        guard !bundleID.isEmpty else { throw LegacyReadError.invalid }
+        let paths = ["Library/Application Support/\(bundleID)/RCTAsyncLocalStorage_V1",
+                     "Documents/RCTAsyncLocalStorage_V1", "Documents/RNCAsyncLocalStorage_V1", "Documents/RCTAsyncLocalStorage"]
+        var snapshots = [[String: String]]()
+        for path in paths {
+            let directory = root.appendingPathComponent(path)
+            guard FileManager.default.fileExists(atPath: directory.path) else { continue }
+            let values = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isSymbolicLink != true else { throw LegacyReadError.invalid }
+            let manifest = directory.appendingPathComponent("manifest.json")
+            guard FileManager.default.fileExists(atPath: manifest.path) else {
+                let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+                guard files.isEmpty else { throw LegacyReadError.missing }
+                continue
+            }
+            try regular(manifest)
+            let data = try Data(contentsOf: manifest)
+            guard let items = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw LegacyReadError.invalid }
+            var snapshot = [String: String]()
+            for (key, value) in items {
+                if let inline = value as? String { snapshot[key] = inline }
+                else if value is NSNull {
+                    let name = Insecure.MD5.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+                    let file = directory.appendingPathComponent(name)
+                    try regular(file)
+                    let contents = try Data(contentsOf: file)
+                    guard let text = String(data: contents, encoding: .utf8) else { throw LegacyReadError.invalid }
+                    snapshot[key] = text
+                } else { throw LegacyReadError.invalid }
+            }
+            // A concurrent legacy writer invalidates the whole read.
+            guard try Data(contentsOf: manifest) == data else { throw LegacyReadError.changed }
+            snapshots.append(snapshot)
+        }
+        guard let first = snapshots.first else { return [:] }
+        guard snapshots.allSatisfy({ $0 == first }) else { throw LegacyReadError.conflict }
+        return first
+    }
+}
+enum LegacyReadError: Error { case invalid, missing, changed, conflict }
+
+import AVFoundation
+import Speech
+
+final class VoiceBridge {
+    private var token: String?
+    private var engine: AVAudioEngine?
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var recognizer: SFSpeechRecognizer?
+    private var tapInstalled = false
+    private var timer: Timer?
+    private let emit: ([String: Any]) -> Void
+    init(emit: @escaping ([String: Any]) -> Void) { self.emit = emit }
+    func start(_ id: String, completion: @escaping (Bool) -> Void) {
+        guard token == nil else { completion(false); return }
+        token = id
+        SFSpeechRecognizer.requestAuthorization { [weak self] auth in
+            DispatchQueue.main.async {
+                guard let self, self.token == id else { completion(false); return }
+                guard auth == .authorized else { self.finish(id, error: true); completion(false); return }
+                AVAudioSession.sharedInstance().requestRecordPermission { allowed in
+                    DispatchQueue.main.async {
+                        guard self.token == id else { completion(false); return }
+                        guard allowed else { self.finish(id, error: true); completion(false); return }
+                        do { try self.listen(id); completion(true) }
+                        catch { self.finish(id, error: true); completion(false) }
+                    }
+                }
+            }
+        }
+    }
+    private func listen(_ id: String) throws {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ja-JP")), recognizer.isAvailable else { throw LegacyReadError.invalid }
+        self.recognizer = recognizer
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.record, mode: .measurement, options: [])
+        try session.setActive(true)
+        let engine = AVAudioEngine()
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        request.taskHint = .dictation
+        self.engine = engine; self.request = request
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw LegacyReadError.invalid }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in request.append(buffer) }
+        tapInstalled = true
+        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+            DispatchQueue.main.async {
+                guard let self, self.token == id else { return }
+                if let result {
+                    self.emit(["token": id, "text": result.bestTranscription.formattedString, "final": result.isFinal])
+                    if result.isFinal { self.finish(id); return }
+                }
+                if error != nil { self.finish(id, error: true) }
+            }
+        }
+        engine.prepare()
+        try engine.start()
+        timer = Timer.scheduledTimer(withTimeInterval: 55, repeats: false) { [weak self] _ in self?.stop(id) }
+    }
+    func stop(_ id: String) {
+        guard token == id else { return }
+        guard let request else { finish(id); return } // permission still pending
+        engine?.stop(); request.endAudio()
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in self?.finish(id) }
+    }
+    func cancel(_ id: String) { guard token == id else { return }; finish(id) }
+    func interrupt() { if let id = token { finish(id, error: true) } }
+    private func finish(_ id: String, error: Bool = false) {
+        guard token == id else { return }
+        token = nil
+        timer?.invalidate(); timer = nil
+        engine?.stop()
+        if tapInstalled { engine?.inputNode.removeTap(onBus: 0); tapInstalled = false }
+        engine = nil
+        request?.endAudio(); request = nil
+        task?.cancel(); task = nil; recognizer = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        emit(["token": id, "done": true, "error": error])
+    }
+}
