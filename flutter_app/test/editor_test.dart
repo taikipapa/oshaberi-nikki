@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -29,6 +30,7 @@ class MemoryStore extends DiaryStore {
   DiaryState current = LegacyMigration.convert(oldFixture()).copy(revision: 1);
   bool fail = false;
   String? expected;
+  Completer<void>? saving;
   @override
   DiaryState get state => current;
   @override
@@ -37,12 +39,16 @@ class MemoryStore extends DiaryStore {
   Future<DiaryState> saveDraft(Map<String, dynamic> draft) async =>
       current = current.copy(draft: draft);
   @override
+  Future<DiaryState> updateSettings(Map<String, dynamic> Function(DiarySettings) change) async =>
+      current = current.copy(settings: DiarySettings({...current.settings.stored, ...change(current.settings)}));
+  @override
   Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) async {
     expected = expectedUpdatedAt;
+    await saving?.future;
     if (fail) throw StateError('disk full');
     return current = current.copy(
       entries: {...current.entries, entry.date: entry},
-      clearDraft: true,
+      drafts: {...current.drafts}..remove(entry.date),
     );
   }
 }
@@ -157,5 +163,83 @@ void main() {
     expect(find.text('日記を編集する'),findsNothing);
     await tester.pumpWidget(const SizedBox());
   },timeout:const Timeout(Duration(seconds:30)));
+
+  Future<CharacterCatalog> loadCatalog(WidgetTester tester) async => CharacterCatalog(jsonMap(jsonDecode(
+      (await tester.runAsync(() => rootBundle.loadString('assets/characters.json')))!)));
+  Map<String, dynamic> restored(MemoryStore store, String phase) {
+    final old = store.state.entries.values.single;
+    return {'targetDate': old.date, 'score': '80', 'content': '保持する本文',
+      'characterId': 'serina', 'characterComment': '保持する反応', 'reactionScore': 80,
+      'baseUpdatedAt': old.updatedAt, 'phase': phase};
+  }
+  Future<void> openEditor(WidgetTester tester, MemoryStore store, CharacterCatalog catalog,
+      Map<String, dynamic> draft) async {
+    tester.view.physicalSize = const Size(420, 1000); tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(MaterialApp(home: DiaryEditor(store: store, catalog: catalog,
+      ads: NoAds(), date: draft['targetDate'] as String, entry: store.state.entries.values.single, restored: draft)));
+    await tester.pumpAndSettle();
+  }
+  for (final phase in ['content', 'confirm']) {
+    testWidgets('restore $phase without rerolling the same-score reaction', (tester) async {
+      final store = MemoryStore(); final catalog = await loadCatalog(tester);
+      addTearDown(tester.view.resetPhysicalSize); addTearDown(tester.view.resetDevicePixelRatio);
+      await openEditor(tester, store, catalog, restored(store, phase));
+      expect(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text, '保持する反応');
+      if (phase == 'confirm') {
+        expect(find.text('この内容で保存する'), findsOneWidget);
+        await tester.ensureVisible(find.text('戻って修正する')); await tester.tap(find.text('戻って修正する')); await tester.pumpAndSettle();
+      }
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '保持する本文');
+      await tester.ensureVisible(find.text('点数を修正する')); await tester.tap(find.text('点数を修正する')); await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('この点数で次へ')); await tester.tap(find.text('この点数で次へ')); await tester.pumpAndSettle();
+      expect(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text, '保持する反応');
+      await tester.ensureVisible(find.text('点数を修正する')); await tester.tap(find.text('点数を修正する')); await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '20');
+      await tester.ensureVisible(find.text('この点数で次へ')); await tester.tap(find.text('この点数で次へ')); await tester.pumpAndSettle();
+      expect(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text, isNot('保持する反応'));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('background during saving cannot resurrect a stale draft or remove other dates', (tester) async {
+    final store = MemoryStore(); final catalog = await loadCatalog(tester);
+    final draft = restored(store, 'confirm');
+    store.current = store.current.copy(drafts: {draft['targetDate'] as String: draft,
+      '2026-12-15': {'targetDate': '2026-12-15', 'content': '別の日'}});
+    addTearDown(tester.view.resetPhysicalSize); addTearDown(tester.view.resetDevicePixelRatio);
+    await openEditor(tester, store, catalog, draft);
+    store.saving = Completer<void>();
+    await tester.ensureVisible(find.text('この内容で保存する')); await tester.tap(find.text('この内容で保存する')); await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(); store.saving!.complete(); await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed); await tester.pumpAndSettle();
+    final reloaded = DiaryState.fromJson(jsonMap(jsonDecode(jsonEncode(store.state.toJson()))));
+    expect(reloaded.drafts.containsKey(draft['targetDate']), isFalse);
+    expect(reloaded.drafts['2026-12-15']!['content'], '別の日');
+    expect(reloaded.entries[draft['targetDate']]!.content, '保持する本文');
+    expect(find.text('保存できました'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('permission-pending speech preserves the score in the persisted draft', (tester) async {
+    final store = MemoryStore(); final catalog = await loadCatalog(tester);
+    final draft = restored(store, 'score'); final permission = Completer<bool>();
+    const channel = MethodChannel('com.daitaina.oshaberi/voice');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async => call.method == 'start' ? permission.future : null);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    addTearDown(tester.view.resetPhysicalSize); addTearDown(tester.view.resetDevicePixelRatio);
+    await openEditor(tester, store, catalog, draft);
+    await tester.ensureVisible(find.text('音声入力へ切り替える')); await tester.tap(find.text('音声入力へ切り替える')); await tester.pumpAndSettle();
+    expect(store.state.settings.scoreInput, 'voice'); expect(store.state.settings.contentInput, 'manual');
+    await tester.ensureVisible(find.text('話して入力')); await tester.tap(find.text('話して入力')); await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive); await tester.pump();
+    final reloaded = DiaryState.fromJson(jsonMap(jsonDecode(jsonEncode(store.state.toJson()))));
+    expect(reloaded.drafts[draft['targetDate']]!['score'], '80');
+    expect(reloaded.settings.scoreInput, 'voice'); expect(reloaded.settings.contentInput, 'manual');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    permission.complete(false); await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '80');
+    await tester.pumpWidget(const SizedBox());
+  });
 
 }

@@ -54,19 +54,30 @@ struct LegacyStorage {
         let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
         guard values.isRegularFile == true, values.isSymbolicLink != true else { throw LegacyReadError.invalid }
     }
+    // Enumerate each existing parent: permission/I/O errors must not look absent.
+    private func directoryIfPresent(_ path: String) throws -> URL? {
+        var directory = root
+        for component in path.split(separator: "/").map(String.init) {
+            let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            guard names.contains(component) else { return nil }
+            directory.appendPathComponent(component)
+            let values = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values.isDirectory == true, values.isSymbolicLink != true else { throw LegacyReadError.invalid }
+        }
+        return directory
+    }
     func read() throws -> [String: String] {
         guard !bundleID.isEmpty else { throw LegacyReadError.invalid }
         let paths = ["Library/Application Support/\(bundleID)/RCTAsyncLocalStorage_V1",
                      "Documents/RCTAsyncLocalStorage_V1", "Documents/RNCAsyncLocalStorage_V1", "Documents/RCTAsyncLocalStorage"]
         var snapshots = [[String: String]]()
         for path in paths {
-            let directory = root.appendingPathComponent(path)
-            guard FileManager.default.fileExists(atPath: directory.path) else { continue }
+            guard let directory = try directoryIfPresent(path) else { continue }
             let values = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
             guard values.isDirectory == true, values.isSymbolicLink != true else { throw LegacyReadError.invalid }
             let manifest = directory.appendingPathComponent("manifest.json")
-            guard FileManager.default.fileExists(atPath: manifest.path) else {
-                let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            guard files.contains("manifest.json") else {
                 guard files.isEmpty else { throw LegacyReadError.missing }
                 continue
             }

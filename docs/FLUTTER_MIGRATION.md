@@ -36,6 +36,21 @@ repo復旧/専用branch/規約整備、Flutter基盤・保存・両OSの旧領�
 
 新保存schema2はschema1の検証用データも読む。日付別draftsを保持し、保存した日の書きかけだけを除去する。旧snapshotのSHA/原文/移行記録は維持する。公開済み版の保存形式変更を実機で保証したものではない。各追加変更の回帰テストと、実プロセスをrename直前でTERMして再起動/一度の再試行を確認する `tool/check_interrupted_save.py` を用意した。これらは今回SDKのguardを取得できず未実行。最新追加分のDart format/analyze/全回帰テスト、最新iOS binaryでの再確認、Androidビルド、実TERM境界試験は残件であり、完了扱いしない。
 
+### 再開照合と修正（2026-12-17）
+
+②③は固定SHA `ef0341b92f19e56aab3d0e6379491c0585e5564c` を読み取り照合し、①がその後の差分として次を修正した。固定SHAでの指摘は端末再現とは区別する。
+
+- AndroidはDBなしの場合もrollback journalを列挙で検出して停止。親を読めない場合も不在へ変換しない。DB/WAL/SHMコピーのSHAを元の読取り前fingerprintと照合してからコピー先だけを開く。hot journalを原本側で回復・削除しない。
+- iOSは各親を列挙し、確認できた不在だけをスキップ。アクセス拒否・型異常・I/Oエラーは移行を停止。ホストSwift試験でアクセス不能→停止→権限回復→原文再読込みを追加し、既存fixture一式とともに合格した。
+- 音声は最初の非空認識結果まで元の選択文字を保持。権限待ちの点数が空の書きかけとして保存されないようにした。
+- 保存開始後の書きかけ要求を抑止し、キューに残る要求も世代で無効化。他の日付の書きかけは保持する。
+- 点数/本文の音声・文字切替を、それぞれ独立した設定として保存。書きかけの本文/確認段階を復元し、同じ点数とキャラでは反応を再抽選しない。
+- rename後の読戻し失敗でも同一の保存要求を再試行できるよう、画面内のID/日時を固定し、ディスクと完全一致する要求だけを冪等に受理する。別の古い編集は引き続き拒否する。中断probeはrename直前/直後の両方を用意した。
+
+この差分のDart/Flutterテスト・format/analyze・実TERM試験・iOS最新binary・Android buildは**未実行**。Swiftホストreader、Python構文、nativeテンプレートと生成先の一致、diff空白検査だけを今回実行した。これをFlutter全回帰の合格とは呼ばない。画像は先行binaryのまま更新していない。
+
+再開時もPID46157（開始 `2026-12-17 07:32:05 JST`）、task/session `01a2690c-d999-7fb0-b443-1a8145ed47ad`、repo `PixelArtEditor-next` の同じ有効リース `33abb9ff-2a76-4f33-a936-2c078b626453` が継続。`/Users/nishiyama/development/flutter`、`/Users/nishiyama/.pub-cache`、共有名flutter-sdk/flutter-tool/dart-pub-cacheが競合し、0秒の通常guard照会もDEFERREDとなった。60分待機を繰り返さず、安全に進められる上記修正とSwift試験を行った。確認時メモリ空き54%、swap使用約11.5GiB、ディスク空き118GiB。再開条件は所有側が通常終了して当該リースを解放し、こちらが通常guardを取得できること。別SDK・他task停止による回避なし。
+
 ### 保存と移行の実装契約
 旧領域には書き込まない。iOSはApplication Support/<bundleID>/RCTAsyncLocalStorage_V1およびDocumentsの既知旧配置を調べ、異なる複数snapshotを合成しない。AndroidはRKStorage/catalystLocalStorageと任意Room AsyncStorage/Storageを調べ、DB/WAL/SHMを専用cacheへコピーしてコピーだけをSQLiteで開く。コピー前後の原本fingerprintを照合し、未知/破損/競合を不在にしない。
 
@@ -57,3 +72,5 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 最終検証の60分待機上限で安全停止。リースの上書き、他taskの停止、SDKコピー/別環境による回避、再起動ループは行っていない。詳細な末尾receiptとowner情報はGit外 `.qa/wait-receipt.json`、実行済み/未実施の区別は [検証要約](qa/validation-20261217.txt)。
 
 正式repoは今回復旧した継続開発環境で、一時Project/worktree/新規Simulatorは作っていない。再利用したiPhone 17は所有アプリを通常終了後にShutdownへ戻した。既存のSimulator.app本体や他Projectの端末/作業を終了していない。初回の中断した所有FlutterテストもTERMで終了し、残留がないことを確認した。完了したnative reader試験の自作バイナリ/fixtureと、中断した所有Widget fixtureの2領域（論理133,907 bytes）を原本/記録保全後に整理済み。正式ソース・実画像・正常なFlutter/SDK/pub cacheは保護。Simulatorの小さな所有fixtureは、実ユーザーデータに触れず未完の再検証を行うため保持した。未検証を隠して配布・採番・本人端末操作は行っていない。
+
+再開分でも一時Project/worktree/Simulatorは作成していない。Swiftホスト試験の専用fixtureと実行ファイルは結果を検証記録へ保全後に整理し、再利用できる正常なmodule cacheは保持する。実プロセス中断probeのfixtureはまだ作成していない。SDK待ちの追加長時間プロセスやserverは残していない。

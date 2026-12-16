@@ -13,10 +13,11 @@ typedef BeforePublish = Future<void> Function();
 /// Write+flush a new generation, verify it, then rename within one directory.
 /// Never fall back from a corrupt committed generation to an empty/new store.
 class DiaryStore {
-  DiaryStore(this.directory, this.legacy, {this.beforePublish});
+  DiaryStore(this.directory, this.legacy, {this.beforePublish, this.afterRename});
   final Directory directory;
   final LegacyReader legacy;
   final BeforePublish? beforePublish;
+  final BeforePublish? afterRename;
   static final Map<String, Future<void>> _queues = {};
   DiaryState? _state;
   DiaryState get state => _state ?? (throw StateError('Store not opened'));
@@ -97,6 +98,7 @@ class DiaryStore {
     }
     await beforePublish?.call();
     await pending.rename(file.path);
+    await afterRename?.call();
     final saved = await _read(file);
     if (canonicalJson(saved.toJson()) != payload) {
       throw const FormatException('Published readback mismatch');
@@ -136,13 +138,25 @@ class DiaryStore {
         if (current == null) {
           throw StateError('Store must be opened before writing');
         }
-        return _publish(update(current), current.revision + 1);
+        final updated = update(current);
+        if (identical(updated, current)) {
+          _state = current;
+          return current;
+        }
+        return _publish(updated, current.revision + 1);
       });
 
   Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) =>
       _change((current) {
         final old = current.entries[entry.date];
         if (old?.updatedAt != expectedUpdatedAt) {
+          // A prior attempt may have committed before its readback failed.
+          // Only the byte-equivalent request is an idempotent acknowledgement.
+          if (old != null && canonicalJson(old.fields) == canonicalJson(entry.fields)) {
+            return current.drafts.containsKey(entry.date)
+                ? current.copy(drafts: {...current.drafts}..remove(entry.date))
+                : current;
+          }
           throw StateError('Diary changed; reload before saving');
         }
         if (old != null &&

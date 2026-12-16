@@ -828,6 +828,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   String _phase = 'score';
   String? _voiceField;
   String? _comment;
+  int? _reactionScore;
+  int _draftEpoch = 0;
+  DiaryEntry? _saveCandidate;
   final Map<String,String> _promptCache = {};
   String _prompt(String kind) => _promptCache.putIfAbsent(kind, () => widget.catalog.phrase(_character, kind));
   bool _manual = false;
@@ -850,8 +853,15 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         '';
     _content.text =
         widget.restored?['content'] as String? ?? widget.entry?.content ?? '';
-    _manual = widget.store.state.settings.scoreInput == 'manual';
     _comment = widget.restored?['characterComment'] as String?;
+    final restoredPhase = widget.restored?['phase'];
+    final restoredScore = parseJapaneseScore(_score.text);
+    if ((restoredPhase == 'content' || restoredPhase == 'confirm') && restoredScore != null) {
+      _phase = restoredPhase as String;
+    }
+    _reactionScore = widget.restored?['reactionScore'] as int? ??
+        (_phase == 'score' ? null : restoredScore);
+    _manual = (_phase == 'score' ? widget.store.state.settings.scoreInput : widget.store.state.settings.contentInput) == 'manual';
     _voice = VoiceInput()..addListener(_onVoice);
     _score.addListener(_scheduleDraft);
     _content.addListener(_scheduleDraft);
@@ -874,13 +884,15 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   }
 
   void _scheduleDraft() {
-    if (_phase == 'complete') return;
+    if (_phase == 'complete' || _busy) return;
+    _saveCandidate = null;
     _draftTimer?.cancel();
     _draftTimer = Timer(const Duration(milliseconds: 700), _persistDraft);
   }
 
   Future<void> _persistDraft() {
-    if (_phase == 'complete') return Future<void>.value();
+    if (_phase == 'complete' || _busy) return _draftWrites;
+    final epoch = _draftEpoch;
     final draft = {
       'targetDate': widget.date,
       'score': _score.text,
@@ -890,8 +902,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           widget.restored != null ? widget.restored!['baseUpdatedAt'] : widget.entry?.updatedAt,
       'phase': _phase,
       'characterComment': _comment,
+      'reactionScore': _reactionScore,
     };
     _draftWrites = _draftWrites.then((_) async {
+      if (epoch != _draftEpoch || _phase == 'complete') return;
       try {
         await widget.store.saveDraft(draft);
         if (mounted && _draftError != null) setState(() => _draftError = null);
@@ -952,16 +966,27 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   }
 
   Future<void> _switchInput() async {
-    await _stop();
-    if (!mounted) return;
-    setState(() {
-      _manual = !_manual;
-      _voiceField = null;
-    });
-    if (_manual) {
-      _focus.requestFocus();
-    } else {
-      _focus.unfocus();
+    if (_busy || _voice.busy) return;
+    setState(() => _busy = true);
+    try {
+      await _stop();
+      if (!mounted) return;
+      setState(() {
+        _manual = !_manual;
+        _voiceField = null;
+      });
+      if (_manual) {
+        _focus.requestFocus();
+      } else {
+        _focus.unfocus();
+      }
+      final key = _phase == 'score' ? 'scoreInputMethod' : 'contentInputMethod';
+      final method = _manual ? 'manual' : 'voice';
+      await widget.store.updateSettings((_) => {key: method});
+    } catch (_) {
+      if (mounted) showError(context, '入力方式の設定を保存できませんでした。本文は残っています。');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -977,7 +1002,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (_phase == 'score') {
       setState(() {
         _score.text = '$score';
-        _comment = widget.catalog.reaction(_character, score);
+        if (_comment == null || _reactionScore != score) {
+          _comment = widget.catalog.reaction(_character, score);
+        }
+        _reactionScore = score;
         _phase = 'content';
         _manual = widget.store.state.settings.contentInput == 'manual';
         _voiceField = null;
@@ -993,11 +1021,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   Future<void> _save() async {
     if (_busy || _phase != 'confirm') return;
     setState(() => _busy = true);
+    _draftEpoch++;
     _draftTimer?.cancel();
     await _draftWrites;
     final now = DateTime.now().toUtc().toIso8601String();
     final old = widget.entry;
-    final entry = DiaryEntry({
+    final entry = _saveCandidate ??= DiaryEntry({
       ...?old?.fields,
       'id': old?.id ?? 'flutter-${DateTime.now().microsecondsSinceEpoch}',
       'targetDate': widget.date,

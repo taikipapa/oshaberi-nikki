@@ -42,3 +42,15 @@ blocked { _ = try reader.read() }
 try Data("not json".utf8).write(to: current.appendingPathComponent("manifest.json"))
 blocked { _ = try reader.read() }
 print("Native iOS reader: absent, inline, external UTF-8, identical/conflicting stores, missing manifest/file, invalid value/JSON and original byte preservation PASS")
+
+let permissionRoot = root.appendingPathComponent("permission-case")
+let permissionDirectory = permissionRoot.appendingPathComponent("Documents/RNCAsyncLocalStorage_V1")
+try write(permissionDirectory, ["diary": "permission fixture"])
+let permissionReader = LegacyStorage(root: permissionRoot, bundleID: bundle)
+try verify(permissionReader.read()["diary"] == "permission fixture")
+let permissionParent = permissionDirectory.deletingLastPathComponent()
+try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: permissionParent.path)
+blocked { _ = try permissionReader.read() }
+try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: permissionParent.path)
+try verify(permissionReader.read()["diary"] == "permission fixture")
+print("Native iOS reader: inaccessible parent blocks; readable retry preserves legacy PASS")

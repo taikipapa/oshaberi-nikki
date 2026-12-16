@@ -8,7 +8,7 @@ class SpeechDraft {
   bool active = false;
   String _before = '';
   String _after = '';
-  String get visible => active ? '$_before$preview$_after' : text;
+  String get visible => active && preview.isNotEmpty ? '$_before$preview$_after' : text;
   int begin({int? selectionStart, int? selectionEnd}) {
     if (active) throw StateError('Speech session already active');
     final start = (selectionStart ?? text.length).clamp(0, text.length);

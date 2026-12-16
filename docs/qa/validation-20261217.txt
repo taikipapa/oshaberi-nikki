@@ -29,3 +29,27 @@ WORKSPACE DEFERRED: resource wait timeout; owner retained
 
 main/Expo sourceは維持。Store配信/採番/実購入/本人端末への導入なし。
 正式repoを保全し、所有SimulatorはShutdown。不要な完了試験2領域を整理済み。
+
+
+RESUME AFTER ef0341b (2026-12-17)
+Review baseline: ef0341b92f19e56aab3d0e6379491c0585e5564c. Workers 2/3 read-only; worker 1 wrote the follow-up.
+Applied six review fixes (Android journal; iOS inaccessible parent; speech baseline;
+stale draft at save/background; independent input settings; restored phase/reaction),
+plus exact-request retry after post-rename/readback failure.
+Added regression cases and both before/after-rename TERM probes; NOT RUN under Flutter.
+Executed Swift host reader with exact authored source, including inaccessible Documents
+parent and readable retry. Output:
+Native iOS reader: absent, inline, external UTF-8, identical/conflicting stores, missing manifest/file, invalid value/JSON and original byte preservation PASS
+Native iOS reader: inaccessible parent blocks; readable retry preserves legacy PASS
+
+PASS: Python helper AST parse, authored/generated native reader consistency, git diff --check.
+NOT RUN: latest dart format/flutter analyze/full test suite; both TERM probes;
+latest iOS build/UI/return Home; Android build/native fixtures; real microphone/fullscreen test ads.
+No screenshots updated: committed images still show the initial binary.
+SDK/pub-cache still held by PixelArtEditor-next PID46157, start Thu Dec 17 07:32:05 2026,
+task/session 01a2690c-d999-7fb0-b443-1a8145ed47ad,
+nonce 33abb9ff-2a76-4f33-a936-2c078b626453.
+Read-only registry/PID check plus normal guard --check --wait-seconds 0: DEFERRED;
+no new 60-minute wait, no Flutter child started, no foreign process stopped.
+Resume after owner releases SDK/pub-cache and normal guard can acquire them.
+No release, version increment, physical-device install, production ads or purchases.

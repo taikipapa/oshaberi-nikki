@@ -72,6 +72,9 @@ void main() {
   test('manual selection and no-result stop preserve source', () {
     final draft = SpeechDraft('朝は公園へ');
     var token = draft.begin(selectionStart: 2, selectionEnd: 4);
+    expect(draft.visible, '朝は公園へ');
+    draft.result(token, '');
+    expect(draft.visible, '朝は公園へ');
     draft.finish(token);
     expect(draft.text, '朝は公園へ');
     token = draft.begin(selectionStart: 2, selectionEnd: 4);
