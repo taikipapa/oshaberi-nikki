@@ -106,3 +106,7 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 本人の追加許可により、バナーを最下部へ分離し関連13件/analyze/実iOS画面を確認した。内部版1.0.3（14）はASCで提供中。詳細と提供状態は [Build14記録](TESTFLIGHT_BUILD14.md)。一般公開・Android配布・本人端末操作は範囲外。
 
 Build14は固定製品ソースc31a500の同じ署名Release Archiveから、既存Xcodeアカウント/Cloud証明書のGUI経路で内部限定uploadを1回完了。Apple処理・暗号化回答・日本語テスト案内を保存し、既存Team (Expo)の本人テスター1名向けに「テスト中」を確認した。初回の一時資源/CLI署名の停止は本人指定の通常Xcode経路で解消済み。正式Archive/IPA/dSYM/symbolsと受付・配布証跡を保護し、所有の不要な展開物/pipelineを整理した。一般公開/Android配布/新cert・新tester/本人端末操作はなし。実機音声と公開版からの更新/保存保持はTestFlightでの確認待ち。詳細はBuild14記録を参照。
+
+## 既存本番AdMob IDへの追加切替（2026-12-17）
+
+本人の追加指示でRelease構成のみ旧Expoの既存本番IDへコード切替。debug/自動テストは公式sample、Simulator/emulatorのテスト設定を維持し実広告を操作しない。検証状況は [切替記録](ADMOB_PRODUCTION.md) を参照。本人の訂正により今回の採番/Archive/更新版TestFlight配布は未依頼・未実施。ログイン依頼は取り消し済み。Build14はサンプルIDの履歴として保護する。

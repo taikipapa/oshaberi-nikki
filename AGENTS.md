@@ -1,5 +1,15 @@
 # おしゃべり日記 開発規約
 
+## TestFlightは本人の当回の明示指示がある場合だけ（恒久ルール・2026-12-17）
+
+本人の固定メイン原文「テストフライトを作成してほしい場合、私から指示がありますので、勝手に判断でテストフライトを作ろうとするのは今後やめてください。ルールにもしっかりと記載するようお願いします。」を公式read_thread（turn `01a282a2-1036-7870-a1f8-8787451eec64`）で確認。
+
+- TestFlightの作成・更新に向けた採番、配布用Archive/署名、upload、グループ提供/再配布は、その回について本人から明示的な作成・配布指示があった場合だけ行う。
+- コード変更・バグ修正・広告本番ID利用・検証の許可から、配布の許可を推定しない。過去に一度得た配布許可を次buildへ持ち越さない。下のBuild14配布許可/完了はその回だけの履歴である。
+- 明示指示がない場合は実装・通常検証・コード保存までで止め、こちらから不要な配布/ASC認証依頼や承認工程を発生させない。本人へ毎回配布確認を求める運用も作らず、本人から指示が出た回だけその範囲で実行する。
+- 相談や状態の読み取りは配布の実行とは区別する。配布に伴う認証を、コード変更のために必要と案内しない。
+
+
 ## 共通整理と保存保護
 [共通整理規約](docs/CODEX_CLEANUP_POLICY.md)（2026-12-08.1、SHA-256 `e96ed77f912166727dcd1ac40a4ce31e7346da4bba4de87ce738dc0a0297bfe9`）を適用する。Mac正本は `/Users/nishiyama/.codex/policies/development-cleanup.md`。既存正式環境を優先し、他task、未保存、ユーザーの日記・設定・素材・署名、正式成果物を保護する。自分の不要な生成物/processだけ安全整理し、一時環境の有無・整理・保留理由を報告する。旧自動往復監査・固定回数監査・新しい承認ゲートを設けない。
 
@@ -44,3 +54,12 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 - 固定メインの本人原文「こっちの安全の判断？ そんなんは無視して行って。」を公式read_thread（turn `01a28217-66ea-7d83-b934-abaf08530874`）で確認。今回こちらが追加した共有T全親の排他予約、専用suffix/追加sandboxによる一律write拒否は、同じBuild14 Archiveの内部TestFlight export/uploadに限り外し、標準Xcodeの一意なdistribution tempと既存Apple管理cache/account/署名APIを通常利用する。
 - これは本人の全write宣言規約に対する今回のXcode自動一時出力/管理サービスの局所例外。正式QA・Archive read・製品repo read・必要なXcode UserData/既存profile・実共有署名資源には既存guardを継続。実生成prefixと所有/最終利用を記録し、他者materialや標準T親を整理しない。
 - globalguard/永久policy/SIP/他Project規約は変更しない。外国Editor/未保存source停止、credential DBの直接編集、実行前hook/自動承認のdisable/迂回、新規cert/account/Teamは許可されていない。改善提案作成は中止し、同じc31製品tree/Archiveから通常export→現物照合→1回upload→既存本人group提供へ戻る。
+
+
+## 2026-12-17 本人の追加指示：既存本番AdMob IDへのコード切替
+
+仕事キー `oshaberi-admob-production-20261217`（開始時連絡キー `oshaberi-admob-production-testflight-20261217`）。固定メインの本人原文「普通に配信してくれて構いません」「私のえっとスマホはテストデバイスで設定してあります」を公式read_thread（turn `01a2829a-f123-7d80-b2f8-705bc96cc479`）で確認。本アプリのRelease構成を旧Expoの既存本番AdMob App ID・banner/interstitial/reward unitへ切り替える。従前の公式sample限定はこのコード構成の範囲で更新する。本人端末のテストデバイス登録・審査通過は本人申告として記録し、こちらで確認済みとはしない。
+
+本人の訂正「テストフライトへ配布してとは言っていません」（turn `01a282a1-29d5-7c83-8955-9d74a466ecd1`）を公式読取りで確認。本件はコード切替・関連構成検証・既存feature branchの通常commit/push/記録まで。更新版TestFlight配布は未依頼であり、ASC認証依頼・採番変更・新Archive・署名/export/upload・ASC設定変更は行わない。表示したログイン依頼も取り消す。前のBuild14に対する個別配布許可を今回へ拡張しない。
+
+旧app.json/src/constants/adUnits.tsにある本アプリ自身のIDだけを使用。debug/profile/自動テストは公式sample、Simulator/emulatorはSDKの自動テストデバイス設定を維持。新広告枠作成・実広告クリック/実購入・本人端末操作・新cert/account・一般公開/Android配布はしない。配置・保存/移行・音声仕様、Build14正式成果物を保護。既存guard/高負荷前診断/整理を継続し、SDK検証は同一の生きた待機から正規取得して実行。①がコード検証完了時に固定メインへ1回通知しreceiptを確認する。
