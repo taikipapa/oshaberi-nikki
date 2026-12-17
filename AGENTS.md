@@ -1,5 +1,10 @@
 # おしゃべり日記 開発規約
 
+## 本人是正：通常Xcode経路で再開（2026-12-18）
+- 本人原文「んー、やり方が違います。ルールを確認し、もう一度やり直してください。」（固定メインturn `01a285e9-f9aa-7343-9d80-0b68d1bf1c0a`）を公式確認。Safari認証を全pipelineの必須条件とした早い停止と案内を撤回し、既存Xcode Accounts／Organizer／Cloud Managedの前回成功経路から再開する。Safariだけを唯一の照合手段とせず、本アプリの正式送信・提供記録や既存正規sessionも根拠とする。認証回避・credential DB変更・新証明書発行はしない。
+- 現在確認できる本アプリの正式Archive／Apple receipt／内部提供記録は1.0.3 (14)。現時点のremote最新と偽らず、この本アプリ自身の利用可能な最新送信記録と現source14を根拠に次を1.0.3 (15)とする。Xcode標準配布・Apple validationでの照合を維持する。browser認証必須gateやlive ASCという特定手段だけを要求するhelper条件は置かない。
+- 別taskのArchive／apple-signing／xcode-distribution leaseと重なる作業は同一guard invocationで正規解放を待つ。独立した製品採番・文書・読み取りは別の実資源宣言で継続できる。他taskの進行配布／未保存画面を横取りしない。今回の配布承認と内部限定・保存保護は継承する。
+
 ## 本人の当回明示依頼：新しい内部TestFlight（2026-12-18）
 - 仕事キー `oshaberi-testflight-20261218`。固定メインの本人原文「テストフライト作成してください。」を公式read_thread、turn `01a285e2-8a2a-71d3-b7c7-6c3574fd3d58` で確認した。今回に限り、最終 `d91c9f12026732a538c77a75cd0ab16a0dd4ae28` の100PNG／2020speech／新機能を含むFlutter版の必要採番・通常commit/push、同一treeのRelease arm64 Archive／署名export／1回upload、Apple処理・既存本人向け内部groupへの提供確認まで実行する。過去Build14の許可を流用しない。
 - ASC `6785041220`／iOS `com.daitaina.oshaberi-nikki`／既存Team・group・現version/buildを実照合して重複しない番号を固定する。既存Flutter/Xcodeのローカル経路を維持し、EAS導入／新cert／別Team／新アプリ／外部tester追加／Android配布／一般公開／本人実機操作は行わない。

@@ -1,5 +1,8 @@
 # おしゃべり日記の開発運用
 
+## TestFlight再開の是正
+Safariのsession切れだけで本人認証を全工程の前提にした案内を撤回する。既存Xcode Accounts／Organizer／Cloud Managedを優先し、正しい本アプリの正式送信記録も採番根拠とする。確認できた本アプリの最新送信・提供1.0.3 (14)とsource14から、今回1.0.3 (15)を採用。現時点remote最新を確認済みとはしない。Xcode／Appleの通常validationで照合し、内部提供まで追う。共有資源が別task使用中なら同じguardで待ち、独立する製品採番・記録は宣言した範囲で進める。
+
 ## 2026-12-18 本人の新TestFlight依頼
 本人の当回原文「テストフライト作成してください。」を公式確認したため、`oshaberi-testflight-20261218` として最新Flutter版の必要採番から既存本人向け内部提供まで①が実行する。旧「当回未依頼」は今回の新しい依頼前の履歴であり、恒久的な当回明示依頼ルールは維持する。[今回の記録](TESTFLIGHT_20261218.md) を参照。番号はASC現物照合後に固定し、同一commitからローカルXcode Archive、既存署名で1回upload、Apple処理と実group利用可能を確認する。EAS導入・一般公開・外部tester追加・Android配布・本人実機操作はしない。
 

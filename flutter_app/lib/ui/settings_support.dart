@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 const diarySupportEmail = 'taikipapa1019@yahoo.co.jp';
 const diaryVersion =
-    '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: '1.0.3')} (${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '14')})';
+    '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: '1.0.3')} (${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '15')})';
 const _links = MethodChannel('com.daitaina.oshaberi/links');
 
 Future<void> preparedFeature(BuildContext context, String title) =>
