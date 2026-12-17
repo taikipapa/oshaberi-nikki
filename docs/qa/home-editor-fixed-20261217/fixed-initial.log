@@ -1,0 +1,14 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: standard Home stays at adopted 313 height and exact scene rectangles survive 0 1 40 drafts and score/content transition
+00:00 +1: small enlarged initial scene matches Home while lower controls scroll independently
+00:01 +2: keyboard scrolls the unchanged scene size for input access and restores exact rectangles on dismissal
+00:01 +3: shared voice partial/final and manual switch keep token-bound text and scene
+00:01 +4: capture requested Home Calendar and first diary score screen at DPR2
+01:34 +4 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 773:43  FlutterPlatform._startTest
+  
+One or more uncaught errors occurred shutting down:
+  Bad state: Cannot add event while adding stream.

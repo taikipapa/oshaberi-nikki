@@ -7,6 +7,7 @@ import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
 import 'theme.dart';
+import 'diary_scene.dart';
 import 'theme_settings.dart';
 import '../domain/ui_theme.dart';
 
@@ -71,6 +72,8 @@ class DiaryShell extends StatefulWidget {
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   final Map<String, String> _greetings = {};
   int _tab = 0;
+  final _homeFrameKey = GlobalKey();
+  DiarySceneLayout? _homeScene;
   bool _loaded = false;
   bool _opening = false;
   bool _editing = false;
@@ -114,26 +117,38 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     String date, {
     DiaryEntry? entry,
     Map<String, dynamic>? draft,
+    DiarySceneLayout? scene,
   }) async {
     if (_editing) return;
     _editing = true;
     final resumedDraft = draft ?? widget.store.state.drafts[date];
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DiaryEditor(
-          store: widget.store,
-          catalog: widget.catalog,
-          ads: widget.ads,
-          date: date,
-          entry: entry,
-          restored: resumedDraft,
-          onReturnHome: () {
-            if (mounted) {
-              setState(() => _tab = 0);
-            }
-          },
-        ),
-      ),
+    final editor = DiaryEditor(
+      store: widget.store,
+      catalog: widget.catalog,
+      ads: widget.ads,
+      date: date,
+      entry: entry,
+      restored: resumedDraft,
+      scene:
+          resumedDraft == null ||
+              resumedDraft['characterId'] ==
+                  widget.store.state.settings.selected
+          ? scene
+          : null,
+      onReturnHome: () {
+        if (mounted) {
+          setState(() => _tab = 0);
+        }
+      },
+    );
+    await Navigator.of(context).push<void>(
+      editor.scene == null
+          ? MaterialPageRoute<void>(builder: (_) => editor)
+          : PageRouteBuilder<void>(
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (_, _, _) => editor,
+            ),
     );
     _editing = false;
     if (mounted) setState(() {});
@@ -202,15 +217,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         },
       ),
     ];
-    final titleStyle = Theme.of(context).textTheme.titleLarge;
-    final homeToolbarHeight =
-        (MediaQuery.textScalerOf(context).scale(titleStyle?.fontSize ?? 22) *
-                (titleStyle?.height ?? 1.3))
-            .clamp(40.0, double.infinity)
-            .toDouble();
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: _tab == 0 ? homeToolbarHeight : null,
+        toolbarHeight: _tab == 0 ? diaryHomeToolbarHeight(context) : null,
         title: Text(
           ['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab],
           key: _tab == 0 ? const ValueKey('home-title') : null,
@@ -268,96 +277,109 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         (a, b) =>
             (b['targetDate'] as String).compareTo(a['targetDate'] as String),
       );
+    final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact =
-            constraints.maxHeight < 500 ||
-            MediaQuery.textScalerOf(context).scale(17) > 22;
-        final gap = compact ? 5.0 : 10.0;
-        final buttonGap = compact ? 8.0 : 12.0;
-        final calendar = OutlinedButton(
-          key: const ValueKey('home-calendar'),
-          onPressed: () => setState(() => _tab = 1),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          ),
-          child: const Text('カレンダーを見る', textAlign: TextAlign.center),
+        final scene = DiarySceneLayout.home(
+          context,
+          constraints.biggest,
+          widget.catalog,
+          id,
+          action,
         );
-        return Padding(
-          key: const ValueKey('diary-home'),
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 16 : 24,
-            vertical: compact ? 4 : 8,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, portraitConstraints) => CharacterPortrait(
+        _homeScene = scene;
+        return KeyedSubtree(
+          key: _homeFrameKey,
+          child: Padding(
+            key: const ValueKey('diary-home'),
+            padding: EdgeInsets.symmetric(
+              horizontal: scene.horizontalPadding,
+              vertical: scene.verticalPadding,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: scene.portraitHeight,
+                  child: CharacterPortrait(
                     key: const ValueKey('home-portrait'),
                     catalog: widget.catalog,
                     id: id,
                     assetPath: widget.catalog.displayId(id) == 'miria'
                         ? 'assets/characters/miria-approved/miria_normal.png'
                         : null,
-                    height: portraitConstraints.maxHeight,
+                    height: scene.portraitHeight,
                   ),
                 ),
-              ),
-              SizedBox(height: gap),
-              SpeechBubble(
-                compact: compact,
-                name: widget.catalog.name(id),
-                text: _greetings.putIfAbsent(
-                  '$id|$date|$kind',
-                  () => widget.catalog.phrase(id, kind),
+                SizedBox(height: scene.gap),
+                SizedBox(
+                  height: scene.bubbleHeight,
+                  child: SpeechBubble(
+                    key: const ValueKey('home-comment'),
+                    compact: scene.compact,
+                    name: widget.catalog.name(id),
+                    text: _greetings.putIfAbsent(
+                      '$id|$date|$kind',
+                      () => widget.catalog.phrase(id, kind),
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(height: gap),
-              FilledButton(
-                key: const ValueKey('home-write'),
-                onPressed: exists ? () => _detail(date) : () => _edit(date),
-                child: Text(exists ? '書いた日記を見る' : '日記を書く'),
-              ),
-              SizedBox(height: buttonGap),
-              if (drafts.isEmpty)
-                calendar
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(child: calendar),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextButton(
-                        key: const ValueKey('home-drafts'),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.all(8),
-                        ),
-                        onPressed: () => _resumeDraft(drafts),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '書きかけ${drafts.length}件',
-                              style: const TextStyle(fontSize: 12),
-                              textAlign: TextAlign.center,
+                SizedBox(height: scene.gap),
+                SizedBox(
+                  height: scene.actionHeight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          key: const ValueKey('home-write'),
+                          style: FilledButton.styleFrom(
+                            textStyle: homeStartStyle(
+                              context,
+                              compact: scene.compact,
                             ),
-                            const Text('続きを書く', textAlign: TextAlign.center),
-                          ],
+                          ),
+                          onPressed: exists
+                              ? () => _detail(date)
+                              : () => _edit(date, scene: _captureHomeScene()),
+                          child: Text(action, textAlign: TextAlign.center),
                         ),
                       ),
-                    ),
-                  ],
+                      if (drafts.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        TextButton(
+                          key: const ValueKey('home-drafts'),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.all(8),
+                          ),
+                          onPressed: () => _resumeDraft(drafts),
+                          child: Text(
+                            '書きかけ${drafts.length}件・続きを書く',
+                            style: homeDraftStyle(
+                              context,
+                              compact: scene.compact,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  DiarySceneLayout? _captureHomeScene() {
+    final box = _homeFrameKey.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize
+        ? _homeScene?.atOrigin(box.localToGlobal(Offset.zero))
+        : null;
   }
 
   Future<void> _resumeDraft(List<Map<String, dynamic>> drafts) async {
@@ -387,6 +409,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       date,
       entry: widget.store.state.entries[date],
       draft: widget.store.state.drafts[date],
+      scene: _captureHomeScene(),
     );
   }
 
@@ -435,10 +458,12 @@ class SpeechBubble extends StatelessWidget {
     required this.name,
     required this.text,
     this.compact = false,
+    this.scrollable = false,
   });
   final String name;
   final String text;
   final bool compact;
+  final bool scrollable;
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.all(compact ? 10 : 20),
@@ -447,28 +472,27 @@ class SpeechBubble extends StatelessWidget {
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: DiaryTheme.colours(context).border),
     ),
-    child: Column(
+    child: _contents(context),
+  );
+
+  Widget _contents(BuildContext context) {
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name,
-          style: TextStyle(
-            color: DiaryTheme.colours(context).muted,
-            fontWeight: FontWeight.bold,
-            height: compact ? 1.3 : null,
-          ),
+          style: sceneNameStyle(
+            context,
+            compact,
+          ).copyWith(color: DiaryTheme.colours(context).muted),
         ),
         SizedBox(height: compact ? 4 : 8),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: compact ? 14 : 17,
-            height: compact ? 1.3 : 1.7,
-          ),
-        ),
+        Text(text, style: sceneMessageStyle(context, compact)),
       ],
-    ),
-  );
+    );
+    return scrollable ? SingleChildScrollView(child: column) : column;
+  }
 }
 
 class DiaryCalendar extends StatefulWidget {
@@ -1042,6 +1066,7 @@ class DiaryEditor extends StatefulWidget {
     this.entry,
     this.restored,
     this.onReturnHome,
+    this.scene,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
@@ -1050,6 +1075,7 @@ class DiaryEditor extends StatefulWidget {
   final DiaryEntry? entry;
   final Map<String, dynamic>? restored;
   final VoidCallback? onReturnHome;
+  final DiarySceneLayout? scene;
   @override
   State<DiaryEditor> createState() => _DiaryEditorState();
 }
@@ -1078,6 +1104,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   Timer? _draftTimer;
   Future<void> _draftWrites = Future<void>.value();
   String? _draftError;
+  final _inputControlsKey = GlobalKey();
+  final _inputFieldKey = GlobalKey();
+  bool _keyboardVisible = false;
   @override
   void initState() {
     super.initState();
@@ -1348,9 +1377,182 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
   }
 
+  List<Widget> _inputControls() => [
+    KeyedSubtree(
+      key: _inputFieldKey,
+      child: TextField(
+        key: ValueKey(_phase),
+        controller: _phase == 'score' ? _score : _content,
+        focusNode: _focus,
+        readOnly: !_manual || _voice.active || _voice.busy,
+        enableInteractiveSelection: _manual && !_voice.active,
+        keyboardType: _phase == 'score'
+            ? TextInputType.number
+            : TextInputType.multiline,
+        minLines: _phase == 'score' ? 1 : 5,
+        maxLines: _phase == 'score' ? 1 : 12,
+        decoration: InputDecoration(
+          labelText: _phase == 'score' ? '点数（0〜100）' : '日記の内容',
+          hintText: _manual ? 'ここに入力' : 'マイクを押して話してください',
+          suffixText: _phase == 'score' ? '点' : null,
+        ),
+      ),
+    ),
+    const SizedBox(height: 12),
+    if (!_manual)
+      FilledButton.tonalIcon(
+        onPressed: _voice.busy || _busy
+            ? null
+            : () => _toggleVoice(_phase == 'score' ? 'score' : 'content'),
+        icon: Icon(_voice.active ? Icons.stop_circle_outlined : Icons.mic_none),
+        label: Text(_voice.active ? '音声入力を停止' : '話して入力'),
+      ),
+    if (_voice.active)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(
+          _voice.preparing
+              ? '音声入力を準備しています…'
+              : _voice.busy
+              ? '音声入力を停止しています…'
+              : '聞いています…',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    if (_voice.message != null)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(_voice.message!),
+      ),
+    TextButton(
+      onPressed: _voice.busy || _busy ? null : _switchInput,
+      child: Text(_manual ? '音声入力へ切り替える' : '文字で入力する'),
+    ),
+    const SizedBox(height: 14),
+    FilledButton(
+      onPressed: _busy || _voice.busy ? null : _next,
+      child: Text(_phase == 'score' ? 'この点数で次へ' : '日記を確認する'),
+    ),
+    if (_phase == 'content')
+      TextButton(onPressed: _back, child: const Text('点数を修正する')),
+  ];
+
+  Widget _sceneInputBody(DiarySceneLayout scene, String message, int? score) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final enteringKeyboard = keyboard && !_keyboardVisible;
+    _keyboardVisible = keyboard;
+    if (enteringKeyboard) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final fieldContext = _inputFieldKey.currentContext;
+        if (mounted && _focus.hasFocus && fieldContext != null) {
+          unawaited(Scrollable.ensureVisible(fieldContext, alignment: .15));
+        }
+      });
+    }
+    final portrait = SizedBox(
+      height: scene.portraitHeight,
+      child: CharacterPortrait(
+        key: const ValueKey('editor-portrait'),
+        catalog: widget.catalog,
+        id: _character,
+        height: scene.portraitHeight,
+        expression: score != null && score <= 40 ? 'worry' : 'normal',
+        assetPath:
+            widget.catalog.displayId(_character) == 'miria' &&
+                (score == null || score > 40)
+            ? 'assets/characters/miria-approved/miria_normal.png'
+            : null,
+      ),
+    );
+    final bubble = SizedBox(
+      height: scene.bubbleHeight,
+      child: SpeechBubble(
+        key: const ValueKey('editor-comment'),
+        name: widget.catalog.name(_character),
+        text: message,
+        compact: scene.compact,
+        scrollable: true,
+      ),
+    );
+    final controls = KeyedSubtree(
+      key: _inputControlsKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.date,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: DiaryTheme.colours(context).muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ..._inputControls(),
+          if (_draftError != null) ...[
+            const SizedBox(height: 16),
+            Text(_draftError!),
+            TextButton(
+              onPressed: _persistDraft,
+              child: const Text('書きかけを再保存する'),
+            ),
+          ],
+        ],
+      ),
+    );
+    final padding = EdgeInsets.symmetric(horizontal: scene.horizontalPadding);
+    if (keyboard) {
+      // Keep the intrinsic scene sizes. The existing keyboard-first scrolling
+      // behavior may move the scene above the viewport; it never shrinks it.
+      return SingleChildScrollView(
+        key: const ValueKey('editor-keyboard-scroll'),
+        padding: padding.add(
+          EdgeInsets.symmetric(vertical: scene.verticalPadding),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            portrait,
+            SizedBox(height: scene.gap),
+            bubble,
+            SizedBox(height: scene.gap),
+            controls,
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: scene.verticalPadding),
+          portrait,
+          SizedBox(height: scene.gap),
+          bubble,
+          SizedBox(height: scene.gap),
+          Expanded(
+            child: SingleChildScrollView(
+              key: const ValueKey('editor-controls-scroll'),
+              padding: EdgeInsets.only(
+                bottom:
+                    MediaQuery.viewPaddingOf(context).bottom +
+                    scene.verticalPadding,
+              ),
+              child: controls,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final score = parseJapaneseScore(_score.text);
+    final scene = (_phase == 'score' || _phase == 'content')
+        ? widget.scene
+        : null;
     final title = switch (_phase) {
       'score' => '今日の点数',
       'content' => '今日のできごと',
@@ -1371,148 +1573,119 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_phase == 'complete' ? _home() : _back());
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(title),
-          leading: IconButton(
-            tooltip: '戻る',
-            onPressed: _busy
-                ? null
-                : _phase == 'complete'
-                ? _home
-                : _back,
-            icon: const Icon(Icons.arrow_back),
-          ),
-        ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                widget.date,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: DiaryTheme.colours(context).muted),
-              ),
-              const SizedBox(height: 12),
-              CharacterPortrait(
-                catalog: widget.catalog,
-                id: _character,
-                height: 160,
-                expression: _phase == 'complete'
-                    ? 'happy'
-                    : score != null && score <= 40
-                    ? 'worry'
-                    : 'normal',
-              ),
-              const SizedBox(height: 12),
-              SpeechBubble(
-                name: widget.catalog.name(_character),
-                text: message,
-              ),
-              const SizedBox(height: 24),
-              if (_phase == 'score' || _phase == 'content') ...[
-                TextField(
-                  key: ValueKey(_phase),
-                  controller: _phase == 'score' ? _score : _content,
-                  focusNode: _focus,
-                  readOnly: !_manual || _voice.active || _voice.busy,
-                  enableInteractiveSelection: _manual && !_voice.active,
-                  keyboardType: _phase == 'score'
-                      ? TextInputType.number
-                      : TextInputType.multiline,
-                  minLines: _phase == 'score' ? 1 : 5,
-                  maxLines: _phase == 'score' ? 1 : 12,
-                  decoration: InputDecoration(
-                    labelText: _phase == 'score' ? '点数（0〜100）' : '日記の内容',
-                    hintText: _manual ? 'ここに入力' : 'マイクを押して話してください',
-                    suffixText: _phase == 'score' ? '点' : null,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (!_manual)
-                  FilledButton.tonalIcon(
-                    onPressed: _voice.busy || _busy
-                        ? null
-                        : () => _toggleVoice(
-                            _phase == 'score' ? 'score' : 'content',
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Scaffold(
+            appBar: AppBar(
+              toolbarHeight: scene?.toolbarHeight,
+              title: Text(title),
+              automaticallyImplyLeading: false,
+              leading: scene != null
+                  ? null
+                  : IconButton(
+                      tooltip: '戻る',
+                      onPressed: _busy
+                          ? null
+                          : _phase == 'complete'
+                          ? _home
+                          : _back,
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+            ),
+            body: scene != null
+                ? SafeArea(
+                    bottom: false,
+                    child: _sceneInputBody(scene, message, score),
+                  )
+                : SafeArea(
+                    child: ListView(
+                      padding: const EdgeInsets.all(24),
+                      children: [
+                        Text(
+                          widget.date,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: DiaryTheme.colours(context).muted,
                           ),
-                    icon: Icon(
-                      _voice.active
-                          ? Icons.stop_circle_outlined
-                          : Icons.mic_none,
+                        ),
+                        const SizedBox(height: 12),
+                        CharacterPortrait(
+                          catalog: widget.catalog,
+                          id: _character,
+                          height: 160,
+                          expression: _phase == 'complete'
+                              ? 'happy'
+                              : score != null && score <= 40
+                              ? 'worry'
+                              : 'normal',
+                        ),
+                        const SizedBox(height: 12),
+                        SpeechBubble(
+                          name: widget.catalog.name(_character),
+                          text: message,
+                        ),
+                        const SizedBox(height: 24),
+                        if (_phase == 'score' || _phase == 'content')
+                          ..._inputControls(),
+                        if (_phase == 'confirm' || _phase == 'complete') ...[
+                          Text(
+                            '${score ?? ''}点',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          SelectableText(
+                            _content.text,
+                            style: const TextStyle(fontSize: 17, height: 1.8),
+                          ),
+                          const SizedBox(height: 28),
+                          if (_phase == 'confirm') ...[
+                            FilledButton(
+                              onPressed: _busy ? null : _save,
+                              child: Text(_busy ? '保存しています…' : 'この内容で保存する'),
+                            ),
+                            TextButton(
+                              onPressed: _busy ? null : _back,
+                              child: const Text('戻って修正する'),
+                            ),
+                          ] else
+                            FilledButton(
+                              onPressed: _busy ? null : _home,
+                              child: Text(_busy ? 'ホームへ戻ります…' : 'ホームへ戻る'),
+                            ),
+                        ],
+                        if (_draftError != null) ...[
+                          const SizedBox(height: 16),
+                          Text(_draftError!),
+                          TextButton(
+                            onPressed: _persistDraft,
+                            child: const Text('書きかけを再保存する'),
+                          ),
+                        ],
+                      ],
                     ),
-                    label: Text(_voice.active ? '音声入力を停止' : '話して入力'),
                   ),
-                if (_voice.active)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(
-                      _voice.preparing
-                          ? '音声入力を準備しています…'
-                          : _voice.busy
-                          ? '音声入力を停止しています…'
-                          : '聞いています…',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                if (_voice.message != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(_voice.message!),
-                  ),
-                TextButton(
-                  onPressed: _voice.busy || _busy ? null : _switchInput,
-                  child: Text(_manual ? '音声入力へ切り替える' : '文字で入力する'),
-                ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: _busy || _voice.busy ? null : _next,
-                  child: Text(_phase == 'score' ? 'この点数で次へ' : '日記を確認する'),
-                ),
-                if (_phase == 'content')
-                  TextButton(onPressed: _back, child: const Text('点数を修正する')),
-              ],
-              if (_phase == 'confirm' || _phase == 'complete') ...[
-                Text(
-                  '${score ?? ''}点',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SelectableText(
-                  _content.text,
-                  style: const TextStyle(fontSize: 17, height: 1.8),
-                ),
-                const SizedBox(height: 28),
-                if (_phase == 'confirm') ...[
-                  FilledButton(
-                    onPressed: _busy ? null : _save,
-                    child: Text(_busy ? '保存しています…' : 'この内容で保存する'),
-                  ),
-                  TextButton(
-                    onPressed: _busy ? null : _back,
-                    child: const Text('戻って修正する'),
-                  ),
-                ] else
-                  FilledButton(
-                    onPressed: _busy ? null : _home,
-                    child: Text(_busy ? 'ホームへ戻ります…' : 'ホームへ戻る'),
-                  ),
-              ],
-              if (_draftError != null) ...[
-                const SizedBox(height: 16),
-                Text(_draftError!),
-                TextButton(
-                  onPressed: _persistDraft,
-                  child: const Text('書きかけを再保存する'),
-                ),
-              ],
-            ],
           ),
-        ),
+          if (scene != null)
+            Positioned(
+              top: MediaQuery.viewPaddingOf(context).top,
+              left: 4,
+              width: 48,
+              height: 48,
+              child: Material(
+                color: Colors.transparent,
+                child: IconButton(
+                  tooltip: '戻る',
+                  onPressed: _busy ? null : _back,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

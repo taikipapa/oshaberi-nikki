@@ -1,0 +1,24 @@
+{
+  "ownedTestTmpRemoved": ".qa/home-editor-fixed-20261217/tmp",
+  "tmpBytes": 0,
+  "redundantOwnedCaptureOutputsRemoved": [
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/miria-home.png",
+      "bytes": 464660
+    },
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/miria-home-small-enlarged.png",
+      "bytes": 102873
+    },
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/miria-home-metrics.json",
+      "bytes": 409
+    },
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/miria-home-small-enlarged-metrics.json",
+      "bytes": 405
+    }
+  ],
+  "finalThreePNGsLogsAndNormalSDKCachesPreserved": true,
+  "newEnvironmentServerSimulator": false
+}

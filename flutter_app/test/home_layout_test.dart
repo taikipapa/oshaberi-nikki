@@ -195,7 +195,6 @@ void main() {
           expect(find.textContaining(RegExp(r'\d+月\d+日の日記')), findsNothing);
           for (final f in [
             find.text('日記を書く'),
-            find.text('カレンダーを見る'),
             find.byKey(const ValueKey('home-drafts')),
             find.byType(SpeechBubble),
           ]) {
@@ -205,9 +204,6 @@ void main() {
             find.byKey(const ValueKey('home-portrait')),
           );
           expect(portrait.height, greaterThan(24), reason: id);
-          final calendar = tester.getRect(
-            find.byKey(const ValueKey('home-calendar')),
-          );
           final write = tester.getRect(
             find.byKey(const ValueKey('home-write')),
           );
@@ -215,7 +211,9 @@ void main() {
             find.byKey(const ValueKey('home-drafts')),
           );
           expect((bounds.bottom - lastRow.bottom), lessThanOrEqualTo(8.1));
-          expect(calendar.top - write.bottom, greaterThanOrEqualTo(8));
+          expect(find.text('カレンダーを見る'), findsNothing);
+          expect(write.height, greaterThanOrEqualTo(56));
+          expect(lastRow.top - write.bottom, greaterThanOrEqualTo(8));
           final image = tester.widget<Image>(
             find.descendant(
               of: find.byKey(const ValueKey('home-portrait')),
@@ -302,7 +300,7 @@ void main() {
       await mount(tester, const Size(320, 568), 1, 'miria', 0, written: true);
       expect(find.text('書いた日記を見る').hitTestable(), findsOneWidget);
       expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
-      await tester.tap(find.text('カレンダーを見る'));
+      await tester.tap(find.text('カレンダー').last);
       await tester.pumpAndSettle();
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,

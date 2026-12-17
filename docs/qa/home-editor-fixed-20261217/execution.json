@@ -1,0 +1,182 @@
+{
+  "workKey": "oshaberi-home-editor-fixed-layout-20261217",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "approvalTurn": "01a28401-813e-7b41-9e87-243f8fbdede8",
+  "recordedAt": "2026-12-17T22:00:51.105806+09:00",
+  "priorSource": "b93a4cf78bf1574ce1e3efd6a53e90dc111a08bb",
+  "screenshots": [
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/home.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 459476,
+      "sha256": "c341c78dee5bbf5e9e7359853254a02b5e4824421df34d72571d362328f8d42a"
+    },
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/calendar.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 88891,
+      "sha256": "e0bbb8283d0b534c43c147bfdfcd72eabbe5b3cfe019d3eb8913176dbb9c5a1d"
+    },
+    {
+      "path": "docs/qa/home-editor-fixed-20261217/editor-score.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 463836,
+      "sha256": "05e668b06d9688ce2fcbd21e04162e69bbce9f17d33179bb1b7ff3f05f195062"
+    }
+  ],
+  "screenshotConditions": {
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "devicePixelRatio": 2,
+    "PNGSize": [
+      780,
+      1688
+    ],
+    "textScale": 1,
+    "selectedCharacter": "miria",
+    "drafts": 0,
+    "inputMode": "voice, keyboard hidden, microphone idle",
+    "homePortrait": [
+      24.0,
+      72.0,
+      342.0,
+      313.0
+    ],
+    "editorPortrait": [
+      24.0,
+      72.0,
+      342.0,
+      313.0
+    ],
+    "homeBubble": [
+      24.0,
+      395.0,
+      342.0,
+      130.0
+    ],
+    "editorBubble": [
+      24.0,
+      395.0,
+      342.0,
+      130.0
+    ],
+    "maximumRectDifference": 0,
+    "source": "Flutter widget-test rendering of production widgets with owned memory fixture; not Simulator/physical device"
+  },
+  "homeToEditorPortraitROI": {
+    "physicalRect": [
+      48,
+      144,
+      732,
+      770
+    ],
+    "exactPixelEquality": true,
+    "sha256RGBA": "68b79fc70b4b8a6bb331873364918a1e71ec0edd1a96fc5f79a387c44625430f"
+  },
+  "behavior": {
+    "duplicateCalendarCTADeletedNavCalendarRetained": true,
+    "homeStartHeightNoDrafts": 112,
+    "homeStartMinimumWithDrafts": 56,
+    "draftEntryMinimumHeight": 48,
+    "sameSceneForDraftCounts": [
+      0,
+      1,
+      40
+    ],
+    "sharedScoreContentGeometry": true,
+    "shorterPromptDoesNotShrinkBubble": true,
+    "sameApprovedMiriaNormalImage": true,
+    "existingWorryClassifierAndConfirmCompletePresentationPreserved": true,
+    "fixedSceneRouteHasNoTransformAnimation": true,
+    "backHitArea": [
+      48,
+      48
+    ],
+    "dateRetainedInLowerInputPane": true,
+    "noAdOrNavAddedToEditor": true,
+    "existingFooterNavSeparator25Banner50SafeAreaPreserved": true
+  },
+  "verification": {
+    "testsPassed": 36,
+    "homeCases": 100,
+    "maximumClosedKeyboardRectDifference": 0,
+    "keyboard": "Simulated Flutter viewInsets300, input-first scrolling; position moves while intrinsic scene size313/130 remains; exact rectangles return on dismissal. Not native keyboard/physical phone verification.",
+    "keyboardDetails": [
+      {
+        "condition": "keyboard input priority",
+        "viewport": [
+          390,
+          844
+        ],
+        "keyboardHeight": 300,
+        "keyboardTop": 544,
+        "portraitBefore": [
+          24.0,
+          72.0,
+          342.0,
+          313.0
+        ],
+        "portraitDuring": [
+          24.0,
+          -139.0,
+          342.0,
+          313.0
+        ],
+        "bubbleBefore": [
+          24.0,
+          395.0,
+          342.0,
+          130.0
+        ],
+        "bubbleDuring": [
+          24.0,
+          184.0,
+          342.0,
+          130.0
+        ],
+        "fieldWhileKeyboard": [
+          24.0,
+          351.0,
+          342.0,
+          59.0
+        ],
+        "globalPositionFixedWhileKeyboard": false,
+        "intrinsicSizesPreserved": true,
+        "exactRectanglesRestoredOnDismissal": true,
+        "scorePreserved": "87"
+      }
+    ],
+    "voice": "Mocked token-bound partial 八十 -> final80, manual switch and score87 draft/back preservation; physical microphone not operated.",
+    "analyze": "No issues found",
+    "allThreeFinalPNGsVisuallyReviewed": true
+  },
+  "preservation": {
+    "approvedFiveSourcesAndProductAssetsSHAUnchanged": true,
+    "v1SixPendingFilesSHAUnchanged": true,
+    "userDataSelectionAndUnknownSettingsNotRewritten": true,
+    "themesAdsIDsAndNoDistributionPreserved": true
+  },
+  "captureNotes": [
+    "Final input view uses voice mode idle before microphone start; all3 are Flutter widget-test rendered PNGs, not Simulator/physical screenshots.",
+    "Only synthetic calendar fixture text changed to Japanese without emoji; no user text/font config changed.",
+    "An early metadata file write stalled under fake-async; owned test CLI88033 was ended with TERM and its children were confirmed absent; final run completed normally.",
+    "Initial route snapshot capture was not adopted. Final fixed-scene route has no animation and real decoded RawImage was required before capture."
+  ],
+  "sourceSHA256": {
+    "flutter_app/lib/ui/app.dart": "901ef747ceb7b14a045509160566b1ff5b8487250e2ef98fc859cc08f31f39f9",
+    "flutter_app/lib/ui/diary_scene.dart": "a6ba5a6cb6bd68c72e24e81fce625313d9918487dc2866fbe9d03e1765e30f51",
+    "flutter_app/test/home_layout_test.dart": "6783f75bdf971bdb1a044011b48c37e1c81d85b3a7e61b8e93f6ad27a3339964",
+    "flutter_app/test/home_editor_layout_test.dart": "d23eb69ac4265353cfb06ca182d17f2689ce7f5c12f85d3f3026cef006907e91"
+  }
+}

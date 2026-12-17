@@ -1,0 +1,41 @@
+{
+  "logicalViewport": [
+    390,
+    844
+  ],
+  "devicePixelRatio": 2,
+  "PNGSize": [
+    780,
+    1688
+  ],
+  "textScale": 1,
+  "selectedCharacter": "miria",
+  "drafts": 0,
+  "inputMode": "voice, keyboard hidden, microphone idle",
+  "homePortrait": [
+    24.0,
+    72.0,
+    342.0,
+    313.0
+  ],
+  "editorPortrait": [
+    24.0,
+    72.0,
+    342.0,
+    313.0
+  ],
+  "homeBubble": [
+    24.0,
+    395.0,
+    342.0,
+    130.0
+  ],
+  "editorBubble": [
+    24.0,
+    395.0,
+    342.0,
+    130.0
+  ],
+  "maximumRectDifference": 0,
+  "source": "Flutter widget-test rendering of production widgets with owned memory fixture; not Simulator/physical device"
+}

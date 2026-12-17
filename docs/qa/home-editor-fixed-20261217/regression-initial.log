@@ -1,0 +1,165 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:02 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:03 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:04 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:05 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:05 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home never scrolls and every draft remains reachable, including the oldest
+00:06 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: zero or one draft and written entry keep the start/calendar/resume actions
+00:06 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:06 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:06 +8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:06 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:07 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building CharacterPortrait-[<'home-portrait'>](dirty,
+dependencies: [MediaQuery]):
+'package:flutter/src/widgets/image.dart': Failed assertion: line 746 pos 15: 'cacheHeight == null ||
+cacheHeight > 0': is not true.
+
+The relevant error-causing widget was:
+  CharacterPortrait-[<'home-portrait'>]
+  CharacterPortrait:file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/lib/ui/app.dart:299:26
+
+When the exception was thrown, this was the stack:
+#2      new Image.asset (package:flutter/src/widgets/image.dart:746:15)
+#3      CharacterPortrait.build (package:oshaberi_nikki/ui/app.dart:437:18)
+#4      StatelessElement.build (package:flutter/src/widgets/framework.dart:5907:49)
+#5      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5835:15)
+#6      Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+#7      ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5817:5)
+#8      ComponentElement.mount (package:flutter/src/widgets/framework.dart:5811:5)
+...     Normal element mounting (4 frames)
+#12     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4605:20)
+#13     MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7288:36)
+#14     MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7303:32)
+...     Normal element mounting (10 frames)
+#24     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4605:20)
+#25     Element.updateChild (package:flutter/src/widgets/framework.dart:4077:18)
+#26     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:247:18)
+#27     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3119:19)
+#28     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#29     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#30     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4319:33)
+#31     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3048:17)
+#32     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1224:15)
+#33     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3047:14)
+#34     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4319:5)
+#35     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#37     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:65:11)
+#38     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:644:43)
+#39     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:679:12)
+#40     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#41     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:258:12)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#43     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#44     _ScaffoldLayout.performLayout (package:material_ui/src/scaffold.dart:1216:7)
+#45     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#46     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:414:14)
+#47     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2777:7)
+#48     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1175:18)
+#49     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1188:15)
+#50     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2542:27)
+#51     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#52     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#53     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#54     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2369:9)
+#56     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#57     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2358:27)
+#58     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#60     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#61     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#62     main.mount (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart:106:18)
+<asynchronous suspension>
+#63     main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart:169:9)
+<asynchronous suspension>
+#64     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#65     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from class _AssertionError, dart:async, and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 16 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column Column:file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/lib/ui/app.dart:294:20
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#64b64 relayoutBoundary=up5 OVERFLOWING:
+  creator: Column ← Padding-[<'diary-home'>] ← KeyedSubtree-[GlobalKey#fd3d3] ← LayoutBuilder ←
+    _FocusInheritedScope ← Focus ← ExcludeFocus ← _VisibilityScope ← _RawIndexedStack ← IndexedStack ←
+    MediaQuery ← Padding ← ⋯
+  parentData: offset=Offset(16.0, 4.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=248.0, 0.0<=h<=320.7)
+  size: Size(248.0, 320.7)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: stretch
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: 'Multiple exceptions (2) were detected during the running of the current test, and at
+least one was unexpected.'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart:187:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart line 187
+The test description was:
+  narrow 280.0 and enlarged labels reserve height without scaling or overflow
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +9 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow [E]
+  Test failed. See exception logs above.
+  The test description was: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+  
+00:07 +9 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:08 +10 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:08 +11 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:08 +11 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: revise -> failed save -> retry preserves input and original identity
+00:09 +12 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:09 +13 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore content without rerolling the same-score reaction
+00:09 +14 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore confirm without rerolling the same-score reaction
+00:09 +15 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: background during saving cannot resurrect a stale draft or remove other dates
+00:10 +16 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: permission-pending speech preserves the score in the persisted draft
+00:10 +17 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:10 +17 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:10 +17 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:10 +18 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:10 +19 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:10 +20 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:11 +21 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:11 +22 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:12 +23 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:12 +24 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:12 +25 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:12 +25 -1: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
