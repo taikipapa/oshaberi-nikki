@@ -1,0 +1,386 @@
+{
+  "frame-000.png": {
+    "bytes": 623637,
+    "sha256": "722dc10c93a674ef90d3c60d786f41dc1dac252f913794901bbd60c184984504"
+  },
+  "frame-001.png": {
+    "bytes": 623838,
+    "sha256": "eb5ff6ed41e6e1524fe3088cb898770d0aed046c7c70c522f4d11a1b54c261b9"
+  },
+  "frame-002.png": {
+    "bytes": 623802,
+    "sha256": "fa1394ce0472103c6c82c1b45150bdeea0b470d8b288644032c324f91f84d070"
+  },
+  "frame-003.png": {
+    "bytes": 623005,
+    "sha256": "bc8b78f8a15d1a1a07c3afd3e3c2d9fa68b752a029b6667cd8ea001110373d8e"
+  },
+  "frame-004.png": {
+    "bytes": 622991,
+    "sha256": "d1ed64d278614b5d39829f6f37f855989e733419212040813bec77d71d0b911e"
+  },
+  "frame-005.png": {
+    "bytes": 623453,
+    "sha256": "846714915c10d2a9b56906749d0b2a76895aae0e5dcf6ae51521775a5acc3b84"
+  },
+  "frame-006.png": {
+    "bytes": 624583,
+    "sha256": "fa5080737e63878608860c10b8da0b098d540eb259cda13f87960492027b0e0c"
+  },
+  "frame-007.png": {
+    "bytes": 624444,
+    "sha256": "7bf58b60e15c925097c59bba9ad63efd9da53737b1137690d9bd59dacc3137b9"
+  },
+  "frame-008.png": {
+    "bytes": 624463,
+    "sha256": "9b0f8f12c5bbbfffe2b7ed0cbf1a74f20dd49f97e7e2f0222c290aafb71541d4"
+  },
+  "frame-009.png": {
+    "bytes": 623612,
+    "sha256": "5c12664c53557e583e48bdf2e96139bea07c9726fd015e35e521af7d7a0f254b"
+  },
+  "frame-010.png": {
+    "bytes": 623463,
+    "sha256": "69a1f8f5f56eb7edb29a37d4ef42280fea7f07bacaf4c3bbc349d57e6aad228d"
+  },
+  "frame-011.png": {
+    "bytes": 623687,
+    "sha256": "806a19832e1202f43d0a09332fbca39f3294da7a39079dae741b776ef7bb1297"
+  },
+  "frame-012.png": {
+    "bytes": 623718,
+    "sha256": "89b7d3644bb3dc0d3f8d2227107541a6be39ec6dd2a0a93216c3479dd8f0d3b2"
+  },
+  "frame-013.png": {
+    "bytes": 624049,
+    "sha256": "bcc78dfac8b29a6b34e4bf9ed26617447c7c5b806732f46cc6f43fa68acf5b96"
+  },
+  "frame-014.png": {
+    "bytes": 623872,
+    "sha256": "b7a1a8a5c3661c8298a53f0ba1c3e3ecd4f32a0a2e70b8a409623d88241da53a"
+  },
+  "frame-015.png": {
+    "bytes": 624504,
+    "sha256": "b1bbfb7adec0414a3f23284e33c5a99f58c8d411f4c95a33052a39223169f5b4"
+  },
+  "frame-016.png": {
+    "bytes": 623745,
+    "sha256": "023fb567e910405f564e8b335ddcfc592cb563ddfa854563d11e4c874d18310d"
+  },
+  "frame-017.png": {
+    "bytes": 623647,
+    "sha256": "99917b9cdf865504ef088f318539cde21013ae2e4541ac9a8a446bd79b504c5b"
+  },
+  "frame-018.png": {
+    "bytes": 623515,
+    "sha256": "a0f4c515618a6d2d0b959d93d36fcf2360ffac54dce4e9f3e2d11dad167c5eea"
+  },
+  "frame-019.png": {
+    "bytes": 623551,
+    "sha256": "74ef649f32c0282af6bf930ffbb1f5b2f692442280cdcd245ffc06012a29c944"
+  },
+  "frame-020.png": {
+    "bytes": 623763,
+    "sha256": "2974638f9483df66ba3356b464e5c4b3a8168afcb4f62795f75d6564b8f6d383"
+  },
+  "frame-021.png": {
+    "bytes": 623412,
+    "sha256": "bcb4b6b5abebe8531d0fc73afac17d3a5c8f3270436797a70050a6a1a0da36b0"
+  },
+  "frame-022.png": {
+    "bytes": 623749,
+    "sha256": "ab4a48f9e9268c072f073bba98d72b41cbad28e79e32d292dabdab6353fc0a04"
+  },
+  "frame-023.png": {
+    "bytes": 623469,
+    "sha256": "794099dc8f1a2ada32145599297ee6994dd11ac2a20cc1c089611a6c535697a6"
+  },
+  "frame-024.png": {
+    "bytes": 623510,
+    "sha256": "6f4371bb167519acd0622fd83011b97c11850ac21c264e244d1f42c92bd62a68"
+  },
+  "frame-025.png": {
+    "bytes": 623337,
+    "sha256": "625bace43f698194fd785733124cbceacc33e06758c79f3b20ee1ef3e61aa907"
+  },
+  "frame-026.png": {
+    "bytes": 623102,
+    "sha256": "f47086d81846006003332582e317384146ae6a18ba81b2da60c2aa4c05b5f9cd"
+  },
+  "frame-027.png": {
+    "bytes": 623356,
+    "sha256": "5e480fd9fad8119858471f08809fca7ff6f6e5a30b22cd8addbe85a93b620b20"
+  },
+  "frame-028.png": {
+    "bytes": 623431,
+    "sha256": "c609640323eecaa0cd2c5d2735f64000da2afafdd8e60ace3af67c2bc3c6c635"
+  },
+  "frame-029.png": {
+    "bytes": 623409,
+    "sha256": "34296ab6503c600174da95e65cc0556974d1359dba2ed7363446f2838afabc02"
+  },
+  "frame-030.png": {
+    "bytes": 622776,
+    "sha256": "1ce5117dda08492dc09236691a193f1302d8bed1ff78b23ce8f9f9980060856b"
+  },
+  "frame-031.png": {
+    "bytes": 622493,
+    "sha256": "ac52662fb35d8d3d7ee8d1d07c0dfdcc167dab9bff1c662acfc833f2efe18356"
+  },
+  "frame-032.png": {
+    "bytes": 622583,
+    "sha256": "8c2b6606e528ab225fa74f4ab18194d6ceb06b7b812beeab01f8457e3d082baf"
+  },
+  "frame-033.png": {
+    "bytes": 622872,
+    "sha256": "1da65ab67f38dc4e54bf5dc10abc0a0ece7aa1894d6767ac845aff081835b028"
+  },
+  "frame-034.png": {
+    "bytes": 622717,
+    "sha256": "39eaa3dec7a187ee5fbdc1f1861ee535ac039d452b5564a87ec961afe7b7f33d"
+  },
+  "frame-035.png": {
+    "bytes": 622985,
+    "sha256": "456ee173b1daf845bf646a91486ed0b0fd0b63e7ca7596bc033b1825b8f3444c"
+  },
+  "frame-036.png": {
+    "bytes": 623091,
+    "sha256": "9b0c6a105acb54661ccb3b39071c1ea59ead8f14c828dce39d907cd022654334"
+  },
+  "frame-037.png": {
+    "bytes": 622819,
+    "sha256": "a8c6b6e56b1a5cf8899f4233e08345a6aded1826ba84c0afdb80b7f458c0fba0"
+  },
+  "frame-038.png": {
+    "bytes": 622718,
+    "sha256": "131a3d4e95c84a87d26e8feb6cbf6e288c3814a59155e54d380a99d24f68d9f0"
+  },
+  "frame-039.png": {
+    "bytes": 623070,
+    "sha256": "fd41f9001671e6509c1e954bc9850118a832b4e1a0ac06a76a03fe245bade871"
+  },
+  "frame-040.png": {
+    "bytes": 623253,
+    "sha256": "e2cda97495899c8d2fa849d8d5942548785786d866524d46c7caf7f72e245dfb"
+  },
+  "frame-041.png": {
+    "bytes": 620222,
+    "sha256": "36b803c3d2835584e66c334dc9ed0269f5991f10ed40d15b0d379940c227ea72"
+  },
+  "frame-042.png": {
+    "bytes": 620224,
+    "sha256": "36258a392d1a3656ffe3d04e75b090fc6d8bb1622f7b6384682f2fd5c45a83c1"
+  },
+  "frame-043.png": {
+    "bytes": 623243,
+    "sha256": "c2b4954ee5b01adf39613d7bdece3b9eaa41e46ac038eb274bd2ff2ccb5184c1"
+  },
+  "frame-044.png": {
+    "bytes": 622831,
+    "sha256": "dc4b7c223bac5341500e072e17ea5817592be201f7e36bea6b471c8980bd0940"
+  },
+  "frame-045.png": {
+    "bytes": 623002,
+    "sha256": "e908ec9647145d16348a6ab5acf0379413dcc19b524f0ac7af08fe77ef83dbb3"
+  },
+  "frame-046.png": {
+    "bytes": 623601,
+    "sha256": "58693a594d7e4ed5fc5e71c0fb98c2c7f680c32d96db2246f5acd797bc215aa3"
+  },
+  "frame-047.png": {
+    "bytes": 622822,
+    "sha256": "a50620e2d6db0fca606539f55b7c8c4d9bfa329ec3a3e80216940f05227ea56f"
+  },
+  "frame-048.png": {
+    "bytes": 623650,
+    "sha256": "38fbb6616c1363f6ec0740a30ca4f1069e9e323d17649c6891f926346d65faf3"
+  },
+  "frame-049.png": {
+    "bytes": 623274,
+    "sha256": "afb332f9b2c47474bff35ad0583c2b3d041c8dab7a3a2dc5cc44964b7b34eb4c"
+  },
+  "frame-050.png": {
+    "bytes": 623280,
+    "sha256": "6c82ba3460c29a52a9a08a9c36c536410ec01fe8f4de4fe0a80a37466ff8e94a"
+  },
+  "frame-051.png": {
+    "bytes": 622962,
+    "sha256": "53b20da297e7e270c9959ba6012f2047e30b39051330d14dd7052a5174383177"
+  },
+  "frame-052.png": {
+    "bytes": 623041,
+    "sha256": "2020dd2b3c26c884cff71c14ad4b843907839edb666ebd8b55856b91b6eb220d"
+  },
+  "frame-053.png": {
+    "bytes": 623921,
+    "sha256": "425cce2d1f898155cd3277b5a3ded42e1949778f8f64533fc5b090905d26108d"
+  },
+  "frame-054.png": {
+    "bytes": 623854,
+    "sha256": "ee6ae0514e6f6c826eea99b37ba57cee856e2659d154bd379e2e78b76305d6f4"
+  },
+  "frame-055.png": {
+    "bytes": 624200,
+    "sha256": "7b6a0624ee5ffb517360b05a5f36c438d6a8f535425f4e52e5be0cb36a439de4"
+  },
+  "frame-056.png": {
+    "bytes": 624323,
+    "sha256": "37cb2778ff0ad5e8cd8726345f3697598e21719911e014fd7fec6b58a85d7a00"
+  },
+  "frame-057.png": {
+    "bytes": 624093,
+    "sha256": "880efd5eafe979b12f0064f0f162ffef971cab5e5523b7aebacfe3d2c5e8d40c"
+  },
+  "frame-058.png": {
+    "bytes": 624138,
+    "sha256": "13928f637f171bf65061df691d1f834d8b9934e9d4869d74749d7cefd334731e"
+  },
+  "frame-059.png": {
+    "bytes": 623728,
+    "sha256": "9169336c578165905561a2900b1ea97eed0f6ad7e74dbfc67713eb5726cbc52f"
+  },
+  "frame-060.png": {
+    "bytes": 623536,
+    "sha256": "4aeb68bf0cc3752c221e3a0737483867543e8ff9133dc91b2585cbafde81b5e2"
+  },
+  "frame-061.png": {
+    "bytes": 623887,
+    "sha256": "abf44550ef400c1b5ac8f6f59801faaafa5c94c6959b316a12c142e142917163"
+  },
+  "frame-062.png": {
+    "bytes": 623785,
+    "sha256": "95f763ced3313033bbd3fe60a72f23e8e8eb140055adfa66652aac3bc6126026"
+  },
+  "frame-063.png": {
+    "bytes": 624037,
+    "sha256": "d2e945b6101538b674a79a2b58e99d6121b47dc5f69ace465380f354239c3da3"
+  },
+  "frame-064.png": {
+    "bytes": 623758,
+    "sha256": "b8d054c87b302d779333adbc4a41fab385ba552355e748a21b9c2cc137a3ba0e"
+  },
+  "frame-065.png": {
+    "bytes": 624146,
+    "sha256": "ea1b9d9b41fc956fe0efaf4475e630d714f4db99512b59aa9f402278bed21b15"
+  },
+  "frame-066.png": {
+    "bytes": 624165,
+    "sha256": "cfd755d2d46f0c9e7078b0318e41a410f48ba9b46fc758ef96d87435ed6ee57f"
+  },
+  "frame-067.png": {
+    "bytes": 624230,
+    "sha256": "79b736d3f9813735c6b66f7e7fbdb7590e377659fe94ada365c5127eb9813dc8"
+  },
+  "frame-068.png": {
+    "bytes": 624027,
+    "sha256": "f4c22eceafab86d5d18ce5b657961ce19dcb571cb096b19b90a9a50a7c52ad87"
+  },
+  "frame-069.png": {
+    "bytes": 623954,
+    "sha256": "554567879e41f401504c64bd32ca01b097fb899b3a89ea266760b042a18c9d84"
+  },
+  "frame-070.png": {
+    "bytes": 623475,
+    "sha256": "74e2138b6ffcf6df97526e619ff1a6b034091188767ac5f57cb09b0e548ee6e6"
+  },
+  "frame-071.png": {
+    "bytes": 623410,
+    "sha256": "5178c2f804bf6961ab6bec7a7f8f52c03d144efcdec5432ae1e1fe0efa941ecd"
+  },
+  "frame-072.png": {
+    "bytes": 623677,
+    "sha256": "91e495a53840d76e9dc7c9c866c1ba1585bea54e44a2807aa66c7e5c376daa1d"
+  },
+  "frame-073.png": {
+    "bytes": 623474,
+    "sha256": "33420a915f32f204a689a695c93ac2716589d1552cc497f1b0aa3bd60943361d"
+  },
+  "frame-074.png": {
+    "bytes": 623872,
+    "sha256": "0c82ee0ecf65619f93b23168fc027016b1d6e9ced8729ad2400f7f1d19522dcb"
+  },
+  "frame-075.png": {
+    "bytes": 624114,
+    "sha256": "5b6f94b8c7bb607559ac3f9437926528c081ca0f8f11daf17097a5db2a12ee82"
+  },
+  "frame-076.png": {
+    "bytes": 624319,
+    "sha256": "b68fc1c9d2617012fb5ad72db622258812f79e39c2926521c7811406c0b20b8a"
+  },
+  "frame-077.png": {
+    "bytes": 623896,
+    "sha256": "742d3c9e8066f6e28d7fbea398e93cb42f15133cbd676d34df75434f6daac2cb"
+  },
+  "frame-078.png": {
+    "bytes": 624071,
+    "sha256": "f3d7cc3b201ea0a083218fe55e8e9cd87790b5f76163383f5967fede9053e097"
+  },
+  "frame-079.png": {
+    "bytes": 624071,
+    "sha256": "4a330da9b0644a6f78a1ebdb3fbd624812d4086f9653241dd7eb3eb57654cfd0"
+  },
+  "frame-080.png": {
+    "bytes": 624116,
+    "sha256": "775a7be4781f2bf58549197de0c3905a69cbb266547537be4130b7e20634f08e"
+  },
+  "frame-081.png": {
+    "bytes": 624053,
+    "sha256": "a6926b87624e8fce5556e29ae17ebb337ca81dd6f53aee34ce0ed4c801380359"
+  },
+  "frame-082.png": {
+    "bytes": 623842,
+    "sha256": "7a82c9d06e2cd809464de269e71309a9d9a5a908fe5489d78aeb6fea338cf256"
+  },
+  "frame-083.png": {
+    "bytes": 623692,
+    "sha256": "5e6fee543a9e0c6b18e07c1667a65f10ac8c8dd1da85ef76aac7475562d285b9"
+  },
+  "frame-084.png": {
+    "bytes": 623713,
+    "sha256": "e9b9d79c0ee8e748adb93f4a104f364c741d457d33a2c9e982036550287cba86"
+  },
+  "frame-085.png": {
+    "bytes": 623918,
+    "sha256": "7c730ea644c9b46c762ef64691199fadb7480cebf5f1b484f6fc689b24786593"
+  },
+  "frame-086.png": {
+    "bytes": 624119,
+    "sha256": "eabd7536227ce9e4efe8f4a0867efe283c5e0493754bc3b2d0d602c43caaa7ef"
+  },
+  "frame-087.png": {
+    "bytes": 623975,
+    "sha256": "d82b4bf698a68546867e51db1a887eb6d188a95ad8d9b468576e94ffd28b3e95"
+  },
+  "frame-088.png": {
+    "bytes": 623962,
+    "sha256": "175a067793543e5e70b3c4f871431beb4aadb114cebbce44656aee6b772119be"
+  },
+  "frame-089.png": {
+    "bytes": 623567,
+    "sha256": "4dd7fc3809e30c0ac1eff5a021b6b895bc87fd7ac776c5c2ffe0e0033e34f9a4"
+  },
+  "frame-090.png": {
+    "bytes": 623285,
+    "sha256": "df5e35ceca1e7f082ace7d5d1ff2b49178839622fdaa02f14b0b0da8a089eba8"
+  },
+  "frame-091.png": {
+    "bytes": 623838,
+    "sha256": "e6891ab6cd01e48a8d0d1020f92ce47bcbdb12450fd12dfcd3e8908c21ad6261"
+  },
+  "frame-092.png": {
+    "bytes": 624231,
+    "sha256": "238903859dd8a5123f061f3358459c2fd83ceb3779dcd61fdd1b032a475fa7ab"
+  },
+  "frame-093.png": {
+    "bytes": 624250,
+    "sha256": "6e2be307f547f605d8a2b829d8c37d8e77680cd7756883a9995a68a25661c8e0"
+  },
+  "frame-094.png": {
+    "bytes": 624246,
+    "sha256": "7f03e89672625a35e2ac690f5d48384f82f90a459cbbea7188bf325301019b98"
+  },
+  "frame-095.png": {
+    "bytes": 623415,
+    "sha256": "781b8e1de2116a03e87cdbaca983ea84b23466acc779befe3c1b208b3a0f34c5"
+  }
+}

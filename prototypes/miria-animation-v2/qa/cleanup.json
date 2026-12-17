@@ -1,0 +1,16 @@
+{
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "removedFirstCaptureFrames": 96,
+  "removedBytes": 60418449,
+  "reason": "intermediate strip-render capture superseded by continuous mesh; one diagnostic frame retained; no open handles",
+  "finalCaptureRemovedFrames": 96,
+  "finalCaptureRemovedBytes": 59862029,
+  "retainedFramesForKnownNeckAndBlinkChecks": [
+    0,
+    24,
+    41,
+    72
+  ],
+  "removedIntermediateLosslessExportBytes": 31930222,
+  "sourcePNGsAndV1Preserved": true
+}

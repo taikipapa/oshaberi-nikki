@@ -1,0 +1,234 @@
+{
+  "workKey": "miria-idle-parts-v2-20261217",
+  "world": [
+    1140,
+    1520
+  ],
+  "contentOffset": [
+    27,
+    36
+  ],
+  "sourceAtlas": "miria-parts-atlas.png",
+  "sourceAtlasSize": [
+    1330,
+    1182
+  ],
+  "faceAtlas": "miria-face-atlas.png",
+  "faceGrid": [
+    5,
+    5
+  ],
+  "layers": [
+    {
+      "id": "backHair",
+      "label": "後ろ髪",
+      "source": [
+        0,
+        0,
+        443.3333333333333,
+        591.0
+      ],
+      "dest": [
+        76,
+        100,
+        934,
+        1245
+      ],
+      "pivot": [
+        550,
+        310
+      ],
+      "group": "hairBehind",
+      "rootY": 120,
+      "endY": 1340,
+      "amplitude": 7,
+      "phaseLag": 0.75
+    },
+    {
+      "id": "body",
+      "label": "体・首",
+      "source": [
+        443.3333333333333,
+        0,
+        443.3333333333333,
+        591.0
+      ],
+      "dest": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "pivot": [
+        545,
+        1330
+      ],
+      "group": "body",
+      "breathLift": 4,
+      "chestExpansion": 0.0035,
+      "visibleTop": 716
+    },
+    {
+      "id": "leftHair",
+      "label": "左の長い髪",
+      "source": [
+        443.3333333333333,
+        623.0,
+        270,
+        555
+      ],
+      "dest": [
+        0,
+        180,
+        486,
+        999
+      ],
+      "pivot": [
+        280,
+        440
+      ],
+      "group": "hairFront",
+      "rootY": 180,
+      "endY": 1180,
+      "amplitude": 9,
+      "phaseLag": 0.9
+    },
+    {
+      "id": "rightHair",
+      "label": "右の長い髪",
+      "source": [
+        1011.6666666666666,
+        591.0,
+        318,
+        591.0
+      ],
+      "dest": [
+        515,
+        120,
+        572.4,
+        1063.8
+      ],
+      "pivot": [
+        815,
+        440
+      ],
+      "group": "hairFront",
+      "rootY": 120,
+      "endY": 1184,
+      "amplitude": 8,
+      "phaseLag": 1.2
+    },
+    {
+      "id": "head",
+      "label": "顔・頭飾り",
+      "source": [
+        886.6666666666666,
+        0,
+        443.3333333333333,
+        591.0
+      ],
+      "dest": [
+        87,
+        0,
+        912,
+        1216
+      ],
+      "pivot": [
+        550,
+        745
+      ],
+      "group": "head",
+      "visibleBottom": 735
+    },
+    {
+      "id": "bangs",
+      "label": "前髪",
+      "source": [
+        80,
+        591.0,
+        330,
+        260
+      ],
+      "dest": [
+        230,
+        105,
+        660,
+        360
+      ],
+      "pivot": [
+        550,
+        190
+      ],
+      "group": "head",
+      "rootY": 105,
+      "endY": 465,
+      "amplitude": 1.8,
+      "phaseLag": 0.25
+    }
+  ],
+  "drawOrder": [
+    "backHair",
+    "body",
+    "leftHair",
+    "rightHair",
+    "head",
+    "facialSprites",
+    "bangs"
+  ],
+  "headPivot": [
+    550,
+    745
+  ],
+  "headAngleDegrees": 0.75,
+  "headBobPixels": 2,
+  "faceOffset": [
+    -12,
+    -22
+  ],
+  "faceParts": [
+    {
+      "id": "brows",
+      "row": 0,
+      "dest": [
+        345.0222,
+        320.008,
+        399.9738,
+        200.0
+      ],
+      "angle": 9
+    },
+    {
+      "id": "eyes",
+      "row": 1,
+      "dest": [
+        345.0222,
+        395.0144,
+        399.9738,
+        200.0
+      ],
+      "angle": 9
+    },
+    {
+      "id": "mouth",
+      "row": 4,
+      "dest": [
+        394.9782,
+        536.9184,
+        279.9708,
+        139.99264
+      ],
+      "angle": 8
+    }
+  ],
+  "notes": [
+    "Source crops exclude neighboring cell spill, not character repaint.",
+    "Dest rectangles register imagegen parts to the original portrait.",
+    "Body has separately painted shoulders/neck; head and hair move independently.",
+    "All canvases clear to alpha zero; no background painting."
+  ],
+  "headRegistrationOffset": [
+    25,
+    15
+  ],
+  "renderer": "WebGL textured continuous mesh, shared triangle boundaries, original raster pixels"
+}

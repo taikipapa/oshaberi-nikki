@@ -1,0 +1,70 @@
+{
+  "workKey": "miria-idle-parts-v2-20261217",
+  "userApprovalTurn": "01a28393-d6b0-79a2-9212-3d1bd66987ab",
+  "checkedAt": "2026-12-17T20:02:53.296666+09:00",
+  "generatedAssets": {
+    "imagegenMode": "built-in reference edit",
+    "calls": 1,
+    "parts": 6,
+    "faceAtlas": "unchanged byte reuse of v1"
+  },
+  "assets": {
+    "miria-parts-atlas.png": {
+      "bytes": 1326376,
+      "sha256": "3ac4764bb1f1410ffba07ee5a3c4df599f92d475239b9eec997ba868573dac1b"
+    },
+    "miria-face-atlas.png": {
+      "bytes": 2482357,
+      "sha256": "ed453617c7e632ae1a21b7245857fd74d83eb36b938a2356979ed346c212f1b2"
+    },
+    "preview.html": {
+      "bytes": 5092931,
+      "sha256": "02d5ac69736917513e0541da072a9ae220d992b5cb3b922995c858ec351a7bd1"
+    },
+    "miria-idle-v2.webp": {
+      "bytes": 9337164,
+      "sha256": "ea5602220cfa27015d17b83275d9e5e8a40265995e5c5ea490d1f3399787fa6f"
+    },
+    "engine.js": {
+      "bytes": 4924,
+      "sha256": "322284b91ee694601fc373aa984a4fab9615ced076f8d0f11f5e11947a291b17"
+    },
+    "manifest.json": {
+      "bytes": 3859,
+      "sha256": "52dbe0eb64cbdc8f07a19cf8e59927891b00ac09dd4674d84157191e52ea5325"
+    }
+  },
+  "pngBytes": 3808733,
+  "actualBrowser": "Chrome 1512x829, WebGL continuous textured mesh",
+  "observed": {
+    "neutralStaticComposition": true,
+    "fiveExpressionButtons": true,
+    "playPauseAndStaticReset": true,
+    "separateBreathHeadHairCheckboxes": true,
+    "strength100And180": true,
+    "headPositiveAndNegativePeakPosesChecked": [
+      24,
+      72
+    ],
+    "neckCutSurfaceHiddenByRegistrationAndBodyTopClip": true,
+    "neckLowerHeadClipUnderCollar": true,
+    "stripBandingFixedBySharedTriangleMesh": true,
+    "alpha96Frames": "qa/alpha-validation.json",
+    "partsViewSixLayers": true
+  },
+  "notVerified": [
+    "physical iPhone playback",
+    "Flutter integration",
+    "new emotion-specific gestures",
+    "all characters"
+  ],
+  "preserved": {
+    "pendingV1HashesUnchanged": true,
+    "sourceReferencesUnchanged": true,
+    "v1PublicGifCommit": "1a2ebe4d9a2685271231bd43d6c110e44ebc8b9a",
+    "noProductOrVersionChanges": true,
+    "pendingV1FilesNotStaged": true
+  },
+  "newProjectSDKSimulator": false,
+  "archiveOrStoreDistribution": false
+}

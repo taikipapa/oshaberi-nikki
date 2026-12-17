@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-12-17T20:02:53.292285+09:00",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "url": "http://127.0.0.1:53781/preview",
+  "pid": 54890,
+  "terminal": 6759,
+  "process": "54890 70729 Thu Dec 17 20:01:15 2026     /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+  "scope": "Read-only v2 HTML GET; final server rejects recording POST; loopback only",
+  "retainedReason": "User can compare breathing/head/hair/blink controls in the dedicated v2 preview",
+  "stopCondition": "When live comparison is no longer needed, verify owner/PID/start time and Ctrl-C terminal6759",
+  "viewerTab": "1062245229",
+  "oldV1TabNotChanged": "1062245220",
+  "noDaemonOrAutostart": true,
+  "recordingServerNormallyStopped": 53056
+}
