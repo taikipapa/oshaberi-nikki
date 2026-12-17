@@ -189,31 +189,23 @@ void main() {
       },
     );
   }
+
   testWidgets(
-    'diary push and keyboard keep banners off input routes and restore footer once',
+    'inline diary retains the one footer and reserved banner through every phase',
     (tester) async {
       reset(tester);
       await mount(tester, 320, height: 568);
       final beforeSlot = slot(tester), beforeNav = nav(tester);
       await tester.tap(find.text('日記を書く'));
       await tester.pumpAndSettle();
-      expect(find.byType(DiaryAdBanner), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
-      await tester.scrollUntilVisible(
-        find.byType(TextField),
-        150,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.enterText(find.byType(TextField), '80');
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-      await tester.pumpAndSettle();
-      await tester.pump();
-      expect(find.byType(DiaryAdBanner), findsNothing);
-      expect(tester.takeException(), isNull);
-      tester.view.viewInsets = const FakeViewPadding();
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('戻る'));
-      await tester.pumpAndSettle();
+      for (final action in ['この点数で次へ', '確認する']) {
+        expect(slot(tester), beforeSlot);
+        expect(nav(tester), beforeNav);
+        expect(find.byType(DiaryAdBanner), findsOneWidget);
+        expect(find.byType(Scrollable), findsNothing);
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
       expect(slot(tester), beforeSlot);
       expect(nav(tester), beforeNav);
       expect(loads.length, 1);

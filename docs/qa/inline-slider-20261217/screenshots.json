@@ -1,0 +1,70 @@
+[
+  {
+    "file": "home.png",
+    "sha256": "9c62b4f76ff5c1c281ee6693b10ac4672e6dba1e1f7a7123e42c01da79695852",
+    "bytes": 449661,
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "devicePixelRatio": 2,
+    "source": "Flutter widget test rendering, not device or Simulator screenshot",
+    "voice": "mock final transcript; content and confirm idle; native voice not exercised",
+    "ads": "reserved 50 logical px; fake uninitialized Ads; no ad clicks"
+  },
+  {
+    "file": "score.png",
+    "sha256": "f8e6800fedd0c21ecbc6e82e185ebb8c34d70f45d4ec882d5894200587516e4f",
+    "bytes": 461356,
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "devicePixelRatio": 2,
+    "source": "Flutter widget test rendering, not device or Simulator screenshot",
+    "voice": "mock final transcript; content and confirm idle; native voice not exercised",
+    "ads": "reserved 50 logical px; fake uninitialized Ads; no ad clicks"
+  },
+  {
+    "file": "content.png",
+    "sha256": "41e28d86f8f16f50a5fdd06a4a6aab3109aa113c1603982ba1ef0954d24a20d2",
+    "bytes": 468403,
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "devicePixelRatio": 2,
+    "source": "Flutter widget test rendering, not device or Simulator screenshot",
+    "voice": "mock final transcript; content and confirm idle; native voice not exercised",
+    "ads": "reserved 50 logical px; fake uninitialized Ads; no ad clicks"
+  },
+  {
+    "file": "confirm.png",
+    "sha256": "c72aa42921b6c342f850f4bd50adcdf026de204fa7934482a3a2257140ac9e93",
+    "bytes": 472377,
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "devicePixelRatio": 2,
+    "source": "Flutter widget test rendering, not device or Simulator screenshot",
+    "voice": "mock final transcript; content and confirm idle; native voice not exercised",
+    "ads": "reserved 50 logical px; fake uninitialized Ads; no ad clicks"
+  }
+]

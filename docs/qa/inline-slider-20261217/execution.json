@@ -1,0 +1,40 @@
+{
+  "task": "oshaberi-inline-diary-slider-20261217",
+  "baseline": "3a6ff00f618365c3eae55d8dad6964def90c9349",
+  "recordedAt": "2026-12-17T22:41:16.439753+09:00",
+  "fullSuite": {
+    "log": "tests-final.log",
+    "passed": 89
+  },
+  "finalTargeted": {
+    "log": "revision-tests.log",
+    "passed": 13
+  },
+  "allOptionsAndCapture": {
+    "log": "navigation-and-render.log",
+    "passed": 5
+  },
+  "analysis": "No issues found",
+  "rectDifference": 0,
+  "standardPortrait": 313,
+  "small320x568Scale1_3Portrait": 53,
+  "commonBubble": 130,
+  "manualStatus": "not finalized; popup/keyboard/transcript internal scrolling/banner hide/two-button selection pending human answer in main; provisional UI is not an adopted result",
+  "newEnvironment": false,
+  "distribution": false,
+  "sdkLease": {
+    "pid": 96752,
+    "session": 65969,
+    "released": "2026-12-17T22:40:23+09:00",
+    "exitCode": 0
+  },
+  "protectedV1Files": {
+    "preview.html": "6e8703224694a59edb7792869893fa88791410b9c66ad416aa3b977058ac0fca",
+    "preview.template.html": "3a5414077f540ee7da8171f9fb73597e490a8c28ab17740976af8a55391410f4",
+    "export-transparent.py": "c4b3c2b450239e88e66377ac277ef19ee68d0760e6ed35a29bcbb3247b5b1502",
+    "miria-demo-transparent.gif": "5145d55d9a38885841c306924cfd2e6e97f5e99deb3b4d845b43c2a3c363a67f",
+    "miria-demo-transparent.webp": "95c4e4ad4b4e00aa8f47b43dc8c60ae139849f09110bf7f75d1d1476a26e897b",
+    "qa/transparent-alpha.json": "1b85f31c28eb7d888cfb4eb88ba317dc70cc144a7e09119a3f212b41001b3463"
+  },
+  "cleanup": "No new project/worktree/Simulator/server; owned TMP empty, removed; formal QA images/logs retained; no owned flutter_tester/dart process remains"
+}

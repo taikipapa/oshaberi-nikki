@@ -32,23 +32,6 @@ TextStyle homeStartStyle(BuildContext context, {bool compact = false}) =>
           fontWeight: FontWeight.bold,
         );
 
-double _textHeight(
-  BuildContext context,
-  String text,
-  TextStyle style,
-  double width,
-) {
-  final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    locale: Localizations.localeOf(context),
-  )..layout(maxWidth: math.max(1, width));
-  final height = painter.height;
-  painter.dispose();
-  return height;
-}
-
 /// A viewport-specific scene, captured at the Home action and reused on the
 /// score/content route. Keyboard visibility never changes its intrinsic sizes.
 class DiarySceneLayout {
@@ -107,73 +90,15 @@ class DiarySceneLayout {
     final horizontal = compact ? (bodySize.width < 320 ? 12.0 : 16.0) : 24.0;
     final vertical = compact ? 4.0 : 8.0;
     final gap = compact ? 5.0 : 10.0;
-    final width = bodySize.width - horizontal * 2;
-    final padding = compact ? 10.0 : 20.0;
-    final speech = jsonMap(catalog.speech[id] ?? catalog.speech['leon']);
-    // Reserve enough for the existing Home, score and content phrases. Shorter
-    // prompts do not shrink the bubble when entering the diary.
-    const kinds = [
-      'morningGreetings',
-      'afternoonComments',
-      'nightGreetings',
-      'alreadyWrittenComments',
-      'askTodayScore',
-      'askYesterdayScore',
-      'askContent',
-      'highScoreReactions',
-      'normalScoreReactions',
-      'lowScoreReactions',
-    ];
-    var messageHeight = 0.0;
-    for (final kind in kinds) {
-      for (final text in speech[kind] as List) {
-        messageHeight = math.max(
-          messageHeight,
-          _textHeight(
-            context,
-            text as String,
-            sceneMessageStyle(context, compact),
-            width - padding * 2 - 2,
-          ),
-        );
-      }
-    }
-    final bubble = math
+    // Reserve the largest lower control panel once for every diary phase.
+    // Long comments use explicit pages inside the common 130 logical pixels.
+    const bubble = 130.0;
+    final actions = math
         .max(
-          compact ? 0.0 : 130.0,
-          padding * 2 +
-              2 +
-              (compact ? 4 : 8) +
-              messageHeight +
-              _textHeight(
-                context,
-                catalog.name(id),
-                sceneNameStyle(context, compact),
-                width - padding * 2 - 2,
-              ),
+          152.0,
+          math.max(48, MediaQuery.textScalerOf(context).scale(32) * 1.2) + 104,
         )
         .ceilToDouble();
-    final start = math.max(
-      56.0,
-      _textHeight(
-            context,
-            action,
-            homeStartStyle(context, compact: compact),
-            width - 32,
-          ) +
-          (compact ? 16 : 24),
-    );
-    final drafts = math.max(
-      48.0,
-      _textHeight(
-            context,
-            '書きかけ9999件・続きを書く',
-            homeDraftStyle(context, compact: compact),
-            width - 16,
-          ) +
-          16,
-    );
-    final actions = math.max(112.0, start + 8 + drafts).ceilToDouble();
     return DiarySceneLayout(
       bodySize: bodySize,
       toolbarHeight: diaryHomeToolbarHeight(context),

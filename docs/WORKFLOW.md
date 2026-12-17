@@ -48,3 +48,6 @@ ASC上の本アプリの現version/build/進行upload/既存group、Team/署名�
 本人の訂正「テストフライトへ配布してとは言っていません」（turn `01a282a1-29d5-7c83-8955-9d74a466ecd1`）を公式読取りで確認。本件はコード切替・関連構成検証・既存feature branchの通常commit/push/記録まで。更新版TestFlight配布は未依頼であり、ASC認証依頼・採番変更・新Archive・署名/export/upload・ASC設定変更は行わない。表示したログイン依頼も取り消す。前のBuild14に対する個別配布許可を今回へ拡張しない。
 
 旧app.json/src/constants/adUnits.tsにある本アプリ自身のIDだけを使用。debug/profile/自動テストは公式sample、Simulator/emulatorはSDKの自動テストデバイス設定を維持。新広告枠作成・実広告クリック/実購入・本人端末操作・新cert/account・一般公開/Android配布はしない。配置・保存/移行・音声仕様、Build14正式成果物を保護。既存guard/高負荷前診断/整理を継続し、SDK検証は同一の生きた待機から正規取得して実行。①がコード検証完了時に固定メインへ1回通知しreceiptを確認する。
+
+## 2026-12-17 同一shell入力・全画面ページ送り
+現行採用仕様は [INLINE_DIARY_SLIDER](INLINE_DIARY_SLIDER.md)。旧別route入力や下段scroll許容の記述は履歴として保持し、今回の実装へ転用しない。点数は横slider、キャラ/コメント/footerは共通、全文/全項目は前後ページで保全する。本文manual popup等の新案は固定メインの本人回答まで未確定のため、仮経路を完成扱いにしない。

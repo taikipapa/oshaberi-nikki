@@ -229,22 +229,28 @@ void main() {
   Future<void> openThemes(WidgetTester tester) async {
     await tester.tap(find.text('設定').last);
     await tester.pumpAndSettle();
+    if (find.text('カラーテーマ').evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('次のページ'));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('カラーテーマ'));
     await tester.pumpAndSettle();
   }
 
   Future<void> select(WidgetTester tester, String kind) async {
     final finder = find.byKey(ValueKey('theme-$kind'));
-    await tester.scrollUntilVisible(
-      finder.hitTestable(),
-      300,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('theme-options')),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
+    // The theme chooser keeps every option reachable by explicit page buttons.
+    for (var i = 0; i < 32 && finder.evaluate().isEmpty; i++) {
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('theme-options')),
+              matching: find.byTooltip('次のページ'),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+    }
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -265,13 +271,17 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(store.state.settings.uiTheme, isNull);
+    if (find.text('カラーテーマ').evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('次のページ'));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('カラーテーマ'));
     await tester.pumpAndSettle();
     await select(tester, 'blue');
     store.fail = true;
     await tester.tap(find.byKey(const ValueKey('theme-save')));
     await tester.pumpAndSettle();
-    expect(find.text('配色を保存できませんでした。もう一度お試しください。'), findsOneWidget);
+    expect(find.textContaining('配色を保存できませんでした。'), findsOneWidget);
     expect(rootBackground(tester), DiaryTheme.background);
     expect(store.state.settings.uiTheme, isNull);
     store.fail = false;
@@ -294,7 +304,7 @@ void main() {
     await openThemes(tester);
     await select(tester, 'oliveBrown');
     expect(find.byKey(const ValueKey('theme-save')), findsNothing);
-    expect(find.text('この配色はプレビューのみです。料金・購入の提供は準備中です。'), findsOneWidget);
+    expect(find.textContaining('この配色はプレビューのみです。'), findsOneWidget);
     expect(rootBackground(tester), DiaryTheme.background);
     expect(store.state.settings.fields.containsKey('uiTheme'), false);
     await tester.tap(find.text('プレミアムプランについて'));
@@ -307,7 +317,7 @@ void main() {
     );
     expect(mark.icon, Icons.workspace_premium);
     expect(mark.color, const Color(0xffd4af37));
-    expect(find.text('料金・購入の提供は準備中です。'), findsOneWidget);
+    expect(find.textContaining('料金・購入の提供は準備中です。'), findsOneWidget);
     expect(store.state.settings.fields.containsKey('isPremium'), false);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -323,7 +333,8 @@ void main() {
           .onSettingsChanged!;
       await tester.tap(find.text('日記を書く'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '88');
+      tester.widget<Slider>(find.byType(Slider)).onChanged!(88);
+      await tester.pump();
       final editorState = tester.state(find.byType(DiaryEditor));
       await store.updateSettings(
         (s) => {
@@ -336,10 +347,7 @@ void main() {
         identical(tester.state(find.byType(DiaryEditor)), editorState),
         true,
       );
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        '88',
-      );
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 88.0);
       expect(
         Theme.of(tester.element(find.byType(DiaryEditor))).brightness,
         Brightness.dark,

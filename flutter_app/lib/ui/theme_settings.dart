@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/diary_store.dart';
 import '../domain/ui_theme.dart';
 import 'theme.dart';
+import 'fixed_pages.dart';
 import 'theme_catalog.dart';
 
 class PremiumMark extends StatelessWidget {
@@ -23,20 +24,19 @@ class PremiumPlanPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('プレミアムプラン')),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: const [
-        Center(child: PremiumMark(size: 48)),
-        SizedBox(height: 24),
-        Text(
-          '料金・購入の提供は準備中です。',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        SizedBox(height: 16),
-        Text('プレミアム向けの25種類の配色を、カラーテーマ画面でプレビューできます。'),
-        SizedBox(height: 12),
-        Text('購入の受付を開始する際に、料金と利用できる内容をご案内します。'),
-      ],
+    body: const Padding(
+      padding: EdgeInsets.all(24),
+      child: Column(
+        children: [
+          PremiumMark(size: 48),
+          SizedBox(height: 16),
+          Expanded(
+            child: FixedTextPages(
+              text: '料金・購入の提供は準備中です。\n\nプレミアム向けの25種類の配色を、カラーテーマ画面でプレビューできます。\n\n購入の受付を開始する際に、料金と利用できる内容をご案内します。',
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -133,81 +133,67 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                 onPressed: _saving ? null : () => Navigator.pop(context),
               ),
             ),
-            body: ListView(
-              key: const ValueKey('theme-options'),
-              padding: const EdgeInsets.all(16),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _selected?.label ?? 'これまでの配色',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text('今日もおつかれさま。あなたのお話を聞かせてください。'),
-                      ],
-                    ),
-                  ),
-                ),
-                if (!widget.store.state.settings.hasSupportedUiTheme)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('保存されている配色は現在表示できないため、これまでの配色で表示しています。'),
-                  ),
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('配色を選んでプレビューできます。決定するまで、ほかの画面の配色は変わりません。'),
-                ),
-                for (final kind in <UiThemeKind?>[null, ...UiThemeKind.values])
-                  ListTile(
+            body: Padding(
+              padding: const EdgeInsets.all(12),
+              child: FixedItemPages(
+                key: const ValueKey('theme-options'),
+                count: UiThemeKind.values.length + 2,
+                single: true,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return FixedTextPages(
+                      text: !widget.store.state.settings.hasSupportedUiTheme
+                          ? '保存されている配色は現在表示できないため、これまでの配色で表示しています。'
+                          : '配色を選んでプレビューできます。決定するまで、ほかの画面の配色は変わりません。',
+                    );
+                  }
+                  final kind = index == 1
+                      ? null
+                      : UiThemeKind.values[index - 2];
+                  return InkWell(
                     key: ValueKey('theme-${kind?.name ?? 'classic'}'),
-                    leading: ThemeSwatch(kind: kind),
-                    title: Text(kind?.label ?? 'これまでの配色'),
-                    subtitle: kind?.premium == true
-                        ? const Text('プレミアム・プレビュー')
-                        : const Text('利用できます'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (kind?.premium == true) const PremiumMark(),
-                        if (_selected == kind) const Icon(Icons.check_circle),
-                      ],
-                    ),
-                    selected: _selected == kind,
                     onTap: _saving
                         ? null
                         : () => setState(() {
                             _selected = kind;
                             _error = null;
                           }),
-                  ),
-              ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: FixedTextPages(
+                            text:
+                                '${_error ?? ''}\n${kind?.label ?? 'これまでの配色'}\n${kind?.premium == true ? 'プレミアム・プレビュー' : '利用できます'}${premium ? '\nこの配色はプレビューのみです。料金・購入の提供は準備中です。' : ''}',
+                          ),
+                        ),
+                        SizedBox(
+                          height: 48,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ThemeSwatch(kind: kind),
+                              if (kind?.premium == true) const PremiumMark(),
+                              if (_selected == kind)
+                                const Icon(Icons.check_circle),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
             bottomNavigationBar: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          _error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
                     if (premium) ...[
-                      const Text('この配色はプレビューのみです。料金・購入の提供は準備中です。'),
-                      const SizedBox(height: 8),
                       OutlinedButton(
                         onPressed: _saving
                             ? null

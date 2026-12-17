@@ -63,3 +63,10 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 本人の訂正「テストフライトへ配布してとは言っていません」（turn `01a282a1-29d5-7c83-8955-9d74a466ecd1`）を公式読取りで確認。本件はコード切替・関連構成検証・既存feature branchの通常commit/push/記録まで。更新版TestFlight配布は未依頼であり、ASC認証依頼・採番変更・新Archive・署名/export/upload・ASC設定変更は行わない。表示したログイン依頼も取り消す。前のBuild14に対する個別配布許可を今回へ拡張しない。
 
 旧app.json/src/constants/adUnits.tsにある本アプリ自身のIDだけを使用。debug/profile/自動テストは公式sample、Simulator/emulatorはSDKの自動テストデバイス設定を維持。新広告枠作成・実広告クリック/実購入・本人端末操作・新cert/account・一般公開/Android配布はしない。配置・保存/移行・音声仕様、Build14正式成果物を保護。既存guard/高負荷前診断/整理を継続し、SDK検証は同一の生きた待機から正規取得して実行。①がコード検証完了時に固定メインへ1回通知しreceiptを確認する。
+
+## 2026-12-17 本人承認：同一ホーム内の日記入力・横スライダー
+- 仕事キー `oshaberi-inline-diary-slider-20261217`。固定メインの本人採用 turn `01a28425-ce3e-7323-a8de-6a04fa00c104` に従う。ホームの見出し帯と入力中の日付表示を撤去し、対象日データは保持する。
+- Home→点数→本文→確認→保存は同一shell下段の切替。キャラ・コメント枠（基本130）・下部メニュー・独立広告領域を共通に保つ。旧別route入力への広告非表示/スクロール許容はこの採用仕様で更新する。広告はoverlayせず、nav→非操作区切り25→予約banner50→OS SafeAreaを一つだけ保持する。25はデザイン値でGoogle公式の数値要件ではない。
+- 全画面でスクロールを使わず、長文・一覧は全文/全項目を保つ明示ページ送りで扱う。文字の切捨て・ellipsis・キャラ/テーマの削除で成立させない。本文manualのOSキーボード方針は本人回答まで未確定として保護し、暫定経路を全画面達成と報告しない。
+- 点数は0〜100の整数slider、±1、常時表示の「この点数で次へ」。新規表示50を採用操作前に実点数として保存しない。既入力/復元0、旧scoreInputMethod生値、本文・日時・未知設定・既存日記の競合保護を維持する。点数の音声/数字keyboardは使わない。
+- TestFlight等の配布・採番は当回の未依頼につき行わない。既存feature branchの実装/必要検証/通常commit/push/readbackまで。

@@ -7,6 +7,7 @@ import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
 import 'theme.dart';
+import 'fixed_pages.dart';
 import 'diary_scene.dart';
 import 'theme_settings.dart';
 import '../domain/ui_theme.dart';
@@ -72,11 +73,70 @@ class DiaryShell extends StatefulWidget {
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   final Map<String, String> _greetings = {};
   int _tab = 0;
+  final _revision = ValueNotifier<int>(0);
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _revision.value++;
+  }
+
+  Widget _tabs(BuildContext context) {
+    final state = widget.store.state;
+    Widget page(String title, Widget child) => Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(bottom: false, child: child),
+    );
+    return IndexedStack(
+      index: _tab,
+      children: [
+        Scaffold(body: SafeArea(bottom: false, child: _editor ?? _home())),
+        page('カレンダー', DiaryCalendar(entries: state.entries, onDate: _detail)),
+        page(
+          'キャラクター',
+          CharacterPicker(
+            store: widget.store,
+            catalog: widget.catalog,
+            ads: widget.ads,
+            onChange: () => setState(() {}),
+          ),
+        ),
+        page(
+          '設定',
+          DiarySettingsPage(
+            store: widget.store,
+            onChange: () {
+              widget.onSettingsChanged?.call();
+              setState(() {});
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   final _homeFrameKey = GlobalKey();
   DiarySceneLayout? _homeScene;
   bool _loaded = false;
   bool _opening = false;
-  bool _editing = false;
+  DiaryEditor? _editor;
+  var _editorKey = GlobalKey<_DiaryEditorState>();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  bool _switching = false;
+  Future<void> _selectTab(int tab) async {
+    if (_switching) return;
+    _switching = true;
+    try {
+      if (_editor != null &&
+          !await (_editorKey.currentState?.pause() ?? Future.value(true))) {
+        return;
+      }
+      _navigatorKey.currentState?.popUntil((r) => r.isFirst);
+      if (mounted) setState(() => _tab = tab);
+    } finally {
+      _switching = false;
+    }
+  }
+
   String? _error;
   @override
   void initState() {
@@ -119,39 +179,34 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     Map<String, dynamic>? draft,
     DiarySceneLayout? scene,
   }) async {
-    if (_editing) return;
-    _editing = true;
-    final resumedDraft = draft ?? widget.store.state.drafts[date];
-    final editor = DiaryEditor(
-      store: widget.store,
-      catalog: widget.catalog,
-      ads: widget.ads,
-      date: date,
-      entry: entry,
-      restored: resumedDraft,
-      scene:
-          resumedDraft == null ||
-              resumedDraft['characterId'] ==
-                  widget.store.state.settings.selected
-          ? scene
-          : null,
-      onReturnHome: () {
-        if (mounted) {
-          setState(() => _tab = 0);
-        }
-      },
-    );
-    await Navigator.of(context).push<void>(
-      editor.scene == null
-          ? MaterialPageRoute<void>(builder: (_) => editor)
-          : PageRouteBuilder<void>(
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
-              pageBuilder: (_, _, _) => editor,
-            ),
-    );
-    _editing = false;
-    if (mounted) setState(() {});
+    if (_switching) return;
+    if (_editor != null &&
+        !await (_editorKey.currentState?.pause() ?? Future.value(true))) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _tab = 0;
+      _editorKey = GlobalKey<_DiaryEditorState>();
+      _editor = DiaryEditor(
+        key: _editorKey,
+        store: widget.store,
+        catalog: widget.catalog,
+        ads: widget.ads,
+        date: date,
+        entry: entry,
+        restored: draft ?? widget.store.state.drafts[date],
+        inline: true,
+        onReturnHome: () {
+          if (mounted) {
+            setState(() {
+              _editor = null;
+              _tab = 0;
+            });
+          }
+        },
+      );
+    });
   }
 
   Future<void> _detail(String date) async {
@@ -161,13 +216,16 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       await _edit(date);
       return;
     }
-    await Navigator.of(context).push(
+    await _navigatorKey.currentState!.push(
       MaterialPageRoute<void>(
         builder: (_) => DiaryDetail(
           store: widget.store,
           catalog: widget.catalog,
           entry: entry,
-          onEdit: () => _edit(date, entry: widget.store.state.entries[date]),
+          onEdit: () async {
+            _navigatorKey.currentState?.pop();
+            await _edit(date, entry: widget.store.state.entries[date]);
+          },
         ),
       ),
     );
@@ -199,35 +257,15 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         ),
       );
     }
-    final state = widget.store.state;
-    final pages = [
-      _home(),
-      DiaryCalendar(entries: state.entries, onDate: _detail),
-      CharacterPicker(
-        store: widget.store,
-        catalog: widget.catalog,
-        ads: widget.ads,
-        onChange: () => setState(() {}),
-      ),
-      DiarySettingsPage(
-        store: widget.store,
-        onChange: () {
-          widget.onSettingsChanged?.call();
-          setState(() {});
-        },
-      ),
-    ];
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: _tab == 0 ? diaryHomeToolbarHeight(context) : null,
-        title: Text(
-          ['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab],
-          key: _tab == 0 ? const ValueKey('home-title') : null,
+      body: Navigator(
+        key: _navigatorKey,
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => ValueListenableBuilder<int>(
+            valueListenable: _revision,
+            builder: (context, _, _) => _tabs(context),
+          ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(index: _tab, children: pages),
       ),
       bottomNavigationBar: DiaryFooter(
         banner: widget.ads is DiaryAds
@@ -235,7 +273,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             : null,
         navigation: NavigationBar(
           selectedIndex: _tab,
-          onDestinationSelected: (index) => setState(() => _tab = index),
+          onDestinationSelected: _selectTab,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.chat_bubble_outline_rounded),
@@ -389,18 +427,34 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     } else {
       date = await showDialog<String>(
         context: context,
-        builder: (context) => SimpleDialog(
-          title: const Text('書きかけの日記'),
-          children: [
-            for (final draft in drafts)
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, draft['targetDate']),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(draft['targetDate'] as String),
-                ),
+        builder: (context) => Dialog(
+          child: SizedBox(
+            width: 360,
+            height: MediaQuery.sizeOf(context).height * .6,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Text('書きかけの日記'),
+                  Expanded(
+                    child: FixedItemPages(
+                      count: drafts.length,
+                      itemHeight: 56,
+                      itemBuilder: (_, i) => TextButton(
+                        onPressed: () =>
+                            Navigator.pop(context, drafts[i]['targetDate']),
+                        child: Text(drafts[i]['targetDate'] as String),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('閉じる'),
+                  ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
       );
     }
@@ -417,6 +471,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.ads.dispose();
+    _revision.dispose();
     super.dispose();
   }
 }
@@ -443,7 +498,9 @@ class CharacterPortrait extends StatelessWidget {
       assetPath ?? 'assets/characters/${catalog.displayId(id)}_$expression.png',
       height: height,
       fit: BoxFit.contain,
-      cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).round(),
+      cacheHeight: (height * MediaQuery.devicePixelRatioOf(context))
+          .round()
+          .clamp(1, 8192),
       errorBuilder: (_, _, _) => SizedBox(
         height: height,
         child: const Icon(Icons.face_rounded, size: 72),
@@ -475,24 +532,10 @@ class SpeechBubble extends StatelessWidget {
     child: _contents(context),
   );
 
-  Widget _contents(BuildContext context) {
-    final column = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          name,
-          style: sceneNameStyle(
-            context,
-            compact,
-          ).copyWith(color: DiaryTheme.colours(context).muted),
-        ),
-        SizedBox(height: compact ? 4 : 8),
-        Text(text, style: sceneMessageStyle(context, compact)),
-      ],
-    );
-    return scrollable ? SingleChildScrollView(child: column) : column;
-  }
+  Widget _contents(BuildContext context) => FixedTextPages(
+    text: '$name\n$text',
+    style: sceneMessageStyle(context, compact),
+  );
 }
 
 class DiaryCalendar extends StatefulWidget {
@@ -505,125 +548,201 @@ class DiaryCalendar extends StatefulWidget {
 
 class _DiaryCalendarState extends State<DiaryCalendar> {
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
+  int _weekPage = 0;
+  bool _list = false;
+  void _month(int delta) => setState(() {
+    month = DateTime(month.year, month.month + delta);
+    _weekPage = 0;
+  });
   @override
   Widget build(BuildContext context) {
     final first = DateTime(month.year, month.month, 1).weekday % 7;
-    final count = DateTime(month.year, month.month + 1, 0).day;
-    final monthEntries =
+    final days = DateTime(month.year, month.month + 1, 0).day;
+    final weeks = ((first + days + 6) ~/ 7);
+    final entries =
         widget.entries.values
             .where((e) => e.date.startsWith(dateKey(month).substring(0, 7)))
             .toList()
           ..sort((a, b) => a.date.compareTo(b.date));
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              tooltip: '前の月',
-              onPressed: () =>
-                  setState(() => month = DateTime(month.year, month.month - 1)),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            Text(
-              '${month.year}年${month.month}月',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            IconButton(
-              tooltip: '次の月',
-              onPressed: () =>
-                  setState(() => month = DateTime(month.year, month.month + 1)),
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            for (final day in ['日', '月', '火', '水', '木', '金', '土'])
-              Expanded(child: Center(child: Text(day))),
-          ],
-        ),
-        const SizedBox(height: 10),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: ((first + count + 6) ~/ 7) * 7,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisExtent: 64,
-          ),
-          itemBuilder: (context, index) {
-            final day = index - first + 1;
-            if (day < 1 || day > count) return const SizedBox.shrink();
-            final date = dateKey(DateTime(month.year, month.month, day));
-            final entry = widget.entries[date];
-            final future = DateTime.parse(date).isAfter(DateTime.now());
-            return Semantics(
-              label: '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: future ? null : () => widget.onDate(date),
-                child: Container(
-                  margin: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: entry == null
-                        ? null
-                        : DiaryTheme.colours(context).selected,
-                    borderRadius: BorderRadius.circular(12),
-                    border: date == dateKey(DateTime.now())
-                        ? Border.all(
-                            color: DiaryTheme.colours(context).accent,
-                            width: 2,
-                          )
-                        : null,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '$day',
-                        style: TextStyle(
-                          color: future
-                              ? DiaryTheme.colours(context).muted
-                              : null,
-                        ),
-                      ),
-                      if (entry != null)
-                        Text(
-                          '${entry.score}点',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: DiaryTheme.scoreInk(context, entry.score),
-                          ),
-                        ),
-                    ],
-                  ),
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: '前の月',
+                onPressed: () => _month(-1),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: Text(
+                  '${month.year}年${month.month}月',
+                  textAlign: TextAlign.center,
                 ),
               ),
-            );
-          },
-        ),
-        const SizedBox(height: 24),
-        if (monthEntries.isEmpty)
-          const Text('日付を選んで、日記を残しましょう。', textAlign: TextAlign.center),
-        for (final entry in monthEntries)
-          Card(
-            color: DiaryTheme.colours(context).card,
-            child: ListTile(
-              title: Text('${DateTime.parse(entry.date).day}日・${entry.score}点'),
-              subtitle: Text(
-                entry.content,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              IconButton(
+                tooltip: '次の月',
+                onPressed: () => _month(1),
+                icon: const Icon(Icons.chevron_right),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => widget.onDate(entry.date),
-            ),
+            ],
           ),
-      ],
+          Expanded(
+            child: _list
+                ? (entries.isEmpty
+                      ? const Center(child: Text('この月の日記はありません。'))
+                      : FixedItemPages(
+                          count: entries.length,
+                          itemHeight: 64,
+                          itemBuilder: (_, i) => TextButton(
+                            onPressed: () => widget.onDate(entries[i].date),
+                            child: Text(
+                              '${entries[i].date}・${entries[i].score}点',
+                            ),
+                          ),
+                        ))
+                : LayoutBuilder(
+                    builder: (context, size) {
+                      final cellHeight =
+                          (MediaQuery.textScalerOf(context).scale(28) + 20)
+                              .clamp(56.0, double.infinity);
+                      final rows = ((size.maxHeight - 24 - 48) / cellHeight)
+                          .floor()
+                          .clamp(1, weeks);
+                      final pageCount = (weeks / rows).ceil();
+                      _weekPage = _weekPage.clamp(0, pageCount - 1);
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              for (final day in [
+                                '日',
+                                '月',
+                                '火',
+                                '水',
+                                '木',
+                                '金',
+                                '土',
+                              ])
+                                Expanded(
+                                  child: Text(day, textAlign: TextAlign.center),
+                                ),
+                            ],
+                          ),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                for (
+                                  var week = _weekPage * rows;
+                                  week <
+                                      ((_weekPage + 1) * rows).clamp(0, weeks);
+                                  week++
+                                )
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        for (
+                                          var weekday = 0;
+                                          weekday < 7;
+                                          weekday++
+                                        )
+                                          Expanded(
+                                            child: Builder(
+                                              builder: (_) {
+                                                final day =
+                                                    week * 7 +
+                                                    weekday -
+                                                    first +
+                                                    1;
+                                                if (day < 1 || day > days) {
+                                                  return const SizedBox.shrink();
+                                                }
+                                                final date = dateKey(
+                                                  DateTime(
+                                                    month.year,
+                                                    month.month,
+                                                    day,
+                                                  ),
+                                                );
+                                                final entry =
+                                                    widget.entries[date];
+                                                final future = DateTime.parse(
+                                                  date,
+                                                ).isAfter(DateTime.now());
+                                                return Semantics(
+                                                  label:
+                                                      '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
+                                                  child: InkWell(
+                                                    onTap: future
+                                                        ? null
+                                                        : () => widget.onDate(
+                                                            date,
+                                                          ),
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color: entry == null
+                                                            ? null
+                                                            : DiaryTheme.colours(
+                                                                context,
+                                                              ).selected,
+                                                        border:
+                                                            date ==
+                                                                dateKey(
+                                                                  DateTime.now(),
+                                                                )
+                                                            ? Border.all(
+                                                                color:
+                                                                    DiaryTheme.colours(
+                                                                      context,
+                                                                    ).accent,
+                                                              )
+                                                            : null,
+                                                      ),
+                                                      child: Center(
+                                                        child: Text(
+                                                          '$day${entry == null ? '' : '\n${entry.score}'}',
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            color: future
+                                                                ? DiaryTheme.colours(
+                                                                    context,
+                                                                  ).muted
+                                                                : null,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (pageCount > 1)
+                            PageButtons(
+                              page: _weekPage,
+                              count: pageCount,
+                              onPage: (p) => setState(() => _weekPage = p),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+          TextButton(
+            onPressed: () => setState(() => _list = !_list),
+            child: Text(_list ? 'カレンダーへ' : 'この月の日記一覧'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -700,50 +819,33 @@ class _DiaryDetailState extends State<DiaryDetail> {
     final id = widget.store.state.settings.selected;
     return Scaffold(
       appBar: AppBar(title: Text(entry.date)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CharacterPortrait(
-              catalog: widget.catalog,
-              id: id,
-              expression: entry.score <= 40 ? 'worry' : 'normal',
-              height: 160,
-            ),
-            SpeechBubble(
-              name: widget.catalog.name(id),
-              text: _detailComment(id, entry.score),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              '${entry.score}点',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            SelectableText(
-              entry.content,
-              style: const TextStyle(fontSize: 17, height: 1.8),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              '作成 ${entry.createdAt}\n更新 ${entry.updatedAt}',
-              style: TextStyle(
-                fontSize: 12,
-                color: DiaryTheme.colours(context).muted,
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, size) => CharacterPortrait(
+                  catalog: widget.catalog,
+                  id: id,
+                  expression: entry.score <= 40 ? 'worry' : 'normal',
+                  height: size.maxHeight,
+                ),
               ),
             ),
-            const SizedBox(height: 20),
+            Expanded(
+              flex: 3,
+              child: FixedTextPages(
+                text:
+                    '${widget.catalog.name(id)}\n${_detailComment(id, entry.score)}\n\n${entry.score}点\n${entry.content}\n\n作成 ${entry.createdAt}\n更新 ${entry.updatedAt}',
+                style: const TextStyle(fontSize: 17, height: 1.5),
+              ),
+            ),
             FilledButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      await widget.onEdit();
-                      if (mounted) setState(() {});
-                    },
+              onPressed: _busy ? null : widget.onEdit,
               child: const Text('日記を編集する'),
             ),
-            const SizedBox(height: 12),
             TextButton(
               onPressed: _busy ? null : () => _delete(entry),
               child: const Text('日記を削除する'),
@@ -852,86 +954,54 @@ class _CharacterPickerState extends State<CharacterPicker> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
-    return LayoutBuilder(
-      builder: (context, constraints) => GridView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: widget.catalog.characters.length,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: constraints.maxWidth > 650 ? 4 : 2,
-          mainAxisExtent: 278,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: FixedItemPages(
+        count: widget.catalog.characters.length,
+        single: true,
         itemBuilder: (context, index) {
           final character = widget.catalog.characters[index];
           final id = character['id'] as String;
-          final unlocked = settings.unlocked.contains(id);
           final selected = settings.selected == id;
+          final unlocked = settings.unlocked.contains(id);
           return Card(
             color: selected
                 ? DiaryTheme.colours(context).selected
                 : DiaryTheme.colours(context).card,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: _busy != null ? null : () => _choose(character),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  children: [
-                    CharacterPortrait(
-                      catalog: widget.catalog,
-                      id: id,
-                      height: 138,
-                    ),
-                    Text(
-                      character['name'] as String,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (_, size) => CharacterPortrait(
+                        catalog: widget.catalog,
+                        id: id,
+                        height: size.maxHeight,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      character['description'] as String,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 12),
+                  ),
+                  SizedBox(
+                    height: 112,
+                    child: FixedTextPages(
+                      key: ValueKey(id),
+                      text: '${character['name']}\n${character['description']}',
                     ),
-                    const Spacer(),
-                    if (_busy == id)
-                      const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    else
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            selected
-                                ? Icons.check_circle
-                                : unlocked
-                                ? Icons.radio_button_unchecked
-                                : Icons.lock_outline,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              selected
-                                  ? '選択中'
-                                  : unlocked
-                                  ? '選ぶ'
-                                  : '広告で解放',
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+                  ),
+                  FilledButton(
+                    onPressed: _busy != null ? null : () => _choose(character),
+                    child: Text(
+                      _busy == id
+                          ? '確認しています…'
+                          : selected
+                          ? '選択中'
+                          : unlocked
+                          ? '選ぶ'
+                          : '広告で解放',
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -970,81 +1040,67 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        ListTile(
-          leading: const PremiumMark(),
-          title: const Text('プレミアムプラン'),
-          subtitle: const Text('料金・購入の提供は準備中です'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
-          ),
+    final items = <Widget>[
+      ListTile(
+        leading: const PremiumMark(),
+        title: const Text('プレミアムプラン'),
+        subtitle: const Text('料金・購入の提供は準備中です'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
         ),
-        ListTile(
-          leading: const Icon(Icons.color_lens_outlined),
-          title: const Text('カラーテーマ'),
-          subtitle: Text(
-            DiaryTheme.effectiveKind(settings.uiTheme)?.label ?? 'これまでの配色',
-          ),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: _busy
-              ? null
-              : () async {
-                  final saved = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute<bool>(
-                      builder: (_) => ThemeSelectionPage(store: widget.store),
-                    ),
-                  );
-                  if (saved == true && mounted) widget.onChange();
-                },
+      ),
+      ListTile(
+        leading: const Icon(Icons.color_lens_outlined),
+        title: const Text('カラーテーマ'),
+        subtitle: Text(
+          DiaryTheme.effectiveKind(settings.uiTheme)?.label ?? 'これまでの配色',
         ),
-        const SizedBox(height: 24),
-        for (final item in [
-          ('点数の入力方法', 'scoreInputMethod', settings.scoreInput),
-          ('日記内容の入力方法', 'contentInputMethod', settings.contentInput),
-        ]) ...[
-          Text(item.$1, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
+        onTap: _busy
+            ? null
+            : () async {
+                final saved = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => ThemeSelectionPage(store: widget.store),
+                  ),
+                );
+                if (saved == true && mounted) widget.onChange();
+              },
+      ),
+      const FixedTextPages(text: '点数の入力方法\n横スライダーで0〜100点を選びます。−／＋で1点ずつ調整できます。'),
+      Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text('日記内容の入力方法'),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(
-                value: 'voice',
-                label: Text('音声'),
-                icon: Icon(Icons.mic_none),
-              ),
-              ButtonSegment(
-                value: 'manual',
-                label: Text('文字・数字'),
-                icon: Icon(Icons.edit_outlined),
-              ),
+              ButtonSegment(value: 'voice', label: Text('音声')),
+              ButtonSegment(value: 'manual', label: Text('文字')),
             ],
-            selected: {item.$3},
+            selected: {settings.contentInput},
             onSelectionChanged: _busy
                 ? null
-                : (values) => _set(item.$2, values.single),
+                : (v) => _set('contentInputMethod', v.single),
           ),
-          const SizedBox(height: 28),
         ],
-        const Text(
-          'おしゃべり日記',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
+      const FixedTextPages(
+        text: 'データについて\n日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。',
+      ),
+      ListTile(
+        title: const Text('ライセンス'),
+        subtitle: const Text('Material Icons: Google / Flutter Authors・無改変'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const FixedLicensePage()),
         ),
-        const SizedBox(height: 8),
-        const Text('Flutter移植・開発版\n広告はテスト構成です。'),
-        const SizedBox(height: 28),
-        const Text('データについて', style: TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        const Text('日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。'),
-        const SizedBox(height: 24),
-        ListTile(
-          title: const Text('ライセンス'),
-          subtitle: const Text('Material Icons: Google / Flutter Authors・無改変'),
-          onTap: () =>
-              showLicensePage(context: context, applicationName: 'おしゃべり日記'),
-        ),
-      ],
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: FixedItemPages(
+        count: items.length,
+        single: true,
+        itemBuilder: (_, i) => items[i],
+      ),
     );
   }
 }
@@ -1067,6 +1123,7 @@ class DiaryEditor extends StatefulWidget {
     this.restored,
     this.onReturnHome,
     this.scene,
+    this.inline = false,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
@@ -1076,6 +1133,7 @@ class DiaryEditor extends StatefulWidget {
   final Map<String, dynamic>? restored;
   final VoidCallback? onReturnHome;
   final DiarySceneLayout? scene;
+  final bool inline;
   @override
   State<DiaryEditor> createState() => _DiaryEditorState();
 }
@@ -1097,16 +1155,14 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     kind,
     () => widget.catalog.phrase(_character, kind),
   );
-  bool _manual = false;
   bool _busy = false;
   bool _leaving = false;
   bool _allowPop = false;
   Timer? _draftTimer;
   Future<void> _draftWrites = Future<void>.value();
   String? _draftError;
-  final _inputControlsKey = GlobalKey();
-  final _inputFieldKey = GlobalKey();
-  bool _keyboardVisible = false;
+  String? _saveError;
+
   @override
   void initState() {
     super.initState();
@@ -1130,11 +1186,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _reactionScore =
         widget.restored?['reactionScore'] as int? ??
         (_phase == 'score' ? null : restoredScore);
-    _manual =
-        (_phase == 'score'
-            ? widget.store.state.settings.scoreInput
-            : widget.store.state.settings.contentInput) ==
-        'manual';
     _voice = VoiceInput()..addListener(_onVoice);
     _score.addListener(_scheduleDraft);
     _content.addListener(_scheduleDraft);
@@ -1239,36 +1290,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
-  Future<void> _switchInput() async {
-    if (_busy || _voice.busy) return;
-    setState(() => _busy = true);
-    try {
-      await _stop();
-      if (!mounted) return;
-      setState(() {
-        _manual = !_manual;
-        _voiceField = null;
-      });
-      if (_manual) {
-        _focus.requestFocus();
-      } else {
-        _focus.unfocus();
-      }
-      final key = _phase == 'score' ? 'scoreInputMethod' : 'contentInputMethod';
-      final method = _manual ? 'manual' : 'voice';
-      await widget.store.updateSettings((_) => {key: method});
-    } catch (_) {
-      if (mounted) showError(context, '入力方式の設定を保存できませんでした。本文は残っています。');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   Future<void> _next() async {
     if (_busy || _voice.busy) return;
     await _stop();
     if (!mounted) return;
-    final score = parseJapaneseScore(_score.text);
+    final score =
+        parseJapaneseScore(_score.text) ?? (_phase == 'score' ? 50 : null);
     if (score == null) {
       showError(context, '0〜100の点数を入力してください。');
       return;
@@ -1281,7 +1308,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         }
         _reactionScore = score;
         _phase = 'content';
-        _manual = widget.store.state.settings.contentInput == 'manual';
         _voiceField = null;
       });
       _focus.unfocus();
@@ -1294,7 +1320,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   Future<void> _save() async {
     if (_busy || _phase != 'confirm') return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _saveError = null;
+    });
     _draftEpoch++;
     _draftTimer?.cancel();
     await _draftWrites;
@@ -1305,7 +1334,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       'id': old?.id ?? 'flutter-${DateTime.now().microsecondsSinceEpoch}',
       'targetDate': widget.date,
       'score': parseJapaneseScore(_score.text),
-      'content': _content.text.trim(),
+      'content': _content.text,
       'characterId': _character,
       'characterComment':
           _comment ??
@@ -1323,7 +1352,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       unawaited(widget.ads.preloadInterstitial());
     } catch (_) {
       if (mounted) {
-        showError(context, '保存できませんでした。入力内容は残っています。日記が更新されている場合は読み直してください。');
+        setState(
+          () => _saveError = '保存できませんでした。入力内容は残っています。日記が更新されている場合は読み直してください。',
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1334,6 +1365,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (_busy || _leaving) return;
     if (_phase == 'confirm') {
       setState(() => _phase = 'content');
+      await _persistDraft();
       return;
     }
     if (_phase == 'content') {
@@ -1341,9 +1373,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           _phase = 'score';
-          _manual = widget.store.state.settings.scoreInput == 'manual';
           _voiceField = null;
         });
+        await _persistDraft();
       }
       return;
     }
@@ -1361,7 +1393,11 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
     if (mounted) {
       setState(() => _allowPop = true);
-      Navigator.pop(context);
+      if (widget.inline) {
+        widget.onReturnHome?.call();
+      } else {
+        Navigator.pop(context);
+      }
     }
   }
 
@@ -1373,192 +1409,235 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (mounted) {
       setState(() => _allowPop = true);
       widget.onReturnHome?.call();
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (!widget.inline) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     }
   }
 
-  List<Widget> _inputControls() => [
-    KeyedSubtree(
-      key: _inputFieldKey,
-      child: TextField(
-        key: ValueKey(_phase),
-        controller: _phase == 'score' ? _score : _content,
-        focusNode: _focus,
-        readOnly: !_manual || _voice.active || _voice.busy,
-        enableInteractiveSelection: _manual && !_voice.active,
-        keyboardType: _phase == 'score'
-            ? TextInputType.number
-            : TextInputType.multiline,
-        minLines: _phase == 'score' ? 1 : 5,
-        maxLines: _phase == 'score' ? 1 : 12,
-        decoration: InputDecoration(
-          labelText: _phase == 'score' ? '点数（0〜100）' : '日記の内容',
-          hintText: _manual ? 'ここに入力' : 'マイクを押して話してください',
-          suffixText: _phase == 'score' ? '点' : null,
-        ),
-      ),
-    ),
-    const SizedBox(height: 12),
-    if (!_manual)
-      FilledButton.tonalIcon(
-        onPressed: _voice.busy || _busy
-            ? null
-            : () => _toggleVoice(_phase == 'score' ? 'score' : 'content'),
-        icon: Icon(_voice.active ? Icons.stop_circle_outlined : Icons.mic_none),
-        label: Text(_voice.active ? '音声入力を停止' : '話して入力'),
-      ),
-    if (_voice.active)
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(
-          _voice.preparing
-              ? '音声入力を準備しています…'
-              : _voice.busy
-              ? '音声入力を停止しています…'
-              : '聞いています…',
-          textAlign: TextAlign.center,
-        ),
-      ),
-    if (_voice.message != null)
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(_voice.message!),
-      ),
-    TextButton(
-      onPressed: _voice.busy || _busy ? null : _switchInput,
-      child: Text(_manual ? '音声入力へ切り替える' : '文字で入力する'),
-    ),
-    const SizedBox(height: 14),
-    FilledButton(
-      onPressed: _busy || _voice.busy ? null : _next,
-      child: Text(_phase == 'score' ? 'この点数で次へ' : '日記を確認する'),
-    ),
-    if (_phase == 'content')
-      TextButton(onPressed: _back, child: const Text('点数を修正する')),
-  ];
-
-  Widget _sceneInputBody(DiarySceneLayout scene, String message, int? score) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final enteringKeyboard = keyboard && !_keyboardVisible;
-    _keyboardVisible = keyboard;
-    if (enteringKeyboard) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final fieldContext = _inputFieldKey.currentContext;
-        if (mounted && _focus.hasFocus && fieldContext != null) {
-          unawaited(Scrollable.ensureVisible(fieldContext, alignment: .15));
-        }
-      });
+  Future<bool> pause() async {
+    if (_busy || _leaving) return false;
+    _leaving = true;
+    try {
+      await _stop();
+      _voiceField = null;
+      _focus.unfocus();
+      _draftTimer?.cancel();
+      if (_phase != 'complete' &&
+          (_score.text.isNotEmpty ||
+              _content.text.isNotEmpty ||
+              _draftError != null)) {
+        await _persistDraft();
+      }
+      return _draftError == null;
+    } finally {
+      _leaving = false;
     }
-    final portrait = SizedBox(
-      height: scene.portraitHeight,
-      child: CharacterPortrait(
-        key: const ValueKey('editor-portrait'),
-        catalog: widget.catalog,
-        id: _character,
-        height: scene.portraitHeight,
-        expression: score != null && score <= 40 ? 'worry' : 'normal',
-        assetPath:
-            widget.catalog.displayId(_character) == 'miria' &&
-                (score == null || score > 40)
-            ? 'assets/characters/miria-approved/miria_normal.png'
-            : null,
-      ),
-    );
-    final bubble = SizedBox(
-      height: scene.bubbleHeight,
-      child: SpeechBubble(
-        key: const ValueKey('editor-comment'),
-        name: widget.catalog.name(_character),
-        text: message,
-        compact: scene.compact,
-        scrollable: true,
-      ),
-    );
-    final controls = KeyedSubtree(
-      key: _inputControlsKey,
-      child: Column(
+  }
+
+  void _selectScore(int value) {
+    if (_busy) return;
+    setState(() => _score.text = '${value.clamp(0, 100)}');
+  }
+
+  Widget _controls() {
+    final score = parseJapaneseScore(_score.text) ?? 50;
+    if (_phase == 'score') {
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.date,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: DiaryTheme.colours(context).muted,
+          SizedBox(
+            height: (MediaQuery.textScalerOf(context).scale(32) * 1.2).clamp(
+              48.0,
+              double.infinity,
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: '戻る',
+                  onPressed: _busy ? null : _back,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                IconButton(
+                  key: const ValueKey('score-minus'),
+                  tooltip: '1点下げる',
+                  onPressed: _busy || score == 0
+                      ? null
+                      : () => _selectScore(score - 1),
+                  icon: const Icon(Icons.remove),
+                ),
+                Expanded(
+                  child: Text(
+                    '$score点',
+                    key: const ValueKey('score-value'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize:
+                          MediaQuery.sizeOf(context).width < 350 ||
+                              MediaQuery.textScalerOf(context).scale(1) > 1.3
+                          ? 20
+                          : 32,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('score-plus'),
+                  tooltip: '1点上げる',
+                  onPressed: _busy || score == 100
+                      ? null
+                      : () => _selectScore(score + 1),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          ..._inputControls(),
-          if (_draftError != null) ...[
-            const SizedBox(height: 16),
-            Text(_draftError!),
-            TextButton(
-              onPressed: _persistDraft,
-              child: const Text('書きかけを再保存する'),
+          Expanded(
+            child: Slider(
+              key: const ValueKey('score-slider'),
+              min: 0,
+              max: 100,
+              divisions: 100,
+              label: '$score点',
+              value: score.toDouble(),
+              onChanged: _busy ? null : (v) => _selectScore(v.round()),
             ),
-          ],
+          ),
+          SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _busy ? null : _next,
+              child: const Text('この点数で次へ'),
+            ),
+          ),
         ],
-      ),
-    );
-    final padding = EdgeInsets.symmetric(horizontal: scene.horizontalPadding);
-    if (keyboard) {
-      // Keep the intrinsic scene sizes. The existing keyboard-first scrolling
-      // behavior may move the scene above the viewport; it never shrinks it.
-      return SingleChildScrollView(
-        key: const ValueKey('editor-keyboard-scroll'),
-        padding: padding.add(
-          EdgeInsets.symmetric(vertical: scene.verticalPadding),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            portrait,
-            SizedBox(height: scene.gap),
-            bubble,
-            SizedBox(height: scene.gap),
-            controls,
-          ],
-        ),
       );
     }
-    return Padding(
-      padding: padding,
-      child: Column(
+    if (_phase == 'content') {
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: scene.verticalPadding),
-          portrait,
-          SizedBox(height: scene.gap),
-          bubble,
-          SizedBox(height: scene.gap),
           Expanded(
-            child: SingleChildScrollView(
-              key: const ValueKey('editor-controls-scroll'),
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.viewPaddingOf(context).bottom +
-                    scene.verticalPadding,
-              ),
-              child: controls,
+            child: FixedTextPages(
+              key: const ValueKey('content-preview'),
+              followEnd: _voice.active,
+              text:
+                  _draftError ??
+                  _voice.message ??
+                  (_content.text.isEmpty ? 'マイクを押して話してください' : _content.text),
+            ),
+          ),
+          SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: '点数を修正する',
+                  onPressed: _busy || _voice.busy ? null : _back,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+                IconButton(
+                  tooltip: _voice.active ? '音声入力を停止' : '話して入力',
+                  onPressed: _busy || _voice.busy
+                      ? null
+                      : () => _toggleVoice('content'),
+                  icon: Icon(
+                    _voice.active ? Icons.stop_circle_outlined : Icons.mic_none,
+                  ),
+                ),
+                IconButton(
+                  tooltip: '文字で入力する',
+                  onPressed: _busy || _voice.busy ? null : _manualContent,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _busy || _voice.busy ? null : _next,
+                    child: const Text('確認する'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: FixedTextPages(
+            text: '${_draftError ?? ''}\n$score点\n${_content.text}',
+          ),
+        ),
+        SizedBox(
+          height: 56,
+          child: Row(
+            children: [
+              if (_phase == 'confirm')
+                IconButton(
+                  tooltip: '戻って修正する',
+                  onPressed: _busy ? null : _back,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : _phase == 'confirm'
+                      ? _save
+                      : _home,
+                  child: Text(
+                    _busy
+                        ? '保存しています…'
+                        : _phase == 'confirm'
+                        ? 'この内容で保存する'
+                        : 'ホームへ戻る',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _manualContent() async {
+    // Existing manual editing remains available while the keyboard policy is
+    // resolved. It never changes score input or discards the full transcript.
+    await _stop();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: TextField(
+                  controller: _content,
+                  focusNode: _focus,
+                  maxLines: 5,
+                  decoration: const InputDecoration(labelText: '日記の内容'),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('入力を終える'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final score = parseJapaneseScore(_score.text);
-    final scene = (_phase == 'score' || _phase == 'content')
-        ? widget.scene
-        : null;
-    final title = switch (_phase) {
-      'score' => '今日の点数',
-      'content' => '今日のできごと',
-      'confirm' => '日記の確認',
-      _ => '保存できました',
-    };
     final message = switch (_phase) {
       'score' => _prompt(
         widget.date == dateKey(DateTime.now())
@@ -1568,125 +1647,58 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       'content' || 'confirm' => _comment ?? _prompt('askContent'),
       _ => _prompt('saveCompleteMessages'),
     };
+    final body = LayoutBuilder(
+      builder: (context, constraints) {
+        final scene = DiarySceneLayout.home(
+          context,
+          constraints.biggest,
+          widget.catalog,
+          _character,
+          '日記を書く',
+        );
+        return Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: scene.horizontalPadding,
+            vertical: scene.verticalPadding,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: scene.portraitHeight,
+                child: CharacterPortrait(
+                  key: const ValueKey('editor-portrait'),
+                  catalog: widget.catalog,
+                  id: _character,
+                  height: scene.portraitHeight,
+                  assetPath: widget.catalog.displayId(_character) == 'miria'
+                      ? 'assets/characters/miria-approved/miria_normal.png'
+                      : null,
+                ),
+              ),
+              SizedBox(height: scene.gap),
+              SizedBox(
+                height: scene.bubbleHeight,
+                child: SpeechBubble(
+                  key: const ValueKey('editor-comment'),
+                  compact: scene.compact,
+                  name: widget.catalog.name(_character),
+                  text: _saveError ?? _draftError ?? message,
+                ),
+              ),
+              SizedBox(height: scene.gap),
+              SizedBox(height: scene.actionHeight, child: _controls()),
+            ],
+          ),
+        );
+      },
+    );
     return PopScope(
       canPop: _allowPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_phase == 'complete' ? _home() : _back());
       },
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Scaffold(
-            appBar: AppBar(
-              toolbarHeight: scene?.toolbarHeight,
-              title: Text(title),
-              automaticallyImplyLeading: false,
-              leading: scene != null
-                  ? null
-                  : IconButton(
-                      tooltip: '戻る',
-                      onPressed: _busy
-                          ? null
-                          : _phase == 'complete'
-                          ? _home
-                          : _back,
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-            ),
-            body: scene != null
-                ? SafeArea(
-                    bottom: false,
-                    child: _sceneInputBody(scene, message, score),
-                  )
-                : SafeArea(
-                    child: ListView(
-                      padding: const EdgeInsets.all(24),
-                      children: [
-                        Text(
-                          widget.date,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: DiaryTheme.colours(context).muted,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        CharacterPortrait(
-                          catalog: widget.catalog,
-                          id: _character,
-                          height: 160,
-                          expression: _phase == 'complete'
-                              ? 'happy'
-                              : score != null && score <= 40
-                              ? 'worry'
-                              : 'normal',
-                        ),
-                        const SizedBox(height: 12),
-                        SpeechBubble(
-                          name: widget.catalog.name(_character),
-                          text: message,
-                        ),
-                        const SizedBox(height: 24),
-                        if (_phase == 'score' || _phase == 'content')
-                          ..._inputControls(),
-                        if (_phase == 'confirm' || _phase == 'complete') ...[
-                          Text(
-                            '${score ?? ''}点',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          SelectableText(
-                            _content.text,
-                            style: const TextStyle(fontSize: 17, height: 1.8),
-                          ),
-                          const SizedBox(height: 28),
-                          if (_phase == 'confirm') ...[
-                            FilledButton(
-                              onPressed: _busy ? null : _save,
-                              child: Text(_busy ? '保存しています…' : 'この内容で保存する'),
-                            ),
-                            TextButton(
-                              onPressed: _busy ? null : _back,
-                              child: const Text('戻って修正する'),
-                            ),
-                          ] else
-                            FilledButton(
-                              onPressed: _busy ? null : _home,
-                              child: Text(_busy ? 'ホームへ戻ります…' : 'ホームへ戻る'),
-                            ),
-                        ],
-                        if (_draftError != null) ...[
-                          const SizedBox(height: 16),
-                          Text(_draftError!),
-                          TextButton(
-                            onPressed: _persistDraft,
-                            child: const Text('書きかけを再保存する'),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-          ),
-          if (scene != null)
-            Positioned(
-              top: MediaQuery.viewPaddingOf(context).top,
-              left: 4,
-              width: 48,
-              height: 48,
-              child: Material(
-                color: Colors.transparent,
-                child: IconButton(
-                  tooltip: '戻る',
-                  onPressed: _busy ? null : _back,
-                  icon: const Icon(Icons.arrow_back),
-                ),
-              ),
-            ),
-        ],
-      ),
+      child: widget.inline ? body : Scaffold(body: SafeArea(child: body)),
     );
   }
 

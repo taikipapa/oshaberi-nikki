@@ -221,10 +221,7 @@ void main() {
             ),
           );
           expect(image.fit, BoxFit.contain);
-          expect(
-            tester.getRect(find.byKey(const ValueKey('home-title'))).top,
-            greaterThanOrEqualTo(24),
-          );
+          expect(find.byKey(const ValueKey('home-title')), findsNothing);
           final banner = tester.getRect(
             find.byKey(const ValueKey('diary-banner-slot')),
           );
@@ -266,17 +263,17 @@ void main() {
       expect(tester.getRect(button), rect);
       await tester.tap(find.byKey(const ValueKey('home-drafts')));
       await tester.pumpAndSettle();
-      expect(find.byType(SimpleDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(jsonEncode(store.state.drafts), before);
       final oldest = store.state.drafts.keys.toList()..sort();
-      await tester.scrollUntilVisible(
-        find.text(oldest.first),
-        300,
-        scrollable: find.descendant(
-          of: find.byType(SimpleDialog),
-          matching: find.byType(Scrollable),
-        ),
-      );
+      for (
+        var i = 0;
+        i < 40 && find.text(oldest.first).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.tap(find.byTooltip('次のページ').last);
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text(oldest.first));
       await tester.pumpAndSettle();
       expect(
@@ -284,7 +281,9 @@ void main() {
         oldest.first,
       );
       expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        tester
+            .widget<DiaryEditor>(find.byType(DiaryEditor))
+            .restored!['content'],
         '書きかけ本文 39',
       );
       expect(store.state.drafts.length, 40);
@@ -316,7 +315,9 @@ void main() {
         '2026-12-01',
       );
       expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        tester
+            .widget<DiaryEditor>(find.byType(DiaryEditor))
+            .restored!['content'],
         '書きかけ本文 0',
       );
       expect(tester.takeException(), isNull);
