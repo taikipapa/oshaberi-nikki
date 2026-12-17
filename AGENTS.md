@@ -11,6 +11,13 @@
 - 音声は日本語の途中結果を表示し、確定本文と分離する。停止・追加入力・手入力切替・離脱・権限拒否・中断で消失/二重追記を防ぐ。連続認識時間は保証しない。
 - 既存20キャラ・セリフ・素材を維持。テーマは共通管理し、新素材生成や未確定の課金・価格・特典・販売を実装しない。広告検証は公式テスト構成のみ。
 
+## 2026-12-17 本人の追加許可：バナー配置と内部TestFlight
+- 仕事キー `oshaberi-flutter-testflight-20261217`。本人の固定メイン最新発言を公式read_threadで確認済み。バナー最下部の独立領域への必要最小修正・関連回帰/画面確認に続けて、同じ公開済みiOSアプリの内部TestFlight作成・必要な採番・ローカルFlutter/Xcode Archive/署名/送信・既存本人向け内部groupへの提供確認まで許可。上の配布/採番禁止は今回のこの範囲だけ例外とする。
+- iOS Bundle ID `com.daitaina.oshaberi-nikki` / ASC `6785041220` を実照合。version/build/Team/署名/profile/groupは本アプリ自身で確認し、他Projectから値を流用しない。既存keychain/Cloud Managed署名を使用し、新規証明書・別Team/別アプリ作成、Android配布、一般公開、外部テスター追加、本人端末操作は範囲外。
+- TestFlightもGoogle公式テスト広告の操作確認用。本番広告・実クリック/実購入はしない。バナーはshell内だけに置き、入力/確認/詳細へglobal overlayを足さない。操作部との非クリック区切り、未load/failでも領域保持、最下部SafeArea、狭幅時の非縮小/非切取を検証する。Googleにない固定dpを必須規約とは呼ばない。
+- 採番/必要設定を通常commit/push/読戻しして固定した同一ソースからArchiveし、現物のID/version/build/Team/Release arm64/素材/usage strings/テスト広告/fixture非混入/dSYM UUIDを照合。同じArchiveから正規ローカル経路で1回uploadし、Apple処理と既存内部testerのinstall可能まで確認。正式Archive/IPA/dSYM/受付・提供証跡は保護する。
+- 認証/新契約など本人操作が必要なら該当箇所を具体的に報告し、独立して進められる作業は続ける。新しい監査・承認ゲートを設けず、完了/停止/必要操作は固定メインへ1回通知しreceiptを確認する。
+
 ## 固定メインと作業チャット
 - サイドバー「おしゃべり日記」、固定メイン「おしゃべり｜メイン」 `local/01a280ce-3f03-7a03-8dee-dd7e2f9836df` は相談・仕様確定・割振り・公式read_threadによる状態照会・結果集約を担当する。
 - ① `local/01a280cf-b0b2-7033-88bf-8d602bf8608d` は唯一の製品書込み/正式統合担当。

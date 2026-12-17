@@ -100,3 +100,7 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 実TERM試験の専用2fixtureはchecksum/内容/所有/開放を照合し、ログとSHA記録を保全後、論理11,943 bytesを整理済み（[整理記録](qa/flutter-validation-20261217/cleanup.json)）。前段のSwift試験fixture/実行ファイル155,646 bytesと初回の133,907 bytesも整理済み。正式ソース・記録・画像・正常なbuild/SDK/pub/Gradle/module cacheは保持。既存Shutdown Simulatorの所有fixtureは継続検証に使う小さなデータとして保持し、本人データを削除していない。
 
 追加Android AVDは、所有アプリだけ・個人アカウントなし・プロセス終了・開いたファイルなし・証跡保全を確認後、通常のavdmanager deleteで削除した。論理2,902,643,653 bytes/割当2,776,276 KiBのAVDと、完了したhost DB fixtureを整理。SDK/system imageは保持（[追加整理記録](qa/android-runtime-20261217/cleanup.json)）。専用adb5039も空の接続一覧を確認して終了。iOS広告確認後も所有アプリを通常終了し既存SimulatorをShutdown。追加常駐監視や新しい監査は導入していない。
+
+## 内部TestFlightへの追加作業（2026-12-17）
+
+本人の追加許可により、バナーを最下部へ分離し関連13件/analyze/実iOS画面を確認した。次の内部版はASC実照合後の1.0.3（14）。詳細と提供状態は [Build14記録](TESTFLIGHT_BUILD14.md)。一般公開・Android配布・本人端末操作は範囲外。

@@ -1,0 +1,15 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:00 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:00 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:01 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:01 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:01 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:01 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:01 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:01 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:01 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore confirm without rerolling the same-score reaction
+00:01 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: background during saving cannot resurrect a stale draft or remove other dates
+00:01 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: permission-pending speech preserves the score in the persisted draft
+00:02 +13: All tests passed!

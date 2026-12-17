@@ -241,14 +241,34 @@ class TestAds implements AdsGateway {
   }
 }
 
-class TestAdBanner extends StatefulWidget {
+/// Fixed-size test banners are never scaled or clipped to fit a narrow view.
+/// Reserve the same height before loading, after failure, and on narrow widths.
+class TestAdBanner extends StatelessWidget {
   const TestAdBanner({super.key, required this.ads});
   final TestAds ads;
+  static const reservedHeight = 50.0;
+  static const minimumWidth = 320.0;
   @override
-  State<TestAdBanner> createState() => _TestAdBannerState();
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SizedBox(
+      key: const ValueKey('diary-banner-slot'),
+      width: double.infinity,
+      height: reservedHeight,
+      child: constraints.maxWidth < minimumWidth
+          ? null
+          : _TestBannerContent(ads: ads),
+    ),
+  );
 }
 
-class _TestAdBannerState extends State<TestAdBanner> {
+class _TestBannerContent extends StatefulWidget {
+  const _TestBannerContent({required this.ads});
+  final TestAds ads;
+  @override
+  State<_TestBannerContent> createState() => _TestBannerContentState();
+}
+
+class _TestBannerContentState extends State<_TestBannerContent> {
   BannerAd? _ad;
   bool _loaded = false;
   @override
@@ -264,12 +284,16 @@ class _TestAdBannerState extends State<TestAdBanner> {
       size: AdSize.banner,
       request: TestAds.request,
       listener: BannerAdListener(
-        onAdLoaded: (_) {
-          if (mounted) setState(() => _loaded = true);
+        onAdLoaded: (ad) {
+          if (mounted && identical(_ad, ad)) setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, _) {
+          if (!mounted || !identical(_ad, ad)) return;
           ad.dispose();
-          if (mounted) setState(() => _ad = null);
+          setState(() {
+            _ad = null;
+            _loaded = false;
+          });
         },
       ),
     );
@@ -277,8 +301,8 @@ class _TestAdBannerState extends State<TestAdBanner> {
     try {
       await ad.load();
     } catch (_) {
-      ad.dispose();
-      if (mounted) {
+      if (mounted && identical(_ad, ad)) {
+        ad.dispose();
         setState(() {
           _ad = null;
           _loaded = false;
@@ -290,11 +314,8 @@ class _TestAdBannerState extends State<TestAdBanner> {
   @override
   Widget build(BuildContext context) => !_loaded || _ad == null
       ? const SizedBox.shrink()
-      : SizedBox(
-          height: 50,
-          child: Center(
-            child: SizedBox(width: 320, child: AdWidget(ad: _ad!)),
-          ),
+      : Center(
+          child: SizedBox(width: 320, height: 50, child: AdWidget(ad: _ad!)),
         );
   @override
   void dispose() {

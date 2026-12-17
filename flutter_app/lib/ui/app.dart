@@ -172,36 +172,35 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(title: Text(['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab])),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: IndexedStack(index: _tab, children: pages),
+        bottom: false,
+        child: IndexedStack(index: _tab, children: pages),
+      ),
+      bottomNavigationBar: DiaryFooter(
+        banner: widget.ads is TestAds
+            ? TestAdBanner(ads: widget.ads as TestAds)
+            : null,
+        navigation: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (index) => setState(() => _tab = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.chat_bubble_outline_rounded),
+              label: 'ホーム',
             ),
-            if (widget.ads is TestAds) TestAdBanner(ads: widget.ads as TestAds),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_rounded),
+              label: 'カレンダー',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.face_rounded),
+              label: 'キャラクター',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              label: '設定',
+            ),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            label: 'ホーム',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_rounded),
-            label: 'カレンダー',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.face_rounded),
-            label: 'キャラクター',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            label: '設定',
-          ),
-        ],
       ),
     );
   }
@@ -585,6 +584,36 @@ class _DiaryDetailState extends State<DiaryDetail> {
       ),
     );
   }
+}
+
+/// Navigation remains above a reserved, separated advertising area.
+/// The outer SafeArea removes bottom padding for both children, so the OS
+/// gesture inset is applied once, below the banner instead of between rows.
+class DiaryFooter extends StatelessWidget {
+  const DiaryFooter({super.key, required this.navigation, this.banner});
+  final Widget navigation;
+  final Widget? banner;
+  static const separatorHeight = 25.0;
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        navigation,
+        if (banner != null) ...[
+          const IgnorePointer(
+            child: SizedBox(
+              height: separatorHeight,
+              child: Center(child: Divider(height: 1, thickness: 1)),
+            ),
+          ),
+          banner!,
+        ],
+      ],
+    ),
+  );
 }
 
 class CharacterPicker extends StatefulWidget {
