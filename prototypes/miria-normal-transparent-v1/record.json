@@ -17,7 +17,9 @@
     "referenced_image_paths": [
       "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria_normal.png"
     ],
-    "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-b0b2-7033-88bf-8d602bf8608d/exec-ab2c01a5-ffe4-45e0-8e8d-4747b7d5e3ad.png"
+    "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-b0b2-7033-88bf-8d602bf8608d/exec-ab2c01a5-ffe4-45e0-8e8d-4747b7d5e3ad.png",
+    "actualPrompt": "Use case: background-extraction.\nEdit target: the attached original miria_normal.png completed illustration, 1086×1448 portrait. Produce ONE transparent PNG by removing ONLY the pale cream background. This is a cutout of the exact existing completed artwork, not a new drawing or a component sheet.\nPreserve the original character pixels and appearance as closely as possible: same open brown eyes and eyebrows, small closed gentle smile, nose, cheek blush, face identity, brown hair and all fine wisps, maid headband and ribbons, white frills/apron/white eye highlights, brown dress, blue brooch, pose, lighting, colors, painterly texture, outlines. Keep the same framing, crop, silhouette scale and position and 3:4 canvas aspect ratio; retain exact 1086×1448 canvas if supported. Do not extend or recrop the figure and do not add padding. Preserve the existing bottom crop.\nRemove the cream background outside the character and inside the visible gaps between loose hair strands and ribbon loops. Use genuine alpha transparency including antialiased hair edges. White clothing, white eye highlights, white lace and skin must remain opaque as in the source. No painted white/gray background, no checkerboard baked into the pixels, no shadows, border, pedestal, text or extra objects. Do not alter expression, face, hair, outfit or composition. Output the complete finished face and body from the original, not a faceless base. No animation or new variants.",
+    "revisedPrompt": "Not exposed by built-in image_gen result"
   },
   "output": {
     "path": "prototypes/miria-normal-transparent-v1/miria-normal-transparent.png",
