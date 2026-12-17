@@ -1,0 +1,67 @@
+{
+  "workKey": "miria-normal-transparent-20261217",
+  "ownerThread": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "approvedMainTurn": "01a283c4-fc71-7c82-a674-be3be77ff5a3",
+  "createdAt": "2026-12-17T20:33:14.449987+09:00",
+  "source": {
+    "path": "flutter_app/assets/characters/miria_normal.png",
+    "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466",
+    "otherIdenticalOriginal": "assets/characters/miria_normal.png",
+    "bothOriginalsUnchanged": true
+  },
+  "generation": {
+    "mode": "builtin-image_gen",
+    "useCase": "background-extraction",
+    "calls": 1,
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria_normal.png"
+    ],
+    "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-b0b2-7033-88bf-8d602bf8608d/exec-ab2c01a5-ffe4-45e0-8e8d-4747b7d5e3ad.png"
+  },
+  "output": {
+    "path": "prototypes/miria-normal-transparent-v1/miria-normal-transparent.png",
+    "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+    "bytes": 1943442,
+    "size": [
+      1086,
+      1448
+    ],
+    "mode": "RGBA",
+    "alpha0Pixels": 543429,
+    "partialAlphaPixels": 1028304,
+    "opaquePixels": 795,
+    "foregroundBBox": [
+      18,
+      11,
+      1066,
+      1448
+    ]
+  },
+  "inspection": {
+    "sourceAndGeneratedViewed": true,
+    "whiteAndDarkCompositesViewed": true,
+    "normalExpressionFacePoseOutfitBroochAndFramingVisuallyRetained": true,
+    "whiteClothingEyesSkinAndMajorFineHairVisuallyRetained": true,
+    "noBakedCheckerboardOrRectangle": true,
+    "bodyAlphaAtApron253": 253,
+    "note": "Generative background extraction; visual preservation, not a claim of pixel-exact foreground identity. Broad subject alpha is approximately 253/255; original output retained without alpha rewriting.",
+    "meanAbsoluteRGBDifferenceWhereAlphaAtLeast250": [
+      6.158028979383878,
+      6.7856091014154165,
+      6.397746807338462
+    ]
+  },
+  "scope": {
+    "productAssetsReplaced": false,
+    "appCodeOrDistributionChanged": false,
+    "newEnvironmentOrServerCreated": false,
+    "oldV1PendingDifferencesProtected": true
+  },
+  "cleanup": {
+    "temporaryLightDarkCompositeRemovedAfterInspection": true,
+    "oldV2DisplayServerPID55385NormallyStopped": true,
+    "oldV2DisplayTab1062245229Closed": true,
+    "newEnvironmentOrServerCreated": false
+  }
+}
