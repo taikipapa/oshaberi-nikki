@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-17T18:31:31.066289+09:00",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "url": "http://127.0.0.1:52970/preview",
+  "pid": 49864,
+  "terminalSession": 91965,
+  "process": "49864 70729 Thu Dec 17 18:25:55 2026     /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+  "scope": "One self-contained prototype HTML from memory; loopback only; GET / and /preview; no arbitrary files, directory listing or external network",
+  "retainedReason": "User is viewing the moving prototype in the main presentation tab",
+  "stopCondition": "After user no longer needs live preview; verify owner/PID/start time, then Ctrl-C in terminal 91965",
+  "daemonOrAutostartInstalled": false,
+  "qaTabClosed": "1062245217",
+  "mainPresentationTabPreserved": "1062245220",
+  "earlierOwnedServersNormallyStopped": [
+    49378,
+    49756,
+    49850
+  ]
+}

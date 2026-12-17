@@ -1,0 +1,22 @@
+{
+  "durationMs": 7585,
+  "uniqueFrames": 4,
+  "transitions": [
+    {
+      "ms": 166,
+      "file": "auto-blink-0.png"
+    },
+    {
+      "ms": 4314,
+      "file": "auto-blink-1.png"
+    },
+    {
+      "ms": 4455,
+      "file": "auto-blink-2.png"
+    },
+    {
+      "ms": 4598,
+      "file": "auto-blink-3.png"
+    }
+  ]
+}

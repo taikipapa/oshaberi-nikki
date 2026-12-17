@@ -1,0 +1,61 @@
+{
+  "workKey": "miria-parts-prototype-20261217",
+  "checkedAt": "2026-12-17T18:31:31.071706+09:00",
+  "browser": "Chrome 1512x829",
+  "character": "miria / ミリア, catalog sortOrder 2",
+  "builtInImagegenCalls": 2,
+  "generatedPNGBytes": 4493834,
+  "assets": {
+    "miria-base.png": {
+      "bytes": 2011477,
+      "sha256": "545a708b22f670dc2dd50761c32ecb9732a21be63aa59939d09a1160653261bc"
+    },
+    "miria-face-atlas.png": {
+      "bytes": 2482357,
+      "sha256": "ed453617c7e632ae1a21b7245857fd74d83eb36b938a2356979ed346c212f1b2"
+    },
+    "preview.html": {
+      "bytes": 6002145,
+      "sha256": "9f53400ca36ae21b1566d35b9110478e204876576f9630b0ecf13a3bb011de15"
+    },
+    "miria-demo.gif": {
+      "bytes": 1053928,
+      "sha256": "64b7700f4b82cda31dc47e23befc17c4ae7844c7b3d5bd6c48608cedcadb4d86"
+    },
+    "prompts.json": {
+      "bytes": 3680,
+      "sha256": "96afb70871c04a6c221589230d7316494f1bfedee6144bba1bbf6e485a4f706c"
+    }
+  },
+  "observed": {
+    "fiveExpressions": true,
+    "openHalfClosedBlinkFrames": true,
+    "autonomousBlinkBrowserCapture": "qa/auto-blink-capture.json",
+    "playPause": true,
+    "whiteWarmDarkBackgrounds": true,
+    "partsView": true,
+    "partsBaseAlignmentFixed": true,
+    "subtleWholeCharacterTilt": "Main presentation tab observed; rigid character tilt, not breathing or independent hair",
+    "redYellowLowAlphaNoiseConspicuousInComposite": false,
+    "staticBlinkFrameControls": true
+  },
+  "unverified": {
+    "mobileViewport": true,
+    "productionFlutterIntegration": true,
+    "independentHairOrChestBreathing": true,
+    "separateManualBlinkButtonClick": true
+  },
+  "productFilesChanged": false,
+  "originalReferenceSHAUnchanged": true,
+  "newSDKProjectSimulatorOrNumbering": false,
+  "archiveUploadOrDistribution": false,
+  "newToolsInstalled": false,
+  "cleanup": {
+    "qaTabClosed": true,
+    "generationGuardReleasedAtFinish": true,
+    "imagegenOriginalOutputsRetained": true,
+    "retainedServerReason": "Live user preview, not unused server",
+    "otherAppsStopped": false,
+    "temporaryProject": false
+  }
+}

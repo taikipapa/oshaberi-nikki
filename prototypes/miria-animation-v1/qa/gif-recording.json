@@ -1,0 +1,53 @@
+{
+  "source": "Actual Chrome preview screenshots, stage region only; UI control captures appended to automatic blink recording",
+  "frames": [
+    [
+      "auto-blink-0.png",
+      4100
+    ],
+    [
+      "auto-blink-1.png",
+      140
+    ],
+    [
+      "auto-blink-2.png",
+      140
+    ],
+    [
+      "auto-blink-3.png",
+      1200
+    ],
+    [
+      "expression-joy.png",
+      900
+    ],
+    [
+      "expression-anger.png",
+      900
+    ],
+    [
+      "expression-sad.png",
+      900
+    ],
+    [
+      "expression-content.png",
+      900
+    ],
+    [
+      "expression-normal.png",
+      1100
+    ]
+  ],
+  "crop": [
+    290,
+    179,
+    740,
+    730
+  ],
+  "outputSize": [
+    360,
+    441
+  ],
+  "timing": "First blink observed at about 4.1s; shortened expression hold times for presentation",
+  "newSoftwareInstalled": false
+}

@@ -1,0 +1,34 @@
+{
+  "workKey": "miria-parts-prototype-20261217",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "userRequestTurn": "01a28347-2f6a-7eb0-b3ba-4cf182a7b134",
+  "scope": "One-character local prototype; no product integration, numbering or distribution",
+  "references": [
+    {
+      "path": "flutter_app/assets/characters/miria_normal.png",
+      "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466"
+    },
+    {
+      "path": "flutter_app/assets/characters/miria_happy.png",
+      "sha256": "846f674a508aac009e82fc4071a79a9c675ce0e261a5910bef97ddea7d893456"
+    },
+    {
+      "path": "flutter_app/assets/characters/miria_worry.png",
+      "sha256": "fca2beb3cfd76acec900305dcd076f36e47ea8061c8b2b01159a6d6da9fd87be"
+    }
+  ],
+  "base": {
+    "source": "/Users/nishiyama/.codex/generated_images/01a280cf-b0b2-7033-88bf-8d602bf8608d/exec-156d79e4-a822-48c8-9aa6-ac20212833d5.png",
+    "workspacePath": "prototypes/miria-animation-v1/miria-base.png",
+    "sha256": "545a708b22f670dc2dd50761c32ecb9732a21be63aa59939d09a1160653261bc",
+    "dimensions": [
+      1086,
+      1448
+    ]
+  },
+  "atlas": {
+    "source": "/Users/nishiyama/.codex/generated_images/01a280cf-b0b2-7033-88bf-8d602bf8608d/exec-3ff9f4bd-cea8-42cf-a1af-35633fbcd3c3.png",
+    "workspacePath": "prototypes/miria-animation-v1/miria-face-atlas.png",
+    "sha256": "ed453617c7e632ae1a21b7245857fd74d83eb36b938a2356979ed346c212f1b2"
+  }
+}
