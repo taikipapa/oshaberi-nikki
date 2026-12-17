@@ -60,3 +60,6 @@ ASC上の本アプリの現version/build/進行upload/既存group、Team/署名�
 表のために定期read_thread/ps/registry監視、常駐/中間投稿を再開しない。本人の依頼に答える都度確認、担当完了通知時の公式read_thread回収は監視停止と矛盾しない。未確認状態を作業中/PASSにしない。承認済み作業・同一guardでの安全待機/再開・所有資源の必要管理・保存/cleanupは継続。担当は完了時に結果/SHA/検証と未検証/固定見本/残件/整理を1回公式通知しreceipt確認。停止/本人判断が必要なら結果と必要事項を1回通知し、単なる経過投稿はしない。データ保護/TestFlight当回指示/単一writer/既存チャット構成/guard/cleanupは維持する。
 
 現行入力仕様は [CHOICE_RESULT](CHOICE_RESULT.md)。旧confirm保存やcontentアイコンのみの見本は履歴。新規の本文方式選択と自動保存結果に置き換える。manual popup詳細と登録済み日記閲覧は次相談の残件であり、完了済み範囲と混同しない。
+
+## 2026-12-17 指定文言・下部メニューの確定修正
+現行の指定2文/左上戻る/結果UI/下部Home帰還/ラベル込み選択面は [FINAL_COPY_NAVIGATION](FINAL_COPY_NAVIGATION.md)。3秒idle/保存/広告保全は継承する。本文manual詳細と登録済み日記閲覧は次相談として保持し、今回へ前倒ししない。全finalの必須末尾表と監視停止の区別は上の最新是正规約のまま維持する。

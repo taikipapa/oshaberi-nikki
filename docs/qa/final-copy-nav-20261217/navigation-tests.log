@@ -1,0 +1,34 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: only the specified Miria candidates have literal line breaks and no punctuation
+00:00 +1: all 30 themes keep selected surface icon and full label together at small enlarged width
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1075:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1064:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1984:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  all 30 themes keep selected surface icon and full label together at small enlarged width
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +1 -1: all 30 themes keep selected surface icon and full label together at small enlarged width [E]
+  Test failed. See exception logs above.
+  The test description was: all 30 themes keep selected surface icon and full label together at small enlarged width
+  
+00:03 +1 -1: bottom Home leaves editing through persisted draft and can resume it
+00:03 +2 -1: calendar unrecorded selection keeps date and fixed scene through autosave
+00:04 +3 -1: keyboard activates a destination and Home exits nested theme route
+00:04 +4 -1: back remains muted and hittable in mint
+00:04 +5 -1: back remains muted and hittable in dark
+00:04 +6 -1: (tearDownAll)
+00:04 +6 -1: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width

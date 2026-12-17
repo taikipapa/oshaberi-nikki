@@ -1,0 +1,53 @@
+[
+  {
+    "file": "score.png",
+    "sha256": "901b59ef8f565dc3032c9ec5b54c00c788d485eec41e3e4c7d50f679a3edd7e4",
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering, not device or Simulator",
+    "copy": "specified production Miria candidates forced only inside capture fixture, including morning-date reproduction",
+    "voice": "mock final result transcript",
+    "ads": "unloaded reserved banner slot; no click"
+  },
+  {
+    "file": "choice.png",
+    "sha256": "47e083a313c70f24ef5d04a0cb65e1f11473e7de23e7d72f8a9a0b3d3a50e18c",
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering, not device or Simulator",
+    "copy": "specified production Miria candidates forced only inside capture fixture, including morning-date reproduction",
+    "voice": "mock final result transcript",
+    "ads": "unloaded reserved banner slot; no click"
+  },
+  {
+    "file": "result.png",
+    "sha256": "795b645d7d9d0806e291eacfd8ddbe4579e76f8a68be33a2ab0e5533e5e947ee",
+    "pixels": [
+      780,
+      1688
+    ],
+    "logicalViewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering, not device or Simulator",
+    "copy": "specified production Miria candidates forced only inside capture fixture, including morning-date reproduction",
+    "voice": "mock final result transcript",
+    "ads": "unloaded reserved banner slot; no click"
+  }
+]

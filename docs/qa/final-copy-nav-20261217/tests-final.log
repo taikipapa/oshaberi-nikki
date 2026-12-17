@@ -1,0 +1,82 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:04 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:04 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:04 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: keyboard activates a destination and Home exits nested theme route
+00:04 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in mint
+00:04 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in dark
+00:04 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (tearDownAll)
+00:04 +7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:05 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:06 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:07 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:07 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:07 +11: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart
+00:07 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:08 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:09 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:09 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+00:09 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:09 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: small fixed navigation reaches all 20 characters and 30 themes with footer retained
+00:10 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+00:11 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+00:11 +17: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+00:11 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (setUpAll)
+00:11 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: all 20 choices use character questions, equal two buttons and no transcript
+00:12 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:12 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:12 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:12 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:12 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:12 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:12 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: other characters retain happy normal worry assets at the same thresholds
+00:12 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:13 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:13 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:13 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:13 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:13 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (tearDownAll)
+00:13 +30: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:14 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:14 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:14 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:14 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:14 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:14 +35: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:14 +36: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart
+00:14 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: late final during stop is retained; old tokens cannot edit next session
+00:14 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: denied permissions preserve baseline and release busy state
+00:14 +38: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: permission result after stop cannot start or overwrite another session
+00:14 +39: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: partial-only natural ending remains visible with explicit review message
+00:14 +40: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: empty OS final cannot discard an already visible partial
+00:14 +41: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:15 +41: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (setUpAll)
+00:15 +41: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: new score is provisional until accepted; zero and boundaries are valid
+00:15 +42: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: explicit next accepts displayed 50 without altering legacy method settings
+00:15 +43: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: legacy confirm draft keeps zero text identity and same save candidate on failure
+00:15 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (tearDownAll)
+00:15 +44: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:16 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:16 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:16 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:16 +46: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:16 +47: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:17 +48: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:18 +49: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:18 +50: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:18 +51: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:18 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:18 +52: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart
+00:19 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (setUpAll)
+00:19 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:21 +53: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:22 +54: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:23 +55: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:23 +56: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:24 +57: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home never scrolls and every draft remains reachable, including the oldest
+00:24 +58: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: zero or one draft and written entry keep the start/calendar/resume actions
+00:24 +59: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:24 +60: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:25 +60: All tests passed!

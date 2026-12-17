@@ -111,6 +111,27 @@ void main() {
         },
       );
     }
+    final renderCatalog = capture
+        ? CharacterCatalog({
+            'characters': catalog.characters,
+            'speech': jsonDecode(jsonEncode(catalog.speech)),
+          })
+        : catalog;
+    if (capture) {
+      final speech = jsonMap(renderCatalog.speech['miria']);
+      final scoreCopy = (speech['askTodayScore'] as List)
+          .cast<String>()
+          .singleWhere((text) => text.contains(String.fromCharCode(10)));
+      final resultCopy = (speech['normalScoreReactions'] as List)
+          .cast<String>()
+          .singleWhere((text) => text.contains(String.fromCharCode(10)));
+      renderCatalog.speech['miria'] = {
+        ...speech,
+        'askTodayScore': [scoreCopy],
+        'askYesterdayScore': [scoreCopy],
+        'normalScoreReactions': [resultCopy],
+      };
+    }
     final ads = FixedLayoutAds(store);
     final theme = DiaryTheme.light;
     final app = capture
@@ -130,9 +151,9 @@ void main() {
                 ),
               ),
             ),
-            home: DiaryShell(store: store, catalog: catalog, ads: ads),
+            home: DiaryShell(store: store, catalog: renderCatalog, ads: ads),
           )
-        : DiaryApp(store: store, catalog: catalog, ads: ads);
+        : DiaryApp(store: store, catalog: renderCatalog, ads: ads);
     await tester.pumpWidget(
       RepaintBoundary(key: const ValueKey('fixed-layout-screen'), child: app),
     );
@@ -189,10 +210,7 @@ void main() {
           }
           same(portrait, rect(t, 'editor-portrait'));
           same(bubble, rect(t, 'editor-comment'));
-          expect(
-            find.byKey(const ValueKey('result-home')).hitTestable(),
-            findsOneWidget,
-          );
+          expect(find.byKey(const ValueKey('result-home')), findsNothing);
           expect(find.byType(Scrollable), findsNothing);
           expect(t.takeException(), isNull);
           comparisons.add({
@@ -254,6 +272,9 @@ void main() {
       await t.pump();
       expect(store.state.drafts[date]!['content'], '確定した本文');
       await t.tap(find.text('ホーム').last);
+      await t.pumpAndSettle();
+      expect(find.byType(DiaryEditor), findsNothing);
+      await t.tap(find.byKey(const ValueKey('home-drafts')));
       await t.pumpAndSettle();
       expect(find.byType(DiaryEditor), findsOneWidget);
       expect(find.byType(Scrollable), findsNothing);

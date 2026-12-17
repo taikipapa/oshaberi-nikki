@@ -219,23 +219,28 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
-  testWidgets('manual home races idle safely and waits for ad completion', (
+  testWidgets('bottom Home races idle safely and waits for ad completion', (
     t,
   ) async {
     final ads = NoAds()..returning = Completer<void>();
-    var homes = 0;
-    await mount(t, ads: ads, home: () => homes++);
+    await mount(t, ads: ads, shell: true);
+    await t.tap(find.byKey(const ValueKey('home-write')));
+    await t.pumpAndSettle();
     await result(t);
     await t.pump(const Duration(milliseconds: 2900));
-    await t.tap(find.byKey(const ValueKey('result-home')));
+    await t.tap(find.byKey(const ValueKey('nav-action-0')));
     await t.pump();
     await t.pump(const Duration(seconds: 5));
     expect(ads.returns, 1);
-    expect(homes, 0);
+    expect(find.byType(DiaryEditor), findsOneWidget);
     ads.returning!.complete();
     await t.pumpAndSettle();
-    expect(homes, 1);
+    expect(find.byType(DiaryEditor), findsNothing);
     expect(ads.returns, 1);
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      0,
+    );
     await t.pumpWidget(const SizedBox());
   });
   testWidgets('background and tab hide cancel old result callbacks', (t) async {

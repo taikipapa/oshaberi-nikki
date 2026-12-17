@@ -8,6 +8,7 @@ import '../services/ads.dart';
 import '../services/voice_input.dart';
 import 'theme.dart';
 import 'fixed_pages.dart';
+import 'diary_navigation.dart';
 import 'diary_scene.dart';
 import 'theme_settings.dart';
 import '../domain/ui_theme.dart';
@@ -126,14 +127,22 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (_switching) return;
     _switching = true;
     try {
-      if (_editor != null &&
-          !await (_editorKey.currentState?.pause() ?? Future.value(true))) {
+      final editor = _editorKey.currentState;
+      if (tab == 0 && editor?.hasSavedResult == true) {
+        _navigatorKey.currentState?.popUntil((r) => r.isFirst);
+        await editor!.homeFromNavigation();
+        return;
+      }
+      if (_editor != null && !await (editor?.pause() ?? Future.value(true))) {
         return;
       }
       _navigatorKey.currentState?.popUntil((r) => r.isFirst);
       if (mounted) {
-        setState(() => _tab = tab);
-        _editorKey.currentState?.setVisible(tab == 0);
+        setState(() {
+          _tab = tab;
+          if (tab == 0) _editor = null;
+        });
+        if (tab != 0) editor?.setVisible(false);
       }
     } finally {
       _switching = false;
@@ -274,27 +283,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         banner: widget.ads is DiaryAds
             ? DiaryAdBanner(ads: widget.ads as DiaryAds)
             : null,
-        navigation: NavigationBar(
+        navigation: DiaryNavigation(
           selectedIndex: _tab,
-          onDestinationSelected: _selectTab,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline_rounded),
-              label: 'ホーム',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_rounded),
-              label: 'カレンダー',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.face_rounded),
-              label: 'キャラクター',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              label: '設定',
-            ),
-          ],
+          onSelected: _selectTab,
         ),
       ),
     );
@@ -1478,6 +1469,13 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
   }
 
+  bool get hasSavedResult => _phase == 'complete';
+  Future<void> homeFromNavigation() async {
+    _cancelIdle();
+    _visible = true;
+    await _home();
+  }
+
   Future<void> _home() async {
     if (_leaving ||
         _busy ||
@@ -1705,45 +1703,21 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       children: [
         SizedBox(
           height: 48,
-          child: Row(
-            children: [
-              const SizedBox(width: 64),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$score点',
-                      key: const ValueKey('result-score'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize:
-                            MediaQuery.sizeOf(context).width < 350 ||
-                                MediaQuery.textScalerOf(context).scale(1) > 1.3
-                            ? 20
-                            : 32,
-                        height: 1,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Text(
-                      '3秒後にホームへ',
-                      style: TextStyle(fontSize: 9, height: 1.1),
-                    ),
-                  ],
-                ),
+          child: Center(
+            child: Text(
+              '$score点',
+              key: const ValueKey('result-score'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize:
+                    MediaQuery.sizeOf(context).width < 350 ||
+                        MediaQuery.textScalerOf(context).scale(1) > 1.3
+                    ? 20
+                    : 32,
+                height: 1,
+                fontWeight: FontWeight.bold,
               ),
-              SizedBox(
-                width: 64,
-                height: 48,
-                child: TextButton(
-                  key: const ValueKey('result-home'),
-                  onPressed: _busy ? null : _home,
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  child: const Text('ホームへ', style: TextStyle(fontSize: 10)),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         Expanded(
@@ -1912,6 +1886,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           child: IconButton(
             key: const ValueKey('editor-back'),
             tooltip: '戻る',
+            style: IconButton.styleFrom(
+              foregroundColor: DiaryTheme.colours(context).muted,
+            ),
             onPressed: _busy || _voice.busy ? null : _back,
             icon: const Icon(Icons.arrow_back),
           ),

@@ -1,0 +1,59 @@
+{
+  "task": "oshaberi-final-copy-navigation-20261217",
+  "baseline": "2bd0b2682f52b1bccf1c2a7e3805cca336082829",
+  "separateRuleRepair": "d290348a77ec84ff02ec2f994ebeb1a131233b36",
+  "time": "2026-12-17T23:30:37.794427+09:00",
+  "targetedTests": {
+    "passed": 60,
+    "log": "tests-final.log"
+  },
+  "analysis": "No issues found",
+  "maxRectDifference": 0,
+  "standardPortrait": [
+    24,
+    32,
+    342,
+    313
+  ],
+  "standardBubble": [
+    24,
+    355,
+    342,
+    130
+  ],
+  "small320x568Scale1_3Portrait": [
+    16,
+    28,
+    288,
+    53
+  ],
+  "smallBubble": [
+    16,
+    86,
+    288,
+    130
+  ],
+  "navigationHeight": 80,
+  "selectedFace": "one rounded surface encloses icon and full label, 2 logical pixels outer margin",
+  "themeOptionCases": 30,
+  "icons": "home house; character boy/girl both 24 with gap 4, centered",
+  "dataChange": "only two exact Miria candidate replacements, LF not literal backslash-n; all other source JSON identical",
+  "protectedV1Files": {
+    "preview.html": "6e8703224694a59edb7792869893fa88791410b9c66ad416aa3b977058ac0fca",
+    "preview.template.html": "3a5414077f540ee7da8171f9fb73597e490a8c28ab17740976af8a55391410f4",
+    "export-transparent.py": "c4b3c2b450239e88e66377ac277ef19ee68d0760e6ed35a29bcbb3247b5b1502",
+    "miria-demo-transparent.gif": "5145d55d9a38885841c306924cfd2e6e97f5e99deb3b4d845b43c2a3c363a67f",
+    "miria-demo-transparent.webp": "95c4e4ad4b4e00aa8f47b43dc8c60ae139849f09110bf7f75d1d1476a26e897b",
+    "qa/transparent-alpha.json": "1b85f31c28eb7d888cfb4eb88ba317dc70cc144a7e09119a3f212b41001b3463"
+  },
+  "realDeviceNativeVoiceOrAds": false,
+  "distribution": false,
+  "newEnvironment": false,
+  "sdkGuardSession": 17918,
+  "sdkExit": 0,
+  "cleanup": "owned SDK commands exited, lease released, task TMP empty and removed; QA evidence/assets protected",
+  "nextConsultation": [
+    "manual popup/keyboard/inner scroll/banner hide details",
+    "registered diary viewing redesign"
+  ]
+}
