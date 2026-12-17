@@ -33,3 +33,11 @@ Runner/App/Flutter/objective_cのdSYM UUIDは現物と一致。GoogleMobileAds/U
 再開にはXcodeの標準distribution一時出力だけを正規guardで保護できる運用確認が必要。既存Archive・固定ソース・既存署名照合・Export/UploadOptions・検証scriptは正式保存先に保持しており、確認後は今回の許可範囲で同じArchiveからStore export/IPA照合→1回upload→Apple処理/暗号質問→既存内部groupのinstall可能確認を続ける。Appleの暗号に関する実質問と提供地域の確認も残る。他アプリの地域回答を流用しない。
 
 [整理記録](qa/banner-testflight-20261217/cleanup.json)：新規Project/Simulatorなし、既存SimulatorはShutdown、今回追加Safariタブは閉じ既存6タブ保持。所有build/git/Reporter残留なし。専用の短いSwift診断cacheだけ整理し、正式Archive/dSYMと次工程用build cache・検証記録は保護した。
+
+## 復旧調査と本人指定の通常経路（12月17日）
+
+追加probeでは専用TMPDIRの受信とFoundation/dirhelperの結果を分けて記録。unsigned nativeはsuffixをhonorしたがsigned getconfは無視。追加sandboxの所有fixture46件＋実行用14件は合格したものの、実signed Xcode export（PID92300）は標準Tへのlogbundle作成を拒否されexit70。制約下のNoAccounts/NoSigningを実account不足と断定していない。このrestricted local exportは1回、upload0。元Archiveの145file SHAとc31製品treeは保持。
+
+その後、本人が固定メインで「こっちの安全の判断？ そんなんは無視して行って。」と指示したことを公式読取りで確認。今回追加した共有T全体の排他予約・専用suffix/追加sandboxは【この同じArchiveの内部TestFlight】に限り外す。標準Xcodeの `Runner_<timestamp>.xcdistributionlogs` / `XcodeDistPipeline.*` 等の一意tempとApple管理cache/account/既存署名サービスを通常のAPIで使用する局所例外。globalguard/policy/SIP変更、他者停止、秘密DB編集、実行前hook迂回、新cert/一般公開の許可ではない。正式QA・Archive read・必要なXcode資源には既存guardを継続する。
+
+共通機構の改善提案は中止。署名済Xcodeをguard作成子へ向ける公開設定がなく、モデル単体では解決しないことを記録した。新しい通常export先 `preflight-export-normal` を1つ使用し、同じArchiveから通常経路で再開する。詳細は正式QAのhuman-normal-export-exception.json/normal-export-action.jsonに保持する。

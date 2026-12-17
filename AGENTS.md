@@ -39,3 +39,8 @@
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before writing any code.
+
+## 2026-12-17 本人の追加指示：Build14の通常Xcode経路
+- 固定メインの本人原文「こっちの安全の判断？ そんなんは無視して行って。」を公式read_thread（turn `01a28217-66ea-7d83-b934-abaf08530874`）で確認。今回こちらが追加した共有T全親の排他予約、専用suffix/追加sandboxによる一律write拒否は、同じBuild14 Archiveの内部TestFlight export/uploadに限り外し、標準Xcodeの一意なdistribution tempと既存Apple管理cache/account/署名APIを通常利用する。
+- これは本人の全write宣言規約に対する今回のXcode自動一時出力/管理サービスの局所例外。正式QA・Archive read・製品repo read・必要なXcode UserData/既存profile・実共有署名資源には既存guardを継続。実生成prefixと所有/最終利用を記録し、他者materialや標準T親を整理しない。
+- globalguard/永久policy/SIP/他Project規約は変更しない。外国Editor/未保存source停止、credential DBの直接編集、実行前hook/自動承認のdisable/迂回、新規cert/account/Teamは許可されていない。改善提案作成は中止し、同じc31製品tree/Archiveから通常export→現物照合→1回upload→既存本人group提供へ戻る。

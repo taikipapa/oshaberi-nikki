@@ -25,3 +25,7 @@
 バナーは本文→nav→非クリック区切り→予約した広告専用領域→OS SafeAreaへ分離。未load/fail/タブ切替で操作座標を変えず、幅不足時にAdWidgetを縮小/切取しない。既存4タブとrouteの範囲、旧保存契約、公式テストIDを維持する。
 
 ASC上の本アプリの現version/build/進行upload/既存group、Team/署名を実照合して番号を固定。同じcommitからRelease arm64 Archiveを作り現物照合後に同一Archiveからuploadし、受付だけでなく処理/提供状態まで追う。認証や法的質問を推測で補わず、必要な本人操作だけを通知する。正式成果物は保存し、所有不要物だけ整理する。
+
+### Build14の本人指定の例外（2026-12-17）
+
+本人の固定メイン最新指示を公式read_threadで確認したため、本件で追加した共有T全親のwrite予約・専用suffix・追加sandboxはBuild14の内部TestFlightに限り外す。標準Xcode/Appleサービスが作る一意temp・通常cache/account/既存署名の利用は局所例外として記録し、globalguardは変更せず正式QA/Archive read/必要資源のguardを継続する。他Project/Editor/未保存/未知materialは保護し、新certや実行前hook迂回はしない。共通機構改善提案は中止。同じArchiveと固定製品treeを照合し、新しい通常export出力を1つ作って継続する。
