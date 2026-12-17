@@ -1,0 +1,12 @@
+{
+  "appId": "6785041220",
+  "version": "1.0.3",
+  "build": "14",
+  "algorithmAnswer": "standard algorithms instead of or in addition to Apple OS encryption",
+  "algorithmEvidence": "Own Dart 3.14.0 SecureSocket native TLS and Flutter engine SSL_CTX markers; see encryption-evidence.json",
+  "proprietaryEncryption": false,
+  "france": false,
+  "franceEvidence": "Own current public availability is one territory: Japan; authorized release is internal only to existing owner, no territory expansion.",
+  "plistNotChanged": true,
+  "answeredAt": "2026-12-17T04:14:45.466Z"
+}

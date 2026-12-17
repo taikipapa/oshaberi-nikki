@@ -1,0 +1,18 @@
+{
+  "profileSha256": "6a6c229f4ab024b9aa2153651ce290e70be43a1da7c1150c13563e1c7f02769b",
+  "profileUUID": "3f31aeae-eefb-455d-b267-3d0643ef031d",
+  "profileCreation": "2026-12-17 03:50:32",
+  "profileExpiry": "2027-11-29 14:52:00",
+  "team": [
+    "C8A6C4FS4B"
+  ],
+  "application": "C8A6C4FS4B.com.daitaina.oshaberi-nikki",
+  "certificateSha256": [
+    "aff7fc250256acb9391ea5b7fe2072f73472b688dd7d11e833a25d18eec2d943"
+  ],
+  "certificateAlreadyUsedBeforeThisTask": true,
+  "certificateNotBefore": "2026-11-29T14:52:01Z",
+  "certificateNotAfter": "2027-11-29T14:52:00Z",
+  "profileUpdatedByNormalXcodeGUIToIncludeExistingCloudManagedCertificate": true,
+  "newCertificateCreated": false
+}

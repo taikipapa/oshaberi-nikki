@@ -1,0 +1,34 @@
+{
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "observedAt": "2026-12-17T04:18:45.579924+00:00",
+  "removed": [
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/build14-internal-20261217-01a280cf/check-preflight-gui",
+      "bytes": 207766073,
+      "reason": "completed duplicate IPA expansion, every payload file equal to preserved IPA"
+    },
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/build14-internal-20261217-01a280cf/check-preflight-gui-fixed",
+      "bytes": 207769910,
+      "reason": "completed duplicate IPA expansion, every payload file equal to preserved IPA"
+    },
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/build14-internal-20261217-01a280cf/check-upload-gui",
+      "bytes": 207769910,
+      "reason": "completed duplicate IPA expansion, every payload file equal to preserved IPA"
+    },
+    {
+      "path": "/private/var/folders/y3/8ww6dxm51n30t6xjvn2lh12h0000gn/T/XcodeDistPipeline.~~~jgLh0Q",
+      "bytes": 415923068,
+      "reason": "identity-verified completed Xcode upload pipeline; package, expanded Root and all symbols match preserved formal copies"
+    }
+  ],
+  "retained": [],
+  "newProjectOrSimulator": false,
+  "formalArchiveIPASymbolsProtected": true,
+  "qaInteractiveLeaseReleased": true,
+  "preexistingSafariTabsRetained": 6,
+  "deliverableSafariTab": 1,
+  "buildGitReporterProcessCandidates": [],
+  "preexistingXcodeAndSafariNotStopped": true
+}

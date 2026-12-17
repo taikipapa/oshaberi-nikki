@@ -1,0 +1,15 @@
+{
+  "changedFromPreUploadManifest": [
+    "Info.plist"
+  ],
+  "reason": "Xcode added one successful distribution receipt to Archive metadata; all 144 other files unchanged",
+  "receipt": {
+    "adamId": "6785041220",
+    "identifier": "65e52337-240f-4ae3-bf14-13141c50c1a8",
+    "destination": "upload",
+    "task": "distribute",
+    "teamID": "C8A6C4FS4B",
+    "uploadedBuildNumber": "14"
+  },
+  "infoSha256": "2f4ec5601ef72dc0add3c2c0d1055ed684912a707fb44758c903570c80733f70"
+}

@@ -20,7 +20,7 @@
 
 ## 現在の状態
 
-Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付きnative bridge・公式テスト広告を実装し、承認範囲の最新版検証を実施した。**format/analyze・全62件回帰・rename前後の実TERM・両OS debugビルド・両OS所有環境での旧保存/画面/保存/再起動・iOSの報酬/全画面公式テスト広告を確認済み。** 公開版からの実機更新や実音声等は下記の未確認条件として分ける。配布・採番・本人端末操作はしていない。
+Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付きnative bridge・公式テスト広告を実装し、承認範囲の最新版検証を実施した。**format/analyze・全62件回帰・rename前後の実TERM・両OS debugビルド・両OS所有環境での旧保存/画面/保存/再起動・iOSの報酬/全画面公式テスト広告を確認済み。** 公開版からの実機更新や実音声等は下記の未確認条件として分ける。当時は配布・採番・本人端末操作をしていない。後述の追加許可により内部TestFlight 1.0.3（14）まで提供済み。本人端末は操作していない。
 
 実行ログ・検証ソース/画像SHAは [検証記録](qa/flutter-validation-20261217/execution.json)、要約は [validation-20261217.txt](qa/validation-20261217.txt)。②③のレビュー基準は `ef0341b`、反映は `2e66ad5`、待機/報告是正は `889c392`。その後のDart format・probeの波括弧・試験内lifecycle遷移修正を含むソースを検証した。検証した個々のファイルSHAを記録に固定している。
 
@@ -103,6 +103,6 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 
 ## 内部TestFlightへの追加作業（2026-12-17）
 
-本人の追加許可により、バナーを最下部へ分離し関連13件/analyze/実iOS画面を確認した。次の内部版はASC実照合後の1.0.3（14）。詳細と提供状態は [Build14記録](TESTFLIGHT_BUILD14.md)。一般公開・Android配布・本人端末操作は範囲外。
+本人の追加許可により、バナーを最下部へ分離し関連13件/analyze/実iOS画面を確認した。内部版1.0.3（14）はASCで提供中。詳細と提供状態は [Build14記録](TESTFLIGHT_BUILD14.md)。一般公開・Android配布・本人端末操作は範囲外。
 
-Build14は固定製品ソースc31a500から署名Release Archiveまで作成・現物照合済み。Xcode distribution一時出力の共通guardが別アプリの使用中socketを検出し、Store export前に停止した。upload0回、TestFlight提供未完了。正式Archive/dSYMを保持し、正規の一時資源保護方法が確認できれば同じArchiveから継続する。詳細はBuild14記録を参照。
+Build14は固定製品ソースc31a500の同じ署名Release Archiveから、既存Xcodeアカウント/Cloud証明書のGUI経路で内部限定uploadを1回完了。Apple処理・暗号化回答・日本語テスト案内を保存し、既存Team (Expo)の本人テスター1名向けに「テスト中」を確認した。初回の一時資源/CLI署名の停止は本人指定の通常Xcode経路で解消済み。正式Archive/IPA/dSYM/symbolsと受付・配布証跡を保護し、所有の不要な展開物/pipelineを整理した。一般公開/Android配布/新cert・新tester/本人端末操作はなし。実機音声と公開版からの更新/保存保持はTestFlightでの確認待ち。詳細はBuild14記録を参照。
