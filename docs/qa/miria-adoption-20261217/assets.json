@@ -1,0 +1,114 @@
+{
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "workKey": "oshaberi-miria-home-adoption-20261217",
+  "assets": [
+    {
+      "expression": "normal",
+      "source": "prototypes/miria-normal-transparent-v1/miria-normal-transparent.png",
+      "productAsset": "assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "bytes": 1943442,
+      "canvas": [
+        1086,
+        1448
+      ],
+      "visibleAlphaBBox": [
+        18,
+        11,
+        1066,
+        1448
+      ],
+      "visibleWidthFraction": 0.9650092081031307,
+      "visibleHeightFraction": 0.9924033149171271,
+      "topMarginPixels": 11,
+      "bottomMarginPixels": 0
+    },
+    {
+      "expression": "joy",
+      "source": "prototypes/miria-four-expressions-v1/miria-joy.png",
+      "productAsset": "assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "bytes": 1928036,
+      "canvas": [
+        1086,
+        1448
+      ],
+      "visibleAlphaBBox": [
+        15,
+        12,
+        1066,
+        1448
+      ],
+      "visibleWidthFraction": 0.9677716390423573,
+      "visibleHeightFraction": 0.9917127071823204,
+      "topMarginPixels": 12,
+      "bottomMarginPixels": 0
+    },
+    {
+      "expression": "anger",
+      "source": "prototypes/miria-four-expressions-v1/miria-anger.png",
+      "productAsset": "assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "bytes": 1899775,
+      "canvas": [
+        1086,
+        1448
+      ],
+      "visibleAlphaBBox": [
+        17,
+        12,
+        1060,
+        1448
+      ],
+      "visibleWidthFraction": 0.9604051565377533,
+      "visibleHeightFraction": 0.9917127071823204,
+      "topMarginPixels": 12,
+      "bottomMarginPixels": 0
+    },
+    {
+      "expression": "concern",
+      "source": "prototypes/miria-four-expressions-v1/miria-concern.png",
+      "productAsset": "assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "bytes": 1905963,
+      "canvas": [
+        1086,
+        1448
+      ],
+      "visibleAlphaBBox": [
+        17,
+        12,
+        1067,
+        1448
+      ],
+      "visibleWidthFraction": 0.9668508287292817,
+      "visibleHeightFraction": 0.9917127071823204,
+      "topMarginPixels": 12,
+      "bottomMarginPixels": 0
+    },
+    {
+      "expression": "content",
+      "source": "prototypes/miria-four-expressions-v1/miria-content.png",
+      "productAsset": "assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "bytes": 1904402,
+      "canvas": [
+        1086,
+        1448
+      ],
+      "visibleAlphaBBox": [
+        15,
+        12,
+        1056,
+        1448
+      ],
+      "visibleWidthFraction": 0.9585635359116023,
+      "visibleHeightFraction": 0.9917127071823204,
+      "topMarginPixels": 12,
+      "bottomMarginPixels": 0
+    }
+  ],
+  "totalBytes": 9581618,
+  "originalAssetsPreserved": true,
+  "otherNineteenNotGenerated": true
+}

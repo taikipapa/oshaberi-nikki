@@ -1,0 +1,1002 @@
+[
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "leon",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "miria",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "himari",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "chiyobaa",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "genjii",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "aoi",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "tsubaki",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "yui",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "jiiyamaru",
+    "draftCount": 40,
+    "portraitHeight": 73.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "pochi",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "nyao",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "pandamaru",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "pontarou",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "takeru",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "emi",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "lulu",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "serina",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "kaito",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "haru",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.0,
+    "character": "sakura",
+    "draftCount": 40,
+    "portraitHeight": 91.0,
+    "homeHeight": 299.0,
+    "speechHeight": 80.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "leon",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "miria",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "himari",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "chiyobaa",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "genjii",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "aoi",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "tsubaki",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "yui",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "jiiyamaru",
+    "draftCount": 40,
+    "portraitHeight": 34.0,
+    "homeHeight": 299.0,
+    "speechHeight": 122.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "pochi",
+    "draftCount": 40,
+    "portraitHeight": 34.0,
+    "homeHeight": 299.0,
+    "speechHeight": 122.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "nyao",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "pandamaru",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "pontarou",
+    "draftCount": 40,
+    "portraitHeight": 34.0,
+    "homeHeight": 299.0,
+    "speechHeight": 122.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "takeru",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "emi",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "lulu",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "serina",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "kaito",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "haru",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 320.0,
+    "height": 568.0,
+    "textScale": 1.3,
+    "character": "sakura",
+    "draftCount": 40,
+    "portraitHeight": 58.0,
+    "homeHeight": 299.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "leon",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "miria",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "himari",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "chiyobaa",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "genjii",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "aoi",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "tsubaki",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "yui",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "jiiyamaru",
+    "draftCount": 40,
+    "portraitHeight": 137.0,
+    "homeHeight": 398.0,
+    "speechHeight": 122.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "pochi",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "nyao",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "pandamaru",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "pontarou",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "takeru",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "emi",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "lulu",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "serina",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "kaito",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "haru",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 375.0,
+    "height": 667.0,
+    "textScale": 1.3,
+    "character": "sakura",
+    "draftCount": 40,
+    "portraitHeight": 161.0,
+    "homeHeight": 398.0,
+    "speechHeight": 98.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "leon",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "miria",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "himari",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "chiyobaa",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "genjii",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "aoi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "tsubaki",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "yui",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "jiiyamaru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "pochi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "nyao",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "pandamaru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "pontarou",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "takeru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "emi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "lulu",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "serina",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 158.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "kaito",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "haru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 390.0,
+    "height": 844.0,
+    "textScale": 1.8,
+    "character": "sakura",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 575.0,
+    "speechHeight": 125.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "leon",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "miria",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "himari",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "chiyobaa",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "genjii",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "aoi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "tsubaki",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "yui",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "jiiyamaru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "pochi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "nyao",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "pandamaru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "pontarou",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "takeru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "emi",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "lulu",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "serina",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 170.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "kaito",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "haru",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  },
+  {
+    "width": 430.0,
+    "height": 932.0,
+    "textScale": 2.0,
+    "character": "sakura",
+    "draftCount": 40,
+    "portraitHeight": 230.0,
+    "homeHeight": 663.0,
+    "speechHeight": 134.0
+  }
+]

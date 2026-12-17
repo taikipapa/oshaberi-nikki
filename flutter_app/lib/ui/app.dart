@@ -223,52 +223,120 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         (a, b) =>
             (b['targetDate'] as String).compareTo(a['targetDate'] as String),
       );
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      children: [
-        Text(
-          '${DateTime.parse(date).month}月${DateTime.parse(date).day}日の日記',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: DiaryTheme.muted, fontSize: 16),
-        ),
-        const SizedBox(height: 16),
-        CharacterPortrait(catalog: widget.catalog, id: id, height: 230),
-        const SizedBox(height: 18),
-        SpeechBubble(
-          name: widget.catalog.name(id),
-          text: _greetings.putIfAbsent(
-            '$id|$date|$kind',
-            () => widget.catalog.phrase(id, kind),
-          ),
-        ),
-        const SizedBox(height: 28),
-        FilledButton(
-          onPressed: exists ? () => _detail(date) : () => _edit(date),
-          child: Text(exists ? '書いた日記を見る' : '日記を書く'),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxHeight < 500 ||
+            MediaQuery.textScalerOf(context).scale(17) > 22;
+        final gap = compact ? 5.0 : 10.0;
+        final calendar = OutlinedButton(
           onPressed: () => setState(() => _tab = 1),
-          child: const Text('カレンダーを見る'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          ),
+          child: const Text('カレンダーを見る', textAlign: TextAlign.center),
+        );
+        return Padding(
+          key: const ValueKey('diary-home'),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 16 : 24,
+            vertical: compact ? 4 : 8,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: CharacterPortrait(
+                  key: const ValueKey('home-portrait'),
+                  catalog: widget.catalog,
+                  id: id,
+                  assetPath: widget.catalog.displayId(id) == 'miria'
+                      ? 'assets/characters/miria-approved/miria_normal.png'
+                      : null,
+                  height: 230,
+                ),
+              ),
+              SizedBox(height: gap),
+              SpeechBubble(
+                compact: compact,
+                name: widget.catalog.name(id),
+                text: _greetings.putIfAbsent(
+                  '$id|$date|$kind',
+                  () => widget.catalog.phrase(id, kind),
+                ),
+              ),
+              SizedBox(height: gap),
+              FilledButton(
+                onPressed: exists ? () => _detail(date) : () => _edit(date),
+                child: Text(exists ? '書いた日記を見る' : '日記を書く'),
+              ),
+              SizedBox(height: gap),
+              if (drafts.isEmpty)
+                calendar
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: calendar),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton(
+                        key: const ValueKey('home-drafts'),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.all(8),
+                        ),
+                        onPressed: () => _resumeDraft(drafts),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '書きかけ${drafts.length}件',
+                              style: const TextStyle(fontSize: 12),
+                              textAlign: TextAlign.center,
+                            ),
+                            const Text('続きを書く', textAlign: TextAlign.center),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _resumeDraft(List<Map<String, dynamic>> drafts) async {
+    final String? date;
+    if (drafts.length == 1) {
+      date = drafts.single['targetDate'] as String;
+    } else {
+      date = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: const Text('書きかけの日記'),
+          children: [
+            for (final draft in drafts)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, draft['targetDate']),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(draft['targetDate'] as String),
+                ),
+              ),
+          ],
         ),
-        for (final draft in drafts) ...[
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 12),
-          Text(
-            '書きかけの日記があります（${draft['targetDate']}）',
-            textAlign: TextAlign.center,
-          ),
-          TextButton(
-            onPressed: () => _edit(
-              draft['targetDate'] as String,
-              entry: state.entries[draft['targetDate']],
-              draft: draft,
-            ),
-            child: const Text('続きを書く'),
-          ),
-        ],
-      ],
+      );
+    }
+    if (date == null || !mounted) return;
+    await _edit(
+      date,
+      entry: widget.store.state.entries[date],
+      draft: widget.store.state.drafts[date],
     );
   }
 
@@ -286,18 +354,20 @@ class CharacterPortrait extends StatelessWidget {
     required this.catalog,
     required this.id,
     this.expression = 'normal',
+    this.assetPath,
     this.height = 170,
   });
   final CharacterCatalog catalog;
   final String id;
   final String expression;
+  final String? assetPath;
   final double height;
   @override
   Widget build(BuildContext context) => Semantics(
     label: catalog.name(id),
     image: true,
     child: Image.asset(
-      'assets/characters/${catalog.displayId(id)}_$expression.png',
+      assetPath ?? 'assets/characters/${catalog.displayId(id)}_$expression.png',
       height: height,
       fit: BoxFit.contain,
       cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).round(),
@@ -310,12 +380,18 @@ class CharacterPortrait extends StatelessWidget {
 }
 
 class SpeechBubble extends StatelessWidget {
-  const SpeechBubble({super.key, required this.name, required this.text});
+  const SpeechBubble({
+    super.key,
+    required this.name,
+    required this.text,
+    this.compact = false,
+  });
   final String name;
   final String text;
+  final bool compact;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
+    padding: EdgeInsets.all(compact ? 10 : 20),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(22),
@@ -326,13 +402,20 @@ class SpeechBubble extends StatelessWidget {
       children: [
         Text(
           name,
-          style: const TextStyle(
+          style: TextStyle(
             color: DiaryTheme.muted,
             fontWeight: FontWeight.bold,
+            height: compact ? 1.3 : null,
           ),
         ),
-        const SizedBox(height: 8),
-        Text(text, style: const TextStyle(fontSize: 17, height: 1.7)),
+        SizedBox(height: compact ? 4 : 8),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: compact ? 14 : 17,
+            height: compact ? 1.3 : 1.7,
+          ),
+        ),
       ],
     ),
   );

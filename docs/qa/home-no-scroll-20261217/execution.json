@@ -1,0 +1,94 @@
+{
+  "workKeys": [
+    "oshaberi-home-no-scroll-20261217",
+    "oshaberi-miria-home-adoption-20261217"
+  ],
+  "ownerThread": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "recordedAt": "2026-12-17T20:59:15.377985+09:00",
+  "SDKWait": {
+    "sameGuardPID": 62951,
+    "terminal": 81700,
+    "startedAtJST": "2026-12-17 20:42:49",
+    "priorOwner": "PixelArtEditor-next / 01a2690c-d999-7fb0-b443-1a8145ed47ad / PID57838",
+    "normalLeaseAcquisitionCompleted": true,
+    "foreignProcessStopped": false
+  },
+  "tests": {
+    "relatedTestsPassed": 18,
+    "latestHomeTestsPassed": 8,
+    "layoutCases": 100,
+    "sizesAndTextScale": [
+      [
+        320,
+        568,
+        1
+      ],
+      [
+        320,
+        568,
+        1.3
+      ],
+      [
+        375,
+        667,
+        1.3
+      ],
+      [
+        390,
+        844,
+        1.8
+      ],
+      [
+        430,
+        932,
+        2
+      ]
+    ],
+    "all20CharactersWithLongestHomeGreetingAnd40Drafts": true,
+    "homeHasNoScrollable": true,
+    "primaryActionsVisibleAndHitTestable": true,
+    "portraitMinimumHeightInMatrix": 34.0,
+    "allDraftDatesReachableIncludingOldest": true,
+    "singleDraftDirectResume": true,
+    "writtenEntryCalendarEditorRegression": true,
+    "bannerReserved50Separator25NavSafeAreaUnchanged": true,
+    "analyze": "No issues found"
+  },
+  "screenshots": {
+    "type": "Flutter production DiaryShell rendered by widget-test engine with owned in-memory fixture; not a CSS mock, native Simulator screenshot, or physical device",
+    "testOnlyFontResolution": "Japanese W3 system font loaded as Roboto; capture resolves button null font family to Roboto and loads bundled MaterialIcons. Production geometry/theme colours unchanged.",
+    "miria-home.png": {
+      "viewport": [
+        390,
+        844
+      ],
+      "textScale": 1,
+      "drafts": 0
+    },
+    "miria-home-small-enlarged.png": {
+      "viewport": [
+        320,
+        568
+      ],
+      "textScale": 1.3,
+      "drafts": 40
+    }
+  },
+  "limits": [
+    "Very small viewport plus large text and the longest greeting reduces the portrait substantially; minimum in tested matrix is recorded, not a claim for all text sizes or arbitrary screens.",
+    "Native Simulator/physical phone/public binary appearance was not operated or verified for this change."
+  ],
+  "preserved": {
+    "originalAndApprovedPNGSourceFiles": true,
+    "v1SixPendingFiles": true,
+    "userSelectionNotForcedToMiria": true,
+    "diaryDraftSettingsDataNotModified": true,
+    "noNumberingArchiveTestFlightStore": true
+  },
+  "sourceSHA256": {
+    "flutter_app/lib/ui/app.dart": "408ceec1309334a47164f547ad29ba2b2987ba55f408f98b7ad9f3b0e74dbcbe",
+    "flutter_app/pubspec.yaml": "7ed33632d5611009d54912d5928a8f62ef0ae6ea6c1916826cfc80790e3e00ce",
+    "flutter_app/test/home_layout_test.dart": "27694e6ce254c813878f8da5612dc5b42609e66b8d5cecf7a5a4ce18ec722dfb",
+    "flutter_app/test/banner_test.dart": "1540a449730cdb4ab1d4b4a82ef279b5546b226a4ab84c93b78be34db5a1e14f"
+  }
+}

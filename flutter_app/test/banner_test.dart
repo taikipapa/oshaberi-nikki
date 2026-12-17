@@ -195,14 +195,6 @@ void main() {
       reset(tester);
       await mount(tester, 320, height: 568);
       final beforeSlot = slot(tester), beforeNav = nav(tester);
-      await tester.scrollUntilVisible(
-        find.text('日記を書く'),
-        150,
-        scrollable: find.descendant(
-          of: find.byType(ListView).first,
-          matching: find.byType(Scrollable),
-        ),
-      );
       await tester.tap(find.text('日記を書く'));
       await tester.pumpAndSettle();
       expect(find.byType(DiaryAdBanner), findsNothing);
