@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'data/diary_store.dart';
@@ -13,6 +14,12 @@ import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Material Icons — Google / Flutter Authors (unmodified)'],
+      await rootBundle.loadString('assets/licenses/MaterialIcons_LICENSE.txt'),
+    );
+  });
   final directory = await getApplicationSupportDirectory();
   final store = DiaryStore(
     Directory('${directory.path}/OshaberiFlutterV1'),

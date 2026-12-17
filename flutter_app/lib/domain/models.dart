@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'ui_theme.dart';
+
 const baseCharacterIds = ['leon', 'miria', 'himari', 'chiyobaa'];
 String dateKey(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -114,6 +116,8 @@ class DiarySettings {
   }
   final Map<String, dynamic> fields;
   String get scoreInput => fields['scoreInputMethod'] as String? ?? 'voice';
+  UiThemeKind? get uiTheme => readUiTheme(fields['uiTheme']);
+  bool get hasSupportedUiTheme => supportedUiTheme(fields['uiTheme']);
   String get contentInput => fields['contentInputMethod'] as String? ?? 'voice';
   Set<String> get unlocked => {
     ...baseCharacterIds,

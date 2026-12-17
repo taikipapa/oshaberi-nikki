@@ -1,0 +1,58 @@
+{
+  "workKey": "oshaberi-themes-premium-20261217",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "recordedAt": "2026-12-17T21:10:40.418114+09:00",
+  "referenceSourceSHA": "2ddca2b5975d19811063334b49474494f4591db8",
+  "themes": 29,
+  "free": 4,
+  "premiumPreviewOnly": 25,
+  "legacyPaletteRetainedByDefault": true,
+  "settingsChoicesIncludingClassic": 30,
+  "icon": {
+    "name": "Icons.workspace_premium",
+    "color": "#D4AF37",
+    "size": 24,
+    "sourceLicenseIncluded": true
+  },
+  "testsPassed": 74,
+  "analyze": "No issues found",
+  "verified": [
+    "exact catalogue IDs labels colours flags and mint semantic roles",
+    "contrast on surface/card/primary/selection",
+    "local preview cancel save failure and successful apply",
+    "premium previews never grant rights or save",
+    "real atomic store reopen preserving legacyRaw entries drafts unknown fields and character selection",
+    "active editor route and input survive root theme refresh",
+    "home no-scroll 100-case regression and free-theme small enlarged view",
+    "banner/navigation/separator/safe area regression"
+  ],
+  "screenshots": "Actual Flutter widget-test rendering, 390x844 memory fixture; not native Simulator or physical phone.",
+  "notPerformed": [
+    "price or Store-product setup",
+    "purchase/entitlement API or other-app product reuse",
+    "real purchase/ad clicks",
+    "numbering/Archive/TestFlight/Store distribution",
+    "new SDK/Project/Simulator/server"
+  ],
+  "preservation": {
+    "v1SixPendingFilesSHAUnchanged": true,
+    "approvedNormalPNGUnchanged": true
+  },
+  "admobRecord": "docs/ADMOB_PRODUCTION.md records worker 2 existing Android App ID Play linkage setup complete, Google review and ad limitation pending; no console image published, no ad code changed",
+  "sourceSHA256": {
+    "flutter_app/lib/data/diary_store.dart": "2aea9721562ba600ab394187f686209f1a2bb3734ab469af8d50ba76ec4796d6",
+    "flutter_app/lib/data/migration.dart": "bfe587655c563e874ca0bcf3471c014db84408208c0387e1f3fee4c1098b5c7a",
+    "flutter_app/lib/data/platform_legacy_reader.dart": "49ff69ddae3f1678ef3c6b5a9ca1239b7c25f1d1e1a9f3bb92b664fdcf849bf1",
+    "flutter_app/lib/domain/models.dart": "a45702ef50fb7bf9603b8c169f068c67e6fb81007251cf6a77a8450db76c65bf",
+    "flutter_app/lib/domain/speech_draft.dart": "c7ad81332a137267b8e1c793d6043cead1962a75a89663111ce0d9fcc3850a9f",
+    "flutter_app/lib/domain/ui_theme.dart": "ad7b2832ac2ee00a5c016abde4886696e9e1dc42074117a0195e303f417682ed",
+    "flutter_app/lib/main.dart": "f4d40064865c5537564dfdd7c05f814015b1d5285f2ba87a2374002469c10e68",
+    "flutter_app/lib/services/ad_units.dart": "c3a477b9195ac6c14089510ad428cf4550a242c06fd8e8ecec9ecbd52d6690d9",
+    "flutter_app/lib/services/ads.dart": "8fe00aadf11de34ea65097c7762617f48399d3d73d5f8dcfca94c994df2ec059",
+    "flutter_app/lib/services/voice_input.dart": "f7902c6a8b670bdaf61a5be96dd2a3b6637929e10019c809041b8febd4e7816b",
+    "flutter_app/lib/ui/app.dart": "d99dd8b7e1f7cb89dadcbe95291754aa1477663d6b1f117c81b73a44ca837f86",
+    "flutter_app/lib/ui/theme.dart": "70a4bcd9668b5b6222a3f7ba7469ed1def160491ccde2535f0adc69ebb513d2a",
+    "flutter_app/lib/ui/theme_catalog.dart": "ebd649531eaaf8de55a81ccb3a2784ebb7b867315db5da4c321dd7ea4ce0ffd3",
+    "flutter_app/lib/ui/theme_settings.dart": "770ab53b45287080ab9b362da3a0da41376a895f179c51d22658f6ab4b68ab01"
+  }
+}

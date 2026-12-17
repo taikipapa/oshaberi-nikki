@@ -1,0 +1,353 @@
+{
+  "sourceCommit": "2ddca2b5975d19811063334b49474494f4591db8",
+  "themes": [
+    {
+      "id": "mint",
+      "label": "ミント（標準）",
+      "premium": false,
+      "dark": false,
+      "baseColors": [
+        4294309103,
+        4293587695,
+        4278217055,
+        4288277984
+      ]
+    },
+    {
+      "id": "blue",
+      "label": "ブルー",
+      "premium": false,
+      "dark": false,
+      "baseColors": [
+        4293981690,
+        4292930292,
+        4280835480,
+        4289319674
+      ]
+    },
+    {
+      "id": "pink",
+      "label": "ピンク",
+      "premium": false,
+      "dark": false,
+      "baseColors": [
+        4294964470,
+        4294435818,
+        4289479534,
+        4294292429
+      ]
+    },
+    {
+      "id": "dark",
+      "label": "ダーク",
+      "premium": false,
+      "dark": true,
+      "baseColors": [
+        4280296490,
+        4281678659,
+        4284050306,
+        4287998143
+      ]
+    },
+    {
+      "id": "purple",
+      "label": "パープル",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294374138,
+        4293583347,
+        4285551775,
+        4291999983
+      ]
+    },
+    {
+      "id": "orange",
+      "label": "オレンジ",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294965229,
+        4294437334,
+        4290144809,
+        4294955162
+      ]
+    },
+    {
+      "id": "beige",
+      "label": "ベージュ",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294439657,
+        4293780178,
+        4286604103,
+        4292658598
+      ]
+    },
+    {
+      "id": "monochrome",
+      "label": "モノクロ",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294309365,
+        4293322470,
+        4281808695,
+        4291348680
+      ]
+    },
+    {
+      "id": "retroGreen",
+      "label": "レトログリーン",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294046696,
+        4292995026,
+        4283592003,
+        4290301595
+      ]
+    },
+    {
+      "id": "lemon",
+      "label": "レモン",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294966768,
+        4294306757,
+        4287263243,
+        4294434409
+      ]
+    },
+    {
+      "id": "coral",
+      "label": "コーラル",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294964206,
+        4294302931,
+        4290137923,
+        4294944407
+      ]
+    },
+    {
+      "id": "sky",
+      "label": "スカイ",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4293982973,
+        4292275701,
+        4280713119,
+        4288930805
+      ]
+    },
+    {
+      "id": "matcha",
+      "label": "抹茶",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294309869,
+        4293061589,
+        4283792934,
+        4290107259
+      ]
+    },
+    {
+      "id": "wineRed",
+      "label": "ワインレッド",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294635763,
+        4293646304,
+        4286654020,
+        4292516787
+      ]
+    },
+    {
+      "id": "navy",
+      "label": "ネイビー",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4279771956,
+        4280891986,
+        4281886374,
+        4288330984
+      ]
+    },
+    {
+      "id": "chocolate",
+      "label": "チョコレート",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281345312,
+        4282988077,
+        4288045124,
+        4292258438
+      ]
+    },
+    {
+      "id": "blackGold",
+      "label": "ブラックゴールド",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4279834905,
+        4281348140,
+        4289038389,
+        4293185160
+      ]
+    },
+    {
+      "id": "aqua",
+      "label": "アクア",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4293786361,
+        4292014062,
+        4278221958,
+        4286832098
+      ]
+    },
+    {
+      "id": "mochaPink",
+      "label": "モカピンク",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294373098,
+        4293647060,
+        4287785318,
+        4292257957
+      ]
+    },
+    {
+      "id": "lime",
+      "label": "ライム",
+      "premium": true,
+      "dark": false,
+      "baseColors": [
+        4294441707,
+        4293521611,
+        4284841503,
+        4291881081
+      ]
+    },
+    {
+      "id": "midnightPurple",
+      "label": "ミッドナイトパープル",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4280556850,
+        4281937227,
+        4287129012,
+        4291208943
+      ]
+    },
+    {
+      "id": "khaki",
+      "label": "カーキ",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281349930,
+        4282732091,
+        4286089050,
+        4290956958
+      ]
+    },
+    {
+      "id": "darkTeal",
+      "label": "ダークティール",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4279840560,
+        4280894790,
+        4281960319,
+        4287876801
+      ]
+    },
+    {
+      "id": "bordeaux",
+      "label": "ボルドー",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281671465,
+        4283445309,
+        4288697456,
+        4292650680
+      ]
+    },
+    {
+      "id": "darkForest",
+      "label": "ダークフォレスト",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4280102949,
+        4281091381,
+        4283403109,
+        4288925104
+      ]
+    },
+    {
+      "id": "slate",
+      "label": "スレート",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281020469,
+        4282403152,
+        4285628811,
+        4290365905
+      ]
+    },
+    {
+      "id": "darkTerracotta",
+      "label": "ダークテラコッタ",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281870627,
+        4283447856,
+        4289820247,
+        4293113755
+      ]
+    },
+    {
+      "id": "dustyMauve",
+      "label": "ダスティモーヴ",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281675317,
+        4283121739,
+        4287919759,
+        4291934671
+      ]
+    },
+    {
+      "id": "oliveBrown",
+      "label": "オリーブブラウン",
+      "premium": true,
+      "dark": true,
+      "baseColors": [
+        4281676582,
+        4283189559,
+        4287792979,
+        4292069531
+      ]
+    }
+  ]
+}

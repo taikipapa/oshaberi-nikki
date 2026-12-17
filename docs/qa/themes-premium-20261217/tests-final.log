@@ -1,0 +1,91 @@
+
+┌─────────────────────────────────────────────────────────┐
+│ A new version of Flutter is available!                  │
+│                                                         │
+│ To update to the latest version, run "flutter upgrade". │
+└─────────────────────────────────────────────────────────┘
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:00 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:00 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:00 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:01 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:01 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:01 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:01 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:01 +8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart
+00:02 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (setUpAll)
+00:02 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:03 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:04 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:04 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:05 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:05 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home never scrolls and every draft remains reachable, including the oldest
+00:05 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: zero or one draft and written entry keep the start/calendar/resume actions
+00:06 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:06 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:06 +16: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:06 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:07 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:07 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:07 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:07 +20: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:07 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: revise -> failed save -> retry preserves input and original identity
+00:08 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:08 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore content without rerolling the same-score reaction
+00:08 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore confirm without rerolling the same-score reaction
+00:09 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: background during saving cannot resurrect a stale draft or remove other dates
+00:09 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: permission-pending speech preserves the score in the persisted draft
+00:09 +26: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart
+00:09 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: time boundaries preserve local date, month/year/leap changes
+00:09 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 七十五点
+00:09 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score ７５点
+00:09 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score にじゅういち
+00:09 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 百
+00:09 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 0
+00:09 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 100点
+00:09 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 四十
+00:09 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 101
+00:09 +35: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score -1
+00:09 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75.5
+00:09 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 7.5
+00:09 +38: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 0.5
+00:09 +39: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score ７．５
+00:09 +40: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 0x4B
+00:09 +41: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score +75
+00:09 +42: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75abc
+00:09 +43: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75点か80点
+00:09 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 
+00:09 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 1000
+00:09 +46: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 八十十一
+00:09 +47: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: partial correction replaces and final adoption is once per session
+00:09 +48: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: manual selection and no-result stop preserve source
+00:09 +49: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy values preserve identity, comments, exact timestamps and unknown fields
+00:09 +50: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: orphan valid diary is recovered without merging matching IDs
+00:09 +51: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: absent index permits all valid diary keys
+00:09 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: unknown or locked stored selection remains intact
+00:09 +53: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_all_ids ["2026-12-17"]
+00:09 +54: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_all_ids broken
+00:09 +55: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid app_settings []
+00:09 +56: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid interstitial_last_date 2026-02-30
+00:09 +57: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-02-30 {}
+00:09 +58: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:09 +59: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:09 +60: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:09 +61: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:09 +62: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: impossible or incomplete legacy timestamps fail without normalization
+00:09 +63: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: schema 1 single draft upgrades without changing diary data
+00:09 +64: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart
+00:09 +64: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: migration commits once; reopened edited data wins over old source
+00:09 +65: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: interruption before publication has no success receipt; retry reads source
+00:09 +66: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: failed save preserves previous generation and a later operation recovers
+00:09 +67: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: concurrent settings changes merge newest disk state
+00:09 +68: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: stale edit and deletion cannot overwrite a newer diary
+00:09 +69: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: corrupt latest generation blocks instead of silently restoring old data
+00:09 +70: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: draft survives restart and is cleared atomically with successful diary save
+00:09 +71: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: generation pruning retains original migration receipt and last two
+00:09 +72: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: drafts on other dates survive editing and saving one date
+00:10 +73: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: a committed request retries without a second revision after post-rename failure
+00:10 +74: All tests passed!

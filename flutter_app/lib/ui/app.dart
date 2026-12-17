@@ -7,8 +7,10 @@ import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
 import 'theme.dart';
+import 'theme_settings.dart';
+import '../domain/ui_theme.dart';
 
-class DiaryApp extends StatelessWidget {
+class DiaryApp extends StatefulWidget {
   const DiaryApp({
     super.key,
     required this.store,
@@ -19,14 +21,34 @@ class DiaryApp extends StatelessWidget {
   final CharacterCatalog catalog;
   final AdsGateway ads;
   @override
+  State<DiaryApp> createState() => _DiaryAppState();
+}
+
+class _DiaryAppState extends State<DiaryApp> {
+  UiThemeKind? _theme;
+  void _syncTheme() {
+    if (!mounted) return;
+    setState(
+      () => _theme = DiaryTheme.effectiveKind(
+        widget.store.state.settings.uiTheme,
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'おしゃべり日記',
     debugShowCheckedModeBanner: false,
-    theme: DiaryTheme.light,
+    theme: DiaryTheme.forKind(_theme),
     locale: const Locale('ja'),
     supportedLocales: const [Locale('ja')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: DiaryShell(store: store, catalog: catalog, ads: ads),
+    home: DiaryShell(
+      store: widget.store,
+      catalog: widget.catalog,
+      ads: widget.ads,
+      onSettingsChanged: _syncTheme,
+    ),
   );
 }
 
@@ -36,10 +58,12 @@ class DiaryShell extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
+    this.onSettingsChanged,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
+  final VoidCallback? onSettingsChanged;
   @override
   State<DiaryShell> createState() => _DiaryShellState();
 }
@@ -66,7 +90,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     });
     try {
       await widget.store.open();
-      if (mounted) setState(() => _loaded = true);
+      if (mounted) {
+        widget.onSettingsChanged?.call();
+        setState(() => _loaded = true);
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -167,7 +194,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         ads: widget.ads,
         onChange: () => setState(() {}),
       ),
-      DiarySettingsPage(store: widget.store, onChange: () => setState(() {})),
+      DiarySettingsPage(
+        store: widget.store,
+        onChange: () {
+          widget.onSettingsChanged?.call();
+          setState(() {});
+        },
+      ),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab])),
@@ -393,9 +426,9 @@ class SpeechBubble extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.all(compact ? 10 : 20),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: DiaryTheme.colours(context).card,
       borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: DiaryTheme.border),
+      border: Border.all(color: DiaryTheme.colours(context).border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,7 +436,7 @@ class SpeechBubble extends StatelessWidget {
         Text(
           name,
           style: TextStyle(
-            color: DiaryTheme.muted,
+            color: DiaryTheme.colours(context).muted,
             fontWeight: FontWeight.bold,
             height: compact ? 1.3 : null,
           ),
@@ -495,10 +528,15 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                 child: Container(
                   margin: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
-                    color: entry == null ? null : const Color(0xFFFFEAC6),
+                    color: entry == null
+                        ? null
+                        : DiaryTheme.colours(context).selected,
                     borderRadius: BorderRadius.circular(12),
                     border: date == dateKey(DateTime.now())
-                        ? Border.all(color: DiaryTheme.accent, width: 2)
+                        ? Border.all(
+                            color: DiaryTheme.colours(context).accent,
+                            width: 2,
+                          )
                         : null,
                   ),
                   child: Column(
@@ -506,14 +544,18 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                     children: [
                       Text(
                         '$day',
-                        style: TextStyle(color: future ? Colors.grey : null),
+                        style: TextStyle(
+                          color: future
+                              ? DiaryTheme.colours(context).muted
+                              : null,
+                        ),
                       ),
                       if (entry != null)
                         Text(
                           '${entry.score}点',
                           style: TextStyle(
                             fontSize: 11,
-                            color: DiaryTheme.scoreColor(entry.score),
+                            color: DiaryTheme.scoreInk(context, entry.score),
                           ),
                         ),
                     ],
@@ -528,7 +570,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
           const Text('日付を選んで、日記を残しましょう。', textAlign: TextAlign.center),
         for (final entry in monthEntries)
           Card(
-            color: Colors.white,
+            color: DiaryTheme.colours(context).card,
             child: ListTile(
               title: Text('${DateTime.parse(entry.date).day}日・${entry.score}点'),
               subtitle: Text(
@@ -645,7 +687,10 @@ class _DiaryDetailState extends State<DiaryDetail> {
             const SizedBox(height: 24),
             Text(
               '作成 ${entry.createdAt}\n更新 ${entry.updatedAt}',
-              style: const TextStyle(fontSize: 12, color: DiaryTheme.muted),
+              style: TextStyle(
+                fontSize: 12,
+                color: DiaryTheme.colours(context).muted,
+              ),
             ),
             const SizedBox(height: 20),
             FilledButton(
@@ -782,7 +827,9 @@ class _CharacterPickerState extends State<CharacterPicker> {
           final unlocked = settings.unlocked.contains(id);
           final selected = settings.selected == id;
           return Card(
-            color: selected ? const Color(0xFFFFEAC6) : Colors.white,
+            color: selected
+                ? DiaryTheme.colours(context).selected
+                : DiaryTheme.colours(context).card,
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: _busy != null ? null : () => _choose(character),
@@ -885,6 +932,34 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
+        ListTile(
+          leading: const PremiumMark(),
+          title: const Text('プレミアムプラン'),
+          subtitle: const Text('料金・購入の提供は準備中です'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.color_lens_outlined),
+          title: const Text('カラーテーマ'),
+          subtitle: Text(
+            DiaryTheme.effectiveKind(settings.uiTheme)?.label ?? 'これまでの配色',
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _busy
+              ? null
+              : () async {
+                  final saved = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => ThemeSelectionPage(store: widget.store),
+                    ),
+                  );
+                  if (saved == true && mounted) widget.onChange();
+                },
+        ),
+        const SizedBox(height: 24),
         for (final item in [
           ('点数の入力方法', 'scoreInputMethod', settings.scoreInput),
           ('日記内容の入力方法', 'contentInputMethod', settings.contentInput),
@@ -921,6 +996,13 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         const Text('データについて', style: TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         const Text('日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。'),
+        const SizedBox(height: 24),
+        ListTile(
+          title: const Text('ライセンス'),
+          subtitle: const Text('Material Icons: Google / Flutter Authors・無改変'),
+          onTap: () =>
+              showLicensePage(context: context, applicationName: 'おしゃべり日記'),
+        ),
       ],
     );
   }
@@ -1292,7 +1374,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
               Text(
                 widget.date,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: DiaryTheme.muted),
+                style: TextStyle(color: DiaryTheme.colours(context).muted),
               ),
               const SizedBox(height: 12),
               CharacterPortrait(

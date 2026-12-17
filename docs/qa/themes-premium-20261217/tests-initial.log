@@ -1,0 +1,67 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: all 29 ids labels premium flags dark flags and palette colours match the source
+00:00 +1: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:00 +2: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:00 +3: preview cancel save and failure leave root and data coherent
+00:01 +4: premium only previews, never saves or grants a purchase
+
+Warning: A call to tap() with finder "Found 1 widget with key [<'theme-oliveBrown'>]: [
+  ListTile-[<'theme-oliveBrown'>](onTap: Closure: () => void, dependencies: [Directionality, InheritedCupertinoTheme, _InheritedTheme, _LocalizationsScope-[GlobalKey#40c6d], _ScrollableScope]),
+]" derived an Offset (Offset(195.0, 730.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#0edf8 relayoutBoundary=up5
+The hit test result at that offset is: HitTestResult(_RenderInkFeatures#829cf@Offset(195.0, 730.0), RenderPhysicalModel#12531@Offset(195.0, 730.0), RenderSemanticsAnnotations#61db5@Offset(195.0, 730.0), RenderRepaintBoundary#5b3a6@Offset(195.0, 730.0), RenderIgnorePointer#b9759@Offset(195.0, 730.0), _RenderSnapshotWidget#893ce@Offset(195.0, 730.0), RenderAnimatedOpacity#e882e@Offset(195.0, 730.0), _RenderSnapshotWidget#20828@Offset(195.0, 730.0), RenderAnimatedOpacity#5d2b6@Offset(195.0, 730.0), _RenderColoredBox#8ad3d@Offset(195.0, 730.0), _RenderSnapshotWidget#3404e@Offset(195.0, 730.0), RenderAnimatedOpacity#e10be@Offset(195.0, 730.0), RenderIgnorePointer#72dc3@Offset(195.0, 730.0), _RenderSnapshotWidget#c5966@Offset(195.0, 730.0), RenderAnimatedOpacity#245c2@Offset(195.0, 730.0), RenderRepaintBoundary#d891e@Offset(195.0, 730.0), RenderSemanticsAnnotations#536b4@Offset(195.0, 730.0), RenderOffstage#3937b@Offset(195.0, 730.0), RenderSemanticsAnnotations#67a88@Offset(195.0, 730.0), _RenderTheater#6aa52@Offset(195.0, 730.0), RenderAbsorbPointer#e757c@Offset(195.0, 730.0), RenderPointerListener#6ae55@Offset(195.0, 730.0), RenderSemanticsAnnotations#a1c31@Offset(195.0, 730.0), RenderSemanticsAnnotations#22966@Offset(195.0, 730.0), RenderSemanticsAnnotations#7f534@Offset(195.0, 730.0), RenderSemanticsAnnotations#7fe94@Offset(195.0, 730.0), RenderTapRegionSurface#6aba4@Offset(195.0, 730.0), RenderSemanticsAnnotations#813c7@Offset(195.0, 730.0), RenderSemanticsAnnotations#830aa@Offset(195.0, 730.0), RenderRepaintBoundary#b0bbd@Offset(195.0, 730.0), HitTestEntry<HitTestTarget>#09989(_ReusableRenderView#f9cb6), HitTestEntry<HitTestTarget>#bfbd2(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.select (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart:246:18)
+<asynchronous suspension>
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart:293:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#7      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'theme-save'>]: [
+            FilledButton-[<'theme-save'>](dependencies: [IconTheme, InheritedCupertinoTheme,
+MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#40c6d]], state:
+_ButtonStyleState#2c22f),
+          ]>
+   Which: means one was found but none were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart:294:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart line 294
+The test description was:
+  premium only previews, never saves or grants a purchase
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +4 -1: premium only previews, never saves or grants a purchase [E]
+  Test failed. See exception logs above.
+  The test description was: premium only previews, never saves or grants a purchase
+  
+00:01 +4 -1: root theme change retains an active editor route and its input
+00:01 +5 -1: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:02 +6 -1: capture theme chooser and dark home from Flutter widgets
+00:02 +7 -1: (tearDownAll)
+00:02 +7 -1: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase

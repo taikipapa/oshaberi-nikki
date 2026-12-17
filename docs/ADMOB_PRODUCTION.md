@@ -26,3 +26,11 @@ App IDは旧app.json、unit IDは旧src/constants/adUnits.tsから照合。AdUni
 [検証台帳](qa/admob-production-20261217/validation.json)。共有SDKはドット絵工房②の正規lease解放後、同一待機guardで取得して検証した。規約を先行commit 2dacaf1で保存・GitHub読戻しし、コードと記録も既存feature branchへ通常commit/pushする。pubspec1.0.3+14は変更していない。**今回の本番ID切替はコード上の変更で、既存TestFlight 1.0.3（14）は公式サンプルIDのまま。更新配布はしていない。**
 
 [整理](qa/admob-production-20261217/cleanup.json)：新規Project/Simulatorなし。今回の構成確認だけに作った262,181 bytesのDerivedDataと4つの空SwiftPM lockを含む専用TMPDIRは、所有/内容/開放を確認し必要な記録を保全後に整理。検証guardは終了し、所有build/git/Reporter残留候補なし。通常cacheとBuild14正式成果物を保護し、他task/本人のXcodeやSafariは停止していない。
+
+## AndroidのAdMobセットアップ・Play連携（2026-12-17）
+
+本人が開いているAdMobの操作を明示許可し、作業②が既存Android App ID `ca-app-pub-2833241675946579~8381649947` をGoogle Playのpackage `com.daitaina.oshaberinikki` と連携しました。セットアップ完了表示、対象1件と既存広告ユニット3件の保持を確認。Play連携に伴いAdMob表示名は「おしゃべり日記帳」になっています。
+
+現在の画面状態は「準備中・審査中・広告配信制限」。画面の案内は通常2〜3日です。セットアップ未完了は解消しましたが、Google審査や配信制限の解除は未確認です。個別app-ads.txt失敗は表示されていませんでした。公式read_threadの作業②turn `01a283e2-c7d1-77b2-bd6b-d0e677066383` の完了結果を①が確認して記録しました。
+
+新App ID・広告枠の作成、製品コード/SDK/採番/ビルド/配布/決済/CMPの変更はありません。コンソール画面は個人情報等を含み得るためpublic repoへ掲載せず、必要な証跡を②のローカル保存先に保持しています。
