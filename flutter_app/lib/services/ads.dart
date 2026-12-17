@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../data/diary_store.dart';
 import '../domain/models.dart';
+import 'ad_units.dart';
 
 abstract interface class AdsGateway {
   Future<bool> reward();
@@ -14,20 +14,13 @@ abstract interface class AdsGateway {
   void dispose();
 }
 
-/// This migration branch contains only Google's official sample IDs.
-/// No switch or environment variable can enable production ads here.
-class TestAds implements AdsGateway {
-  TestAds(this.store);
+/// Release uses this app's existing AdMob units; other builds use samples.
+class DiaryAds implements AdsGateway {
+  DiaryAds(this.store);
   final DiaryStore store;
-  static String get bannerId => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/2934735716'
-      : 'ca-app-pub-3940256099942544/6300978111';
-  static String get rewardId => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/1712485313'
-      : 'ca-app-pub-3940256099942544/5224354917';
-  static String get interstitialId => Platform.isIOS
-      ? 'ca-app-pub-3940256099942544/4411468910'
-      : 'ca-app-pub-3940256099942544/1033173712';
+  static String get bannerId => AdUnits.current.banner;
+  static String get rewardId => AdUnits.current.reward;
+  static String get interstitialId => AdUnits.current.interstitial;
   static const request = AdRequest(nonPersonalizedAds: true);
   Future<bool>? _initializing;
   bool _initialized = false;
@@ -241,11 +234,11 @@ class TestAds implements AdsGateway {
   }
 }
 
-/// Fixed-size test banners are never scaled or clipped to fit a narrow view.
+/// Fixed-size banners are never scaled or clipped to fit a narrow view.
 /// Reserve the same height before loading, after failure, and on narrow widths.
-class TestAdBanner extends StatelessWidget {
-  const TestAdBanner({super.key, required this.ads});
-  final TestAds ads;
+class DiaryAdBanner extends StatelessWidget {
+  const DiaryAdBanner({super.key, required this.ads});
+  final DiaryAds ads;
   static const reservedHeight = 50.0;
   static const minimumWidth = 320.0;
   @override
@@ -256,19 +249,19 @@ class TestAdBanner extends StatelessWidget {
       height: reservedHeight,
       child: constraints.maxWidth < minimumWidth
           ? null
-          : _TestBannerContent(ads: ads),
+          : _DiaryBannerContent(ads: ads),
     ),
   );
 }
 
-class _TestBannerContent extends StatefulWidget {
-  const _TestBannerContent({required this.ads});
-  final TestAds ads;
+class _DiaryBannerContent extends StatefulWidget {
+  const _DiaryBannerContent({required this.ads});
+  final DiaryAds ads;
   @override
-  State<_TestBannerContent> createState() => _TestBannerContentState();
+  State<_DiaryBannerContent> createState() => _DiaryBannerContentState();
 }
 
-class _TestBannerContentState extends State<_TestBannerContent> {
+class _DiaryBannerContentState extends State<_DiaryBannerContent> {
   BannerAd? _ad;
   bool _loaded = false;
   @override
@@ -280,9 +273,9 @@ class _TestBannerContentState extends State<_TestBannerContent> {
   Future<void> _load() async {
     if (!await widget.ads.initialize() || !mounted) return;
     final ad = BannerAd(
-      adUnitId: TestAds.bannerId,
+      adUnitId: DiaryAds.bannerId,
       size: AdSize.banner,
-      request: TestAds.request,
+      request: DiaryAds.request,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           if (mounted && identical(_ad, ad)) setState(() => _loaded = true);

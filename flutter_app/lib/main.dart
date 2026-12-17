@@ -21,5 +21,5 @@ Future<void> main() async {
   final catalog = CharacterCatalog(
     jsonMap(jsonDecode(await rootBundle.loadString('assets/characters.json'))),
   );
-  runApp(DiaryApp(store: store, catalog: catalog, ads: TestAds(store)));
+  runApp(DiaryApp(store: store, catalog: catalog, ads: DiaryAds(store)));
 }

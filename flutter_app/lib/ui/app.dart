@@ -176,8 +176,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         child: IndexedStack(index: _tab, children: pages),
       ),
       bottomNavigationBar: DiaryFooter(
-        banner: widget.ads is TestAds
-            ? TestAdBanner(ads: widget.ads as TestAds)
+        banner: widget.ads is DiaryAds
+            ? DiaryAdBanner(ads: widget.ads as DiaryAds)
             : null,
         navigation: NavigationBar(
           selectedIndex: _tab,

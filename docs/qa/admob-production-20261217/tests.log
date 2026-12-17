@@ -1,0 +1,11 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: release formats match the existing Expo units for both platforms
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: debug and profile select only platform-specific official sample units
+00:02 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:03 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:03 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:03 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:04 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:04 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:04 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:04 +9: All tests passed!

@@ -1,0 +1,51 @@
+{
+  "ios": [
+    {
+      "configuration": "Debug",
+      "sdk": "iphoneos",
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "resolvedByXcode": true
+    },
+    {
+      "configuration": "Profile",
+      "sdk": "iphoneos",
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "resolvedByXcode": true
+    },
+    {
+      "configuration": "Release",
+      "sdk": "iphoneos",
+      "appId": "ca-app-pub-2833241675946579~6946681711",
+      "resolvedByXcode": true
+    },
+    {
+      "configuration": "Debug",
+      "sdk": "iphonesimulator",
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "resolvedByXcode": true
+    },
+    {
+      "configuration": "Release",
+      "sdk": "iphonesimulator",
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "resolvedByXcode": true
+    }
+  ],
+  "android": [
+    {
+      "configuration": "debug",
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "mergedByGradle": true
+    },
+    {
+      "configuration": "release",
+      "appId": "ca-app-pub-2833241675946579~8381649947",
+      "mergedByGradle": true
+    }
+  ],
+  "archiveInvocations": 0,
+  "uploadInvocations": 0,
+  "versionChanged": false,
+  "adRequestsMade": false,
+  "releaseAppIdsMatchExistingExpo": true
+}

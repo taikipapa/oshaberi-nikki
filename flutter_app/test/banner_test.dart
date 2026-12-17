@@ -101,7 +101,7 @@ void main() {
     );
     final store = LayoutStore();
     await tester.pumpWidget(
-      DiaryApp(store: store, catalog: catalog, ads: TestAds(store)),
+      DiaryApp(store: store, catalog: catalog, ads: DiaryAds(store)),
     );
     await tester.pumpAndSettle();
   }
@@ -205,7 +205,7 @@ void main() {
       );
       await tester.tap(find.text('日記を書く'));
       await tester.pumpAndSettle();
-      expect(find.byType(TestAdBanner), findsNothing);
+      expect(find.byType(DiaryAdBanner), findsNothing);
       expect(find.byType(NavigationBar), findsNothing);
       await tester.scrollUntilVisible(
         find.byType(TextField),
@@ -216,7 +216,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
       await tester.pump();
-      expect(find.byType(TestAdBanner), findsNothing);
+      expect(find.byType(DiaryAdBanner), findsNothing);
       expect(tester.takeException(), isNull);
       tester.view.viewInsets = const FakeViewPadding();
       await tester.pumpAndSettle();

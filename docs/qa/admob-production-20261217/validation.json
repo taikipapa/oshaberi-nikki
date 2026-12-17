@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-17T15:16:48.174628+09:00",
+  "stages": [
+    {
+      "stage": "format",
+      "exit": 0
+    },
+    {
+      "stage": "analyze",
+      "exit": 0
+    },
+    {
+      "stage": "tests",
+      "exit": 0
+    }
+  ],
+  "productionAdsDisplayedOrClicked": false,
+  "workKey": "oshaberi-admob-production-20261217",
+  "relatedTestsPassed": 9,
+  "nativeConfigurationChecks": 7,
+  "sdkLeaseAcquiredAfterWaiting": true,
+  "normalVerificationOnly": true,
+  "version": "1.0.3+14 (unchanged)",
+  "newArchive": false,
+  "upload": false,
+  "newAppInstallOrAdInteraction": false,
+  "permanentTestFlightRuleCommit": "2dacaf1c0651728d48eaf711b88ad09022e49f64",
+  "verifiedSourceFileSha256": {
+    "flutter_app/lib/services/ad_units.dart": "c3a477b9195ac6c14089510ad428cf4550a242c06fd8e8ecec9ecbd52d6690d9",
+    "flutter_app/lib/services/ads.dart": "8fe00aadf11de34ea65097c7762617f48399d3d73d5f8dcfca94c994df2ec059",
+    "flutter_app/ios/Runner/Info.plist": "1468e56c43e5caad202ad80d8b263ac1d90d25a1f49a7e239331af11e52b6337",
+    "flutter_app/ios/Runner.xcodeproj/project.pbxproj": "1b32ef54656aa69ae991421a27bc2d33bbce25d618ff937d89219ab4a672a433",
+    "flutter_app/android/app/build.gradle.kts": "d6a528339eb1ec53a8db4bad766738e524b54931a3d4ef93b33154cf4fbc3a18",
+    "flutter_app/android/app/src/main/AndroidManifest.xml": "64cfab46c463fc64347fffd874c4b2ae4cf9b0781b9c5b217122dcd5a9e6150e"
+  }
+}

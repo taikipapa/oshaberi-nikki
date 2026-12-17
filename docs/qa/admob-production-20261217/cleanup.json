@@ -1,0 +1,23 @@
+{
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "time": "2026-12-17T15:21:15.237679+09:00",
+  "newProjectOrSimulator": false,
+  "removed": [
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/admob-release-20261217-01a280cf/ConfigDerivedData",
+      "bytes": 262181,
+      "reason": "completed configuration-only Xcode output; per-file SHA manifest preserved"
+    },
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/admob-release-20261217-01a280cf/tmp",
+      "bytes": 0,
+      "reason": "four owned zero-byte SwiftPM locks, inactive after configuration checks; no open handles"
+    }
+  ],
+  "retained": [],
+  "formalBuild14ArtifactsPreserved": true,
+  "archiveUploadInvocations": 0,
+  "remainingBuildGitReporterCandidates": [],
+  "normalFlutterGradleAndExistingBuildCachesRetained": true,
+  "otherAppsOrProcessesStopped": false
+}

@@ -34,7 +34,7 @@ void main() {
       }
       return null;
     });
-    final ads = TestAds(AdsStore());
+    final ads = DiaryAds(AdsStore());
     expect(await ads.initialize(), isFalse);
     expect(await ads.initialize(), isTrue);
     expect(calls, 2);
@@ -58,7 +58,7 @@ void main() {
         }
         return null;
       });
-      final ads = TestAds(AdsStore());
+      final ads = DiaryAds(AdsStore());
       expect(await ads.reward(), isFalse);
       expect(await ads.reward(), isFalse);
       expect(loads, 2);
@@ -77,7 +77,7 @@ void main() {
         }
         return null;
       });
-      final ads = TestAds(AdsStore());
+      final ads = DiaryAds(AdsStore());
       await ads.preloadInterstitial();
       await ads.returnHome();
       ads.dispose();

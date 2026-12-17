@@ -19,6 +19,7 @@ android {
         applicationId = "com.daitaina.oshaberinikki"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
+        manifestPlaceholders["adMobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -31,6 +32,7 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["adMobAppId"] = "ca-app-pub-2833241675946579~8381649947"
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             // Release signing deliberately unconfigured: existing store key verification required.
