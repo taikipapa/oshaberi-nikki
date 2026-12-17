@@ -172,6 +172,7 @@
     "leftHair",
     "rightHair",
     "head",
+    "neckCollarOverlay",
     "facialSprites",
     "bangs"
   ],
@@ -230,5 +231,21 @@
     25,
     15
   ],
-  "renderer": "WebGL textured continuous mesh, shared triangle boundaries, original raster pixels"
+  "renderer": "WebGL textured continuous mesh, shared triangle boundaries, original raster pixels",
+  "neckCollarOverlay": {
+    "source": [
+      614.7882136279926,
+      292.2348066298343,
+      126.55003069367709,
+      65.30386740331491
+    ],
+    "dest": [
+      420,
+      716,
+      310,
+      160
+    ],
+    "derivedFrom": "body texture, not a new illustration",
+    "purpose": "Collar and body neck occlude the lower head-neck join"
+  }
 }

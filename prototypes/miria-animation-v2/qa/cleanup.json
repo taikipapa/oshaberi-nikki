@@ -12,5 +12,12 @@
     72
   ],
   "removedIntermediateLosslessExportBytes": 31930222,
-  "sourcePNGsAndV1Preserved": true
+  "sourcePNGsAndV1Preserved": true,
+  "collarRefinementRemovedFrames": 96,
+  "collarRefinementRemovedBytes": 59858970,
+  "recordingServersNormallyStopped": [
+    53056,
+    55066
+  ],
+  "readOnlyDisplayServerRetained": 55385
 }

@@ -1,7 +1,7 @@
 {
   "workKey": "miria-idle-parts-v2-20261217",
   "userApprovalTurn": "01a28393-d6b0-79a2-9212-3d1bd66987ab",
-  "checkedAt": "2026-12-17T20:02:53.296666+09:00",
+  "checkedAt": "2026-12-17T20:13:35.196237+09:00",
   "generatedAssets": {
     "imagegenMode": "built-in reference edit",
     "calls": 1,
@@ -18,20 +18,20 @@
       "sha256": "ed453617c7e632ae1a21b7245857fd74d83eb36b938a2356979ed346c212f1b2"
     },
     "preview.html": {
-      "bytes": 5092931,
-      "sha256": "02d5ac69736917513e0541da072a9ae220d992b5cb3b922995c858ec351a7bd1"
+      "bytes": 5093399,
+      "sha256": "848d0b0e8f58b0df151ee91e598ea9556943b0d3c0eda30190d1f0f260400a0d"
     },
     "miria-idle-v2.webp": {
-      "bytes": 9337164,
-      "sha256": "ea5602220cfa27015d17b83275d9e5e8a40265995e5c5ea490d1f3399787fa6f"
+      "bytes": 9332216,
+      "sha256": "94f238fd21e897229d6ca7157e9b040c2f4ba8aff501ace0272bae7368d14e29"
     },
     "engine.js": {
-      "bytes": 4924,
-      "sha256": "322284b91ee694601fc373aa984a4fab9615ced076f8d0f11f5e11947a291b17"
+      "bytes": 5106,
+      "sha256": "202e94d378bdbcecb8284a3b77559784de2d32ace4928e25af8a0494a0eb8856"
     },
     "manifest.json": {
-      "bytes": 3859,
-      "sha256": "52dbe0eb64cbdc8f07a19cf8e59927891b00ac09dd4674d84157191e52ea5325"
+      "bytes": 4231,
+      "sha256": "1eeeccbabb9e34a0c62e7246d26ec239c4825b970e24afa35cb79170401dbee6"
     }
   },
   "pngBytes": 3808733,
@@ -50,7 +50,9 @@
     "neckLowerHeadClipUnderCollar": true,
     "stripBandingFixedBySharedTriangleMesh": true,
     "alpha96Frames": "qa/alpha-validation.json",
-    "partsViewSixLayers": true
+    "partsViewSixLayers": true,
+    "collarForegroundFromBodyReused": true,
+    "finalRenderer": "Continuous WebGL mesh with body collar occlusion"
   },
   "notVerified": [
     "physical iPhone playback",
