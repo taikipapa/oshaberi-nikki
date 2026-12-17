@@ -1,5 +1,11 @@
 # おしゃべり日記 開発規約
 
+## 本人の当回明示依頼：新しい内部TestFlight（2026-12-18）
+- 仕事キー `oshaberi-testflight-20261218`。固定メインの本人原文「テストフライト作成してください。」を公式read_thread、turn `01a285e2-8a2a-71d3-b7c7-6c3574fd3d58` で確認した。今回に限り、最終 `d91c9f12026732a538c77a75cd0ab16a0dd4ae28` の100PNG／2020speech／新機能を含むFlutter版の必要採番・通常commit/push、同一treeのRelease arm64 Archive／署名export／1回upload、Apple処理・既存本人向け内部groupへの提供確認まで実行する。過去Build14の許可を流用しない。
+- ASC `6785041220`／iOS `com.daitaina.oshaberi-nikki`／既存Team・group・現version/buildを実照合して重複しない番号を固定する。既存Flutter/Xcodeのローカル経路を維持し、EAS導入／新cert／別Team／新アプリ／外部tester追加／Android配布／一般公開／本人実機操作は行わない。
+- 通常Releaseは既存本番AdMob ID、プレミアムテストSwitchは非表示のまま。実広告クリック／報酬視聴／実購入なし。100PNG／2020catalog、usage strings、fixture／個人日記非混入、dSYM UUID、保存／永久権利保護を確認する。通常Apple署名/account/cache／一意distribution tempは前回の標準ローカル経路で利用し、共有cache/logを独占する追加制限やglobalguard／hook／policy変更は設けない。その他の共有資源と出力は既存guardへ宣言し直列化する。
+- 既存Simulatorアプリ／保存データ、正式Build14 Archive／IPA／dSYM、保護v1六差分、制作原本／stagingを保持。成功／停止／真に必要な本人操作は固定メインへ公式1回通知してreceipt確認し、uploadだけを提供完了としない。現行記録は [今回のTestFlight](docs/TESTFLIGHT_20261218.md)。
+
 ## 12月18日 素材統合の正式入力
 - 本人承認の②45枚・③50枚が完成し、①が生成原本byte／SHA／RGBA／1086×1448／透明alphaを照合して他19体95枚を正式取込み。ミリア既存5枚と合わせ20体×5表情、100PNGを正とする。`tool/flutter_portraits.json` とFlutter内の採用PNGを再生成入力として管理し、exportで旧Expo3枚を復活させない。共通resolverは全20体にhappy→joy／worry→concern互換を持つ。点数bandや保存済みIDは変更しない。
 - 制作prompt／参照／採否・原本hashは `docs/qa/character-remake-20261218/` に保全。Flutter旧3枚×20だけを撤去し、Expo原画／prototype／生成原本／staging／保護v1六差分は保持する。100枚の実描画と最終bundleを確認する。厳密なpixel registrationやアニメーション完成とは扱わない。下の未完成95／旧57保持は引渡し前の段階の履歴。

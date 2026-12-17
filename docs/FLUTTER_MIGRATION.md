@@ -141,3 +141,7 @@ Build14は固定製品ソースc31a500の同じ署名Release Archiveから、既
 ②9体45枚・③10体50枚が完成し、①が原本byte／SHA／RGBA／1086×1448／alphaを照合した95PNGを正式取込み。ミリア既存5枚と合わせ全20体100PNG、191,804,093 bytes。共通resolverで旧happy／worry aliasを全20へ適用、Flutter旧3枚×20だけを撤去し、exportは正式manifestを検査して旧素材を再コピーしない。制作prompt／採否・原本hashは [素材QA](qa/character-remake-20261218/integration.json)。厳密なregistration／待機アニメーションは未実装で、実課金接続とともに今後の課題のまま。
 
 既存iPhone 17へ1.0.3 (14)のDebug Simulator appを更新する。開発サーバーなしのアイコン起動とGUI終了・再開を確認し、保存済み原本と試用アプリ・deviceを保持する。現行 [仕様とスクリーンショット](LOCAL_PREVIEW_20261218.md)、[検証記録](qa/input-modal-20261217/execution.json) を参照。過去の配布版の1.0.3 (14)とは別のローカル開発binaryであり、TestFlightは更新していない。
+
+### 12月18日 本人の新TestFlight依頼
+
+上のローカル版完成後、本人が「テストフライト作成してください。」と当回明示したため、`oshaberi-testflight-20261218` として新しい内部版の作成・署名・1回upload・既存本人group提供確認へ進む。[今回の配布記録](TESTFLIGHT_20261218.md) を正とする。過去の「未依頼」は新依頼前の履歴。既存Releaseの本番AdMob／プレミアムテスト非表示を維持し、一般公開やAndroid配布は行わない。
