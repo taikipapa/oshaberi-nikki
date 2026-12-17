@@ -13,7 +13,12 @@ typedef BeforePublish = Future<void> Function();
 /// Write+flush a new generation, verify it, then rename within one directory.
 /// Never fall back from a corrupt committed generation to an empty/new store.
 class DiaryStore {
-  DiaryStore(this.directory, this.legacy, {this.beforePublish, this.afterRename});
+  DiaryStore(
+    this.directory,
+    this.legacy, {
+    this.beforePublish,
+    this.afterRename,
+  });
   final Directory directory;
   final LegacyReader legacy;
   final BeforePublish? beforePublish;
@@ -152,7 +157,8 @@ class DiaryStore {
         if (old?.updatedAt != expectedUpdatedAt) {
           // A prior attempt may have committed before its readback failed.
           // Only the byte-equivalent request is an idempotent acknowledgement.
-          if (old != null && canonicalJson(old.fields) == canonicalJson(entry.fields)) {
+          if (old != null &&
+              canonicalJson(old.fields) == canonicalJson(entry.fields)) {
             return current.drafts.containsKey(entry.date)
                 ? current.copy(drafts: {...current.drafts}..remove(entry.date))
                 : current;

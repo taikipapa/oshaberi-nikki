@@ -5,7 +5,11 @@ abstract final class DiaryTheme {
   static const ink = Color(0xFF5C4A2A);
   static const accent = Color(0xFFF5A623);
   static const muted = Color(0xFF8A7964);
-  static Color scoreColor(int score) => score >= 80 ? const Color(0xFF4CAF82) : score >= 50 ? accent : const Color(0xFFE8736B);
+  static Color scoreColor(int score) => score >= 80
+      ? const Color(0xFF4CAF82)
+      : score >= 50
+      ? accent
+      : const Color(0xFFE8736B);
   static const border = Color(0xFFE9DDCC);
   static ThemeData get light => ThemeData(
     useMaterial3: true,

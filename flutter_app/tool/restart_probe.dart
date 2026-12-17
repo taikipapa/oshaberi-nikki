@@ -36,18 +36,42 @@ Future<void> main(List<String> args) async {
   final mode = args.first;
   final seed = mode == 'seed';
   Future<void> checkpoint(String boundary) async {
-    stdout.writeln(jsonEncode({'checkpoint': boundary, 'pid': pid})); await stdout.flush();
-    Timer.periodic(const Duration(seconds: 1), (_) {}); await Completer<void>().future;
+    stdout.writeln(jsonEncode({'checkpoint': boundary, 'pid': pid}));
+    await stdout.flush();
+    Timer.periodic(const Duration(seconds: 1), (_) {});
+    await Completer<void>().future;
   }
-  final store = DiaryStore(Directory(args[1]), ProbeLegacy(seed),
-      beforePublish: mode == 'interrupt' ? () => checkpoint('before-rename') : null,
-      afterRename: mode == 'interruptPublished' ? () => checkpoint('after-rename') : null);
+
+  final store = DiaryStore(
+    Directory(args[1]),
+    ProbeLegacy(seed),
+    beforePublish: mode == 'interrupt'
+        ? () => checkpoint('before-rename')
+        : null,
+    afterRename: mode == 'interruptPublished'
+        ? () => checkpoint('after-rename')
+        : null,
+  );
   await store.open();
-  if (mode == 'interrupt' || mode == 'interruptPublished' || mode == 'retry' || mode == 'retryPublished') {
-    final old=store.state.entries.values.single;
-    await store.save(DiaryEntry({...old.fields,'content':'中断後に一度だけ再試行','updatedAt':'2026-12-18T02:00:00.000Z'}),expectedUpdatedAt: mode == 'retryPublished' ? '2026-12-17T01:00:00.000Z' : old.updatedAt);
+  if (mode == 'interrupt' ||
+      mode == 'interruptPublished' ||
+      mode == 'retry' ||
+      mode == 'retryPublished') {
+    final old = store.state.entries.values.single;
+    await store.save(
+      DiaryEntry({
+        ...old.fields,
+        'content': '中断後に一度だけ再試行',
+        'updatedAt': '2026-12-18T02:00:00.000Z',
+      }),
+      expectedUpdatedAt: mode == 'retryPublished'
+          ? '2026-12-17T01:00:00.000Z'
+          : old.updatedAt,
+    );
   } else if (mode == 'reopenRetry' || mode == 'reopenPublished') {
-    if (store.state.entries.length!=1 || store.state.entries.values.single.content!='中断後に一度だけ再試行' || store.state.entries.values.single.id!='probe-original') {
+    if (store.state.entries.length != 1 ||
+        store.state.entries.values.single.content != '中断後に一度だけ再試行' ||
+        store.state.entries.values.single.id != 'probe-original') {
       throw StateError('Interrupted retry verification failed');
     }
   } else if (seed) {
@@ -67,8 +91,9 @@ Future<void> main(List<String> args) async {
         entry.createdAt != '2026-12-16T10:00:00.000Z' ||
         entry.content != 'Flutterで更新・再起動後も保持😊' ||
         store.state.settings.selected != 'serina' ||
-        store.state.draft?['content'] != '再起動後の書きかけ')
+        store.state.draft?['content'] != '再起動後の書きかけ') {
       throw StateError('Restart verification failed');
+    }
   }
   stdout.writeln(
     jsonEncode({

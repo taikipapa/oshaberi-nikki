@@ -117,14 +117,20 @@ void main() {
     },
   );
   test('empty OS final cannot discard an already visible partial', () async {
-    var token='';
-    messenger.setMockMethodCallHandler(channel,(call) async {
-      if (call.method=='start') { token=(call.arguments as Map)['token'] as String; return true; } return null;
+    var token = '';
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'start') {
+        token = (call.arguments as Map)['token'] as String;
+        return true;
+      }
+      return null;
     });
-    final voice=VoiceInput(); await voice.start('既存の本文');
-    await event({'token':token,'text':'途中の音声'});
-    await event({'token':token,'text':'','final':true,'done':true});
-    expect(voice.text,'既存の本文途中の音声'); expect(voice.message,contains('確認')); voice.dispose();
+    final voice = VoiceInput();
+    await voice.start('既存の本文');
+    await event({'token': token, 'text': '途中の音声'});
+    await event({'token': token, 'text': '', 'final': true, 'done': true});
+    expect(voice.text, '既存の本文途中の音声');
+    expect(voice.message, contains('確認'));
+    voice.dispose();
   });
-
 }

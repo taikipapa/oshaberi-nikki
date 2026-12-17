@@ -15,3 +15,5 @@ Codexでの実行は親repoのAGENTS.mdと `scripts/run-guarded.sh` に従い、
 キャラのJSONと60枚の同一画像は親repoの `node tool/export_characters.mjs`、native reader/音声bridgeと設定は `python3 tool/configure_native.py`、既存アイコンのサイズ派生は `python3 tool/package_icon.py` で再生成します。原画像は変更しません。複製画像は両OSのassetsに確実に同梱するためのパッケージ用で、元画像とのSHA一致を検証します。
 
 [仕様・検証・未確認](../docs/FLUTTER_MIGRATION.md) と [開発運用](../docs/WORKFLOW.md) を参照してください。
+
+このMacのAndroid検証は、既存Temurin JDK17をguard内のコマンド単位の `JAVA_HOME` / `PATH` へ指定して実行した。グローバルJava/Flutter設定は変更しない。使用パス・ビルド・実画面・未確認条件は [移植台帳](../docs/FLUTTER_MIGRATION.md) と [検証記録](../docs/qa/flutter-validation-20261217/execution.json) を参照。

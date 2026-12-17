@@ -1,0 +1,19 @@
+{
+  "label": "content-draft",
+  "schema": 2,
+  "revision": 14,
+  "entryCount": 2,
+  "selected": "serina",
+  "unknownUnlockPreserved": true,
+  "legacyRawEqual": true,
+  "legacyFileHashesEqual": true,
+  "originalIDsAndCreatedAtEqual": true,
+  "editedBodyPreserved": true,
+  "drafts": {
+    "2026-12-17": {
+      "phase": "content",
+      "score": "60",
+      "contentLength": 0
+    }
+  }
+}

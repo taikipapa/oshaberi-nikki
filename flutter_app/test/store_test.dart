@@ -162,29 +162,56 @@ void main() {
       expect(store.state.settings.fields['futureValue'], 5);
     },
   );
-  test('drafts on other dates survive editing and saving one date',() async {
-    final store=DiaryStore(directory,FakeLegacy({})); await store.open();
-    await store.saveDraft({'targetDate':'2026-12-15','content':'先の日の書きかけ'});
-    await store.saveDraft({'targetDate':'2026-12-16','content':'別の日の書きかけ'});
-    await store.open(); expect(store.state.drafts.length,2);
+  test('drafts on other dates survive editing and saving one date', () async {
+    final store = DiaryStore(directory, FakeLegacy({}));
+    await store.open();
+    await store.saveDraft({'targetDate': '2026-12-15', 'content': '先の日の書きかけ'});
+    await store.saveDraft({'targetDate': '2026-12-16', 'content': '別の日の書きかけ'});
+    await store.open();
+    expect(store.state.drafts.length, 2);
     await store.save(diary());
-    await store.open(); expect(store.state.drafts.keys,['2026-12-15']);
-    expect(store.state.draft!['content'],'先の日の書きかけ');
+    await store.open();
+    expect(store.state.drafts.keys, ['2026-12-15']);
+    expect(store.state.draft!['content'], '先の日の書きかけ');
   });
 
   test('a committed request retries without a second revision after post-rename failure', () async {
-    final initial = DiaryStore(directory, FakeLegacy(oldFixture())); await initial.open();
+    final initial = DiaryStore(directory, FakeLegacy(oldFixture()));
+    await initial.open();
     final old = initial.state.entries.values.single;
-    final edited = DiaryEntry({...old.fields, 'content': '切替直後の保存', 'updatedAt': '2026-12-17T02:00:00Z'});
-    final interrupted = DiaryStore(directory, FakeLegacy({}), afterRename: () async => throw const FileSystemException('Readback unavailable'));
+    final edited = DiaryEntry({
+      ...old.fields,
+      'content': '切替直後の保存',
+      'updatedAt': '2026-12-17T02:00:00Z',
+    });
+    final interrupted = DiaryStore(
+      directory,
+      FakeLegacy({}),
+      afterRename: () async =>
+          throw const FileSystemException('Readback unavailable'),
+    );
     await interrupted.open();
-    await expectLater(interrupted.save(edited, expectedUpdatedAt: old.updatedAt), throwsA(isA<FileSystemException>()));
+    await expectLater(
+      interrupted.save(edited, expectedUpdatedAt: old.updatedAt),
+      throwsA(isA<FileSystemException>()),
+    );
     expect(interrupted.state.entries.values.single.content, old.content);
-    final committed = await interrupted.save(edited, expectedUpdatedAt: old.updatedAt);
-    expect(committed.revision, 2); expect(committed.entries.values.single.fields, edited.fields);
-    final reopened = DiaryStore(directory, FakeLegacy({})); await reopened.open();
-    expect(reopened.state.revision, 2); expect(reopened.state.entries.length, 1);
-    await expectLater(reopened.save(DiaryEntry({...edited.fields, 'content': '別の古い要求'}), expectedUpdatedAt: old.updatedAt), throwsStateError);
+    final committed = await interrupted.save(
+      edited,
+      expectedUpdatedAt: old.updatedAt,
+    );
+    expect(committed.revision, 2);
+    expect(committed.entries.values.single.fields, edited.fields);
+    final reopened = DiaryStore(directory, FakeLegacy({}));
+    await reopened.open();
+    expect(reopened.state.revision, 2);
+    expect(reopened.state.entries.length, 1);
+    await expectLater(
+      reopened.save(
+        DiaryEntry({...edited.fields, 'content': '別の古い要求'}),
+        expectedUpdatedAt: old.updatedAt,
+      ),
+      throwsStateError,
+    );
   });
-
 }

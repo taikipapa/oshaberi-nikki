@@ -37,7 +37,12 @@ void main() {
   for (final invalid in [
     '101',
     '-1',
-    '75.5', '7.5', '0.5', '７．５', '0x4B', '+75',
+    '75.5',
+    '7.5',
+    '0.5',
+    '７．５',
+    '0x4B',
+    '+75',
     '75abc',
     '75点か80点',
     '',
@@ -150,20 +155,42 @@ void main() {
       },
     );
   }
-  test('impossible or incomplete legacy timestamps fail without normalization', () {
-    for (final timestamp in ['2026-02-30T12:00:00Z','2026-12-17','2026-12-17T25:00:00Z','2026-12-17T12:65:00Z']) {
-      expect(() => DiaryEntry({...entryFields(),'updatedAt':timestamp}),throwsFormatException);
-    }
-    expect(DiaryEntry({...entryFields(),'updatedAt':'2026-12-17T12:00:00+09:00'}).updatedAt,'2026-12-17T12:00:00+09:00');
-  });
+  test(
+    'impossible or incomplete legacy timestamps fail without normalization',
+    () {
+      for (final timestamp in [
+        '2026-02-30T12:00:00Z',
+        '2026-12-17',
+        '2026-12-17T25:00:00Z',
+        '2026-12-17T12:65:00Z',
+      ]) {
+        expect(
+          () => DiaryEntry({...entryFields(), 'updatedAt': timestamp}),
+          throwsFormatException,
+        );
+      }
+      expect(
+        DiaryEntry({...entryFields(), 'updatedAt': '2026-12-17T12:00:00+09:00'})
+            .updatedAt,
+        '2026-12-17T12:00:00+09:00',
+      );
+    },
+  );
 
-  test('schema 1 single draft upgrades without changing diary data',() {
-    final old={'schema':1,'revision':11,'entries':{'2026-12-16':entryFields()},'settings':<String,dynamic>{},
-      'legacyRaw':<String,String>{},'migration':null,'lastInterstitialDate':null,
-      'draft':{'targetDate':'2026-12-15','content':'以前の書きかけ'}};
-    final state=DiaryState.fromJson(old);
-    expect(state.entries.values.single.fields,entryFields()); expect(state.drafts['2026-12-15']!['content'],'以前の書きかけ');
-    expect(state.toJson()['schema'],2);
+  test('schema 1 single draft upgrades without changing diary data', () {
+    final old = {
+      'schema': 1,
+      'revision': 11,
+      'entries': {'2026-12-16': entryFields()},
+      'settings': <String, dynamic>{},
+      'legacyRaw': <String, String>{},
+      'migration': null,
+      'lastInterstitialDate': null,
+      'draft': {'targetDate': '2026-12-15', 'content': '以前の書きかけ'},
+    };
+    final state = DiaryState.fromJson(old);
+    expect(state.entries.values.single.fields, entryFields());
+    expect(state.drafts['2026-12-15']!['content'], '以前の書きかけ');
+    expect(state.toJson()['schema'], 2);
   });
-
 }

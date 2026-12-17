@@ -19,42 +19,37 @@
 - バナー、報酬キャラ解放、保存後帰還の1日1回全画面。公式テスト広告だけで検証し本番配信設定は作らない。
 
 ## 現在の状態
-repo復旧/専用branch/規約整備、Flutter基盤・保存・両OSの旧領域reader・画面・録音ID付きnative音声bridge・公式テスト広告を実装。②③の調査結果を公式read_threadで確認して反映した。Flutter SDK/pub cacheの他Projectによる有効leaseを同じguardプロセスで60分待機し、exit74の `resource wait timeout; owner retained` で安全停止した。この最終検証invocationではFlutterの子コマンドを開始していない。SDKを使う処理を再実行せず、最新ソースの最終検証を未完のまま保全する。
 
-### 実際に済んだ検証（2026-12-17）
-- 静的解析問題なし。最初のモデル/保存/音声43件と、画面の修正→保存失敗→再試行1件は合格。追加のホーム帰還/小数/タイムスタンプ/広告例外テストはSDKリース待機上限により未実施。
-- 別Dartプロセス: seed PID43730→reopen PID43889、revision3、編集本文・元ID/作成日時・選択キャラ・書きかけを保持。移行後に旧readerを再実行しないことを検証。
-- Swift native reader: 不在、inline、MD5名の長い日本語/絵文字、同一/競合複数配置、欠落manifest/別ファイル、不正型/JSON、元バイト保持を合格。
-- iOS Simulator debugビルド成功。汎用の既存iPhone 17 / iOS26.5（UDID57401828-B7F6-4AA0-972B-7E8BE6C04F9B）を再利用し、事前に同アプリのデータ/Bundle containerがないことを確認した。新しいSimulatorは作っていない。
-- 所有fixtureは旧2.2.0形式のmanifest＋外部ファイル。2日記のうち一覧は1日だけにし、取りこぼしの回復を確認。全フィールド/原文raw値/旧ファイルSHA一致、セリナ選択と未知の解放ID保持を検証した。
-- 実画面で既存日記を編集・確認から修正・保存し、PID47834→49334のnative再起動後にも2件/編集内容/元ID/createdAt/選択/解放状態を確認。旧ファイルはSHA不変。revision11。保存後のホーム帰還で詳細に戻る経路を発見し、修正と回帰テストを追加した。最終binaryで再検証する。
-- Google公式バナーのTest mode表示を実画面で確認。報酬/全画面の実再生、実音声の日本語認識、Android native実行は未確認。
-- 実画面: [ホーム](qa/flutter-ios-home.png)、[確認](qa/flutter-ios-confirm.png)。Simulator・OSは上記、所有fixtureのみ。初回iOSビルドの画像であり、後続のホーム帰還/asset配置修正後binaryの画像とは区別する。
+Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付きnative bridge・公式テスト広告を実装し、承認範囲の最新版検証を実施した。**format/analyze・全62件回帰・rename前後の実TERM・両OS debugビルド・最新iOS所有fixtureでの画面/保存/再起動を確認済み。** 公開版からの実機更新や実音声等は下記の未確認条件として分ける。配布・採番・本人端末操作はしていない。
 
-### 追加変更（最終検証待ち）
-基盤コミット `d39bb1c0c01fb1bc79491607f955735b6d721613` はfeature branchへpushし、保存・画面・移植台帳のGitHub blob SHAとローカル一致を確認した。その後、AndroidのOSデータパスalias、セリフ候補の選択と画面内固定、初回音声権限のinactive扱い、点数貼付けの非切り詰め、Android adaptive icon、日付別の書きかけ保持を補強した。
+実行ログ・検証ソース/画像SHAは [検証記録](qa/flutter-validation-20261217/execution.json)、要約は [validation-20261217.txt](qa/validation-20261217.txt)。②③のレビュー基準は `ef0341b`、反映は `2e66ad5`、待機/報告是正は `889c392`。その後のDart format・probeの波括弧・試験内lifecycle遷移修正を含むソースを検証した。検証した個々のファイルSHAを記録に固定している。
 
-新保存schema2はschema1の検証用データも読む。日付別draftsを保持し、保存した日の書きかけだけを除去する。旧snapshotのSHA/原文/移行記録は維持する。公開済み版の保存形式変更を実機で保証したものではない。各追加変更の回帰テストと、実プロセスをrename直前でTERMして再起動/一度の再試行を確認する `tool/check_interrupted_save.py` を用意した。これらは今回SDKのguardを取得できず未実行。最新追加分のDart format/analyze/全回帰テスト、最新iOS binaryでの再確認、Androidビルド、実TERM境界試験は残件であり、完了扱いしない。
+## 最新版で実際に確認したこと（2026-12-17）
 
-### 再開照合と修正（2026-12-17）
+- [format](qa/flutter-validation-20261217/format-final.log) / [analyze](qa/flutter-validation-20261217/analyze.log) は問題なし。[Flutter全62件](qa/flutter-validation-20261217/tests.log) 合格。保存/移行/未知値/日付別draft/schema1→2/音声token/権限待ち/広告例外/保存失敗再試行/ホーム帰還を含む。初回解析のlint1件と、試験側の背景化・復帰遷移の省略を修正してから再実行した。
+- [実プロセス中断](qa/flutter-validation-20261217/restart-report.json)：rename直前PID80364と直後PID80369へTERM、どちらもreturncode -15。直前は別PIDでrevision3を再開→一度の再試行で4、直後は4を再開→同一要求の再試行でも4。両経路で1日記・元ID・更新本文・Serina選択を確認し、移行後に旧readerを再読込みしない。作成日時/書きかけも直前の再開、Flutter回帰、iOS再起動で照合した。
+- [iOS debug Simulator build](qa/flutter-validation-20261217/build-ios.log) 成功（24.6秒、no-codesign）。[Android debug APK build](qa/flutter-validation-20261217/build-android.log) 成功（61.6秒）。Android初回はJava未検出で停止し、既存Temurin17をコマンド単位のJAVA_HOME/PATHで指定して成功した。グローバル設定・SDK更新/複製はしていない。
+- [パッケージ照合](qa/flutter-validation-20261217/package-inspection.json)：両OSのキャラ画像60枚は元PNGとバイト一致。元の参考画像5枚も保持。iOS `com.daitaina.oshaberi-nikki` / Android `com.daitaina.oshaberinikki`、version `1.0.2` / build13を維持。APKのmanifestも読戻した。
+- [Swift host reader](qa/flutter-validation-20261217/native-ios-reader.txt)：不在/inline/MD5外部UTF-8/同一・競合複数配置/欠落・破損/元バイト不変、アクセス不能の親で停止→回復後の再読込みに合格。現行の同じnativeソースでiOS/Androidのビルドも成功した。Android DB/WAL/hot journal fixtureの実行確認とは区別する。
+- 既存iPhone 17 / iOS26.5（UDID57401828-B7F6-4AA0-972B-7E8BE6C04F9B）を再利用。旧2.2.0形式の所有fixture（2日記、一覧1/孤立1）の先行移行後schema1/revision11へ最新binaryを上書きし、[旧原文・ファイルSHA・元ID/createdAt・編集本文・Serina/未知解放の保持](qa/flutter-validation-20261217/sim-after-update.json)を確認した。install時にOSがdata container UUIDを変更したためsimctlで正規の現containerを再取得し、再照合した。uninstall/初期化/再seedはしていない。
+- 12/17の書きかけを本文段階・確認段階で保存し、PID82182→82361→82448等の別プロセス再起動後に各段階へ直接復元、同じ反応文も保持した。schema2へ更新。12/16の日記を最新UIで「さいかくにんしました」へ編集、確認→修正→確認→保存し、カレンダー経由でも実際のホームタブへ帰還した。
+- [保存後](qa/flutter-validation-20261217/sim-after-save.json) / [PID82647での再起動後](qa/flutter-validation-20261217/sim-after-relaunch.json)：schema2/revision24、2日記・新本文・元ID/createdAt・選択/未知解放・移行raw/旧SHAを保持。保存した12/16のdraftだけがなく、12/17の確認段階draftは残る。最新binaryでもGoogle公式バナーのTest modeを実表示。
+- 更新した実画像：[ホーム](qa/flutter-ios-home.png)、[確認](qa/flutter-ios-confirm.png)。今回の最新binary・所有fixtureのみ。先行版画像は過去commitに残る。
 
-②③は固定SHA `ef0341b92f19e56aab3d0e6379491c0585e5564c` を読み取り照合し、①がその後の差分として次を修正した。固定SHAでの指摘は端末再現とは区別する。
+## 反映した修正
 
-- AndroidはDBなしの場合もrollback journalを列挙で検出して停止。親を読めない場合も不在へ変換しない。DB/WAL/SHMコピーのSHAを元の読取り前fingerprintと照合してからコピー先だけを開く。hot journalを原本側で回復・削除しない。
-- iOSは各親を列挙し、確認できた不在だけをスキップ。アクセス拒否・型異常・I/Oエラーは移行を停止。ホストSwift試験でアクセス不能→停止→権限回復→原文再読込みを追加し、既存fixture一式とともに合格した。
-- 音声は最初の非空認識結果まで元の選択文字を保持。権限待ちの点数が空の書きかけとして保存されないようにした。
-- 保存開始後の書きかけ要求を抑止し、キューに残る要求も世代で無効化。他の日付の書きかけは保持する。
-- 点数/本文の音声・文字切替を、それぞれ独立した設定として保存。書きかけの本文/確認段階を復元し、同じ点数とキャラでは反応を再抽選しない。
-- rename後の読戻し失敗でも同一の保存要求を再試行できるよう、画面内のID/日時を固定し、ディスクと完全一致する要求だけを冪等に受理する。別の古い編集は引き続き拒否する。中断probeはrename直前/直後の両方を用意した。
+②③は固定SHAの読取りだけを担当し、①がAndroid rollback journal/親のアクセス不能、iOSの不在判定、音声開始時の選択文字保護、保存中の背景化による古いdraft、点数/本文の独立設定、再開段階・反応文を修正した。最初の非空音声結果まで確定本文を保持し、draftキューの古い要求を世代で失効させる。同じ点数/キャラの反応は再抽選せず、保存の読戻し失敗後も同一要求を再試行できる。
 
-この差分のDart/Flutterテスト・format/analyze・実TERM試験・iOS最新binary・Android buildは**未実行**。Swiftホストreader、Python構文、nativeテンプレートと生成先の一致、diff空白検査だけを今回実行した。これをFlutter全回帰の合格とは呼ばない。画像は先行binaryのまま更新していない。
+## 待機と報告の是正
 
-再開時もPID46157（開始 `2026-12-17 07:32:05 JST`）、task/session `01a2690c-d999-7fb0-b443-1a8145ed47ad`、repo `PixelArtEditor-next` の同じ有効リース `33abb9ff-2a76-4f33-a936-2c078b626453` が継続。`/Users/nishiyama/development/flutter`、`/Users/nishiyama/.pub-cache`、共有名flutter-sdk/flutter-tool/dart-pub-cacheが競合し、0秒の通常guard照会もDEFERREDとなった。60分待機を繰り返さず、安全に進められる上記修正とSwift試験を行った。確認時メモリ空き54%、swap使用約11.5GiB、ディスク空き118GiB。再開条件は所有側が通常終了して当該リースを解放し、こちらが通常guardを取得できること。別SDK・他task停止による回避なし。
+初回のPID46157による占有では60分timeout（exit74）で安全停止し、`2e66ad5` 時点は未検証だった。その状態を現在のPASSと混同しない。今回再確認では別リース、PID74396（09:55開始、PixelArtEditor-next）だった。guard PID75174/session91502を09:57:25から同一実行で維持し、実装上約1秒poll。10:57:25の上限前に正規取得して検証へ進んだ。初回Flutter出力の記録時刻と正確なowner/nonceはexecution.json、私有の待機receiptは `.qa/validation-r2/wait-status.json`。前回receiptを流用せず、他task停止や別SDKでの迂回もしなかった。
+
+本人の指示をAGENTS/WORKFLOWへ永続化し、生存PID/最終確認/期限/依存先のある「待機処理稼働」と実検証を分けた。SDK解放連絡・担当完了/停止の1回通知は今回の明示許可内で公式ツールとreceipt確認を行う。旧自動往復監査・常駐daemon・LaunchAgent・新承認ゲートは追加していない。
 
 ### 保存と移行の実装契約
-旧領域には書き込まない。iOSはApplication Support/<bundleID>/RCTAsyncLocalStorage_V1およびDocumentsの既知旧配置を調べ、異なる複数snapshotを合成しない。AndroidはRKStorage/catalystLocalStorageと任意Room AsyncStorage/Storageを調べ、DB/WAL/SHMを専用cacheへコピーしてコピーだけをSQLiteで開く。コピー前後の原本fingerprintを照合し、未知/破損/競合を不在にしない。
+旧領域には書き込まない。iOSはApplication Support/<bundleID>/RCTAsyncLocalStorage_V1およびDocumentsの既知旧配置を調べ、異なる複数snapshotを合成しない。AndroidはRKStorage/catalystLocalStorageと任意Room AsyncStorage/Storageを調べ、DB/WAL/SHMを専用cacheへコピーしてコピーだけをSQLiteで開く。コピー前後とコピー自体のfingerprintを照合し、未知/破損/競合を不在にしない。残存rollback journalはDBがない場合も停止し、原本側で回復・削除しない。iOSは親を列挙し、アクセス不能を不在として確定しない。
 
-Dartで全日記キーと一覧を照合。未知の設定・キャラID・日記フィールドを保持する。原文raw値と移行件数/元SHA/完了記録は同じsnapshot内に保存し、pending書込/flush→checksumとディスク読戻し→同一ディレクトリrename→読戻しの後に画面へ採用する。以降は旧データを再移行せず新しい編集を保護する。作成ID/日時を編集で維持し、古いupdatedAtの上書き/削除は拒否する。元の移行世代と直近2世代を残し、検証できた自作の旧世代だけを整理する。破損した最新世代から勝手に旧状態/空状態へ戻さない。これは試験済みのプロセス中断に関する契約であり、全OS/電源断/全配布版での保証ではない。
+Dartで全日記キーと一覧を照合。未知の設定・キャラID・日記フィールドを保持する。原文raw値と移行件数/元SHA/完了記録は同じsnapshot内に保存し、pending書込/flush→checksumとディスク読戻し→同一ディレクトリrename→読戻しの後に画面へ採用する。以降は旧データを再移行せず新しい編集を保護する。作成ID/日時を編集で維持し、古いupdatedAtの上書き/削除は拒否する。rename後の読戻し失敗では画面内の同じ保存要求を固定し、全フィールドが既存保存と一致する要求だけを冪等に受理する。元の移行世代と直近2世代を残し、検証できた自作の旧世代だけを整理する。破損した最新世代から勝手に旧状態/空状態へ戻さない。これは試験済みのプロセス中断に関する契約であり、全OS/電源断/全配布版での保証ではない。
 
 ### 音声入力
 Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける。iOS/Androidとも権限待ち/停止/取消/背景化/遅延応答を識別する。確定本文に毎回途中結果を追加せず、同じセッションの仮文字を置換。停止はOSの最終結果を有界で待ち、未確定の仮文字は確認案内とともに保持する。古いtokenは次の入力を変えない。OS/無音/55秒の区切りで停止し、自動無限再起動や音声ファイル保存・独自クラウド送信を導入しない。
@@ -62,15 +57,19 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 ### 参考根拠
 旧2.2.0実装は [iOS](https://github.com/react-native-async-storage/async-storage/blob/3c9560c8874cabb1200b5121815f932b397cf89e/packages/default-storage/ios/RNCAsyncStorage.mm)、[Android標準](https://github.com/react-native-async-storage/async-storage/blob/3c9560c8874cabb1200b5121815f932b397cf89e/packages/default-storage/android/src/main/java/com/reactnativecommunity/asyncstorage/ReactDatabaseSupplier.java)、[Room](https://github.com/react-native-async-storage/async-storage/blob/3c9560c8874cabb1200b5121815f932b397cf89e/packages/default-storage/android/src/main/java/com/reactnativecommunity/asyncstorage/next/StorageSupplier.kt)。②がnpm配布物/lockfileのintegrityと公開元commitのバイト一致を確認した結果を継承。音声は [Apple Speech](https://developer.apple.com/documentation/speech/sfspeechrecognizer)、[Android SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer)。広告は [Google公式テスト広告](https://developers.google.com/admob/flutter/test-ads)。
 
-## 完了条件と未確認
-保存の原本維持・照合・冪等性・中断/失敗の回帰、Dart/Flutterテスト、analyze、可能な安全な実画面/再起動、feature branch push/読戻し。公開版→Flutter実機更新は本人の既存データで無断試験せず、別の実検証条件として残す。完了した範囲と未完をこの節に更新する。
+## 未確認条件
+
+- Android実行時の旧DB/WAL/SHM/hot rollback journal/Room fixture、音声・画面。既存AVDがなく、新規端末作成や本人端末導入はしていない。ビルド成功を移行実行の保証と呼ばない。
+- iOS/Android実端末の日本語音声、権限画面、着信/OS中断とcallback順序。mock試験だけで実マイクの合格とはしない。
+- Google公式の報酬/全画面テスト広告の実再生。本番広告・実購入は範囲外。
+- 公開配布binaryとGitHub mainの一致、既存更新署名、公開版からFlutterへの実機上書き更新。所有fixtureを本人の既存日記での更新保証として扱わない。
 
 ## 今後の課題（自動着手しない）
+
 新しいテーマ/表情の拡張、プレミアム特典/価格/契約/販売は未確定。現在は拡張可能な構造だけ。
 
-## 今回の停止・整理（2026-12-17）
-最終検証の60分待機上限で安全停止。リースの上書き、他taskの停止、SDKコピー/別環境による回避、再起動ループは行っていない。詳細な末尾receiptとowner情報はGit外 `.qa/wait-receipt.json`、実行済み/未実施の区別は [検証要約](qa/validation-20261217.txt)。
+## 整理
 
-正式repoは今回復旧した継続開発環境で、一時Project/worktree/新規Simulatorは作っていない。再利用したiPhone 17は所有アプリを通常終了後にShutdownへ戻した。既存のSimulator.app本体や他Projectの端末/作業を終了していない。初回の中断した所有FlutterテストもTERMで終了し、残留がないことを確認した。完了したnative reader試験の自作バイナリ/fixtureと、中断した所有Widget fixtureの2領域（論理133,907 bytes）を原本/記録保全後に整理済み。正式ソース・実画像・正常なFlutter/SDK/pub cacheは保護。Simulatorの小さな所有fixtureは、実ユーザーデータに触れず未完の再検証を行うため保持した。未検証を隠して配布・採番・本人端末操作は行っていない。
+正式repoを使い、一時Project/worktree/新規Simulatorは作成していない。所有アプリを通常終了し、再利用SimulatorのShutdownを確認。自分のDart/Java/test/git/Reporter残留は観測されず、既存Simulator.appや他Projectのprocessを停止していない。
 
-再開分でも一時Project/worktree/Simulatorは作成していない。Swiftホスト試験の専用fixtureと実行ファイルは結果を検証記録へ保全後に整理し、再利用できる正常なmodule cacheは保持する。実プロセス中断probeのfixtureはまだ作成していない。SDK待ちの追加長時間プロセスやserverは残していない。
+実TERM試験の専用2fixtureはchecksum/内容/所有/開放を照合し、ログとSHA記録を保全後、論理11,943 bytesを整理済み（[整理記録](qa/flutter-validation-20261217/cleanup.json)）。前段のSwift試験fixture/実行ファイル155,646 bytesと初回の133,907 bytesも整理済み。正式ソース・記録・画像・正常なbuild/SDK/pub/Gradle/module cacheは保持。既存Shutdown Simulatorの所有fixtureは継続検証に使う小さなデータとして保持し、本人データを削除していない。

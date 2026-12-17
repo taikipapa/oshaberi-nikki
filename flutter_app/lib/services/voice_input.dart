@@ -38,7 +38,9 @@ class VoiceInput extends ChangeNotifier {
     if (token == null) return;
     if (args['text'] is String) {
       final words = args['text'] as String;
-      if (words.isNotEmpty || draft.preview.isEmpty) { draft.result(token, words); }
+      if (words.isNotEmpty || draft.preview.isEmpty) {
+        draft.result(token, words);
+      }
       _finalReceived = args['final'] == true && words.isNotEmpty;
     }
     if (args['error'] == true) message = '音声入力を停止しました。文字入力でも続けられます。';

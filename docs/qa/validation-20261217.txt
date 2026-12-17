@@ -1,55 +1,42 @@
-おしゃべり日記 Flutter移植 / 2026-12-17
-仕事キー: oshaberi-flutter-migration-20261217
-担当: 作業チャット①
+おしゃべり日記 Flutter移植 / 最新検証 2026-12-17
+作業キー: oshaberi-flutter-migration-20261217 / 製品書込み①
+レビュー基準 ef0341b → 指摘反映2e66ad5 → 待機/通知是正889c392。
+その後のformat、probe括弧、試験lifecycle遷移修正を含むソースで検証。
+実行ソース/画像SHA: flutter-validation-20261217/execution.json
 
-今回の結果: 最新ソースの最終検証未完で安全停止。
-最終検証コマンドは同一guardで60分待機後、exit 74:
-WORKSPACE DEFERRED: resource wait timeout; owner retained
-このinvocationではpub get/format/analyze/test/最新iOS build/Android buildを開始していない。
+PASS:
+- Dart format、Flutter analyze No issues found、全62件Flutter回帰。
+- rename直前PID80364 TERM(-15): revision3再開→再試行4。
+- rename直後PID80369 TERM(-15): revision4再開→同一要求再試行4。
+  どちらも別PID、1日記、元ID/更新本文/Serina選択を確認。
+  createdAt/draftも直前の再開、Flutter回帰、iOS再起動で照合。
+- 最新iOS debug Simulator build 24.6秒、no-codesign。
+- Android debug APK build 61.6秒、既存JDK17をコマンド単位で指定。
+  初回Java未検出を解消。グローバル設定/SDK更新なし。
+- 両OSの60キャラPNGは元バイト一致、参考画像5枚も保持。
+- 両アプリID、1.0.2+13維持。APK manifestも読戻し。
+- Swift reader host fixture一式とアクセス不能→回復後読込み。
+- 既存iPhone17/iOS26.5: 最新binaryを所有fixtureへ上書き。
+  schema1/revision11/2日記を保持し、schema2へ保存更新。
+  12/17の本文/確認draftは終了・別PID再起動で段階と反応を復元。
+  12/16を「さいかくにんしました」へ編集、確認→修正→保存→実Homeタブ。
+  PID82647再起動後もschema2/revision24、2日記、新本文、元ID/createdAt、
+  Serina/未知解放、移行rawと旧ファイルSHAを保持。
+  12/16 draftは除去、12/17確認draftは保持。公式バナーTest mode実表示。
 
-先行版で実施済み:
-- 初期Flutter analyze: No issues found.
-- モデル/保存/音声43件 PASS、画面の修正→保存失敗→再試行1件 PASS。
-- 2つのDartプロセス PID43730→43889: revision3、編集/元ID/日時/選択/書きかけ保持。
-- Swift native reader: 不在、inline、外部UTF-8、複数配置、破損/欠落、原本不変 PASS。
-- 初回iOS debug Simulator build PASS（53.0秒）。
-- 実iPhone17 Simulator iOS26.5、所有fixtureのみ: 2日記（一覧1/孤立1）、全フィールド/raw/SHA照合。
-- native PID47834→49334再起動、revision11、編集内容/元ID/createdAt/Serina/未知解放ID保持。
-- Google公式バナー Test mode の実表示。
-- 同梱60キャラ画像の元SHA一致、整理規約配布写しの正本SHA一致。
-- Python補助構文、Android resource XML parse PASS（Flutter検証の代替ではない）。
+実行ログ/JSON: flutter-validation-20261217/ 以下。
+実画面: flutter-ios-home.png / flutter-ios-confirm.png（最新binaryに更新）。
+初回lint1件と試験側のlifecycle遷移省略は修正後に全件再実行した。
+以前の「未実行/60分timeout」は過去の停止記録であり現在状態ではない。
+今回のguard PID75174/session91502（09:57:25開始、上限10:57:25）は約1秒poll。
+PID74396の通常解放後に正規取得し、検証へ自動進行。owner保持を迂回しない。
 
-未実施/未確認:
-- 先行版確認後に追加した変更のDart format/analyze/全回帰テスト。
-- 保存後のホーム帰還修正等を含む最新iOS binaryの再検証。
-- Android APK buildとnative reader/音声の実行。
-- rename直前の所有DartプロセスをTERMする追加試験。
-- iOS/Android実端末の日本語音声、権限/中断、報酬/全画面広告の実再生。
-- 公開配布binaryとGitHub mainの一致、更新署名、公開版→Flutter上書き更新。
+未確認:
+- Android native reader/音声/UIの実行（既存AVDなし）。
+- 実端末の日本語認識/権限/着信中断、報酬・全画面テスト広告の実再生。
+- 公開版binary/main一致、更新署名、公開版→Flutter実機更新。
 
-main/Expo sourceは維持。Store配信/採番/実購入/本人端末への導入なし。
-正式repoを保全し、所有SimulatorはShutdown。不要な完了試験2領域を整理済み。
-
-
-RESUME AFTER ef0341b (2026-12-17)
-Review baseline: ef0341b92f19e56aab3d0e6379491c0585e5564c. Workers 2/3 read-only; worker 1 wrote the follow-up.
-Applied six review fixes (Android journal; iOS inaccessible parent; speech baseline;
-stale draft at save/background; independent input settings; restored phase/reaction),
-plus exact-request retry after post-rename/readback failure.
-Added regression cases and both before/after-rename TERM probes; NOT RUN under Flutter.
-Executed Swift host reader with exact authored source, including inaccessible Documents
-parent and readable retry. Output:
-Native iOS reader: absent, inline, external UTF-8, identical/conflicting stores, missing manifest/file, invalid value/JSON and original byte preservation PASS
-Native iOS reader: inaccessible parent blocks; readable retry preserves legacy PASS
-
-PASS: Python helper AST parse, authored/generated native reader consistency, git diff --check.
-NOT RUN: latest dart format/flutter analyze/full test suite; both TERM probes;
-latest iOS build/UI/return Home; Android build/native fixtures; real microphone/fullscreen test ads.
-No screenshots updated: committed images still show the initial binary.
-SDK/pub-cache still held by PixelArtEditor-next PID46157, start Thu Dec 17 07:32:05 2026,
-task/session 01a2690c-d999-7fb0-b443-1a8145ed47ad,
-nonce 33abb9ff-2a76-4f33-a936-2c078b626453.
-Read-only registry/PID check plus normal guard --check --wait-seconds 0: DEFERRED;
-no new 60-minute wait, no Flutter child started, no foreign process stopped.
-Resume after owner releases SDK/pub-cache and normal guard can acquire them.
-No release, version increment, physical-device install, production ads or purchases.
+Store配布/採番/本人端末導入/実広告/実購入なし。Expo/mainを維持。
+一時Project/worktree/Simulator新設なし。所有アプリ終了、Simulator Shutdown。
+所有TERM fixture論理11,943 bytesは記録保全後に整理、残留process観測なし。
+正常build/cacheと既存Simulatorの所有fixtureは保持。

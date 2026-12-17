@@ -1,0 +1,2 @@
+Native iOS reader: absent, inline, external UTF-8, identical/conflicting stores, missing manifest/file, invalid value/JSON and original byte preservation PASS
+Native iOS reader: inaccessible parent blocks; readable retry preserves legacy PASS

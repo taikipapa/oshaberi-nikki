@@ -45,7 +45,7 @@ class DiaryShell extends StatefulWidget {
 }
 
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
-  final Map<String,String> _greetings = {};
+  final Map<String, String> _greetings = {};
   int _tab = 0;
   bool _loaded = false;
   bool _opening = false;
@@ -100,7 +100,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           date: date,
           entry: entry,
           restored: resumedDraft,
-            onReturnHome: () { if (mounted) { setState(() => _tab = 0); } },
+          onReturnHome: () {
+            if (mounted) {
+              setState(() => _tab = 0);
+            }
+          },
         ),
       ),
     );
@@ -215,7 +219,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         : now.hour >= 11 && now.hour <= 16
         ? 'afternoonComments'
         : 'nightGreetings';
-    final drafts = state.drafts.values.toList()..sort((a,b)=>(b['targetDate'] as String).compareTo(a['targetDate'] as String));
+    final drafts = state.drafts.values.toList()
+      ..sort(
+        (a, b) =>
+            (b['targetDate'] as String).compareTo(a['targetDate'] as String),
+      );
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       children: [
@@ -229,7 +237,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         const SizedBox(height: 18),
         SpeechBubble(
           name: widget.catalog.name(id),
-          text: _greetings.putIfAbsent('$id|$date|$kind', () => widget.catalog.phrase(id, kind)),
+          text: _greetings.putIfAbsent(
+            '$id|$date|$kind',
+            () => widget.catalog.phrase(id, kind),
+          ),
         ),
         const SizedBox(height: 28),
         FilledButton(
@@ -418,7 +429,10 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                       if (entry != null)
                         Text(
                           '${entry.score}点',
-                          style: TextStyle(fontSize: 11, color: DiaryTheme.scoreColor(entry.score)),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: DiaryTheme.scoreColor(entry.score),
+                          ),
                         ),
                     ],
                   ),
@@ -466,8 +480,18 @@ class DiaryDetail extends StatefulWidget {
 }
 
 class _DiaryDetailState extends State<DiaryDetail> {
-  final Map<String,String> _comments = {};
-  String _detailComment(String id, int score) => _comments.putIfAbsent('$id|$score', () => widget.catalog.phrase(id, score >= 80 ? 'highScoreReactions' : score > 40 ? 'saveCompleteMessages' : 'lowScoreReactions'));
+  final Map<String, String> _comments = {};
+  String _detailComment(String id, int score) => _comments.putIfAbsent(
+    '$id|$score',
+    () => widget.catalog.phrase(
+      id,
+      score >= 80
+          ? 'highScoreReactions'
+          : score > 40
+          ? 'saveCompleteMessages'
+          : 'lowScoreReactions',
+    ),
+  );
   bool _busy = false;
   Future<void> _delete(DiaryEntry entry) async {
     final confirmed = await showDialog<bool>(
@@ -831,8 +855,11 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   int? _reactionScore;
   int _draftEpoch = 0;
   DiaryEntry? _saveCandidate;
-  final Map<String,String> _promptCache = {};
-  String _prompt(String kind) => _promptCache.putIfAbsent(kind, () => widget.catalog.phrase(_character, kind));
+  final Map<String, String> _promptCache = {};
+  String _prompt(String kind) => _promptCache.putIfAbsent(
+    kind,
+    () => widget.catalog.phrase(_character, kind),
+  );
   bool _manual = false;
   bool _busy = false;
   bool _leaving = false;
@@ -856,12 +883,18 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _comment = widget.restored?['characterComment'] as String?;
     final restoredPhase = widget.restored?['phase'];
     final restoredScore = parseJapaneseScore(_score.text);
-    if ((restoredPhase == 'content' || restoredPhase == 'confirm') && restoredScore != null) {
+    if ((restoredPhase == 'content' || restoredPhase == 'confirm') &&
+        restoredScore != null) {
       _phase = restoredPhase as String;
     }
-    _reactionScore = widget.restored?['reactionScore'] as int? ??
+    _reactionScore =
+        widget.restored?['reactionScore'] as int? ??
         (_phase == 'score' ? null : restoredScore);
-    _manual = (_phase == 'score' ? widget.store.state.settings.scoreInput : widget.store.state.settings.contentInput) == 'manual';
+    _manual =
+        (_phase == 'score'
+            ? widget.store.state.settings.scoreInput
+            : widget.store.state.settings.contentInput) ==
+        'manual';
     _voice = VoiceInput()..addListener(_onVoice);
     _score.addListener(_scheduleDraft);
     _content.addListener(_scheduleDraft);
@@ -898,8 +931,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       'score': _score.text,
       'content': _content.text,
       'characterId': _character,
-      'baseUpdatedAt':
-          widget.restored != null ? widget.restored!['baseUpdatedAt'] : widget.entry?.updatedAt,
+      'baseUpdatedAt': widget.restored != null
+          ? widget.restored!['baseUpdatedAt']
+          : widget.entry?.updatedAt,
       'phase': _phase,
       'characterComment': _comment,
       'reactionScore': _reactionScore,
@@ -1118,8 +1152,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             ? 'askTodayScore'
             : 'askYesterdayScore',
       ),
-      'content' ||
-      'confirm' => _comment ?? _prompt('askContent'),
+      'content' || 'confirm' => _comment ?? _prompt('askContent'),
       _ => _prompt('saveCompleteMessages'),
     };
     return PopScope(
@@ -1202,7 +1235,14 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                 if (_voice.active)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(_voice.preparing ? '音声入力を準備しています…' : _voice.busy ? '音声入力を停止しています…' : '聞いています…', textAlign: TextAlign.center),
+                    child: Text(
+                      _voice.preparing
+                          ? '音声入力を準備しています…'
+                          : _voice.busy
+                          ? '音声入力を停止しています…'
+                          : '聞いています…',
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 if (_voice.message != null)
                   Padding(

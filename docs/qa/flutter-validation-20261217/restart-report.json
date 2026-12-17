@@ -1,0 +1,84 @@
+[
+  {
+    "seed": {
+      "mode": "seed",
+      "pid": 80363,
+      "revision": 3,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "interrupted": {
+      "pid": 80364,
+      "boundary": "before-rename",
+      "returncode": -15,
+      "signalSent": "TERM"
+    },
+    "reopened": {
+      "mode": "reopen",
+      "pid": 80365,
+      "revision": 3,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "retried": {
+      "mode": "retry",
+      "pid": 80366,
+      "revision": 4,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "final": {
+      "mode": "reopenRetry",
+      "pid": 80367,
+      "revision": 4,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "singleEntryPreserved": true
+  },
+  {
+    "seed": {
+      "mode": "seed",
+      "pid": 80368,
+      "revision": 3,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "interrupted": {
+      "pid": 80369,
+      "boundary": "after-rename",
+      "returncode": -15,
+      "signalSent": "TERM"
+    },
+    "reopened": {
+      "mode": "reopenPublished",
+      "pid": 80370,
+      "revision": 4,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "retried": {
+      "mode": "retryPublished",
+      "pid": 80371,
+      "revision": 4,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "final": {
+      "mode": "reopenRetry",
+      "pid": 80372,
+      "revision": 4,
+      "entries": 1,
+      "selected": "serina",
+      "verified": true
+    },
+    "singleEntryPreserved": true
+  }
+]

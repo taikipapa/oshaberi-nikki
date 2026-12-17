@@ -66,23 +66,26 @@ class TestAds implements AdsGateway {
     _presenting = true;
     final loaded = Completer<RewardedAd?>();
     try {
-    await RewardedAd.load(
-      adUnitId: rewardId,
-      request: request,
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) {
-          if (loaded.isCompleted || _disposed) {
-            ad.dispose();
-          } else {
-            loaded.complete(ad);
-          }
-        },
-        onAdFailedToLoad: (_) {
-          if (!loaded.isCompleted) loaded.complete(null);
-        },
-      ),
-    );
-    } catch (_) { _presenting = false; return false; }
+      await RewardedAd.load(
+        adUnitId: rewardId,
+        request: request,
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (loaded.isCompleted || _disposed) {
+              ad.dispose();
+            } else {
+              loaded.complete(ad);
+            }
+          },
+          onAdFailedToLoad: (_) {
+            if (!loaded.isCompleted) loaded.complete(null);
+          },
+        ),
+      );
+    } catch (_) {
+      _presenting = false;
+      return false;
+    }
     final ad = await loaded.future.timeout(
       const Duration(seconds: 15),
       onTimeout: () {
@@ -145,24 +148,30 @@ class TestAds implements AdsGateway {
     }
     final complete = Completer<void>();
     try {
-    await InterstitialAd.load(
-      adUnitId: interstitialId,
-      request: request,
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) {
-          if (_disposed || complete.isCompleted) {
-            ad.dispose();
-          } else {
-            _interstitial = ad;
-            complete.complete();
-          }
-        },
-        onAdFailedToLoad: (_) {
-          if (!complete.isCompleted) { complete.complete(); }
-        },
-      ),
-    );
-    } catch (_) { if (!complete.isCompleted) { complete.complete(); } }
+      await InterstitialAd.load(
+        adUnitId: interstitialId,
+        request: request,
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (_disposed || complete.isCompleted) {
+              ad.dispose();
+            } else {
+              _interstitial = ad;
+              complete.complete();
+            }
+          },
+          onAdFailedToLoad: (_) {
+            if (!complete.isCompleted) {
+              complete.complete();
+            }
+          },
+        ),
+      );
+    } catch (_) {
+      if (!complete.isCompleted) {
+        complete.complete();
+      }
+    }
     await complete.future.timeout(
       const Duration(seconds: 15),
       onTimeout: () {
@@ -198,16 +207,26 @@ class TestAds implements AdsGateway {
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         _presenting = false;
-        if (!complete.isCompleted) { complete.complete(); }
+        if (!complete.isCompleted) {
+          complete.complete();
+        }
       },
       onAdFailedToShowFullScreenContent: (ad, _) {
         ad.dispose();
         _presenting = false;
-        if (!complete.isCompleted) { complete.complete(); }
+        if (!complete.isCompleted) {
+          complete.complete();
+        }
       },
     );
     try {
-      try { await ad.show(); } catch (_) { ad.dispose(); _presenting = false; return; }
+      try {
+        await ad.show();
+      } catch (_) {
+        ad.dispose();
+        _presenting = false;
+        return;
+      }
       await complete.future.timeout(const Duration(minutes: 3));
     } catch (_) {
       /* Diary already saved; navigation remains available. */
@@ -255,7 +274,17 @@ class _TestAdBannerState extends State<TestAdBanner> {
       ),
     );
     _ad = ad;
-    try { await ad.load(); } catch (_) { ad.dispose(); if (mounted) { setState(() { _ad = null; _loaded = false; }); } }
+    try {
+      await ad.load();
+    } catch (_) {
+      ad.dispose();
+      if (mounted) {
+        setState(() {
+          _ad = null;
+          _loaded = false;
+        });
+      }
+    }
   }
 
   @override

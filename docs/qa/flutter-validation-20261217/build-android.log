@@ -1,0 +1,5 @@
+Running Gradle task 'assembleDebug'...
+ノート:一部の入力ファイルは推奨されないAPIを使用またはオーバーライドしています。
+ノート:詳細は、-Xlint:deprecationオプションを指定して再コンパイルしてください。
+Running Gradle task 'assembleDebug'...                             61.6s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk

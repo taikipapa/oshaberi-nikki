@@ -1,0 +1,60 @@
+{
+  "recorded_at": "2026-12-17T10:21:51.479993+09:00",
+  "deleted_owned_probe_files": [
+    {
+      "path": ".qa/validation-r2/restart/before-rename/.pending-80364-1797469610567638.json",
+      "bytes": 1523,
+      "sha256": "c92d28658a3d0749beb481792c04ceeb946bca72cb7a9531b19ce81efa79d1d6"
+    },
+    {
+      "path": ".qa/validation-r2/restart/before-rename/state-000000000003.json",
+      "bytes": 1534,
+      "sha256": "537bed9d53eadef5965641ec2e9f62cdf2b289e4c30ccf4fd7c1aa10b88fdc2a"
+    },
+    {
+      "path": ".qa/validation-r2/restart/before-rename/state-000000000004.json",
+      "bytes": 1523,
+      "sha256": "c92d28658a3d0749beb481792c04ceeb946bca72cb7a9531b19ce81efa79d1d6"
+    },
+    {
+      "path": ".qa/validation-r2/restart/before-rename/store.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/validation-r2/restart/before-rename/state-000000000001.json",
+      "bytes": 1431,
+      "sha256": "20869fd1008c050182ef9c204de0fa3d242e4843929002d63635987c0f501e0e"
+    },
+    {
+      "path": ".qa/validation-r2/restart/after-rename/state-000000000002.json",
+      "bytes": 1444,
+      "sha256": "0bf84a92b3df9d56ec73d6b7a4017c40e9a36273cb42f2be115e9728e1164fb1"
+    },
+    {
+      "path": ".qa/validation-r2/restart/after-rename/state-000000000003.json",
+      "bytes": 1534,
+      "sha256": "99f3461e66c5bd00897858473ccbc666474e67ff20b816b1a23fed74fae4f9e3"
+    },
+    {
+      "path": ".qa/validation-r2/restart/after-rename/state-000000000004.json",
+      "bytes": 1523,
+      "sha256": "6faefc3bc84889df3521d1897a38203cfa178518b50e6bec9842a56240ef0bd6"
+    },
+    {
+      "path": ".qa/validation-r2/restart/after-rename/store.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/validation-r2/restart/after-rename/state-000000000001.json",
+      "bytes": 1431,
+      "sha256": "e193a6a27268b0021f8e144226eddb8a43b34d789fa90873c1b10f8a0caf4549"
+    }
+  ],
+  "logical_bytes": 11943,
+  "new_project_or_simulator": false,
+  "simulator_shutdown_verified": true,
+  "owned_dart_java_test_git_reporter_processes_observed": [],
+  "retained": "formal repo, evidence, screenshots, normal build/SDK/pub/Gradle/module caches, existing shutdown Simulator with owned fixture"
+}

@@ -1,0 +1,13 @@
+{
+  "label": "after-update",
+  "schema": 1,
+  "revision": 11,
+  "entryCount": 2,
+  "selected": "serina",
+  "unknownUnlockPreserved": true,
+  "legacyRawEqual": true,
+  "legacyFileHashesEqual": true,
+  "originalIDsAndCreatedAtEqual": true,
+  "editedBodyPreserved": true,
+  "drafts": {}
+}

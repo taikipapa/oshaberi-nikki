@@ -1,0 +1,10 @@
+{
+  "androidApkBytes": 290520540,
+  "androidApkSha256": "e7e9c05a4b16a241584bd2fecbf14d81d8318b91742f0ca238346bd15e466cde",
+  "characterPngCount": 60,
+  "androidCharacterBytesMatch": true,
+  "iosCharacterBytesMatch": true,
+  "iosBundleId": "com.daitaina.oshaberi-nikki",
+  "version": "1.0.2",
+  "build": "13"
+}
