@@ -1,0 +1,556 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "genjii",
+  "createdAt": "2026-12-18T00:41:14.916248+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/genjii_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/genjii_normal.png",
+      "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/genjii_normal.png",
+          "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          14,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 583111,
+        "partialAlphaPixels": 989154,
+        "alpha255Pixels": 263,
+        "bytes": 2047043,
+        "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+      },
+      "visualInspection": "Viewed: elderly male identity retained with forehead/cheek wrinkles, white hair/mustache/pointed goatee, gold glasses, brown eyes, olive kimono/brown patterned haori and round tassel. Calm closed smile, softly open eyes, full hair, substantial head-to-waist portrait, transparent surround and pale beard/skin intact.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.290416+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_normal.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-c8b5e1d0-348d-4ebb-a360-69272cae02d1.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582458,
+        "partialAlphaPixels": 989749,
+        "alpha255Pixels": 321,
+        "bytes": 1911957,
+        "sha256": "c80501dfe213d35ac2920e943a5cdcef89f5a1f76fe01622d3414fff26e6ac30"
+      },
+      "visualInspection": "Viewed actual output. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Same normal composition and costume; no obvious defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:19:04.229624+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_anger.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad3bedc7-9e84-4e73-8c13-be76c8e3a845.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 585178,
+        "partialAlphaPixels": 987054,
+        "alpha255Pixels": 296,
+        "bytes": 1855768,
+        "sha256": "b28e883d8bb76af6e6b5d2a3a0c54f084f29d0a4360205bf11ec89cf269670ad"
+      },
+      "visualInspection": "Viewed actual output. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Same normal composition and costume; no obvious defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:19:04.295406+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_content.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7a432454-ce7f-48aa-aeb8-8e99d1667ce6.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the eyebrows, eyes and mouth of this normal grandfather portrait. KEEP THE SAME1086×1448 PIXEL CANVAS, 3:4 ratio, same scale and framing without extending or cropping. Expression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth. Keep elderly face identity, all wrinkles, white hair/beard, spectacles, kimono/haori/cord, torso position and texture identical visually. Do not change pose or body or add anything. Preserve true alpha transparent background and opaque skin/white beard/clothing/eyes. No wall, colored background, checkerboard, shadow, symbols or text. One finished RGBA PNG. Only facial expression changes, no canvas resizing.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          1,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582152,
+        "partialAlphaPixels": 990108,
+        "alpha255Pixels": 268,
+        "bytes": 1906941,
+        "sha256": "dd02560b4188c60e45bad3eb9558acfefd36cace00b19c0cc4cdce48526c1a55"
+      },
+      "visualInspection": "Viewed corrected actual output. Open eyes and bright open-mouth joy. Same elderly grandfather identity, face wrinkles, white hair/mustache/goatee, spectacles and olive/brown patterned kimono/haori/cord. Normal scale, pose and framing retained, real transparent surround, pale subject features preserved. Earlier wrong-size output rejected; no rejuvenation or other visible defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:21:01.905847+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_joy.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0019dd36-b80a-4984-b534-3e6c5d25ecf3.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the eyebrows, eyes and mouth of this normal grandfather portrait. KEEP THE SAME1086×1448 PIXEL CANVAS, 3:4 ratio, same scale and framing without extending or cropping. Expression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama. Keep elderly face identity, all wrinkles, white hair/beard, spectacles, kimono/haori/cord, torso position and texture identical visually. Do not change pose or body or add anything. Preserve true alpha transparent background and opaque skin/white beard/clothing/eyes. No wall, colored background, checkerboard, shadow, symbols or text. One finished RGBA PNG. Only facial expression changes, no canvas resizing.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582171,
+        "partialAlphaPixels": 990050,
+        "alpha255Pixels": 307,
+        "bytes": 1879748,
+        "sha256": "32547cd428efb38a667c4d64c250e0fd84bf5681143145f04e6756610c99a58e"
+      },
+      "visualInspection": "Viewed corrected actual output. Raised inner brows with soft worried eyes and subtly downturned small mouth. Same elderly grandfather identity, face wrinkles, white hair/mustache/goatee, spectacles and olive/brown patterned kimono/haori/cord. Normal scale, pose and framing retained, real transparent surround, pale subject features preserved. Earlier wrong-size output rejected; no rejuvenation or other visible defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:21:01.939707+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_concern.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/genjii_normal.png",
+          "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          14,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 583111,
+        "partialAlphaPixels": 989154,
+        "alpha255Pixels": 263,
+        "bytes": 2047043,
+        "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+      },
+      "visualInspection": "Viewed: elderly male identity retained with forehead/cheek wrinkles, white hair/mustache/pointed goatee, gold glasses, brown eyes, olive kimono/brown patterned haori and round tassel. Calm closed smile, softly open eyes, full hair, substantial head-to-waist portrait, transparent surround and pale beard/skin intact.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.290416+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-aa2f87f3-5d76-455f-a1b2-886913b90c8e.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          6,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 541354,
+        "partialAlphaPixels": 1031288,
+        "alpha255Pixels": 363,
+        "bytes": 2000194,
+        "sha256": "bcb7fd777590fdc61b9f05306baa56b9ffde1d03fd21ca0bb0e4d0f82eaabacd"
+      },
+      "visualInspection": "Viewed actual output. Open eyes and bright open-mouth joy. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Taller canvas/frame differs from normal; reject for dimensions/framing correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T01:19:04.196966+09:00"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-c8b5e1d0-348d-4ebb-a360-69272cae02d1.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582458,
+        "partialAlphaPixels": 989749,
+        "alpha255Pixels": 321,
+        "bytes": 1911957,
+        "sha256": "c80501dfe213d35ac2920e943a5cdcef89f5a1f76fe01622d3414fff26e6ac30"
+      },
+      "visualInspection": "Viewed actual output. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Same normal composition and costume; no obvious defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:19:04.229624+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-64508d93-df61-40b1-bd67-a8ed423aaf92.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          5,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 568658,
+        "partialAlphaPixels": 1004162,
+        "alpha255Pixels": 185,
+        "bytes": 1964888,
+        "sha256": "178158d9940b4b0f7c74e20e0cf65b7b50c9e2315d8c2d33785e2d6a8b42c8b0"
+      },
+      "visualInspection": "Viewed actual output. Raised inner brows with soft worried eyes and subtly downturned small mouth. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Taller canvas/frame differs from normal; reject for dimensions/framing correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T01:19:04.263640+09:00"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad3bedc7-9e84-4e73-8c13-be76c8e3a845.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Genjii: elderly grandfather, explicitly KEEP aged male face, forehead/eye/cheek wrinkles, silver-white swept-back hair, thick pale eyebrows, thin round gold glasses, warm brown eyes, white mustache and pointed small goatee. Olive-green kimono with brown geometric patterned haori jacket, beige inner lapel edges, round brown cord tassel at waist. Preserve grandfather identity, no rejuvenation. Normal eyes softly open with gentle closed smile.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 585178,
+        "partialAlphaPixels": 987054,
+        "alpha255Pixels": 296,
+        "bytes": 1855768,
+        "sha256": "b28e883d8bb76af6e6b5d2a3a0c54f084f29d0a4360205bf11ec89cf269670ad"
+      },
+      "visualInspection": "Viewed actual output. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Aged grandfather face/wrinkles, white hair/mustache/goatee, gold glasses and olive/brown kimono retained; transparent surround and pale beard/skin intact. Same normal composition and costume; no obvious defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:19:04.295406+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_content.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7a432454-ce7f-48aa-aeb8-8e99d1667ce6.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the eyebrows, eyes and mouth of this normal grandfather portrait. KEEP THE SAME1086×1448 PIXEL CANVAS, 3:4 ratio, same scale and framing without extending or cropping. Expression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth. Keep elderly face identity, all wrinkles, white hair/beard, spectacles, kimono/haori/cord, torso position and texture identical visually. Do not change pose or body or add anything. Preserve true alpha transparent background and opaque skin/white beard/clothing/eyes. No wall, colored background, checkerboard, shadow, symbols or text. One finished RGBA PNG. Only facial expression changes, no canvas resizing.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          1,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582152,
+        "partialAlphaPixels": 990108,
+        "alpha255Pixels": 268,
+        "bytes": 1906941,
+        "sha256": "dd02560b4188c60e45bad3eb9558acfefd36cace00b19c0cc4cdce48526c1a55"
+      },
+      "visualInspection": "Viewed corrected actual output. Open eyes and bright open-mouth joy. Same elderly grandfather identity, face wrinkles, white hair/mustache/goatee, spectacles and olive/brown patterned kimono/haori/cord. Normal scale, pose and framing retained, real transparent surround, pale subject features preserved. Earlier wrong-size output rejected; no rejuvenation or other visible defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:21:01.905847+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_joy.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0019dd36-b80a-4984-b534-3e6c5d25ecf3.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the eyebrows, eyes and mouth of this normal grandfather portrait. KEEP THE SAME1086×1448 PIXEL CANVAS, 3:4 ratio, same scale and framing without extending or cropping. Expression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama. Keep elderly face identity, all wrinkles, white hair/beard, spectacles, kimono/haori/cord, torso position and texture identical visually. Do not change pose or body or add anything. Preserve true alpha transparent background and opaque skin/white beard/clothing/eyes. No wall, colored background, checkerboard, shadow, symbols or text. One finished RGBA PNG. Only facial expression changes, no canvas resizing.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png",
+          "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 582171,
+        "partialAlphaPixels": 990050,
+        "alpha255Pixels": 307,
+        "bytes": 1879748,
+        "sha256": "32547cd428efb38a667c4d64c250e0fd84bf5681143145f04e6756610c99a58e"
+      },
+      "visualInspection": "Viewed corrected actual output. Raised inner brows with soft worried eyes and subtly downturned small mouth. Same elderly grandfather identity, face wrinkles, white hair/mustache/goatee, spectacles and olive/brown patterned kimono/haori/cord. Normal scale, pose and framing retained, real transparent surround, pale subject features preserved. Earlier wrong-size output rejected; no rejuvenation or other visible defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:21:01.939707+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_concern.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

@@ -1,0 +1,439 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:google_mobile_ads/src/ad_instance_manager.dart';
+import 'package:oshaberi_nikki/data/diary_store.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/ui_theme.dart';
+import 'package:oshaberi_nikki/services/ads.dart';
+import 'package:oshaberi_nikki/services/premium_test.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/theme_settings.dart';
+
+import 'editor_test.dart' show MemoryStore, NoAds;
+import 'fixtures.dart';
+
+class TestSettingsStore extends MemoryStore {
+  bool failSettings = false;
+  @override
+  Future<DiaryState> updateSettings(
+    Map<String, dynamic> Function(DiarySettings) change,
+  ) async {
+    if (failSettings) throw StateError('disk full');
+    return super.updateSettings(change);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late CharacterCatalog catalog;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUpAll(
+    () async => catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    ),
+  );
+  tearDown(
+    () => messenger.setMockMethodCallHandler(instanceManager.channel, null),
+  );
+  Future<void> event(int id, String name) async {
+    final done = Completer<void>();
+    messenger.handlePlatformMessage(
+      instanceManager.channel.name,
+      instanceManager.channel.codec.encodeMethodCall(
+        MethodCall('onAdEvent', {'adId': id, 'eventName': name}),
+      ),
+      (_) => done.complete(),
+    );
+    await done.future;
+  }
+
+  Future<void> mount(
+    WidgetTester t,
+    TestSettingsStore store, {
+    Size size = const Size(390, 844),
+    double scale = 1,
+  }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: NoAds()));
+    await t.pumpAndSettle();
+  }
+
+  test('atomic test preference survives reopen and restores original unknown data without grants', () async {
+    final dir = await Directory.systemTemp.createTemp(
+      'oshaberi-premium-owned-',
+    );
+    try {
+      final store = DiaryStore(dir, FakeLegacy({}));
+      await store.open();
+      const unknown = {'version': 88, 'kind': 'future', 'extra': 'keep'};
+      await store.updateSettings(
+        (s) => {
+          'selectedCharacterId': 'miria',
+          'uiTheme': unknown,
+          'futureFlag': {'keep': true},
+        },
+      );
+      final before = store.state.settings;
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await store.updateSettings(
+        (s) => {
+          'selectedCharacterId': 'lulu',
+          'uiTheme': uiThemeUpdate(s.fields['uiTheme'], UiThemeKind.navy),
+        },
+      );
+      final reopen = DiaryStore(dir, FakeLegacy({}));
+      await reopen.open();
+      expect(testPremium(reopen.state.settings), true);
+      expect(effectiveSelected(reopen.state.settings), 'lulu');
+      expect(effectiveTheme(reopen.state.settings), UiThemeKind.navy);
+      expect(reopen.state.settings.unlocked, before.unlocked);
+      expect(testPremium(reopen.state.settings, available: false), false);
+      await reopen.updateSettings((s) => premiumTestUpdate(s, false));
+      expect(effectiveSelected(reopen.state.settings), 'miria');
+      expect(reopen.state.settings.fields['uiTheme'], unknown);
+      expect(reopen.state.settings.fields['futureFlag'], {'keep': true});
+      expect(reopen.state.settings.unlocked, before.unlocked);
+      final again = DiaryStore(dir, FakeLegacy({}));
+      await again.open();
+      expect(testPremium(again.state.settings), false);
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+  testWidgets(
+    'switch commits before display, persists and failed OFF retains real ON state',
+    (t) async {
+      final store = TestSettingsStore();
+      final before = jsonEncode(
+        store.state.entries.map((k, v) => MapEntry(k, v.fields)),
+      );
+      final drafts = jsonEncode(store.state.drafts);
+      await mount(t, store);
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.pumpAndSettle();
+      expect(testPremium(store.state.settings), true);
+      expect(
+        t
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('premium-test-switch')),
+            )
+            .value,
+        true,
+      );
+      store.failSettings = true;
+      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.pumpAndSettle();
+      expect(testPremium(store.state.settings), true);
+      expect(
+        t
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('premium-test-switch')),
+            )
+            .value,
+        true,
+      );
+      expect(find.textContaining('テスト設定を保存できませんでした'), findsOneWidget);
+      expect(
+        jsonEncode(store.state.entries.map((k, v) => MapEntry(k, v.fields))),
+        before,
+      );
+      expect(jsonEncode(store.state.drafts), drafts);
+      await t.pumpWidget(const SizedBox());
+      await mount(t, store);
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      expect(
+        t
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('premium-test-switch')),
+            )
+            .value,
+        true,
+      );
+      store.failSettings = false;
+      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.pumpAndSettle();
+      expect(testPremium(store.state.settings), false);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection',
+    (t) async {
+      final store = TestSettingsStore();
+      final before = store.state.settings.unlocked;
+      final previousSelection = effectiveSelected(store.state.settings);
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await mount(t, store, size: const Size(320, 568), scale: 1.3);
+      final footer = t.getRect(find.byType(NavigationBar));
+      await t.tap(find.text('キャラクター').last);
+      await t.pumpAndSettle();
+      for (final c in catalog.characters) {
+        final id = c['id'] as String;
+        final button = find.byKey(ValueKey('character-select-$id'));
+        await t.scrollUntilVisible(
+          button,
+          200,
+          scrollable: find.descendant(
+            of: find.byKey(const ValueKey('character-list')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(effectiveSelected(store.state.settings), id);
+        expect(store.state.settings.unlocked, before);
+        expect(t.getRect(find.byType(NavigationBar)), footer);
+        expect(t.takeException(), isNull);
+      }
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.pumpAndSettle();
+      expect(effectiveSelected(store.state.settings), previousSelection);
+      expect(store.state.settings.unlocked, before);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  test('premium suppresses initialization and all ad requests/shows without marking a day', () async {
+    final store = TestSettingsStore();
+    await store.updateSettings((s) => premiumTestUpdate(s, true));
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(instanceManager.channel, (c) async {
+      calls.add(c.method);
+      return null;
+    });
+    final ads = DiaryAds(store);
+    expect(await ads.initialize(), false);
+    await ads.preloadInterstitial();
+    await ads.returnHome();
+    expect(await ads.reward(), false);
+    expect(calls, isEmpty);
+    expect(store.state.lastInterstitialDate, '2026-12-16');
+    ads.dispose();
+  });
+  for (final kind in ['loadInterstitialAd', 'loadRewardedAd']) {
+    test('premium ON invalidates pending $kind before native show', () async {
+      final store = TestSettingsStore();
+      final loaded = Completer<int>();
+      var shows = 0;
+      messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+        if (call.method == 'MobileAds#initialize') {
+          return InitializationStatus({});
+        }
+        if (call.method == kind) {
+          loaded.complete((call.arguments as Map)['adId'] as int);
+        }
+        if (call.method == 'showAdWithoutView') shows++;
+        return null;
+      });
+      final ads = DiaryAds(store);
+      final future = kind == 'loadInterstitialAd'
+          ? ads.returnHome()
+          : ads.reward();
+      final id = await loaded.future;
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      ads.entitlementChanged();
+      await event(id, 'onAdLoaded');
+      await future;
+      expect(shows, 0);
+      expect(store.state.lastInterstitialDate, '2026-12-16');
+      ads.dispose();
+    });
+  }
+  testWidgets(
+    'premium banner has no native widget or request and keeps reserved height',
+    (t) async {
+      final store = TestSettingsStore();
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      var requests = 0;
+      messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+        requests++;
+        return null;
+      });
+      final ads = DiaryAds(store);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: DiaryAdBanner(ads: ads)),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsNothing);
+      expect(requests, 0);
+      expect(
+        t.getSize(find.byKey(const ValueKey('diary-banner-slot'))).height,
+        50,
+      );
+      await t.pumpWidget(const SizedBox());
+      ads.dispose();
+    },
+  );
+  testWidgets(
+    'ON can save a premium theme and OFF restores unknown original theme intact',
+    (t) async {
+      final store = TestSettingsStore();
+      const original = {'version': 90, 'kind': 'future', 'keep': 'raw'};
+      await store.updateSettings((s) => {'uiTheme': original});
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await mount(t, store);
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      for (
+        var i = 0;
+        i < 10 &&
+            find.byKey(const ValueKey('setting-theme')).evaluate().isEmpty;
+        i++
+      ) {
+        await t.tap(find.byTooltip('次のページ').last);
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.byKey(const ValueKey('setting-theme')));
+      await t.pumpAndSettle();
+      for (
+        var i = 0;
+        i < 32 && find.byKey(const ValueKey('theme-purple')).evaluate().isEmpty;
+        i++
+      ) {
+        await t.tap(find.byTooltip('次のページ').last);
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.byKey(const ValueKey('theme-purple')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('theme-save')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('theme-save')));
+      await t.pumpAndSettle();
+      expect(store.state.settings.uiTheme, UiThemeKind.purple);
+      for (
+        var i = 0;
+        i < 10 &&
+            find
+                .byKey(const ValueKey('premium-test-switch'))
+                .evaluate()
+                .isEmpty;
+        i++
+      ) {
+        await t.tap(find.byTooltip('前のページ').last);
+        await t.pumpAndSettle();
+      }
+      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.pumpAndSettle();
+      expect(store.state.settings.fields['uiTheme'], original);
+      expect(testPremium(store.state.settings), false);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  for (final config in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 568), 1.3),
+  ]) {
+    testWidgets(
+      'premium and settings pages reach every prepared item with no purchase or scroll ${config.$1}',
+      (t) async {
+        final store = TestSettingsStore();
+        await mount(t, store, size: config.$1, scale: config.$2);
+        final before = jsonEncode(store.state.toJson());
+        await t.tap(find.text('設定').last);
+        await t.pumpAndSettle();
+        final seen = <String>{};
+        for (var page = 0; page < 30; page++) {
+          for (final el in find.byType(ListTile).evaluate()) {
+            final k = el.widget.key;
+            if (k is ValueKey<String>) seen.add(k.value);
+          }
+          final next = find.byWidgetPredicate(
+            (w) => w is IconButton && w.tooltip == '次のページ',
+          );
+          if (next.evaluate().isEmpty ||
+              t.widget<IconButton>(next).onPressed == null) {
+            break;
+          }
+          await t.tap(next);
+          await t.pumpAndSettle();
+        }
+        for (final id in [
+          'premium',
+          'theme',
+          'guide',
+          'faq',
+          'contact',
+          'privacy',
+          'homepage',
+          'terms',
+          'restore',
+          'ad-privacy',
+          'ad-report',
+          'about',
+          'license',
+        ]) {
+          expect(seen, contains('setting-$id'));
+        }
+        expect(find.byType(Scrollable), findsNothing);
+        for (
+          var i = 0;
+          i < 30 &&
+              find.byKey(const ValueKey('setting-premium')).evaluate().isEmpty;
+          i++
+        ) {
+          await t.tap(find.byTooltip('前のページ').last);
+          await t.pumpAndSettle();
+        }
+        final footer = t.getRect(find.byType(NavigationBar));
+        await t.tap(find.byKey(const ValueKey('setting-premium')));
+        await t.pumpAndSettle();
+        expect(t.getRect(find.byType(NavigationBar)), footer);
+        expect(find.text('月額300円'), findsOneWidget);
+        expect(find.text('初回1か月無料'), findsOneWidget);
+        expect(find.byType(PremiumMark), findsOneWidget);
+        var bought = false, restored = false;
+        for (var page = 0; page < 20; page++) {
+          for (final key in ['premium-buy', 'premium-restore']) {
+            final button = find.byKey(ValueKey(key));
+            if (button.evaluate().isNotEmpty) {
+              await t.tap(button);
+              await t.pumpAndSettle();
+              expect(find.text('現在準備中です'), findsOneWidget);
+              await t.tap(find.text('閉じる'));
+              await t.pumpAndSettle();
+              if (key == 'premium-buy') {
+                bought = true;
+              } else {
+                restored = true;
+              }
+            }
+          }
+          final next = find.byWidgetPredicate(
+            (w) => w is IconButton && w.tooltip == '次のページ',
+          );
+          if (next.evaluate().isEmpty ||
+              t.widget<IconButton>(next).onPressed == null) {
+            break;
+          }
+          await t.tap(next);
+          await t.pumpAndSettle();
+        }
+        expect(bought, true);
+        expect(restored, true);
+        expect(find.byType(Scrollable), findsNothing);
+        expect(jsonEncode(store.state.toJson()), before);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+}

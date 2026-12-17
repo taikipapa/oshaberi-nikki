@@ -1,0 +1,10 @@
+{
+  "container": "/Users/nishiyama/Library/Developer/CoreSimulator/Devices/57401828-B7F6-4AA0-972B-7E8BE6C04F9B/data/Containers/Data/Application/C47B68F1-5669-44D0-902C-4EAF58A6C783",
+  "latestFile": "state-000000000072.json",
+  "stateFileSha256": "42a31b8a81a88ab874da2645d5455806f3f2c0d841047108bd8128a1cc27f0f4",
+  "stateFiles": {
+    "state-000000000001.json": "7d959fc3fceacd5b732c72421d07432e3e206c35fc472977e24bdd63e86a0c29",
+    "state-000000000071.json": "9aea5e078139ebc24e2d1cd71041f4e16f38d90d1a41f1b01a64ebad038cfff9",
+    "state-000000000072.json": "42a31b8a81a88ab874da2645d5455806f3f2c0d841047108bd8128a1cc27f0f4"
+  }
+}

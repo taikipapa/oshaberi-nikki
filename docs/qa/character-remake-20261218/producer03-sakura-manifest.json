@@ -1,0 +1,482 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "sakura",
+  "createdAt": "2026-12-18T00:41:14.913731+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/sakura_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/sakura_normal.png",
+      "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/sakura_normal.png",
+          "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          18,
+          1068,
+          1448
+        ],
+        "alpha0Pixels": 523416,
+        "partialAlphaPixels": 1048654,
+        "alpha255Pixels": 458,
+        "bytes": 2142654,
+        "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+      },
+      "visualInspection": "Viewed: recognizable chestnut wavy hair, side braid/pink bow/floral clip, brown eyes, pink cardigan/floral cream blouse and neck bow, gathered hands retained. Calm normal smile, full head/hair ornament, transparent hair gaps and white blouse/skin/eyes intact.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.253000+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-fc75779d-ce9d-49a8-b9ea-45bfe4492401.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          55,
+          19,
+          1060,
+          1448
+        ],
+        "alpha0Pixels": 518106,
+        "partialAlphaPixels": 1053906,
+        "alpha255Pixels": 516,
+        "bytes": 2068506,
+        "sha256": "b0d57fbca297452c459fda5cb2b7d30d9ed70857f80e18f357b07ce6c67a3a56"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Open eyes and bright open-mouth joy. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.463526+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-79f1df9b-5b1d-4a69-a8fc-a5234653cbb8.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          23,
+          1,
+          1070,
+          1448
+        ],
+        "alpha0Pixels": 508064,
+        "partialAlphaPixels": 1064214,
+        "alpha255Pixels": 250,
+        "bytes": 2053433,
+        "sha256": "9c1db4ca01eba0c22f07ab7789e1b65a042c7e0a229eedf790ccf3efa6152be7"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.498829+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0344fc0c-ed1c-47ad-b4ec-0972bc7fb5fa.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          27,
+          18,
+          1064,
+          1448
+        ],
+        "alpha0Pixels": 518925,
+        "partialAlphaPixels": 1053260,
+        "alpha255Pixels": 343,
+        "bytes": 2032390,
+        "sha256": "42e3c40e4d05f0f3ad3f1636548e46b63c2ace034a6691a914d65d9a01bf67e1"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.534441+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-cd24916b-1c92-4a98-836b-c0e1b31b97d1.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          76,
+          19,
+          1072,
+          1448
+        ],
+        "alpha0Pixels": 517106,
+        "partialAlphaPixels": 1055069,
+        "alpha255Pixels": 353,
+        "bytes": 2021929,
+        "sha256": "fc0d615a8f274e3f87812456f376c3d143ef2b74b6c90021e1c6d414e46fb742"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.569078+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_content.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/sakura_normal.png",
+          "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          18,
+          1068,
+          1448
+        ],
+        "alpha0Pixels": 523416,
+        "partialAlphaPixels": 1048654,
+        "alpha255Pixels": 458,
+        "bytes": 2142654,
+        "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+      },
+      "visualInspection": "Viewed: recognizable chestnut wavy hair, side braid/pink bow/floral clip, brown eyes, pink cardigan/floral cream blouse and neck bow, gathered hands retained. Calm normal smile, full head/hair ornament, transparent hair gaps and white blouse/skin/eyes intact.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.253000+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-fc75779d-ce9d-49a8-b9ea-45bfe4492401.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          55,
+          19,
+          1060,
+          1448
+        ],
+        "alpha0Pixels": 518106,
+        "partialAlphaPixels": 1053906,
+        "alpha255Pixels": 516,
+        "bytes": 2068506,
+        "sha256": "b0d57fbca297452c459fda5cb2b7d30d9ed70857f80e18f357b07ce6c67a3a56"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Open eyes and bright open-mouth joy. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.463526+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-79f1df9b-5b1d-4a69-a8fc-a5234653cbb8.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          23,
+          1,
+          1070,
+          1448
+        ],
+        "alpha0Pixels": 508064,
+        "partialAlphaPixels": 1064214,
+        "alpha255Pixels": 250,
+        "bytes": 2053433,
+        "sha256": "9c1db4ca01eba0c22f07ab7789e1b65a042c7e0a229eedf790ccf3efa6152be7"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.498829+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0344fc0c-ed1c-47ad-b4ec-0972bc7fb5fa.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          27,
+          18,
+          1064,
+          1448
+        ],
+        "alpha0Pixels": 518925,
+        "partialAlphaPixels": 1053260,
+        "alpha255Pixels": 343,
+        "bytes": 2032390,
+        "sha256": "42e3c40e4d05f0f3ad3f1636548e46b63c2ace034a6691a914d65d9a01bf67e1"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.534441+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-cd24916b-1c92-4a98-836b-c0e1b31b97d1.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Sakura: gentle young woman with long softly wavy chestnut brown hair, partial side braid and pale pink bow/floral hair ornament on viewer-right, warm large brown eyes and small dangling gold earrings. Pale pink cable-knit cardigan with flower buttons over cream floral dress/blouse with large soft pink neck bow. Preserve both hands gathered gently in front of chest. Same gentle age and identity, no maid uniform.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png",
+          "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          76,
+          19,
+          1072,
+          1448
+        ],
+        "alpha0Pixels": 517106,
+        "partialAlphaPixels": 1055069,
+        "alpha255Pixels": 353,
+        "bytes": 2021929,
+        "sha256": "fc0d615a8f274e3f87812456f376c3d143ef2b74b6c90021e1c6d414e46fb742"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Sakura's brown eyes, chestnut wavy hair/side braid/pink bow/floral ornament, earrings, pink cardigan/floral cream blouse and gathered hands retained; same pose, frame and substantial scale, full head ornaments/fingers, transparent surround/hair gaps, pale fabrics/skin/eye whites preserved; no obvious eye/finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:16:27.569078+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_content.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

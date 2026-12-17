@@ -1,0 +1,27 @@
+{
+  "time": "2026-12-17T16:38:35.380877+00:00",
+  "device": "iPhone 17",
+  "udid": "57401828-B7F6-4AA0-972B-7E8BE6C04F9B",
+  "bundle": "com.daitaina.oshaberi-nikki",
+  "simulatorGuiQuitObservedNotRunning": true,
+  "reopenedBy": "CUA getApp Simulator; File > Open Simulator > iPhone 17",
+  "launch": "CUA Spotlight exact app name, existing installed app icon clicked",
+  "observedHome": "Miria; saved diary button; four tabs; test banner",
+  "sdkAndBuildLeasesReleasedBeforeLaunch": true,
+  "hostDevelopmentServer": false,
+  "catalogCandidates": 2020,
+  "pngCountAtThisProof": 62,
+  "newArtIntegrationSubsequent": true,
+  "noMicrophoneRecording": true,
+  "finalArtBuildIconLaunch": {
+    "time": "2026-12-17T16:50:34.297848+00:00",
+    "sdkLeaseReleased": true,
+    "developmentServer": false,
+    "launch": "CUA exact installed-app icon in Spotlight",
+    "homeVisible": true,
+    "newLeonInCharacterPickerVisible": true,
+    "portraitCount": 100,
+    "extraProWindowOpenedByReopenClosed": true,
+    "onlyTargetWindowLeft": true
+  }
+}

@@ -1,0 +1,321 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+
+import 'editor_test.dart' show MemoryStore, NoAds;
+
+class ReadingStore extends MemoryStore {
+  int deletes = 0;
+  bool conflict = false;
+  String? deletedDate, deletedExpected;
+  @override
+  Future<DiaryState> delete(String date, String expectedUpdatedAt) async {
+    deletes++;
+    deletedDate = date;
+    deletedExpected = expectedUpdatedAt;
+    if (conflict || state.entries[date]?.updatedAt != expectedUpdatedAt) {
+      throw StateError('conflict');
+    }
+    return current = current.copy(entries: {...current.entries}..remove(date));
+  }
+}
+
+void main() {
+  late CharacterCatalog catalog;
+  setUpAll(
+    () async => catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    ),
+  );
+  DiaryEntry entry(
+    String date,
+    int score, {
+    String content = '保存した本文',
+    String character = 'kaito',
+  }) => DiaryEntry({
+    'id': 'original-$date',
+    'targetDate': date,
+    'score': score,
+    'content': content,
+    'characterId': character,
+    'characterComment': 'これは保存済みの長いコメントです。原文の句読点も残します。',
+    'createdAt': '2026-12-01T00:00:00.000Z',
+    'updatedAt': '2026-12-01T01:00:00.000Z',
+    'unknown': {'keep': true},
+  });
+  Future<(ReadingStore, NoAds)> mount(
+    WidgetTester t, {
+    Size size = const Size(390, 844),
+    double scale = 1,
+  }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = ReadingStore();
+    final today = targetDate(DateTime.now());
+    store.current = store.current.copy(
+      entries: {
+        today: entry(
+          today,
+          50,
+          content: List.generate(
+            30,
+            (i) => '原文$i 家族と話しました 👨‍👩‍👧‍👦\n',
+          ).join(),
+        ),
+        for (final pair in [(1, 0), (2, 1), (3, 50), (4, 100)])
+          dateKey(
+            DateTime(DateTime.now().year, DateTime.now().month, pair.$1),
+          ): entry(
+            dateKey(
+              DateTime(DateTime.now().year, DateTime.now().month, pair.$1),
+            ),
+            pair.$2,
+          ),
+      },
+      drafts: {
+        '2026-11-01': {
+          'targetDate': '2026-11-01',
+          'content': '保護するdraft',
+          'unknown': 123,
+        },
+      },
+    );
+    final ads = NoAds();
+    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+    await t.pumpAndSettle();
+    return (store, ads);
+  }
+
+  testWidgets(
+    'Home reads exact entry using common result without management, write or idle return',
+    (t) async {
+      final (store, ads) = await mount(t);
+      final before = jsonEncode(store.state.toJson());
+      final portrait = t.getRect(find.byKey(const ValueKey('home-portrait')));
+      final comment = t.getRect(find.byKey(const ValueKey('home-comment')));
+      final footer = t.getRect(find.byType(NavigationBar));
+      await t.tap(find.text('書いた日記を見る'));
+      await t.pumpAndSettle();
+      expect(find.byType(SavedDiaryView), findsOneWidget);
+      final view = t.widget<SavedDiaryView>(find.byType(SavedDiaryView));
+      expect(view.entry.id, 'original-${targetDate(DateTime.now())}');
+      expect(
+        t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
+        'kaito',
+      );
+      expect(
+        t
+            .widget<SpeechBubble>(find.byKey(const ValueKey('saved-comment')))
+            .text,
+        view.entry.comment,
+      );
+      expect(t.getRect(find.byKey(const ValueKey('saved-portrait'))), portrait);
+      expect(t.getRect(find.byKey(const ValueKey('saved-comment'))), comment);
+      expect(t.getRect(find.byType(NavigationBar)), footer);
+      expect(find.byKey(const ValueKey('view-edit')), findsNothing);
+      expect(find.byKey(const ValueKey('view-delete')), findsNothing);
+      expect(view.onEdit, isNull);
+      expect(view.onDelete, isNull);
+      expect(find.byType(Scrollable), findsNothing);
+      final frame = find.byKey(const ValueKey('result-content-frame'));
+      final full = view.entry.content;
+      final pages = <String>[];
+      for (var i = 0; i < 100; i++) {
+        final texts = find.descendant(of: frame, matching: find.byType(Text));
+        pages.add(t.widget<Text>(texts.first).data!);
+        final next = find.descendant(
+          of: frame,
+          matching: find.byWidgetPredicate(
+            (w) => w is IconButton && w.tooltip == '次のページ',
+          ),
+        );
+        if (next.evaluate().isEmpty ||
+            t.widget<IconButton>(next).onPressed == null) {
+          break;
+        }
+        await t.tap(next);
+        await t.pump();
+      }
+      expect(pages.join(), full);
+      await t.pump(const Duration(seconds: 10));
+      expect(find.byType(SavedDiaryView), findsOneWidget);
+      expect(store.attempts, isEmpty);
+      expect(ads.returns, 0);
+      expect(jsonEncode(store.state.toJson()), before);
+      await t.tap(find.text('ホーム').last);
+      await t.pumpAndSettle();
+      expect(find.byType(SavedDiaryView), findsNothing);
+      expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'Calendar grants icons only for its selected entry and cancel preserves data',
+    (t) async {
+      final (store, ads) = await mount(t);
+      final before = jsonEncode(store.state.toJson());
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
+      final date = dateKey(
+        DateTime(DateTime.now().year, DateTime.now().month, 1),
+      );
+      await t.tap(find.byKey(ValueKey('calendar-date-$date')));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
+        date,
+      );
+      for (final key in ['view-edit', 'view-delete']) {
+        expect(t.getSize(find.byKey(ValueKey(key))), const Size(48, 48));
+      }
+      final score = t.getCenter(find.byKey(const ValueKey('result-score'))).dx;
+      expect(score, 195);
+      await t.tap(find.byKey(const ValueKey('view-delete')));
+      await t.pumpAndSettle();
+      expect(find.text('日記を削除しますか？'), findsOneWidget);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      expect(store.deletes, 0);
+      expect(jsonEncode(store.state.toJson()), before);
+      await t.tap(find.text('ホーム').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('書いた日記を見る'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('view-edit')), findsNothing);
+      expect(find.byKey(const ValueKey('view-delete')), findsNothing);
+      expect(ads.returns, 0);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'Calendar edit preserves identity character content and expected timestamp',
+    (t) async {
+      final (store, _) = await mount(t);
+      final date = dateKey(
+        DateTime(DateTime.now().year, DateTime.now().month, 1),
+      );
+      final original = store.state.entries[date]!;
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(ValueKey('calendar-date-$date')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('view-edit')));
+      await t.pumpAndSettle();
+      final editor = t.widget<DiaryEditor>(find.byType(DiaryEditor));
+      expect(editor.date, date);
+      expect(editor.entry, original);
+      expect(
+        t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
+        original.characterId,
+      );
+      await t.tap(find.text('この点数で次へ'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('日記は書かない'));
+      await t.pumpAndSettle();
+      final saved = store.attempts.single;
+      expect(saved.id, original.id);
+      expect(saved.createdAt, original.createdAt);
+      expect(saved.content, original.content);
+      expect(saved.fields['unknown'], original.fields['unknown']);
+      expect(store.expected, original.updatedAt);
+      expect(store.state.drafts['2026-11-01']!['content'], '保護するdraft');
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'Calendar deletion conflict keeps original and passes selected date token',
+    (t) async {
+      final (store, _) = await mount(t);
+      store.conflict = true;
+      final before = jsonEncode(
+        store.state.entries.map((k, v) => MapEntry(k, v.fields)),
+      );
+      final date = dateKey(
+        DateTime(DateTime.now().year, DateTime.now().month, 1),
+      );
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(ValueKey('calendar-date-$date')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('view-delete')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('削除する'));
+      await t.pumpAndSettle();
+      expect(store.deletedDate, date);
+      expect(store.deletedExpected, store.state.entries[date]!.updatedAt);
+      expect(
+        jsonEncode(store.state.entries.map((k, v) => MapEntry(k, v.fields))),
+        before,
+      );
+      expect(find.byType(SavedDiaryView), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  for (final config in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 568), 1.3),
+  ]) {
+    testWidgets(
+      'Calendar date alignment score suffix all days no list ${config.$1}',
+      (t) async {
+        final (store, _) = await mount(t, size: config.$1, scale: config.$2);
+        final before = jsonEncode(store.state.toJson());
+        await t.tap(find.text('カレンダー').last);
+        await t.pumpAndSettle();
+        expect(find.text('この月の日記一覧'), findsNothing);
+        expect(find.byType(Scrollable), findsNothing);
+        final month = DateTime(DateTime.now().year, DateTime.now().month);
+        final tops = <double>[];
+        for (var day = 1; day <= 5; day++) {
+          final date = dateKey(DateTime(month.year, month.month, day));
+          tops.add(t.getRect(find.byKey(ValueKey('calendar-date-$date'))).top);
+        }
+        expect(tops.toSet().length, 1);
+        for (final pair in [(1, 0), (2, 1), (3, 50), (4, 100)]) {
+          final date = dateKey(DateTime(month.year, month.month, pair.$1));
+          expect(
+            t.widget<Text>(find.byKey(ValueKey('calendar-score-$date'))).data,
+            '${pair.$2}点',
+          );
+          expect(
+            t.getRect(find.byKey(ValueKey('calendar-score-$date'))).width,
+            lessThanOrEqualTo((config.$1.width - 16) / 7 + .01),
+          );
+        }
+        final seen = <String>{};
+        for (var page = 0; page < 10; page++) {
+          for (final w in find.byType(Text).evaluate()) {
+            final key = w.widget.key;
+            if (key is ValueKey<String> &&
+                key.value.startsWith('calendar-date-')) {
+              seen.add(key.value);
+            }
+          }
+          final next = find.byWidgetPredicate(
+            (w) => w is IconButton && w.tooltip == '次のページ',
+          );
+          if (next.evaluate().isEmpty ||
+              t.widget<IconButton>(next).onPressed == null) {
+            break;
+          }
+          await t.tap(next);
+          await t.pumpAndSettle();
+        }
+        expect(seen.length, DateTime(month.year, month.month + 1, 0).day);
+        expect(t.takeException(), isNull);
+        expect(jsonEncode(store.state.toJson()), before);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+}

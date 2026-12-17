@@ -1,0 +1,519 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "haru",
+  "createdAt": "2026-12-18T00:41:14.911334+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/haru_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/haru_normal.png",
+      "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/haru_normal.png",
+          "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553788,
+        "partialAlphaPixels": 1018277,
+        "alpha255Pixels": 463,
+        "bytes": 1936855,
+        "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+      },
+      "visualInspection": "Viewed: same brown-haired brown-eyed adult man, beige cardigan, white shirt, oval pendant and hand-by-neck pose retained. Soft calm closed smile, full top cowlick, transparent hair/arm gaps, white shirt/skin/eye whites preserved; no obvious finger or eye defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:57:06.178043+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9040c213-7c56-4eef-88f7-884e5edcd8aa.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 549834,
+        "partialAlphaPixels": 1022343,
+        "alpha255Pixels": 351,
+        "bytes": 1869087,
+        "sha256": "09866938ce86843a5d99acf8e60d9af906dad63ab3d3a5f246bb5a8c3ffe89e2"
+      },
+      "visualInspection": "Viewed actual generated output. Open eyes and bright open-mouth joy. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.860310+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-43602686-ee04-46c5-bc45-625de0bcd2d3.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553395,
+        "partialAlphaPixels": 1018810,
+        "alpha255Pixels": 323,
+        "bytes": 1841294,
+        "sha256": "d862dfcc26a9a03d6dd4fa2e7b481bc81d904290cba44f501d0f82ea1f84cbb3"
+      },
+      "visualInspection": "Viewed actual generated output. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.894402+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_anger.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b66d1041-fbe8-4aff-acd6-3cd21c1495ca.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 550804,
+        "partialAlphaPixels": 1021518,
+        "alpha255Pixels": 206,
+        "bytes": 1857498,
+        "sha256": "746957949dffd28ed15ab797d20028b5fffc2f768faceaee7e697825e6c2bb99"
+      },
+      "visualInspection": "Viewed actual generated output. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.962626+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_content.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1a870f13-6baa-4534-9c65-b86612f24ec6.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the facial expression of this approved normal Haru portrait. Output the SAME 1086×1448 pixel RGBA PNG, same3:4 canvas with identical head/body scale, placement, framing, pose and transparent margins. Expression: softly worried for the viewer, inner brows raised and drawn together, tender brown eyes, small closed downturned mouth. Keep his exact face identity, brown hair, age, gender, beige cardigan, white shirt, oval necklace, hand/fingers beside cheek and all clothing/lighting/color/texture. Do not enlarge or recrop anything. Genuine alpha transparency, opaque skin/eyes/white shirt, no background, symbols, tears, new objects, collage or text. Complete finished portrait with only eyebrows/eyes/mouth changed; no canvas extension.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553429,
+        "partialAlphaPixels": 1018789,
+        "alpha255Pixels": 310,
+        "bytes": 1795555,
+        "sha256": "d6abede4736dde05e4b1084f6e21110cabfb0e60a766f332ed2b1dd47fa3f347"
+      },
+      "visualInspection": "Viewed corrected output: raised inner brows, tender worried brown eyes and downturned closed mouth, same Haru identity/age/hair, cardigan/white shirt/oval pendant, hand by cheek and exact normal framing visually retained. True transparent surround, opaque white shirt/skin/eyes, no obvious finger or eye defects. Earlier wrong-size output rejected.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:54.910454+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_concern.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/haru_normal.png",
+          "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553788,
+        "partialAlphaPixels": 1018277,
+        "alpha255Pixels": 463,
+        "bytes": 1936855,
+        "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+      },
+      "visualInspection": "Viewed: same brown-haired brown-eyed adult man, beige cardigan, white shirt, oval pendant and hand-by-neck pose retained. Soft calm closed smile, full top cowlick, transparent hair/arm gaps, white shirt/skin/eye whites preserved; no obvious finger or eye defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:57:06.178043+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9040c213-7c56-4eef-88f7-884e5edcd8aa.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 549834,
+        "partialAlphaPixels": 1022343,
+        "alpha255Pixels": 351,
+        "bytes": 1869087,
+        "sha256": "09866938ce86843a5d99acf8e60d9af906dad63ab3d3a5f246bb5a8c3ffe89e2"
+      },
+      "visualInspection": "Viewed actual generated output. Open eyes and bright open-mouth joy. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.860310+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-43602686-ee04-46c5-bc45-625de0bcd2d3.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553395,
+        "partialAlphaPixels": 1018810,
+        "alpha255Pixels": 323,
+        "bytes": 1841294,
+        "sha256": "d862dfcc26a9a03d6dd4fa2e7b481bc81d904290cba44f501d0f82ea1f84cbb3"
+      },
+      "visualInspection": "Viewed actual generated output. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.894402+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0ec5bed5-55cf-45f5-a920-70337063cde9.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 514356,
+        "partialAlphaPixels": 1058424,
+        "alpha255Pixels": 225,
+        "bytes": 1963738,
+        "sha256": "cc6521de2b27f3447e43cea39d8e9424089229d07a297070a37ef70e3b8df2db"
+      },
+      "visualInspection": "Viewed actual generated output. Raised inner brows with soft worried eyes and subtly downturned small mouth. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Canvas visibly taller than normal; rejected pending exact-dimension correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T01:13:06.930404+09:00"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b66d1041-fbe8-4aff-acd6-3cd21c1495ca.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Haru: calm young adult man with soft tousled medium brown hair and brown eyes, gentle masculine face. Beige knitted cardigan over plain white crewneck shirt, long thin metallic chain with oval ring pendant. Preserve hand raised near the side of his neck/cheek on viewer-right, original relaxed pose. No costume changes.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 550804,
+        "partialAlphaPixels": 1021518,
+        "alpha255Pixels": 206,
+        "bytes": 1857498,
+        "sha256": "746957949dffd28ed15ab797d20028b5fffc2f768faceaee7e697825e6c2bb99"
+      },
+      "visualInspection": "Viewed actual generated output. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Brown-haired brown-eyed Haru identity, beige cardigan/white shirt/oval pendant, hand near cheek and pose retained, genuine transparent surround, white subject features intact. Same framing as normal, no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:06.962626+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_content.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1a870f13-6baa-4534-9c65-b86612f24ec6.png",
+      "prompt": "Use case: identity-preserve. Edit ONLY the facial expression of this approved normal Haru portrait. Output the SAME 1086×1448 pixel RGBA PNG, same3:4 canvas with identical head/body scale, placement, framing, pose and transparent margins. Expression: softly worried for the viewer, inner brows raised and drawn together, tender brown eyes, small closed downturned mouth. Keep his exact face identity, brown hair, age, gender, beige cardigan, white shirt, oval necklace, hand/fingers beside cheek and all clothing/lighting/color/texture. Do not enlarge or recrop anything. Genuine alpha transparency, opaque skin/eyes/white shirt, no background, symbols, tears, new objects, collage or text. Complete finished portrait with only eyebrows/eyes/mouth changed; no canvas extension.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png",
+          "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          13,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 553429,
+        "partialAlphaPixels": 1018789,
+        "alpha255Pixels": 310,
+        "bytes": 1795555,
+        "sha256": "d6abede4736dde05e4b1084f6e21110cabfb0e60a766f332ed2b1dd47fa3f347"
+      },
+      "visualInspection": "Viewed corrected output: raised inner brows, tender worried brown eyes and downturned closed mouth, same Haru identity/age/hair, cardigan/white shirt/oval pendant, hand by cheek and exact normal framing visually retained. True transparent surround, opaque white shirt/skin/eyes, no obvious finger or eye defects. Earlier wrong-size output rejected.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:13:54.910454+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_concern.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

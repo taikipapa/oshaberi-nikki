@@ -1,0 +1,642 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "kaito",
+  "createdAt": "2026-12-18T00:41:14.908827+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/kaito_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/kaito_normal.png",
+      "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nCRITICAL: the original source's topmost cowlick is cut by its edge. Recreate that hairstyle COMPLETE with about20px clear transparent space above the tallest curl. Use a slightly smaller whole portrait if necessary, while preserving recognizable identity, costume, hand and approximate face scale. Exactly1086x1448, no tightly cropped canvas.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/kaito_normal.png",
+          "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 516039,
+        "partialAlphaPixels": 1055988,
+        "alpha255Pixels": 501,
+        "bytes": 1970776,
+        "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+      },
+      "visualInspection": "Viewed new generation from original identity: same masculine Kaito, hazel eyes, dark tousled hair/cowlick, burgundy/black/gold clothing, red pendant and pocket square, brooch, anatomically coherent open five-finger hand. Gentle normal expression and head-to-waist density retained. Very tight top hair margin differs from Miria's numerical11px guideline (not a pixel-match claim); no new face/ear/finger crop observed. Transparent surround and skin/fabrics retained. Earlier wrong-canvas variants not selected.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:02:03.166882+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-49e621e8-148d-4864-bb37-ccffb4df1f6a.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 515892,
+        "partialAlphaPixels": 1056236,
+        "alpha255Pixels": 400,
+        "bytes": 1853806,
+        "sha256": "a9f3f76a6fa967cf704fc87033ad6ec24a976b0652426c7a7b2c7bd0935bc1e9"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Open eyes and bright open-mouth joy. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.015158+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-37b66db5-9924-4c07-8d9e-aa452c9a9096.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 512935,
+        "partialAlphaPixels": 1059248,
+        "alpha255Pixels": 345,
+        "bytes": 1880651,
+        "sha256": "b5e0929e26fc5be89f75dad466f4360fc7463e2b3c4c5bc6dd927e1a29354ec5"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.049089+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9ad7783b-5e72-4e9f-a8dd-434653fc79fb.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 511952,
+        "partialAlphaPixels": 1060173,
+        "alpha255Pixels": 403,
+        "bytes": 1919208,
+        "sha256": "51eae560b6460fdf70cf2a6f5ef6c94af15ef9c7c7d64ebc6b729413f42ad0dd"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.083713+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad8a1c1e-7478-42a1-84e9-062b3fd0ccb5.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 514172,
+        "partialAlphaPixels": 1058001,
+        "alpha255Pixels": 355,
+        "bytes": 1828684,
+        "sha256": "df2e31c5de23f6cd49363b9b61557de0dc929f5c31a7787420f828a5dce4bf54"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.119238+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_content.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-2847b9c9-67b2-478b-8f38-4ce34cb89c85.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/kaito_normal.png",
+          "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 511395,
+        "partialAlphaPixels": 1060457,
+        "alpha255Pixels": 676,
+        "bytes": 2061926,
+        "sha256": "26136f158d23408823b6bbeb922dc9ea0adcaa29c0794c81a5ceae9f7cad7ba1"
+      },
+      "visualInspection": "Viewed: identity, masculine face, hazel eyes, dark tousled hair, burgundy/black/gold suit, pendant, lapel and five-finger open palm retained. Highest cowlick is clipped at top edge; reject for targeted framing correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T00:57:06.145093+09:00"
+    },
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7e9bbc10-d068-4e37-8694-8e9106737c72.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit image 1, the transparent normal Kaito portrait. Change ONLY framing to reveal the complete topmost cowlick: currently the highest curved hair is CUT OFF by the top edge. Slightly reduce/lower the figure within EXACT 1086x1448 to draw the entire hair with at least 12 pixels of genuinely transparent margin above ALL strands. No hair touching the top edge. Keep full head, fingers, original pose and outfit intact. Keep face around x28–68% y25–48%, substantial head-to-waist portrait like image 2 (Miria), which is ONLY framing reference. Preserve Kaito's exact masculine face, age, dark hair, hazel eyes, relaxed normal closed smile, burgundy shirt, black/plum/gold suit, red pendant, lapel brooch, red pocket square and open hand. Do not adopt Miria's appearance. Genuine transparent RGBA PNG, 1086x1448, no wall, floor, colored background, panel, shadow, text, checkerboard or new objects. Preserve opaque skin/eyes and all fabrics. Natural waist crop only.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-2847b9c9-67b2-478b-8f38-4ce34cb89c85.png",
+          "sha256": "26136f158d23408823b6bbeb922dc9ea0adcaa29c0794c81a5ceae9f7cad7ba1"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          10,
+          25,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 544333,
+        "partialAlphaPixels": 1028014,
+        "alpha255Pixels": 658,
+        "bytes": 1953946,
+        "sha256": "4c7c1f1a0ea4fd2948e9f5674ab76dfd1b9b250b76477644c58fd5ca77c0c4d9"
+      },
+      "visualInspection": "Viewed: complete top hair and same identity/pose. Read-only PNG analysis found 1055x1491 rather than mandatory1086x1448; rejected for canvas-only correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T00:58:23.490770+09:00"
+    },
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-d6857f9c-979a-44b2-8dca-685514a29c30.png",
+      "prompt": "Use case: identity-preserve. Output EXACTLY 1086 pixels wide x 1448 pixels high, 3:4 portrait PNG with true transparency. This exact canvas size is mandatory.\nImage 1 is the 1086x1448 edit target/canvas and exact Kaito identity and pose. Image 2 is a previous corrected framing reference of the SAME character, but it has the WRONG canvas size; DO NOT copy image2's 1055x1491 canvas. Recreate the complete hairstyle from image2 ON THE EXACT 1086x1448 CANVAS OF IMAGE1. Entire top cowlick must be visible with 12px transparent margin above. Keep same substantial head-to-waist scale, masculine face, hazel eyes, tousled black-brown hair, calm normal closed smile, burgundy shirt, black/plum suit with gold trim, jewelry/pocket square, and inviting five-finger hand. Keep body pose/clothes and original palette. Only reframe to reveal top hair, no identity/style change. No extra crop of head/hair/fingers. Natural waist crop at bottom. Transparent background, no colored/white/checkerboard backdrop, no floor, shadow panel, text or new props. Preserve opaque skin, eyes and clothing.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-2847b9c9-67b2-478b-8f38-4ce34cb89c85.png",
+          "sha256": "26136f158d23408823b6bbeb922dc9ea0adcaa29c0794c81a5ceae9f7cad7ba1"
+        },
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7e9bbc10-d068-4e37-8694-8e9106737c72.png",
+          "sha256": "4c7c1f1a0ea4fd2948e9f5674ab76dfd1b9b250b76477644c58fd5ca77c0c4d9"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          11,
+          14,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 537001,
+        "partialAlphaPixels": 1035390,
+        "alpha255Pixels": 614,
+        "bytes": 1925400,
+        "sha256": "77348330d1c7b05ac9d9aa424418ddf84ea2602ba3090e350cf970fa262f7f24"
+      },
+      "visualInspection": "Viewed complete hairstyle and preserved identity, but canvas remained1055x1491; rejected. Next retry will reference only correct-size original.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T00:59:29.999816+09:00"
+    },
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-5ca27893-a3d2-4840-9764-8dec47f12ecc.png",
+      "prompt": "Use case: precise-object-edit. Edit this existing 1086×1448 transparent PNG. Keep its EXACT canvas dimensions 1086×1448 (3:4), without extending the canvas. Move the character slightly down within this canvas so the complete top cowlick is drawn with 12 pixels of transparent space above it. Change only that top framing. Keep the exact Kaito character identity, dark hair, hazel eyes, calm closed smile, suit, shirt, jewelry, five-finger open hand, pose, colors and substantial head-to-waist size. All head hair must be inside the canvas. Natural lower torso crop is fine. Preserve real alpha transparency, opaque skin/eyes/clothes and fine hair. No background, floor, panel, shadow, checkerboard, text, new props, face change or costume change. Output one finished RGBA PNG on the SAME 1086×1448 canvas.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-2847b9c9-67b2-478b-8f38-4ce34cb89c85.png",
+          "sha256": "26136f158d23408823b6bbeb922dc9ea0adcaa29c0794c81a5ceae9f7cad7ba1"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1055,
+          1491
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1055,
+          1491
+        ],
+        "alpha0Pixels": 480469,
+        "partialAlphaPixels": 1091801,
+        "alpha255Pixels": 735,
+        "bytes": 2061695,
+        "sha256": "7466c75b9411cbacd0c837579cce841fcbebd52e0bd2a9903b6127b2309a696c"
+      },
+      "visualInspection": "Viewed. Generated canvas still1055x1491 with tight top boundary; rejected. Return to original identity+Miria normal generation to avoid repeated propagation of wrong output.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T01:00:34.170396+09:00"
+    },
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nCRITICAL: the original source's topmost cowlick is cut by its edge. Recreate that hairstyle COMPLETE with about20px clear transparent space above the tallest curl. Use a slightly smaller whole portrait if necessary, while preserving recognizable identity, costume, hand and approximate face scale. Exactly1086x1448, no tightly cropped canvas.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/kaito_normal.png",
+          "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 516039,
+        "partialAlphaPixels": 1055988,
+        "alpha255Pixels": 501,
+        "bytes": 1970776,
+        "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+      },
+      "visualInspection": "Viewed new generation from original identity: same masculine Kaito, hazel eyes, dark tousled hair/cowlick, burgundy/black/gold clothing, red pendant and pocket square, brooch, anatomically coherent open five-finger hand. Gentle normal expression and head-to-waist density retained. Very tight top hair margin differs from Miria's numerical11px guideline (not a pixel-match claim); no new face/ear/finger crop observed. Transparent surround and skin/fabrics retained. Earlier wrong-canvas variants not selected.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:02:03.166882+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-49e621e8-148d-4864-bb37-ccffb4df1f6a.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 515892,
+        "partialAlphaPixels": 1056236,
+        "alpha255Pixels": 400,
+        "bytes": 1853806,
+        "sha256": "a9f3f76a6fa967cf704fc87033ad6ec24a976b0652426c7a7b2c7bd0935bc1e9"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Open eyes and bright open-mouth joy. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.015158+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-37b66db5-9924-4c07-8d9e-aa452c9a9096.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 512935,
+        "partialAlphaPixels": 1059248,
+        "alpha255Pixels": 345,
+        "bytes": 1880651,
+        "sha256": "b5e0929e26fc5be89f75dad466f4360fc7463e2b3c4c5bc6dd927e1a29354ec5"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.049089+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9ad7783b-5e72-4e9f-a8dd-434653fc79fb.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 511952,
+        "partialAlphaPixels": 1060173,
+        "alpha255Pixels": 403,
+        "bytes": 1919208,
+        "sha256": "51eae560b6460fdf70cf2a6f5ef6c94af15ef9c7c7d64ebc6b729413f42ad0dd"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.083713+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad8a1c1e-7478-42a1-84e9-062b3fd0ccb5.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Kaito: adult young man, tousled dark chocolate-black hair, hazel brown eyes, handsome masculine face and warm confident closed smile. Black/plum blazer and black waistcoat with gold piping over open-neck burgundy shirt, gold chain with red diamond-shaped pendant, floral gold lapel brooch and red pocket square. Preserve extended open palm toward viewer on viewer-left with anatomically correct five fingers. No princely or maid outfit.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png",
+          "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 514172,
+        "partialAlphaPixels": 1058001,
+        "alpha255Pixels": 355,
+        "bytes": 1828684,
+        "sha256": "df2e31c5de23f6cd49363b9b61557de0dc929f5c31a7787420f828a5dce4bf54"
+      },
+      "visualInspection": "Viewed actual generated output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Masculine Kaito identity, hazel eyes/dark hair, burgundy/black/gold suit, red pendant, brooch/pocket square and inviting five-finger open palm remain consistent. Same pose/frame and very tight top margin as selected normal (not exact Miria numerical bbox). True transparent surround and opaque skin/fabric/eyes; no new hand or eye defect observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:10:28.119238+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_content.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "leon",
+  "createdAt": "2026-12-18T00:41:14.897770+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/leon_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/leon_normal.png",
+      "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit this transparent Leon normal portrait. Keep this exact boy, blond hair, blue eyes, princely white/blue/gold outfit, brooch, gloved hand, gentle normal expression and painterly quality. Correct ONLY framing: the top cowlick/hair currently touches and clips at the top boundary. Recompose slightly lower/smaller within EXACT 1086x1448 canvas so the ENTIRE top cowlick is visible with 12 pixels of genuine transparent space above, and complete hair is inside both side edges. Match the head-to-waist substantial portrait of Miria (second image) but never copy Miria's face/clothes/age/gender. Face center stays approximately x50% y36%, face no smaller than Miria's. Natural torso crop only at bottom, no clipped head/hair/hands. Preserve outfit, original arm pose and fingers. No new props. Genuine transparent RGBA PNG, preserve opaque white clothing/eyes/skin, no colored background, no checkerboard, no shadow panel, no text. Render ONE finished portrait, exact same 3:4 aspect ratio and 1086x1448 pixels.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-725885fc-77e4-419a-8fd3-f7f0cbb5542c.png",
+          "sha256": "e851fe5e4c64d7f7cbabaa82271f6d191a12181de08c0898b1b4e9669cdb3976"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 575080,
+        "partialAlphaPixels": 996778,
+        "alpha255Pixels": 670,
+        "bytes": 2024193,
+        "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+      },
+      "visualInspection": "Viewed generated output. Blond prince identity, blue eyes, royal white/blue/gold costume, brooch/cords and gloved chest hand retained. Complete cowlick now inside transparent top margin; head-to-waist scale comparable to Miria, soft closed normal smile; no baked background, white fabric/skin/eyes retained.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:44:23.204081+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-f9a0a8cc-8b06-4a8f-b1cd-b95365d35049.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          10,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 570914,
+        "partialAlphaPixels": 1000771,
+        "alpha255Pixels": 843,
+        "bytes": 1957733,
+        "sha256": "086032c9e7ff871c268be34952cb736adc66608c4f0182813b90d184aa8257d0"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Bright open-blue-eyed open-mouth smile. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.905804+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-46cfe93c-15a8-4693-a62d-fe1c7881901b.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          1,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 568950,
+        "partialAlphaPixels": 1002911,
+        "alpha255Pixels": 667,
+        "bytes": 1945433,
+        "sha256": "dd9e98fb36987ab65a72488ed81886b80c28a2d2102b4b04bb8fcbd0fd01074a"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Knitted lowered brows and small miffed closed mouth. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.939776+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6f1b8769-b33f-4e60-9f57-6bd864583775.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 571592,
+        "partialAlphaPixels": 1000232,
+        "alpha255Pixels": 704,
+        "bytes": 1934079,
+        "sha256": "d4503f17d1bd83cebb0b34e28c11449bc45bbb43e6d84bf287e59ec474617c1a"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Raised inner brows, softer worried eyes and downturned mouth. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.972774+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1ae5e157-cf21-4f2a-8bae-39666bb9efe0.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 571509,
+        "partialAlphaPixels": 1000350,
+        "alpha255Pixels": 669,
+        "bytes": 1965519,
+        "sha256": "b23110b637ef465899852ee5e5e918a3e7a0d70d88aa38a36f423c70e361c59e"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Narrowed relaxed eyes and quiet closed smile. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:08.007326+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_content.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-725885fc-77e4-419a-8fd3-f7f0cbb5542c.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: topmost hair/hat about 11px from top, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/leon_normal.png",
+          "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 507809,
+        "partialAlphaPixels": 1064392,
+        "alpha255Pixels": 327,
+        "bytes": 2171908,
+        "sha256": "e851fe5e4c64d7f7cbabaa82271f6d191a12181de08c0898b1b4e9669cdb3976"
+      },
+      "visualInspection": "Viewed generated output. Recognizable blue-eyed blond prince, intact glove and costume, true transparent surround; top cowlick clips at canvas, rejected for framing correction.",
+      "accepted": false,
+      "recordedAt": "2026-12-18T00:44:21.224384+09:00"
+    },
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Edit this transparent Leon normal portrait. Keep this exact boy, blond hair, blue eyes, princely white/blue/gold outfit, brooch, gloved hand, gentle normal expression and painterly quality. Correct ONLY framing: the top cowlick/hair currently touches and clips at the top boundary. Recompose slightly lower/smaller within EXACT 1086x1448 canvas so the ENTIRE top cowlick is visible with 12 pixels of genuine transparent space above, and complete hair is inside both side edges. Match the head-to-waist substantial portrait of Miria (second image) but never copy Miria's face/clothes/age/gender. Face center stays approximately x50% y36%, face no smaller than Miria's. Natural torso crop only at bottom, no clipped head/hair/hands. Preserve outfit, original arm pose and fingers. No new props. Genuine transparent RGBA PNG, preserve opaque white clothing/eyes/skin, no colored background, no checkerboard, no shadow panel, no text. Render ONE finished portrait, exact same 3:4 aspect ratio and 1086x1448 pixels.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-725885fc-77e4-419a-8fd3-f7f0cbb5542c.png",
+          "sha256": "e851fe5e4c64d7f7cbabaa82271f6d191a12181de08c0898b1b4e9669cdb3976"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 575080,
+        "partialAlphaPixels": 996778,
+        "alpha255Pixels": 670,
+        "bytes": 2024193,
+        "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+      },
+      "visualInspection": "Viewed generated output. Blond prince identity, blue eyes, royal white/blue/gold costume, brooch/cords and gloved chest hand retained. Complete cowlick now inside transparent top margin; head-to-waist scale comparable to Miria, soft closed normal smile; no baked background, white fabric/skin/eyes retained.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:44:23.204081+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-f9a0a8cc-8b06-4a8f-b1cd-b95365d35049.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          10,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 570914,
+        "partialAlphaPixels": 1000771,
+        "alpha255Pixels": 843,
+        "bytes": 1957733,
+        "sha256": "086032c9e7ff871c268be34952cb736adc66608c4f0182813b90d184aa8257d0"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Bright open-blue-eyed open-mouth smile. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.905804+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-46cfe93c-15a8-4693-a62d-fe1c7881901b.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          1,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 568950,
+        "partialAlphaPixels": 1002911,
+        "alpha255Pixels": 667,
+        "bytes": 1945433,
+        "sha256": "dd9e98fb36987ab65a72488ed81886b80c28a2d2102b4b04bb8fcbd0fd01074a"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Knitted lowered brows and small miffed closed mouth. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.939776+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6f1b8769-b33f-4e60-9f57-6bd864583775.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 571592,
+        "partialAlphaPixels": 1000232,
+        "alpha255Pixels": 704,
+        "bytes": 1934079,
+        "sha256": "d4503f17d1bd83cebb0b34e28c11449bc45bbb43e6d84bf287e59ec474617c1a"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Raised inner brows, softer worried eyes and downturned mouth. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:07.972774+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1ae5e157-cf21-4f2a-8bae-39666bb9efe0.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Leon: young man with tousled light golden blond hair and small cowlick, blue eyes, gentle prince-like face; white and pale powder-blue princely high-collar uniform with gold edging, epaulettes, braided gold cords, blue sun brooch and tassels, white glove resting over chest. Keep masculine face and this exact royal costume.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png",
+          "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 571509,
+        "partialAlphaPixels": 1000350,
+        "alpha255Pixels": 669,
+        "bytes": 1965519,
+        "sha256": "b23110b637ef465899852ee5e5e918a3e7a0d70d88aa38a36f423c70e361c59e"
+      },
+      "visualInspection": "Viewed generated output alongside normal. Narrowed relaxed eyes and quiet closed smile. Blond prince identity, facial structure, cowlick/top margin, blue/gold/white outfit, brooch/cords and gloved hand remain consistent. True transparent surround, white fabric/eyes/skin preserved, no added background or finger/eye defects observed.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T00:47:08.007326+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_content.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

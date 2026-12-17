@@ -1,0 +1,12 @@
+{
+  "CFBundleIdentifier": "com.daitaina.oshaberi-nikki",
+  "CFBundleShortVersionString": "1.0.3",
+  "CFBundleVersion": "14",
+  "DTSDKName": "iphonesimulator26.5",
+  "MinimumOSVersion": "15.0",
+  "configuration": "Debug Simulator arm64, code signing disabled, no distribution",
+  "executableSha256": "3dd23cbcea708ff54e1c6c6e46ee5ab7f27a5a17175b52ea1cb7de0765d1f312",
+  "kernelSha256": "9e5ce944a127296e30a75ae53134b0c7983e48f5488a611977d452e3e0c74077",
+  "sourceNativeSha256": "56113984d4b6e8941f84e5458430ed566cd98370ff73d92bc7508e412e676e25",
+  "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/build/ios/Debug-iphonesimulator/Runner.app"
+}

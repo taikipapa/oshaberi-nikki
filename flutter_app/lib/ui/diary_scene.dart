@@ -20,10 +20,6 @@ TextStyle sceneMessageStyle(BuildContext context, bool compact) =>
     (Theme.of(context).textTheme.bodyMedium ?? const TextStyle(fontSize: 14))
         .copyWith(fontSize: compact ? 14 : 17, height: compact ? 1.3 : 1.7);
 
-TextStyle homeDraftStyle(BuildContext context, {bool compact = false}) =>
-    (Theme.of(context).textTheme.labelLarge ?? const TextStyle(fontSize: 14))
-        .copyWith(fontSize: compact ? 12 : 14, height: 1.3);
-
 TextStyle homeStartStyle(BuildContext context, {bool compact = false}) =>
     (Theme.of(context).textTheme.labelLarge ?? const TextStyle(fontSize: 20))
         .copyWith(

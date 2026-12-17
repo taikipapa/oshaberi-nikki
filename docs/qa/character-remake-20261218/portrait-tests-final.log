@@ -1,0 +1,14 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: all 100 bundled portraits match the approved original byte hashes
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: all 100 contain portraits render on light surfaces
+00:03 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: all 100 contain portraits render on dark surfaces
+00:05 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: (tearDownAll)
+00:05 +3: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart
+00:05 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (setUpAll)
+00:05 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all active candidates preserve keys counts diversity meaning lines and exact Kaito choice
+00:05 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 2020 actual Japanese line metrics fit two body lines Size(390.0, 844.0)
+00:06 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 2020 actual Japanese line metrics fit two body lines Size(320.0, 568.0)
+00:06 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all twenty expression aliases resolve to five approved assets and old three are absent
+00:06 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (tearDownAll)
+00:06 +7: All tests passed!

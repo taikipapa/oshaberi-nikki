@@ -1,4 +1,18 @@
+# 2026-12-18 全20体への採用反映
+
+②③が制作した他19体95枚を原本byte一致のままFlutterへ正式取込み。全100PNGと旧alias・contain表示を共通resolverで使う。`tool/flutter_portraits.json`／`docs/qa/character-remake-20261218/integration.json` を現行採用一覧とし、旧Expo原画とミリア原本・prototypeは保持する。以下の制作前／対象外は段階別の履歴である。
+
 # ミリア採用画像・今後のキャラクター素材基準
+
+## 2026年12月18日 本人承認による範囲更新
+
+採用済みミリア5枚は共通CharacterPortraitのresolverでHome／入力／結果／保存済み閲覧／選択画面へ統一する。旧happy→joy、worry→concernの互換を中央で持ち、anger／contentも正式状態として保持する。Flutter旧ミリア3PNGだけは参照置換後に削除し、旧Expo／prototype原本は残す。再生成で旧3枚を復活させない。
+
+本人は残19体も同じ1086×1448・RGBA・3:4・通常＋喜怒哀楽の5状態へ作り直して差し替えることを承認した。②③の専用stagingで計95枚を生成し、①が完成manifest／実視／alpha／identity／占有感と正本保存を確認して統合する。正常・同じ画像のrenameで水増ししない。人外をミリアの顔や服へ変えず、各原画の衣装・種族・個性を保つ。全100状態の正式採用が済むまでは、他19体の旧57枚を保護する。機能試用版と未完の画像phaseは区別する。
+
+下の「残19対象外」「Homeのみ」「旧happy/worryを一括差替しない」「書きかけ一覧入口」は当初の記録。現行は [統合仕様](LOCAL_PREVIEW_20261218.md) が優先し、範囲更新前の履歴として保持する。
+
+## 以前の採用時点の記録
 
 本人が採用した透過通常＋喜怒哀楽の完成5PNGを基準とする。元画像は上書きせず、製品の `assets/characters/miria-approved/` にbyte一致で取り込んだ。由来・個別SHA・alpha可視範囲は [素材記録](qa/miria-adoption-20261217/assets.json)。残り19人の作成は今回の範囲外。
 

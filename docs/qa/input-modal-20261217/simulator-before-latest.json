@@ -1,0 +1,17 @@
+{
+  "time": "2026-12-17T15:51:07.588512+00:00",
+  "container": "/Users/nishiyama/Library/Developer/CoreSimulator/Devices/57401828-B7F6-4AA0-972B-7E8BE6C04F9B/data/Containers/Data/Application/8917C361-1A70-410B-AA8A-7F7948609EF8",
+  "latestFile": "state-000000000059.json",
+  "stateFileSha256": "7f886270ce51055b96e8d412d4bf467e2c9b7ce7bbf29cc29a50b4c336b46cef",
+  "entryHashes": {
+    "2026-12-01": "5d9c11250a2e629e61af3e6d2331d5c49e27a4ca2ba577ab8ea3cefb8de98fb2",
+    "2026-12-15": "352d13ad16e41806e088d127fc0e42a77050c9447d6e379e79c2d9aa0182a720",
+    "2026-12-16": "5bbedf61e8eca9f1205961e7ecc87be2ee4c2af3ff91294b62b43c052fe8ee45",
+    "2026-12-18": "0bb70d77000bf50abbf7070aea086c129de3fa70a91bb131366f4def100e609d"
+  },
+  "draftHashes": {
+    "2026-12-17": "e62ca3a2d1c37450bb138b4eba52e82794a8b3f990606c705475f746d38e2dfe"
+  },
+  "selectedCharacterId": "miria",
+  "settingsSha256": "a938376c470b0ab4bb309468e8e104312268c8a1be8959eb41c0a990c03a0057"
+}

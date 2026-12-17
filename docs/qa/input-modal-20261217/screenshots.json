@@ -1,0 +1,135 @@
+{
+  "images": [
+    {
+      "file": "calendar-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "6f95d98456249484dfcd4db896c7264bc7873526333282453f8ff19e9f6d475b",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "character-picker-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "07da718c093eb9777601c832a5fd3fa273cd7bd3d15a4ea2bb482c121a7b8111",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "home-ready-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "d39c75944229e2d4f919faa4099d0fca05aff52f5ceb93a30227334deae2ad2f",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "2020 speech, 62 portraits; serverless reopen"
+    },
+    {
+      "file": "manual-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "3212b60b1f5a3b91755f7593ecfdb59f0d17ec2ad93b6eeb971e5cc95e54dffe",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": true,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "premium-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "4ff9cedf242824d27cacc75c07d02b9abaaf847cfdf9d0de5c0e28c0609986e1",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "result-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "dd92b71413b88712fd54be877467ed15d4f8524fef0b7639eb1a38d13ec72292",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "saved-calendar-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "389277e09bdfd25517f4fc75d1756d3f7fa000c545041c186d0da0c25c8a9cba",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "saved-home-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "b101f3be6065ab2bdb1c6f2bcc366f0a7408f29e457bcf927f849bc6ea469569",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "settings-off-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "fd83f9aed645e8ebf82b61c5c2bc6d0209e84f5eaf03a32f2b12c18971ffe918",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "settings-on-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "e5d09e6afced7158c60ed77d49f9e1db52b7e657aa16d853448c33ee874a5587",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "unlock-dialog-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "5a68f4d627780cd2730695c54f59661430e83bbc23f408f160abeb012cff5818",
+      "source": "real iPhone 17 iOS26.5 Simulator native app",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "UI validation before final 2020 expansion and new95 art; renderer unchanged"
+    },
+    {
+      "file": "voice-partial-1.png",
+      "width": 780,
+      "height": 1688,
+      "sha256": "757c13d6a5d94ac6bc04b54c238e3697810b97f81c8b4f29063335a68b416bce",
+      "source": "Flutter widget native-event mock; no real recording",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "2020 speech widget mock"
+    },
+    {
+      "file": "voice-partial-2.png",
+      "width": 780,
+      "height": 1688,
+      "sha256": "c9723a56686c0f634b0a900b6a719f9943bba5df00026fb8f7a09d8dcbb9fb68",
+      "source": "Flutter widget native-event mock; no real recording",
+      "realMicrophoneRecording": false,
+      "realJapaneseKanaKeyboard": false,
+      "phase": "2020 speech widget mock"
+    }
+  ],
+  "oldCharacterArtInHistoricCapturesRetained": true
+}

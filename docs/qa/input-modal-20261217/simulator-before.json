@@ -1,0 +1,49 @@
+{
+  "device": "iPhone 17",
+  "udid": "57401828-B7F6-4AA0-972B-7E8BE6C04F9B",
+  "containerBefore": "/Users/nishiyama/Library/Developer/CoreSimulator/Devices/57401828-B7F6-4AA0-972B-7E8BE6C04F9B/data/Containers/Data/Application/46121BAE-72B5-46D1-BC1C-8803B1823191",
+  "files": [
+    {
+      "relative": "Library/Application Support/OshaberiFlutterV1/state-000000000029.json",
+      "sha256": "d85fd63be00cfc72f6c260e041e7d22af784a3a12307181683ba6926c6e1ed35",
+      "bytes": 11312,
+      "keys": [
+        "sha256",
+        "payload"
+      ],
+      "entryDates": [],
+      "draftDates": [],
+      "selected": null
+    },
+    {
+      "relative": "Library/Application Support/OshaberiFlutterV1/state-000000000030.json",
+      "sha256": "32a34e200f9863613cbbe7d2387f366eb2b2f14b136e757e7ec0b63d513c3649",
+      "bytes": 11312,
+      "keys": [
+        "sha256",
+        "payload"
+      ],
+      "entryDates": [],
+      "draftDates": [],
+      "selected": null
+    },
+    {
+      "relative": "Library/Application Support/OshaberiFlutterV1/store.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "relative": "Library/Application Support/OshaberiFlutterV1/state-000000000001.json",
+      "sha256": "7d959fc3fceacd5b732c72421d07432e3e206c35fc472977e24bdd63e86a0c29",
+      "bytes": 11079,
+      "keys": [
+        "sha256",
+        "payload"
+      ],
+      "entryDates": [],
+      "draftDates": [],
+      "selected": null
+    }
+  ],
+  "ownership": "Existing app fixture documented in FLUTTER_MIGRATION; no erase/uninstall/reseed"
+}

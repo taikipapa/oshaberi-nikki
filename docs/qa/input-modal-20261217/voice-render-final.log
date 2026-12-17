@@ -1,0 +1,13 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: manual keyboard keeps fixed background and buttons visible; close preserves independent pending text
+00:01 +1: small keyboard popup exposes OK and redo with a long native editing field
+00:01 +2: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+00:02 +3: permission pending close and background never lose pending text or restart recording
+00:02 +4: banner detaches during modal and reattaches once without a new request
+00:02 +5: premium enabled during modal never reattaches the old banner
+00:02 +6: manual OK failure preserves the full candidate for retry
+00:03 +7: permission denial stays readable and close remains reachable on small display
+00:03 +8: review two mock voice partial frames through the real modal
+00:03 +9: (tearDownAll)
+00:03 +9: All tests passed!

@@ -128,3 +128,16 @@ Build14は固定製品ソースc31a500の同じ署名Release Archiveから、既
 ## 既存本番AdMob IDへの追加切替（2026-12-17）
 
 本人の追加指示でRelease構成のみ旧Expoの既存本番IDへコード切替。debug/自動テストは公式sample、Simulator/emulatorのテスト設定を維持し実広告を操作しない。検証状況は [切替記録](ADMOB_PRODUCTION.md) を参照。本人の訂正により今回の採番/Archive/更新版TestFlight配布は未依頼・未実施。ログイン依頼は取り消し済み。Build14はサンプルIDの履歴として保護する。
+
+## 2026-12-18 入力・閲覧・権利のローカル試用版
+本人の追加採用は [LOCAL_PREVIEW_20261218](LOCAL_PREVIEW_20261218.md)。入力popup、Homeのdraft入口撤去、共通の保存済み閲覧とCalendar専用管理icons／月一覧撤去、全740speechと全20短説明、キャラ選択scroll、共通Miria5素材、設定とpremium test、次版からのearned報酬7日期限を合わせる。正式QAは [execution](qa/input-modal-20261217/execution.json)。TestFlight／採番／配布は未依頼のまま、既存iPhone 17の開発アプリを任意起動可能にして継続利用する。
+
+従前の今後の課題のうち「手入力popup詳細」「登録済み日記閲覧」は今回の承認実装へ移した。日本語実音声認識／Android実行は未検証。残19体の新95PNGは本人承認済みの別phaseとして②③が制作し、①が完成manifest・実視・正式保全後に統合する。独立機能の試用完成と全画像の制作・統合完了を混同しない。
+
+### 12月18日 最終素材・セリフ統合
+
+追加承認により全20体×101＝2020候補へ拡張し、元740を各配列の先頭に保持した。12カテゴリ各8／方式選択5、全候補最大2行・各行14書記素以内・読点句点なし、全20のdescriptionは別規則の1行12文字以内。固定カイト／ミリア指定文、legacy hana、旧Expo、保存済みcommentは保持する。
+
+②9体45枚・③10体50枚が完成し、①が原本byte／SHA／RGBA／1086×1448／alphaを照合した95PNGを正式取込み。ミリア既存5枚と合わせ全20体100PNG、191,804,093 bytes。共通resolverで旧happy／worry aliasを全20へ適用、Flutter旧3枚×20だけを撤去し、exportは正式manifestを検査して旧素材を再コピーしない。制作prompt／採否・原本hashは [素材QA](qa/character-remake-20261218/integration.json)。厳密なregistration／待機アニメーションは未実装で、実課金接続とともに今後の課題のまま。
+
+既存iPhone 17へ1.0.3 (14)のDebug Simulator appを更新する。開発サーバーなしのアイコン起動とGUI終了・再開を確認し、保存済み原本と試用アプリ・deviceを保持する。現行 [仕様とスクリーンショット](LOCAL_PREVIEW_20261218.md)、[検証記録](qa/input-modal-20261217/execution.json) を参照。過去の配布版の1.0.3 (14)とは別のローカル開発binaryであり、TestFlightは更新していない。

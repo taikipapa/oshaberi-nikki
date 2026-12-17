@@ -6,11 +6,15 @@ import '../data/diary_store.dart';
 import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
+import '../services/premium_test.dart';
+import '../services/character_access.dart';
 import 'theme.dart';
 import 'fixed_pages.dart';
 import 'diary_navigation.dart';
+import 'input_modal.dart';
 import 'diary_scene.dart';
 import 'theme_settings.dart';
+import 'settings_support.dart';
 import '../domain/ui_theme.dart';
 
 class DiaryApp extends StatefulWidget {
@@ -19,10 +23,12 @@ class DiaryApp extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
+    this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
+  final DateTime Function() clock;
   @override
   State<DiaryApp> createState() => _DiaryAppState();
 }
@@ -33,7 +39,7 @@ class _DiaryAppState extends State<DiaryApp> {
     if (!mounted) return;
     setState(
       () => _theme = DiaryTheme.effectiveKind(
-        widget.store.state.settings.uiTheme,
+        effectiveTheme(widget.store.state.settings),
       ),
     );
   }
@@ -50,6 +56,7 @@ class _DiaryAppState extends State<DiaryApp> {
       store: widget.store,
       catalog: widget.catalog,
       ads: widget.ads,
+      clock: widget.clock,
       onSettingsChanged: _syncTheme,
     ),
   );
@@ -62,11 +69,13 @@ class DiaryShell extends StatefulWidget {
     required this.catalog,
     required this.ads,
     this.onSettingsChanged,
+    this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
   final VoidCallback? onSettingsChanged;
+  final DateTime Function() clock;
   @override
   State<DiaryShell> createState() => _DiaryShellState();
 }
@@ -74,6 +83,53 @@ class DiaryShell extends StatefulWidget {
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   final Map<String, String> _greetings = {};
   int _tab = 0;
+  bool _inputOverlayActive = false, _bannerSuppressed = false;
+  Timer? _accessTimer;
+  bool _refreshingAccess = false, _accessForeground = true;
+  Future<void> _refreshAccess() async {
+    _accessTimer?.cancel();
+    if (!_loaded || !mounted || !_accessForeground || _refreshingAccess) return;
+    _refreshingAccess = true;
+    try {
+      if (!testPremium(widget.store.state.settings) &&
+          selectedRewardExpired(
+            widget.store.state.settings,
+            now: widget.clock(),
+          )) {
+        await widget.store.updateSettings(
+          (current) =>
+              !testPremium(current) &&
+                  selectedRewardExpired(current, now: widget.clock())
+              ? {
+                  'selectedCharacterId': regularSelected(
+                    current,
+                    now: widget.clock(),
+                  ),
+                }
+              : {},
+        );
+        widget.onSettingsChanged?.call();
+      }
+    } catch (_) {
+      // The derived access state still expires; raw input and failed write stay
+      // intact. Resume or another selection retries the atomic preference write.
+    } finally {
+      _refreshingAccess = false;
+    }
+    if (!mounted || !_accessForeground) return;
+    setState(() {});
+    final expiry = nextRewardExpiry(
+      widget.store.state.settings,
+      widget.clock(),
+    );
+    if (expiry != null) {
+      _accessTimer = Timer(
+        expiry.difference(widget.clock().toUtc()),
+        _refreshAccess,
+      );
+    }
+  }
+
   final _revision = ValueNotifier<int>(0);
   @override
   void setState(VoidCallback fn) {
@@ -90,15 +146,31 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     return IndexedStack(
       index: _tab,
       children: [
-        Scaffold(body: SafeArea(bottom: false, child: _editor ?? _home())),
-        page('カレンダー', DiaryCalendar(entries: state.entries, onDate: _detail)),
+        Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            bottom: false,
+            child: _editor ?? (_viewEntry == null ? _home() : _savedView()),
+          ),
+        ),
+        page(
+          'カレンダー',
+          DiaryCalendar(
+            entries: state.entries,
+            onDate: (date) => _detail(date, canManage: true),
+          ),
+        ),
         page(
           'キャラクター',
           CharacterPicker(
             store: widget.store,
             catalog: widget.catalog,
             ads: widget.ads,
-            onChange: () => setState(() {}),
+            clock: widget.clock,
+            onChange: () {
+              setState(() {});
+              unawaited(_refreshAccess());
+            },
           ),
         ),
         page(
@@ -106,8 +178,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           DiarySettingsPage(
             store: widget.store,
             onChange: () {
+              if (widget.ads is DiaryAds) {
+                (widget.ads as DiaryAds).entitlementChanged();
+              }
               widget.onSettingsChanged?.call();
               setState(() {});
+              unawaited(_refreshAccess());
             },
           ),
         ),
@@ -120,6 +196,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   bool _loaded = false;
   bool _opening = false;
   DiaryEditor? _editor;
+  DiaryEntry? _viewEntry;
+  bool _viewCanManage = false;
   var _editorKey = GlobalKey<_DiaryEditorState>();
   final _navigatorKey = GlobalKey<NavigatorState>();
   bool _switching = false;
@@ -140,6 +218,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       if (mounted) {
         setState(() {
           _tab = tab;
+          _viewEntry = null;
+          _viewCanManage = false;
           if (tab == 0) _editor = null;
         });
         if (tab != 0) editor?.setVisible(false);
@@ -168,6 +248,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       if (mounted) {
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
+        unawaited(_refreshAccess());
       }
     } catch (_) {
       if (mounted) {
@@ -182,7 +263,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+    _accessForeground = state == AppLifecycleState.resumed;
+    if (_accessForeground) {
+      unawaited(_refreshAccess());
+    } else {
+      _accessTimer?.cancel();
+    }
   }
 
   Future<void> _edit(
@@ -199,6 +285,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _tab = 0;
+      _viewEntry = null;
+      _viewCanManage = false;
       _editorKey = GlobalKey<_DiaryEditorState>();
       _editor = DiaryEditor(
         key: _editorKey,
@@ -209,6 +297,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         entry: entry,
         restored: draft ?? widget.store.state.drafts[date],
         inline: true,
+        onInputModalChanged: (active) {
+          if (mounted) setState(() => _inputOverlayActive = active);
+        },
+        onBannerSuppressedChanged: (hidden) {
+          if (mounted) setState(() => _bannerSuppressed = hidden);
+        },
         onReturnHome: () {
           if (mounted) {
             setState(() {
@@ -221,27 +315,78 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _detail(String date) async {
+  Future<void> _detail(String date, {bool canManage = false}) async {
+    if (_switching || DateTime.parse(date).isAfter(DateTime.now())) return;
     final entry = widget.store.state.entries[date];
-    if (DateTime.parse(date).isAfter(DateTime.now())) return;
     if (entry == null) {
       await _edit(date);
       return;
     }
-    await _navigatorKey.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => DiaryDetail(
-          store: widget.store,
-          catalog: widget.catalog,
-          entry: entry,
-          onEdit: () async {
-            _navigatorKey.currentState?.pop();
-            await _edit(date, entry: widget.store.state.entries[date]);
-          },
-        ),
+    if (_editor != null &&
+        !await (_editorKey.currentState?.pause() ?? Future.value(true))) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _editor = null;
+      _tab = 0;
+      _viewEntry = entry;
+      _viewCanManage = canManage;
+    });
+  }
+
+  Widget _savedView() {
+    final entry = _viewEntry!;
+    return SavedDiaryView(
+      key: ValueKey((entry.id, entry.updatedAt, _viewCanManage)),
+      catalog: widget.catalog,
+      entry: entry,
+      onBack: () => setState(() {
+        _tab = _viewCanManage ? 1 : 0;
+        _viewEntry = null;
+        _viewCanManage = false;
+      }),
+      onEdit: !_viewCanManage ? null : () => _edit(entry.date, entry: entry),
+      onDelete: !_viewCanManage ? null : () => _deleteViewed(entry),
+    );
+  }
+
+  Future<void> _deleteViewed(DiaryEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('日記を削除しますか？'),
+        content: const Text('この操作は元に戻せません。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('削除する'),
+          ),
+        ],
       ),
     );
-    if (mounted) setState(() {});
+    if (confirmed != true ||
+        !mounted ||
+        !_viewCanManage ||
+        _viewEntry != entry) {
+      return;
+    }
+    try {
+      await widget.store.delete(entry.date, entry.updatedAt);
+      if (mounted) {
+        setState(() {
+          _viewEntry = null;
+          _viewCanManage = false;
+          _tab = 1;
+        });
+      }
+    } catch (_) {
+      if (mounted) showError(context, '削除できませんでした。日記を読み直してお試しください。');
+    }
   }
 
   @override
@@ -269,23 +414,39 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         ),
       );
     }
-    return Scaffold(
-      body: Navigator(
-        key: _navigatorKey,
-        onGenerateRoute: (_) => MaterialPageRoute<void>(
-          builder: (_) => ValueListenableBuilder<int>(
-            valueListenable: _revision,
-            builder: (context, _, _) => _tabs(context),
+    return ExcludeFocus(
+      key: const ValueKey("diary-background-focus"),
+      excluding: _inputOverlayActive,
+      child: ExcludeSemantics(
+        key: const ValueKey("diary-background-semantics"),
+        excluding: _inputOverlayActive,
+        child: IgnorePointer(
+          key: const ValueKey("diary-background-input-block"),
+          ignoring: _inputOverlayActive,
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: Navigator(
+              key: _navigatorKey,
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => ValueListenableBuilder<int>(
+                  valueListenable: _revision,
+                  builder: (context, _, _) => _tabs(context),
+                ),
+              ),
+            ),
+            bottomNavigationBar: DiaryFooter(
+              banner: widget.ads is DiaryAds
+                  ? DiaryAdBanner(
+                      ads: widget.ads as DiaryAds,
+                      visible: !_bannerSuppressed,
+                    )
+                  : null,
+              navigation: DiaryNavigation(
+                selectedIndex: _tab,
+                onSelected: _selectTab,
+              ),
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: DiaryFooter(
-        banner: widget.ads is DiaryAds
-            ? DiaryAdBanner(ads: widget.ads as DiaryAds)
-            : null,
-        navigation: DiaryNavigation(
-          selectedIndex: _tab,
-          onSelected: _selectTab,
         ),
       ),
     );
@@ -294,7 +455,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   Widget _home() {
     final now = DateTime.now();
     final state = widget.store.state;
-    final id = state.settings.selected;
+    final id = effectiveSelected(state.settings, now: widget.clock());
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
     final kind = exists
@@ -304,11 +465,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         : now.hour >= 11 && now.hour <= 16
         ? 'afternoonComments'
         : 'nightGreetings';
-    final drafts = state.drafts.values.toList()
-      ..sort(
-        (a, b) =>
-            (b['targetDate'] as String).compareTo(a['targetDate'] as String),
-      );
     final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -337,9 +493,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                     key: const ValueKey('home-portrait'),
                     catalog: widget.catalog,
                     id: id,
-                    assetPath: widget.catalog.displayId(id) == 'miria'
-                        ? 'assets/characters/miria-approved/miria_normal.png'
-                        : null,
                     height: scene.portraitHeight,
                   ),
                 ),
@@ -377,25 +530,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                           child: Text(action, textAlign: TextAlign.center),
                         ),
                       ),
-                      if (drafts.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        TextButton(
-                          key: const ValueKey('home-drafts'),
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            padding: const EdgeInsets.all(8),
-                          ),
-                          onPressed: () => _resumeDraft(drafts),
-                          child: Text(
-                            '書きかけ${drafts.length}件・続きを書く',
-                            style: homeDraftStyle(
-                              context,
-                              compact: scene.compact,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -414,60 +548,31 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         : null;
   }
 
-  Future<void> _resumeDraft(List<Map<String, dynamic>> drafts) async {
-    final String? date;
-    if (drafts.length == 1) {
-      date = drafts.single['targetDate'] as String;
-    } else {
-      date = await showDialog<String>(
-        context: context,
-        builder: (context) => Dialog(
-          child: SizedBox(
-            width: 360,
-            height: MediaQuery.sizeOf(context).height * .6,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const Text('書きかけの日記'),
-                  Expanded(
-                    child: FixedItemPages(
-                      count: drafts.length,
-                      itemHeight: 56,
-                      itemBuilder: (_, i) => TextButton(
-                        onPressed: () =>
-                            Navigator.pop(context, drafts[i]['targetDate']),
-                        child: Text(drafts[i]['targetDate'] as String),
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('閉じる'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    if (date == null || !mounted) return;
-    await _edit(
-      date,
-      entry: widget.store.state.entries[date],
-      draft: widget.store.state.drafts[date],
-      scene: _captureHomeScene(),
-    );
-  }
-
   @override
   void dispose() {
+    _accessTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.ads.dispose();
     _revision.dispose();
     super.dispose();
   }
+}
+
+String characterPortraitAsset(
+  CharacterCatalog catalog,
+  String id,
+  String expression,
+) {
+  final display = catalog.displayId(id);
+  final approved = switch (expression) {
+    'happy' || 'joy' => 'joy',
+    'worry' || 'concern' => 'concern',
+    'anger' => 'anger',
+    'content' => 'content',
+    _ => 'normal',
+  };
+  final directory = display == 'miria' ? 'miria-approved' : 'portraits';
+  return 'assets/characters/$directory/${display}_$approved.png';
 }
 
 class CharacterPortrait extends StatelessWidget {
@@ -489,7 +594,7 @@ class CharacterPortrait extends StatelessWidget {
     label: catalog.name(id),
     image: true,
     child: Image.asset(
-      assetPath ?? 'assets/characters/${catalog.displayId(id)}_$expression.png',
+      assetPath ?? characterPortraitAsset(catalog, id, expression),
       height: height,
       fit: BoxFit.contain,
       cacheHeight: (height * MediaQuery.devicePixelRatioOf(context))
@@ -526,10 +631,70 @@ class SpeechBubble extends StatelessWidget {
     child: _contents(context),
   );
 
-  Widget _contents(BuildContext context) => FixedTextPages(
-    text: '$name\n$text',
-    style: sceneMessageStyle(context, compact),
+  Widget _contents(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(name, style: sceneNameStyle(context, compact)),
+      const SizedBox(height: 4),
+      Expanded(
+        child: FixedTextPages(
+          text: text,
+          style: sceneMessageStyle(context, compact),
+        ),
+      ),
+    ],
   );
+}
+
+class CalendarDayLabel extends StatelessWidget {
+  const CalendarDayLabel({
+    super.key,
+    required this.date,
+    required this.day,
+    required this.score,
+    required this.future,
+  });
+  final String date;
+  final int day;
+  final int? score;
+  final bool future;
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.textScalerOf(context).scale(18);
+    return DefaultTextStyle(
+      style: TextStyle(
+        fontSize: 13,
+        color: future
+            ? DiaryTheme.colours(context).muted
+            : Theme.of(context).textTheme.bodyMedium?.color,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Center(
+              child: Text('$day', key: ValueKey('calendar-date-$date')),
+            ),
+          ),
+          SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  score == null ? '' : '$score点',
+                  key: ValueKey('calendar-score-$date'),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class DiaryCalendar extends StatefulWidget {
@@ -543,7 +708,6 @@ class DiaryCalendar extends StatefulWidget {
 class _DiaryCalendarState extends State<DiaryCalendar> {
   DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
   int _weekPage = 0;
-  bool _list = false;
   void _month(int delta) => setState(() {
     month = DateTime(month.year, month.month + delta);
     _weekPage = 0;
@@ -553,11 +717,6 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
     final first = DateTime(month.year, month.month, 1).weekday % 7;
     final days = DateTime(month.year, month.month + 1, 0).day;
     final weeks = ((first + days + 6) ~/ 7);
-    final entries =
-        widget.entries.values
-            .where((e) => e.date.startsWith(dateKey(month).substring(0, 7)))
-            .toList()
-          ..sort((a, b) => a.date.compareTo(b.date));
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Column(
@@ -583,157 +742,113 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
             ],
           ),
           Expanded(
-            child: _list
-                ? (entries.isEmpty
-                      ? const Center(child: Text('この月の日記はありません。'))
-                      : FixedItemPages(
-                          count: entries.length,
-                          itemHeight: 64,
-                          itemBuilder: (_, i) => TextButton(
-                            onPressed: () => widget.onDate(entries[i].date),
-                            child: Text(
-                              '${entries[i].date}・${entries[i].score}点',
-                            ),
-                          ),
-                        ))
-                : LayoutBuilder(
-                    builder: (context, size) {
-                      final cellHeight =
-                          (MediaQuery.textScalerOf(context).scale(28) + 20)
-                              .clamp(56.0, double.infinity);
-                      final rows = ((size.maxHeight - 24 - 48) / cellHeight)
-                          .floor()
-                          .clamp(1, weeks);
-                      final pageCount = (weeks / rows).ceil();
-                      _weekPage = _weekPage.clamp(0, pageCount - 1);
-                      return Column(
-                        children: [
-                          Row(
-                            children: [
-                              for (final day in [
-                                '日',
-                                '月',
-                                '火',
-                                '水',
-                                '木',
-                                '金',
-                                '土',
-                              ])
-                                Expanded(
-                                  child: Text(day, textAlign: TextAlign.center),
-                                ),
-                            ],
-                          ),
+            child: LayoutBuilder(
+              builder: (context, size) {
+                final cellHeight =
+                    (MediaQuery.textScalerOf(context).scale(28) + 20).clamp(
+                      56.0,
+                      double.infinity,
+                    );
+                final rows = ((size.maxHeight - 24 - 48) / cellHeight)
+                    .floor()
+                    .clamp(1, weeks);
+                final pageCount = (weeks / rows).ceil();
+                _weekPage = _weekPage.clamp(0, pageCount - 1);
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        for (final day in ['日', '月', '火', '水', '木', '金', '土'])
                           Expanded(
-                            child: Column(
-                              children: [
-                                for (
-                                  var week = _weekPage * rows;
-                                  week <
-                                      ((_weekPage + 1) * rows).clamp(0, weeks);
-                                  week++
-                                )
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        for (
-                                          var weekday = 0;
-                                          weekday < 7;
-                                          weekday++
-                                        )
-                                          Expanded(
-                                            child: Builder(
-                                              builder: (_) {
-                                                final day =
-                                                    week * 7 +
-                                                    weekday -
-                                                    first +
-                                                    1;
-                                                if (day < 1 || day > days) {
-                                                  return const SizedBox.shrink();
-                                                }
-                                                final date = dateKey(
-                                                  DateTime(
-                                                    month.year,
-                                                    month.month,
-                                                    day,
-                                                  ),
-                                                );
-                                                final entry =
-                                                    widget.entries[date];
-                                                final future = DateTime.parse(
-                                                  date,
-                                                ).isAfter(DateTime.now());
-                                                return Semantics(
-                                                  label:
-                                                      '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
-                                                  child: InkWell(
-                                                    onTap: future
-                                                        ? null
-                                                        : () => widget.onDate(
-                                                            date,
-                                                          ),
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        color: entry == null
-                                                            ? null
-                                                            : DiaryTheme.colours(
-                                                                context,
-                                                              ).selected,
-                                                        border:
-                                                            date ==
-                                                                dateKey(
-                                                                  DateTime.now(),
-                                                                )
-                                                            ? Border.all(
-                                                                color:
-                                                                    DiaryTheme.colours(
-                                                                      context,
-                                                                    ).accent,
-                                                              )
-                                                            : null,
-                                                      ),
-                                                      child: Center(
-                                                        child: Text(
-                                                          '$day${entry == null ? '' : '\n${entry.score}'}',
-                                                          textAlign:
-                                                              TextAlign.center,
-                                                          style: TextStyle(
-                                                            fontSize: 13,
-                                                            color: future
-                                                                ? DiaryTheme.colours(
-                                                                    context,
-                                                                  ).muted
-                                                                : null,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            child: Text(day, textAlign: TextAlign.center),
                           ),
-                          if (pageCount > 1)
-                            PageButtons(
-                              page: _weekPage,
-                              count: pageCount,
-                              onPage: (p) => setState(() => _weekPage = p),
+                      ],
+                    ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          for (
+                            var week = _weekPage * rows;
+                            week < ((_weekPage + 1) * rows).clamp(0, weeks);
+                            week++
+                          )
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var weekday = 0; weekday < 7; weekday++)
+                                    Expanded(
+                                      child: Builder(
+                                        builder: (_) {
+                                          final day =
+                                              week * 7 + weekday - first + 1;
+                                          if (day < 1 || day > days) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          final date = dateKey(
+                                            DateTime(
+                                              month.year,
+                                              month.month,
+                                              day,
+                                            ),
+                                          );
+                                          final entry = widget.entries[date];
+                                          final future = DateTime.parse(date)
+                                              .isAfter(DateTime.now());
+                                          return Semantics(
+                                            label:
+                                                '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
+                                            child: InkWell(
+                                              onTap: future
+                                                  ? null
+                                                  : () => widget.onDate(date),
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: entry == null
+                                                      ? null
+                                                      : DiaryTheme.colours(
+                                                          context,
+                                                        ).selected,
+                                                  border:
+                                                      date ==
+                                                          dateKey(
+                                                            DateTime.now(),
+                                                          )
+                                                      ? Border.all(
+                                                          color:
+                                                              DiaryTheme.colours(
+                                                                context,
+                                                              ).accent,
+                                                        )
+                                                      : null,
+                                                ),
+                                                child: CalendarDayLabel(
+                                                  date: date,
+                                                  day: day,
+                                                  score: entry?.score,
+                                                  future: future,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                         ],
-                      );
-                    },
-                  ),
-          ),
-          TextButton(
-            onPressed: () => setState(() => _list = !_list),
-            child: Text(_list ? 'カレンダーへ' : 'この月の日記一覧'),
+                      ),
+                    ),
+                    if (pageCount > 1)
+                      PageButtons(
+                        page: _weekPage,
+                        count: pageCount,
+                        onPage: (p) => setState(() => _weekPage = p),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -741,114 +856,219 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
   }
 }
 
-class DiaryDetail extends StatefulWidget {
-  const DiaryDetail({
+/// Both saved results and later reads share this fixed scene and lower panel.
+/// Reading has no save, voice, advertisement or idle-return owner.
+class DiarySceneFrame extends StatelessWidget {
+  const DiarySceneFrame({
     super.key,
-    required this.store,
     required this.catalog,
-    required this.entry,
-    required this.onEdit,
+    required this.character,
+    required this.score,
+    required this.complete,
+    required this.message,
+    required this.controls,
+    required this.keyPrefix,
   });
-  final DiaryStore store;
   final CharacterCatalog catalog;
-  final DiaryEntry entry;
-  final Future<void> Function() onEdit;
+  final String character, message, keyPrefix;
+  final int score;
+  final bool complete;
+  final Widget controls;
   @override
-  State<DiaryDetail> createState() => _DiaryDetailState();
-}
-
-class _DiaryDetailState extends State<DiaryDetail> {
-  final Map<String, String> _comments = {};
-  String _detailComment(String id, int score) => _comments.putIfAbsent(
-    '$id|$score',
-    () => widget.catalog.phrase(
-      id,
-      score >= 80
-          ? 'highScoreReactions'
-          : score > 40
-          ? 'saveCompleteMessages'
-          : 'lowScoreReactions',
-    ),
-  );
-  bool _busy = false;
-  Future<void> _delete(DiaryEntry entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('日記を削除しますか？'),
-        content: const Text('この操作は元に戻せません。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('削除する'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await widget.store.delete(entry.date, entry.updatedAt);
-      if (mounted) Navigator.pop(context);
-    } catch (_) {
-      if (mounted) showError(context, '削除できませんでした。日記を読み直してお試しください。');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final entry = widget.store.state.entries[widget.entry.date];
-    if (entry == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text('日記が見つかりません。')),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scene = DiarySceneLayout.home(
+        context,
+        constraints.biggest,
+        catalog,
+        character,
+        '日記を書く',
       );
-    }
-    final id = widget.store.state.settings.selected;
-    return Scaffold(
-      appBar: AppBar(title: Text(entry.date)),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      final expression = !complete
+          ? 'normal'
+          : score >= 80
+          ? 'happy'
+          : score <= 40
+          ? 'worry'
+          : 'normal';
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: scene.horizontalPadding,
+          vertical: scene.verticalPadding,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (_, size) => CharacterPortrait(
-                  catalog: widget.catalog,
-                  id: id,
-                  expression: entry.score <= 40 ? 'worry' : 'normal',
-                  height: size.maxHeight,
+            SizedBox(
+              height: scene.portraitHeight,
+              child: CharacterPortrait(
+                key: ValueKey('$keyPrefix-portrait'),
+                catalog: catalog,
+                id: character,
+                height: scene.portraitHeight,
+                expression: expression,
+              ),
+            ),
+            SizedBox(height: scene.gap),
+            SizedBox(
+              height: scene.bubbleHeight,
+              child: SpeechBubble(
+                key: ValueKey('$keyPrefix-comment'),
+                compact: scene.compact,
+                name: catalog.name(character),
+                text: message,
+              ),
+            ),
+            SizedBox(height: scene.gap),
+            SizedBox(height: scene.actionHeight, child: controls),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class DiaryResultPanel extends StatelessWidget {
+  const DiaryResultPanel({
+    super.key,
+    required this.score,
+    required this.content,
+    this.onInteraction,
+    this.onEdit,
+    this.onDelete,
+  });
+  final int score;
+  final String content;
+  final VoidCallback? onInteraction, onEdit, onDelete;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        height: 48,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: Text(
+                '$score点',
+                key: const ValueKey('result-score'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize:
+                      MediaQuery.sizeOf(context).width < 350 ||
+                          MediaQuery.textScalerOf(context).scale(1) > 1.3
+                      ? 20
+                      : 32,
+                  height: 1,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            Expanded(
-              flex: 3,
-              child: FixedTextPages(
-                text:
-                    '${widget.catalog.name(id)}\n${_detailComment(id, entry.score)}\n\n${entry.score}点\n${entry.content}\n\n作成 ${entry.createdAt}\n更新 ${entry.updatedAt}',
-                style: const TextStyle(fontSize: 17, height: 1.5),
+            if (onEdit != null)
+              Positioned(
+                left: 0,
+                top: 0,
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  key: const ValueKey('view-edit'),
+                  tooltip: '日記を編集する',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
               ),
-            ),
-            FilledButton(
-              onPressed: _busy ? null : widget.onEdit,
-              child: const Text('日記を編集する'),
-            ),
-            TextButton(
-              onPressed: _busy ? null : () => _delete(entry),
-              child: const Text('日記を削除する'),
-            ),
+            if (onDelete != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  key: const ValueKey('view-delete'),
+                  tooltip: '日記を削除する',
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ),
           ],
         ),
       ),
-    );
-  }
+      Expanded(
+        child: Container(
+          key: const ValueKey('result-content-frame'),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: DiaryTheme.colours(context).card,
+            border: Border.all(color: DiaryTheme.colours(context).border),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: FixedTextPages(
+            text: content.isEmpty ? '本文はありません' : content,
+            onInteraction: onInteraction,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class SavedDiaryView extends StatelessWidget {
+  const SavedDiaryView({
+    super.key,
+    required this.catalog,
+    required this.entry,
+    required this.onBack,
+    this.onEdit,
+    this.onDelete,
+  });
+  final CharacterCatalog catalog;
+  final DiaryEntry entry;
+  final VoidCallback onBack;
+  final VoidCallback? onEdit, onDelete;
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) onBack();
+    },
+    child: Semantics(
+      label: '保存済み日記 ${entry.date}',
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DiarySceneFrame(
+            catalog: catalog,
+            character: entry.characterId,
+            score: entry.score,
+            complete: true,
+            message: entry.comment,
+            keyPrefix: 'saved',
+            controls: DiaryResultPanel(
+              score: entry.score,
+              content: entry.content,
+              onEdit: onEdit,
+              onDelete: onDelete,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            width: 48,
+            height: 48,
+            child: IconButton(
+              tooltip: '戻る',
+              onPressed: onBack,
+              icon: Icon(
+                Icons.arrow_back,
+                color: DiaryTheme.colours(context).muted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Navigation remains above a reserved, separated advertising area.
@@ -862,6 +1082,7 @@ class DiaryFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
+    maintainBottomViewPadding: true,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -881,6 +1102,71 @@ class DiaryFooter extends StatelessWidget {
   );
 }
 
+class CharacterUnlockDialog extends StatelessWidget {
+  const CharacterUnlockDialog({super.key, required this.name});
+  final String name;
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    key: const ValueKey('unlock-dialog'),
+    insetPadding: const EdgeInsets.all(16),
+    titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+    title: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$nameを解放',
+          key: const ValueKey('unlock-title'),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const Divider(height: 20, thickness: 1),
+      ],
+    ),
+    content: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('広告を見て解放しますか？', textAlign: TextAlign.center),
+        SizedBox(height: 8),
+        Text(
+          '報酬を受け取ると7日間利用できます',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13),
+        ),
+      ],
+    ),
+    actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+    actions: [
+      Row(
+        children: [
+          Expanded(
+            child: TextButton(
+              key: const ValueKey('unlock-cancel'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 56),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('キャンセル'),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: FilledButton(
+              key: const ValueKey('unlock-watch'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(48, 56),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('広告を見る'),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 class CharacterPicker extends StatefulWidget {
   const CharacterPicker({
     super.key,
@@ -888,55 +1174,88 @@ class CharacterPicker extends StatefulWidget {
     required this.catalog,
     required this.ads,
     required this.onChange,
+    this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
   final VoidCallback onChange;
+  final DateTime Function() clock;
   @override
   State<CharacterPicker> createState() => _CharacterPickerState();
 }
 
 class _CharacterPickerState extends State<CharacterPicker> {
   String? _busy;
+  final _pendingRewards = <String, (DateTime, String)>{};
   Future<void> _choose(Map<String, dynamic> character) async {
     if (_busy != null) return;
     final id = character['id'] as String;
-    final unlocked = widget.store.state.settings.unlocked.contains(id);
-    if (!unlocked) {
-      final approved = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('${character['name']}を解放'),
-          content: const Text('広告を見て、このキャラクターを解放しますか？'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('キャンセル'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('広告を見る'),
-            ),
-          ],
-        ),
-      );
-      if (approved != true || !mounted) return;
+    final selectedBefore =
+        widget.store.state.settings.fields['selectedCharacterId'];
+    final pending = _pendingRewards[id];
+    if (pending != null &&
+        !pending.$1
+            .add(const Duration(days: 7))
+            .isAfter(widget.clock().toUtc())) {
+      _pendingRewards.remove(id);
     }
     setState(() => _busy = id);
     try {
-      if (!unlocked && !await widget.ads.reward()) {
-        if (mounted) {
-          showError(context, '広告を再生できなかったか、最後まで視聴されませんでした。時間をおいてお試しください。');
+      bool allowed() =>
+          testPremium(widget.store.state.settings) ||
+          regularCharacterAvailable(
+            widget.store.state.settings,
+            id,
+            now: widget.clock(),
+          );
+      if (!allowed() && !_pendingRewards.containsKey(id)) {
+        final approved = await showDialog<bool>(
+          context: context,
+          builder: (context) =>
+              CharacterUnlockDialog(name: widget.catalog.name(id)),
+        );
+        if (approved != true || !mounted) return;
+        if (!allowed()) {
+          if (!await widget.ads.reward()) {
+            if (mounted) showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
+            return;
+          }
+          final details = widget.ads is EarnedRewardDetails
+              ? widget.ads as EarnedRewardDetails
+              : null;
+          final earned = details?.rewardEarnedAtUtc;
+          final grant = details?.rewardGrantId;
+          final at = earned ?? widget.clock().toUtc();
+          _pendingRewards[id] = (
+            at,
+            grant ?? 'earned-$id-${at.microsecondsSinceEpoch}',
+          );
         }
-        return;
       }
-      await widget.store.updateSettings(
-        (current) => {
-          'selectedCharacterId': id,
-          'unlockedCharacterIds': {...current.unlocked, id}.toList(),
-        },
-      );
+      await widget.store.updateSettings((current) {
+        final receipt = _pendingRewards[id];
+        final Map<String, dynamic> update;
+        if (testPremium(current) ||
+            regularCharacterAvailable(current, id, now: widget.clock())) {
+          update = {'selectedCharacterId': id};
+        } else if (receipt != null) {
+          update = earnedCharacterUpdate(
+            current,
+            id,
+            receipt.$1,
+            grantId: receipt.$2,
+            now: widget.clock(),
+          );
+        } else {
+          throw StateError('Access changed while choosing');
+        }
+        if (current.fields['selectedCharacterId'] != selectedBefore) {
+          update.remove('selectedCharacterId');
+        }
+        return update;
+      });
+      _pendingRewards.remove(id);
       if (mounted) widget.onChange();
     } catch (_) {
       if (mounted) showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
@@ -950,15 +1269,19 @@ class _CharacterPickerState extends State<CharacterPicker> {
     final settings = widget.store.state.settings;
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: FixedItemPages(
-        count: widget.catalog.characters.length,
-        single: true,
+      child: ListView.builder(
+        key: const ValueKey('character-list'),
+        itemCount: widget.catalog.characters.length,
         itemBuilder: (context, index) {
           final character = widget.catalog.characters[index];
           final id = character['id'] as String;
-          final selected = settings.selected == id;
-          final unlocked = settings.unlocked.contains(id);
+          final selected =
+              effectiveSelected(settings, now: widget.clock()) == id;
+          final unlocked =
+              testPremium(settings) ||
+              regularCharacterAvailable(settings, id, now: widget.clock());
           return Card(
+            key: ValueKey('character-card-$id'),
             color: selected
                 ? DiaryTheme.colours(context).selected
                 : DiaryTheme.colours(context).card,
@@ -967,32 +1290,40 @@ class _CharacterPickerState extends State<CharacterPicker> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (_, size) => CharacterPortrait(
-                        catalog: widget.catalog,
-                        id: id,
-                        height: size.maxHeight,
-                      ),
-                    ),
+                  CharacterPortrait(
+                    catalog: widget.catalog,
+                    id: id,
+                    height: 180,
                   ),
-                  SizedBox(
-                    height: 112,
-                    child: FixedTextPages(
-                      key: ValueKey(id),
-                      text: '${character['name']}\n${character['description']}',
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    character['name'] as String,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  Text(character['description'] as String),
+                  if (!testPremium(settings) &&
+                      !settings.unlocked.contains(id) &&
+                      rewardExpiry(settings, id) != null)
+                    Text(
+                      unlocked
+                          ? 'あと${rewardRemainingDays(settings, id, widget.clock())}日・${rewardExpiry(settings, id)!.toLocal().toString().substring(0, 16)}まで'
+                          : '利用期限が終了しました',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  const SizedBox(height: 8),
                   FilledButton(
+                    key: ValueKey('character-select-$id'),
                     onPressed: _busy != null ? null : () => _choose(character),
                     child: Text(
                       _busy == id
                           ? '確認しています…'
+                          : _pendingRewards.containsKey(id)
+                          ? '解放の保存を再試行'
                           : selected
                           ? '選択中'
                           : unlocked
                           ? '選ぶ'
-                          : '広告で解放',
+                          : '広告で7日間解放',
                     ),
                   ),
                 ],
@@ -1019,35 +1350,73 @@ class DiarySettingsPage extends StatefulWidget {
 
 class _DiarySettingsPageState extends State<DiarySettingsPage> {
   bool _busy = false;
-  Future<void> _set(String key, String value) async {
-    setState(() => _busy = true);
-    try {
-      await widget.store.updateSettings((_) => {key: value});
-      if (mounted) widget.onChange();
-    } catch (_) {
-      if (mounted) showError(context, '設定を保存できませんでした。');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
+    Widget row(String id, IconData icon, String title, VoidCallback onTap) =>
+        ListTile(
+          key: ValueKey('setting-$id'),
+          contentPadding: EdgeInsets.zero,
+          minLeadingWidth: 32,
+          minTileHeight: 48,
+          leading: SettingsLeadingIcon(Icon(icon)),
+          title: Text(title),
+          trailing: const Icon(Icons.chevron_right, size: 20),
+          onTap: onTap,
+        );
     final items = <Widget>[
+      if (premiumTestAvailable)
+        SwitchListTile(
+          key: const ValueKey('premium-test-switch'),
+          contentPadding: EdgeInsets.zero,
+          secondary: const SettingsLeadingIcon(Icon(Icons.tune)),
+          title: const Text('プレミアムテスト'),
+          subtitle: Text(
+            testPremium(settings) ? 'ON：広告なし・全キャラ利用可能' : 'OFF：無料プラン',
+          ),
+          value: testPremium(settings),
+          onChanged: _busy
+              ? null
+              : (value) async {
+                  setState(() => _busy = true);
+                  try {
+                    await widget.store.updateSettings(
+                      (current) => premiumTestUpdate(current, value),
+                    );
+                    if (mounted) widget.onChange();
+                  } catch (_) {
+                    if (context.mounted) {
+                      showError(context, 'テスト設定を保存できませんでした。再試行してください。');
+                    }
+                  } finally {
+                    if (mounted) setState(() => _busy = false);
+                  }
+                },
+        ),
       ListTile(
-        leading: const PremiumMark(),
+        key: const ValueKey('setting-premium'),
+        contentPadding: EdgeInsets.zero,
+        minLeadingWidth: 32,
+        leading: const SettingsLeadingIcon(PremiumMark()),
+        trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('プレミアムプラン'),
-        subtitle: const Text('料金・購入の提供は準備中です'),
+        subtitle: const Text('初回1か月無料・以後月額300円'),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
+          MaterialPageRoute<void>(
+            builder: (_) => PremiumPlanPage(store: widget.store),
+          ),
         ),
       ),
       ListTile(
-        leading: const Icon(Icons.color_lens_outlined),
+        key: const ValueKey('setting-theme'),
+        contentPadding: EdgeInsets.zero,
+        minLeadingWidth: 32,
+        leading: const SettingsLeadingIcon(Icon(Icons.color_lens_outlined)),
+        trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('カラーテーマ'),
         subtitle: Text(
-          DiaryTheme.effectiveKind(settings.uiTheme)?.label ?? 'これまでの配色',
+          DiaryTheme.effectiveKind(effectiveTheme(settings))?.label ??
+              'これまでの配色',
         ),
         onTap: _busy
             ? null
@@ -1060,30 +1429,95 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
                 if (saved == true && mounted) widget.onChange();
               },
       ),
-      const FixedTextPages(text: '点数の入力方法\n横スライダーで0〜100点を選びます。−／＋で1点ずつ調整できます。'),
-      Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text('日記内容の入力方法'),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'voice', label: Text('音声')),
-              ButtonSegment(value: 'manual', label: Text('文字')),
-            ],
-            selected: {settings.contentInput},
-            onSelectionChanged: _busy
-                ? null
-                : (v) => _set('contentInputMethod', v.single),
-          ),
-        ],
+      const ListTile(
+        contentPadding: EdgeInsets.zero,
+        minLeadingWidth: 32,
+        leading: SettingsLeadingIcon(Icon(Icons.linear_scale)),
+        title: Text('点数入力'),
+        subtitle: Text('横スライダーで0〜100点を選びます'),
+      ),
+      const ListTile(
+        contentPadding: EdgeInsets.zero,
+        minLeadingWidth: 32,
+        leading: SettingsLeadingIcon(Icon(Icons.keyboard_outlined)),
+        title: Text('日記の入力方法'),
+        subtitle: Text('毎回 音声入力・手入力を選べます'),
       ),
       const FixedTextPages(
         text: 'データについて\n日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。',
       ),
-      ListTile(
-        title: const Text('ライセンス'),
-        subtitle: const Text('Material Icons: Google / Flutter Authors・無改変'),
-        onTap: () => Navigator.of(context).push(
+      row(
+        'guide',
+        Icons.import_contacts_outlined,
+        '使い方',
+        () => preparedFeature(context, '使い方'),
+      ),
+      row(
+        'faq',
+        Icons.help_outline,
+        'よくある質問',
+        () => preparedFeature(context, 'よくある質問'),
+      ),
+      row('contact', Icons.mail_outline, '問い合わせ', () => contactDiary(context)),
+      row(
+        'privacy',
+        Icons.verified_user_outlined,
+        'プライバシーポリシー',
+        () => preparedFeature(context, 'プライバシーポリシー'),
+      ),
+      row(
+        'homepage',
+        Icons.language,
+        'ホームページ',
+        () => preparedFeature(context, 'ホームページ'),
+      ),
+      row(
+        'terms',
+        Icons.article_outlined,
+        '利用規約',
+        () => preparedFeature(context, '利用規約'),
+      ),
+      row(
+        'restore',
+        Icons.restore,
+        '購入を復元',
+        () => preparedFeature(context, '購入を復元'),
+      ),
+      row(
+        'ad-privacy',
+        Icons.shield_outlined,
+        '広告のプライバシー設定',
+        () => preparedFeature(context, '広告のプライバシー設定'),
+      ),
+      row(
+        'ad-report',
+        Icons.outlined_flag,
+        '不適切な広告を報告',
+        () => preparedFeature(context, '不適切な広告を報告'),
+      ),
+      row(
+        'about',
+        Icons.info_outline,
+        'アプリ情報',
+        () => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('おしゃべり日記'),
+            content: const Text('バージョン $diaryVersion'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('閉じる'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      row(
+        'license',
+        Icons.insert_drive_file_outlined,
+        'OSSライセンス',
+        () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const FixedLicensePage()),
         ),
       ),
@@ -1091,8 +1525,9 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: FixedItemPages(
+        key: const ValueKey('settings-pages'),
         count: items.length,
-        single: true,
+        itemHeight: 112,
         itemBuilder: (_, i) => items[i],
       ),
     );
@@ -1118,6 +1553,8 @@ class DiaryEditor extends StatefulWidget {
     this.onReturnHome,
     this.scene,
     this.inline = false,
+    this.onInputModalChanged,
+    this.onBannerSuppressedChanged,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
@@ -1128,6 +1565,8 @@ class DiaryEditor extends StatefulWidget {
   final VoidCallback? onReturnHome;
   final DiarySceneLayout? scene;
   final bool inline;
+  final ValueChanged<bool>? onInputModalChanged;
+  final ValueChanged<bool>? onBannerSuppressedChanged;
   @override
   State<DiaryEditor> createState() => _DiaryEditorState();
 }
@@ -1139,7 +1578,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   late final VoiceInput _voice;
   late final String _character;
   String _phase = 'score';
-  String? _voiceField;
+  bool _inputModalOpen = false, _bannerRestorePending = false;
+  Map<String, dynamic>? _pendingInput;
   String? _comment;
   int? _reactionScore;
   int _draftEpoch = 0;
@@ -1168,7 +1608,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _character =
         widget.restored?['characterId'] as String? ??
-        widget.store.state.settings.selected;
+        widget.entry?.characterId ??
+        effectiveSelected(widget.store.state.settings);
     _score.text =
         widget.restored?['score']?.toString() ??
         widget.entry?.score.toString() ??
@@ -1176,12 +1617,15 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _content.text =
         widget.restored?['content'] as String? ?? widget.entry?.content ?? '';
     _comment = widget.restored?['characterComment'] as String?;
+    _pendingInput = widget.restored?['pendingInput'] is Map
+        ? jsonMap(widget.restored!['pendingInput'])
+        : null;
     final restoredPhase = widget.restored?['phase'];
     final restoredScore = parseJapaneseScore(_score.text);
     if (restoredScore != null) {
       _phase = switch (restoredPhase) {
         'choice' => 'choice',
-        'content' => 'content',
+        'content' => 'choice',
         'confirm' || 'saving' || 'error' => 'choice',
         _ => 'score',
       };
@@ -1195,19 +1639,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   }
 
   void _onVoice() {
-    if (!mounted) return;
-    final field = _voiceField;
-    if (field != null) {
-      final controller = field == 'score' ? _score : _content;
-      final value = _voice.text;
-      if (controller.text != value) {
-        controller.value = TextEditingValue(
-          text: value,
-          selection: TextSelection.collapsed(offset: value.length),
-        );
-      }
-    }
-    setState(() {});
+    if (mounted && !_inputModalOpen) setState(() {});
   }
 
   void _scheduleDraft() {
@@ -1221,7 +1653,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (_phase == 'complete' || _busy) return _draftWrites;
     final epoch = _draftEpoch;
     final draft = {
+      ...?widget.restored,
       'targetDate': widget.date,
+      'pendingInput': _pendingInput,
       'score': _score.text,
       'content': _content.text,
       'characterId': _character,
@@ -1261,6 +1695,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _cancelIdle();
     if (!mounted ||
         _phase != 'complete' ||
+        _inputModalOpen ||
+        _bannerRestorePending ||
         _busy ||
         _leaving ||
         !_visible ||
@@ -1306,6 +1742,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     _cancelIdle();
+    if (_inputModalOpen) return;
     if (_foreground) {
       if (_pendingHome) {
         _finishHome();
@@ -1324,50 +1761,18 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }());
   }
 
-  Future<void> _toggleVoice(String field) async {
-    if (_voice.busy || _busy) return;
-    if (_voice.active) {
-      await _stop();
-      return;
-    }
-    FocusManager.instance.primaryFocus?.unfocus();
-    _voiceField = field;
-    final controller = field == 'score' ? _score : _content;
-    final selection = controller.selection;
-    await _voice.start(
-      controller.text,
-      selectionStart: field == 'score'
-          ? 0
-          : selection.isValid
-          ? selection.start
-          : controller.text.length,
-      selectionEnd: field == 'score'
-          ? controller.text.length
-          : selection.isValid
-          ? selection.end
-          : controller.text.length,
-    );
-    if (mounted) setState(() {});
-  }
-
   Future<void> _next() async {
     if (_busy || _voice.busy || _phase != 'score') return;
     final score = parseJapaneseScore(_score.text) ?? 50;
     setState(() {
       _score.text = '$score';
       _phase = 'choice';
-      _voiceField = null;
     });
     _focus.unfocus();
     await _persistDraft();
   }
 
-  Future<void> _chooseVoice() async {
-    if (_busy || _voice.busy || _phase != 'choice') return;
-    setState(() => _phase = 'content');
-    await _persistDraft();
-    if (mounted) await _toggleVoice('content');
-  }
+  Future<void> _chooseVoice() => _openInput('voice');
 
   Future<void> _skipContent() async {
     if (_busy) return;
@@ -1392,7 +1797,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       _phase = 'saving';
     });
     await _stop();
-    _voiceField = null;
     _focus.unfocus();
     _draftEpoch++;
     _draftTimer?.cancel();
@@ -1424,7 +1828,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           : widget.restored!['baseUpdatedAt'] as String?;
       await widget.store.save(entry, expectedUpdatedAt: expected);
       if (mounted) {
-        setState(() => _phase = 'complete');
+        setState(() {
+          _phase = 'complete';
+          _draftError = null;
+        });
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _armIdle();
         });
@@ -1445,7 +1852,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   Future<void> _back() async {
     if (_busy || _leaving || _phase == 'complete') return;
     await _stop();
-    _voiceField = null;
     if (!mounted) return;
     if (_phase == 'content' || _phase == 'error') {
       setState(() {
@@ -1504,11 +1910,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   Future<bool> pause() async {
     _cancelIdle();
-    if (_busy || _leaving) return false;
+    if (_busy || _leaving || _inputModalOpen) return false;
     _leaving = true;
     try {
       await _stop();
-      _voiceField = null;
       _focus.unfocus();
       _draftTimer?.cancel();
       if (_phase != 'complete' &&
@@ -1637,50 +2042,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         ],
       );
     }
-    if (_phase == 'content') {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: FixedTextPages(
-              key: const ValueKey('content-preview'),
-              followEnd: _voice.active,
-              text:
-                  _draftError ??
-                  _voice.message ??
-                  (_content.text.isEmpty ? 'マイクを押して話してください' : _content.text),
-            ),
-          ),
-          SizedBox(
-            height: 56,
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: _voice.active ? '音声入力を停止' : '話して入力',
-                  onPressed: _busy || _voice.busy
-                      ? null
-                      : () => _toggleVoice('content'),
-                  icon: Icon(
-                    _voice.active ? Icons.stop_circle_outlined : Icons.mic_none,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _busy || _voice.busy ? null : _back,
-                  child: const Text('入力方法'),
-                ),
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey('finish-content'),
-                    onPressed: _busy || _voice.busy ? null : _save,
-                    child: const Text('入力を終える'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
     if (_phase == 'saving') return const Center(child: Text('保存しています…'));
     if (_phase == 'error') {
       return Column(
@@ -1698,85 +2059,84 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         ],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 48,
-          child: Center(
-            child: Text(
-              '$score点',
-              key: const ValueKey('result-score'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize:
-                    MediaQuery.sizeOf(context).width < 350 ||
-                        MediaQuery.textScalerOf(context).scale(1) > 1.3
-                    ? 20
-                    : 32,
-                height: 1,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Container(
-            key: const ValueKey('result-content-frame'),
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: DiaryTheme.colours(context).card,
-              border: Border.all(color: DiaryTheme.colours(context).border),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: FixedTextPages(
-              text: _content.text.isEmpty ? '本文はありません' : _content.text,
-              onInteraction: _armIdle,
-            ),
-          ),
-        ),
-      ],
+    return DiaryResultPanel(
+      score: score,
+      content: _content.text,
+      onInteraction: _armIdle,
     );
   }
 
-  Future<void> _manualContent() async {
-    if (_busy || _voice.busy || _phase != 'choice') return;
-    // Existing manual editing remains available while the keyboard policy is
-    // resolved. It never changes score input or discards the full transcript.
-    setState(() => _phase = 'content');
-    await _stop();
-    _voiceField = null;
-    if (!mounted) return;
+  Future<void> _manualContent() => _openInput('manual');
+  Future<bool> _persistPending(Map<String, dynamic> pending) async {
+    if (!mounted) return false;
+    _pendingInput = Map<String, dynamic>.from(pending);
     await _persistDraft();
+    return _draftError == null;
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (_bannerRestorePending &&
+        mounted &&
+        View.of(context).viewInsets.bottom == 0) {
+      _bannerRestorePending = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_inputModalOpen) {
+          widget.onBannerSuppressedChanged?.call(false);
+          _armIdle();
+        }
+      });
+    }
+  }
+
+  Future<void> _openInput(String mode) async {
+    if (_busy || _inputModalOpen || _phase != 'choice') return;
+    _inputModalOpen = true;
+    _draftTimer?.cancel();
+    _cancelIdle();
+    widget.onInputModalChanged?.call(true);
+    widget.onBannerSuppressedChanged?.call(true);
+    await _stop();
+    await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
-    await showDialog<void>(
+    final pendingBaseline = _pendingInput?['baseline'];
+    final pendingText = _pendingInput?['text'];
+    final baseline = pendingBaseline is String
+        ? pendingBaseline
+        : _content.text;
+    final initial = pendingText is String ? pendingText : _content.text;
+    final route = DialogRoute<DiaryInputResult>(
       context: context,
-      builder: (context) => Dialog(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: TextField(
-                  controller: _content,
-                  focusNode: _focus,
-                  maxLines: 5,
-                  decoration: const InputDecoration(labelText: '日記の内容'),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('入力を終える'),
-              ),
-            ],
-          ),
-        ),
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => DiaryInputModal(
+        mode: mode,
+        baseline: baseline,
+        initialText: initial,
+        voice: _voice,
+        onDraft: _persistPending,
       ),
     );
-    if (mounted) {
-      setState(() {});
+    final result = await Navigator.of(context, rootNavigator: true).push(route);
+    await route.completed;
+    if (!mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    _inputModalOpen = false;
+    widget.onInputModalChanged?.call(false);
+    if (View.of(context).viewInsets.bottom == 0) {
+      widget.onBannerSuppressedChanged?.call(false);
+    } else {
+      _bannerRestorePending = true;
+    }
+    if (result?.accepted == true) {
+      setState(() {
+        _content.text = result!.text;
+        _pendingInput = null;
+      });
       await _persistDraft();
+      if (mounted) await _save();
+    } else {
+      setState(() {});
     }
   }
 
@@ -1792,62 +2152,15 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       'content' || 'saving' || 'error' => _prompt('askContent'),
       _ => _comment ?? _prompt('saveCompleteMessages'),
     };
-    final body = LayoutBuilder(
-      builder: (context, constraints) {
-        final scene = DiarySceneLayout.home(
-          context,
-          constraints.biggest,
-          widget.catalog,
-          _character,
-          '日記を書く',
-        );
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: scene.horizontalPadding,
-            vertical: scene.verticalPadding,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: scene.portraitHeight,
-                child: CharacterPortrait(
-                  key: const ValueKey('editor-portrait'),
-                  catalog: widget.catalog,
-                  id: _character,
-                  height: scene.portraitHeight,
-                  expression: _phase == 'complete'
-                      ? (parseJapaneseScore(_score.text)! >= 80
-                            ? 'happy'
-                            : parseJapaneseScore(_score.text)! <= 40
-                            ? 'worry'
-                            : 'normal')
-                      : 'normal',
-                  assetPath: widget.catalog.displayId(_character) == 'miria'
-                      ? 'assets/characters/miria-approved/miria_${_phase == 'complete' ? (parseJapaneseScore(_score.text)! >= 80
-                                  ? 'joy'
-                                  : parseJapaneseScore(_score.text)! <= 40
-                                  ? 'concern'
-                                  : 'normal') : 'normal'}.png'
-                      : null,
-                ),
-              ),
-              SizedBox(height: scene.gap),
-              SizedBox(
-                height: scene.bubbleHeight,
-                child: SpeechBubble(
-                  key: const ValueKey('editor-comment'),
-                  compact: scene.compact,
-                  name: widget.catalog.name(_character),
-                  text: _saveError ?? _draftError ?? message,
-                ),
-              ),
-              SizedBox(height: scene.gap),
-              SizedBox(height: scene.actionHeight, child: _controls()),
-            ],
-          ),
-        );
-      },
+    final score = parseJapaneseScore(_score.text) ?? 50;
+    final body = DiarySceneFrame(
+      catalog: widget.catalog,
+      character: _character,
+      score: score,
+      complete: _phase == 'complete',
+      message: _saveError ?? _draftError ?? message,
+      keyPrefix: 'editor',
+      controls: _controls(),
     );
     return PopScope(
       canPop: _allowPop,
@@ -1867,7 +2180,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           },
           child: widget.inline
               ? _withBack(body)
-              : Scaffold(body: SafeArea(child: _withBack(body))),
+              : Scaffold(
+                  resizeToAvoidBottomInset: false,
+                  body: SafeArea(child: _withBack(body)),
+                ),
         ),
       ),
     );

@@ -6,6 +6,7 @@ import UIKit
   private var voice: VoiceBridge?
   private var voiceChannel: FlutterMethodChannel?
   private var legacyChannel: FlutterMethodChannel?
+  private var linksChannel: FlutterMethodChannel?
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -16,6 +17,12 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
     let messenger = registrar.messenger()
+    let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
+    linksChannel = links
+    links.setMethodCallHandler { call, result in
+      guard call.method == "support", let url = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(FlutterMethodNotImplemented); return }
+      UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
+    }
     let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
     legacyChannel = legacy
     legacy.setMethodCallHandler { call, result in
@@ -166,6 +173,7 @@ final class VoiceBridge {
         }
         engine.prepare()
         try engine.start()
+        emit(["token": id, "ready": true])
         timer = Timer.scheduledTimer(withTimeInterval: 55, repeats: false) { [weak self] _ in self?.stop(id) }
     }
     func stop(_ id: String) {

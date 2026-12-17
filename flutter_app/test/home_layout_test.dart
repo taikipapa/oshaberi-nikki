@@ -193,11 +193,7 @@ void main() {
             findsNothing,
           );
           expect(find.textContaining(RegExp(r'\d+月\d+日の日記')), findsNothing);
-          for (final f in [
-            find.text('日記を書く'),
-            find.byKey(const ValueKey('home-drafts')),
-            find.byType(SpeechBubble),
-          ]) {
+          for (final f in [find.text('日記を書く'), find.byType(SpeechBubble)]) {
             checkVisible(tester, f, bounds);
           }
           final portrait = tester.getRect(
@@ -207,13 +203,10 @@ void main() {
           final write = tester.getRect(
             find.byKey(const ValueKey('home-write')),
           );
-          final lastRow = tester.getRect(
-            find.byKey(const ValueKey('home-drafts')),
-          );
-          expect((bounds.bottom - lastRow.bottom), lessThanOrEqualTo(8.1));
           expect(find.text('カレンダーを見る'), findsNothing);
           expect(write.height, greaterThanOrEqualTo(56));
-          expect(lastRow.top - write.bottom, greaterThanOrEqualTo(8));
+          expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
+          expect(bounds.bottom - write.bottom, lessThanOrEqualTo(8.1));
           final image = tester.widget<Image>(
             find.descendant(
               of: find.byKey(const ValueKey('home-portrait')),
@@ -248,7 +241,7 @@ void main() {
   }
 
   testWidgets(
-    'home never scrolls and every draft remains reachable, including the oldest',
+    'home never scrolls or exposes draft entries and all original drafts remain',
     (tester) async {
       reset(tester);
       final store = await mount(tester, const Size(390, 844), 1, 'miria', 40);
@@ -261,31 +254,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.getRect(button), rect);
-      await tester.tap(find.byKey(const ValueKey('home-drafts')));
-      await tester.pumpAndSettle();
-      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
       expect(jsonEncode(store.state.drafts), before);
-      final oldest = store.state.drafts.keys.toList()..sort();
-      for (
-        var i = 0;
-        i < 40 && find.text(oldest.first).evaluate().isEmpty;
-        i++
-      ) {
-        await tester.tap(find.byTooltip('次のページ').last);
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(find.text(oldest.first));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<DiaryEditor>(find.byType(DiaryEditor)).date,
-        oldest.first,
-      );
-      expect(
-        tester
-            .widget<DiaryEditor>(find.byType(DiaryEditor))
-            .restored!['content'],
-        '書きかけ本文 39',
-      );
       expect(store.state.drafts.length, 40);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -293,7 +263,7 @@ void main() {
   );
 
   testWidgets(
-    'zero or one draft and written entry keep the start/calendar/resume actions',
+    'zero or one draft preserves start and calendar without resume actions',
     (tester) async {
       reset(tester);
       await mount(tester, const Size(320, 568), 1, 'miria', 0, written: true);
@@ -307,19 +277,7 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox());
       await mount(tester, const Size(320, 568), 1, 'miria', 1);
-      await tester.tap(find.byKey(const ValueKey('home-drafts')));
-      await tester.pumpAndSettle();
-      expect(find.byType(SimpleDialog), findsNothing);
-      expect(
-        tester.widget<DiaryEditor>(find.byType(DiaryEditor)).date,
-        '2026-12-01',
-      );
-      expect(
-        tester
-            .widget<DiaryEditor>(find.byType(DiaryEditor))
-            .restored!['content'],
-        '書きかけ本文 0',
-      );
+      expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

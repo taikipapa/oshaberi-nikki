@@ -1,0 +1,17 @@
+{
+  "container": "/Users/nishiyama/Library/Developer/CoreSimulator/Devices/57401828-B7F6-4AA0-972B-7E8BE6C04F9B/data/Containers/Data/Application/8917C361-1A70-410B-AA8A-7F7948609EF8",
+  "latestFile": "state-000000000030.json",
+  "sha256": "32a34e200f9863613cbbe7d2387f366eb2b2f14b136e757e7ec0b63d513c3649",
+  "entryDates": [
+    "2026-12-15",
+    "2026-12-16"
+  ],
+  "draftDates": [
+    "2026-12-17"
+  ],
+  "selected": "kaito",
+  "entryHashes": {
+    "2026-12-15": "10bcb70573642d0c27c08a829a3897f3a85b4458b68aa1bd280aedb9287a7146",
+    "2026-12-16": "9b4e401b029df64849753c8a11ed411d8cc26ed91f9cc3d516eab72092678f46"
+  }
+}

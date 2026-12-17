@@ -1,0 +1,25 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:01 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:02 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:02 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:02 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:02 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:02 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+00:02 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(390.0, 844.0)
+00:02 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+00:03 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (tearDownAll)
+00:03 +10: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:04 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:04 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:04 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:04 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:04 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:05 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:06 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:06 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:06 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:06 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:06 +18: All tests passed!

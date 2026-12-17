@@ -229,7 +229,7 @@ void main() {
   Future<void> openThemes(WidgetTester tester) async {
     await tester.tap(find.text('設定').last);
     await tester.pumpAndSettle();
-    if (find.text('カラーテーマ').evaluate().isEmpty) {
+    for (var i = 0; i < 10 && find.text('カラーテーマ').evaluate().isEmpty; i++) {
       await tester.tap(find.byTooltip('次のページ'));
       await tester.pumpAndSettle();
     }
@@ -271,7 +271,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(store.state.settings.uiTheme, isNull);
-    if (find.text('カラーテーマ').evaluate().isEmpty) {
+    for (var i = 0; i < 10 && find.text('カラーテーマ').evaluate().isEmpty; i++) {
       await tester.tap(find.byTooltip('次のページ'));
       await tester.pumpAndSettle();
     }
@@ -317,7 +317,7 @@ void main() {
     );
     expect(mark.icon, Icons.workspace_premium);
     expect(mark.color, const Color(0xffd4af37));
-    expect(find.textContaining('料金・購入の提供は準備中です。'), findsOneWidget);
+    expect(find.textContaining('購入の提供は準備中です'), findsOneWidget);
     expect(store.state.settings.fields.containsKey('isPremium'), false);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

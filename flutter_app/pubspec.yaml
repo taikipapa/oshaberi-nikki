@@ -25,4 +25,5 @@ flutter:
     - assets/characters.json
     - assets/characters/
     - assets/characters/miria-approved/
+    - assets/characters/portraits/
     - assets/licenses/

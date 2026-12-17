@@ -1,0 +1,13 @@
+Monitoring boot status for iPhone 17 (57401828-B7F6-4AA0-972B-7E8BE6C04F9B).
+[2026-12-17 15:01:20 +0000] Status=1, isTerminal=NO, Elapsed=00:02.
+	Waiting on BackBoard
+
+[2026-12-17 15:01:25 +0000] Status=4, isTerminal=NO, Elapsed=00:06.
+	Waiting on System App
+
+[2026-12-17 15:01:27 +0000] Status=4, isTerminal=NO, Elapsed=00:08.
+	Waiting on System App
+
+[2026-12-17 15:01:29 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:10.
+	Finished
+

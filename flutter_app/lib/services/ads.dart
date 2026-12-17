@@ -6,6 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../data/diary_store.dart';
 import '../domain/models.dart';
 import 'ad_units.dart';
+import 'premium_test.dart';
 
 abstract interface class AdsGateway {
   Future<bool> reward();
@@ -14,10 +15,32 @@ abstract interface class AdsGateway {
   void dispose();
 }
 
+abstract interface class EarnedRewardDetails {
+  DateTime? get rewardEarnedAtUtc;
+  String? get rewardGrantId;
+}
+
 /// Release uses this app's existing AdMob units; other builds use samples.
-class DiaryAds implements AdsGateway {
+class DiaryAds implements AdsGateway, EarnedRewardDetails {
   DiaryAds(this.store);
   final DiaryStore store;
+  bool get premium => testPremium(store.state.settings);
+  @override
+  DateTime? rewardEarnedAtUtc;
+  @override
+  String? rewardGrantId;
+  int _rewardSerial = 0;
+  int _rewardSession = 0;
+  int _entitlementEpoch = 0;
+  int get entitlementEpoch => _entitlementEpoch;
+  void entitlementChanged() {
+    _entitlementEpoch++;
+    if (premium) {
+      _interstitial?.dispose();
+      _interstitial = null;
+    }
+  }
+
   static String get bannerId => AdUnits.current.banner;
   static String get rewardId => AdUnits.current.reward;
   static String get interstitialId => AdUnits.current.interstitial;
@@ -30,7 +53,7 @@ class DiaryAds implements AdsGateway {
   InterstitialAd? _interstitial;
   Future<void>? _preloading;
   Future<bool> initialize() async {
-    if (_disposed) return false;
+    if (_disposed || premium) return false;
     if (_initialized) return true;
     final current = _initializing;
     if (current != null) return current;
@@ -40,7 +63,7 @@ class DiaryAds implements AdsGateway {
           const Duration(seconds: 12),
         );
         _initialized = true;
-        return true;
+        return !premium && !_disposed;
       } catch (_) {
         return false;
       }
@@ -55,8 +78,19 @@ class DiaryAds implements AdsGateway {
 
   @override
   Future<bool> reward() async {
-    if (_presenting || !await initialize() || _disposed) return false;
+    final epoch = _entitlementEpoch;
+    if (premium ||
+        _presenting ||
+        !await initialize() ||
+        _disposed ||
+        premium ||
+        epoch != _entitlementEpoch) {
+      return false;
+    }
     _presenting = true;
+    final rewardSession = ++_rewardSession;
+    rewardEarnedAtUtc = null;
+    rewardGrantId = null;
     final loaded = Completer<RewardedAd?>();
     try {
       await RewardedAd.load(
@@ -64,8 +98,12 @@ class DiaryAds implements AdsGateway {
         request: request,
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
-            if (loaded.isCompleted || _disposed) {
+            if (loaded.isCompleted ||
+                _disposed ||
+                premium ||
+                epoch != _entitlementEpoch) {
               ad.dispose();
+              if (!loaded.isCompleted) loaded.complete(null);
             } else {
               loaded.complete(ad);
             }
@@ -86,7 +124,7 @@ class DiaryAds implements AdsGateway {
         return null;
       },
     );
-    if (ad == null || _disposed) {
+    if (ad == null || _disposed || premium || epoch != _entitlementEpoch) {
       ad?.dispose();
       _presenting = false;
       return false;
@@ -108,7 +146,17 @@ class DiaryAds implements AdsGateway {
     try {
       await ad.show(
         onUserEarnedReward: (_, _) {
+          if (earned ||
+              _disposed ||
+              epoch != _entitlementEpoch ||
+              rewardSession != _rewardSession) {
+            return;
+          }
           earned = true;
+          final at = DateTime.now().toUtc();
+          rewardEarnedAtUtc = at;
+          rewardGrantId =
+              'reward-${at.microsecondsSinceEpoch}-${++_rewardSerial}';
         },
       );
     } catch (_) {
@@ -132,11 +180,15 @@ class DiaryAds implements AdsGateway {
   }
 
   Future<void> _preload() async {
-    if (_disposed ||
+    final epoch = _entitlementEpoch;
+    if (premium ||
+        _disposed ||
         _interstitial != null ||
         _shownDate == dateKey(DateTime.now()) ||
         store.state.lastInterstitialDate == dateKey(DateTime.now()) ||
-        !await initialize()) {
+        !await initialize() ||
+        premium ||
+        epoch != _entitlementEpoch) {
       return;
     }
     final complete = Completer<void>();
@@ -146,8 +198,12 @@ class DiaryAds implements AdsGateway {
         request: request,
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
-            if (_disposed || complete.isCompleted) {
+            if (_disposed ||
+                premium ||
+                epoch != _entitlementEpoch ||
+                complete.isCompleted) {
               ad.dispose();
+              if (!complete.isCompleted) complete.complete();
             } else {
               _interstitial = ad;
               complete.complete();
@@ -175,7 +231,8 @@ class DiaryAds implements AdsGateway {
 
   @override
   Future<void> returnHome({bool Function()? canPresent}) async {
-    if (canPresent?.call() == false) return;
+    final epoch = _entitlementEpoch;
+    if (premium || canPresent?.call() == false) return;
     if (_disposed ||
         _presenting ||
         _shownDate == dateKey(DateTime.now()) ||
@@ -187,7 +244,9 @@ class DiaryAds implements AdsGateway {
     } catch (_) {
       return;
     }
-    if (canPresent?.call() == false ||
+    if (premium ||
+        epoch != _entitlementEpoch ||
+        canPresent?.call() == false ||
         _disposed ||
         _presenting ||
         _shownDate == dateKey(DateTime.now()) ||
@@ -245,8 +304,9 @@ class DiaryAds implements AdsGateway {
 /// Fixed-size banners are never scaled or clipped to fit a narrow view.
 /// Reserve the same height before loading, after failure, and on narrow widths.
 class DiaryAdBanner extends StatelessWidget {
-  const DiaryAdBanner({super.key, required this.ads});
+  const DiaryAdBanner({super.key, required this.ads, this.visible = true});
   final DiaryAds ads;
+  final bool visible;
   static const reservedHeight = 50.0;
   static const minimumWidth = 320.0;
   @override
@@ -255,15 +315,16 @@ class DiaryAdBanner extends StatelessWidget {
       key: const ValueKey('diary-banner-slot'),
       width: double.infinity,
       height: reservedHeight,
-      child: constraints.maxWidth < minimumWidth
+      child: ads.premium || constraints.maxWidth < minimumWidth
           ? null
-          : _DiaryBannerContent(ads: ads),
+          : _DiaryBannerContent(ads: ads, visible: visible),
     ),
   );
 }
 
 class _DiaryBannerContent extends StatefulWidget {
-  const _DiaryBannerContent({required this.ads});
+  const _DiaryBannerContent({required this.ads, required this.visible});
+  final bool visible;
   final DiaryAds ads;
   @override
   State<_DiaryBannerContent> createState() => _DiaryBannerContentState();
@@ -279,13 +340,24 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent> {
   }
 
   Future<void> _load() async {
-    if (!await widget.ads.initialize() || !mounted) return;
+    final epoch = widget.ads.entitlementEpoch;
+    if (widget.ads.premium ||
+        !await widget.ads.initialize() ||
+        !mounted ||
+        widget.ads.premium ||
+        epoch != widget.ads.entitlementEpoch) {
+      return;
+    }
     final ad = BannerAd(
       adUnitId: DiaryAds.bannerId,
       size: AdSize.banner,
       request: DiaryAds.request,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          if (widget.ads.premium || epoch != widget.ads.entitlementEpoch) {
+            ad.dispose();
+            return;
+          }
           if (mounted && identical(_ad, ad)) setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, _) {
@@ -313,7 +385,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent> {
   }
 
   @override
-  Widget build(BuildContext context) => !_loaded || _ad == null
+  Widget build(BuildContext context) =>
+      widget.ads.premium || !widget.visible || !_loaded || _ad == null
       ? const SizedBox.shrink()
       : Center(
           child: SizedBox(width: 320, height: 50, child: AdWidget(ad: _ad!)),

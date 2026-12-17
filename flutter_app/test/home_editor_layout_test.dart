@@ -121,10 +121,10 @@ void main() {
       final speech = jsonMap(renderCatalog.speech['miria']);
       final scoreCopy = (speech['askTodayScore'] as List)
           .cast<String>()
-          .singleWhere((text) => text.contains(String.fromCharCode(10)));
+          .firstWhere((text) => text.contains(String.fromCharCode(10)));
       final resultCopy = (speech['normalScoreReactions'] as List)
           .cast<String>()
-          .singleWhere((text) => text.contains(String.fromCharCode(10)));
+          .firstWhere((text) => text.contains(String.fromCharCode(10)));
       renderCatalog.speech['miria'] = {
         ...speech,
         'askTodayScore': [scoreCopy],
@@ -187,8 +187,21 @@ void main() {
     testWidgets(
       'inline fixed scene ${config.$1} scale ${config.$2} and all controls visible',
       (t) async {
+        Rect? originalPortrait, originalBubble, originalAction;
         for (final drafts in [0, 1, 40]) {
-          await mount(t, size: config.$1, scale: config.$2, drafts: drafts);
+          final store = await mount(
+            t,
+            size: config.$1,
+            scale: config.$2,
+            drafts: drafts,
+          );
+          final originalDrafts = jsonEncode(store.state.drafts);
+          expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
+          expect(
+            find.textContaining('\u7d9a\u304d\u3092\u66f8\u304f'),
+            findsNothing,
+          );
+          expect(find.textContaining('\u66f8\u304d\u304b\u3051'), findsNothing);
           final portrait = rect(t, 'home-portrait'),
               bubble = rect(t, 'home-comment');
           final footer = t.getRect(find.byType(NavigationBar));
@@ -197,6 +210,16 @@ void main() {
             expect(portrait.top, 32);
           }
           expect(bubble.height, 130);
+          final action = rect(t, 'home-write');
+          if (originalPortrait != null) {
+            same(originalPortrait, portrait);
+            same(originalBubble!, bubble);
+            same(originalAction!, action);
+          }
+          originalPortrait = portrait;
+          originalBubble = bubble;
+          originalAction = action;
+          expect(jsonEncode(store.state.drafts), originalDrafts);
           expect(find.byKey(const ValueKey('home-title')), findsNothing);
           await openEditor(t);
           for (final action in ['この点数で次へ', '日記は書かない']) {
@@ -262,21 +285,39 @@ void main() {
 
       await event('途中の本文');
       await t.pump();
-      await t.tap(find.text('カレンダー').last);
+      await t.tap(find.byKey(const ValueKey('input-close')));
       await t.pump();
       await event('確定した本文', done: true);
       await t.pumpAndSettle();
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
       final date = targetDate(DateTime.now());
-      expect(store.state.drafts[date]!['content'], '確定した本文');
+      expect(
+        jsonMap(store.state.drafts[date]!['pendingInput'])['text'],
+        '確定した本文',
+      );
       await event('古い遅延本文', done: true);
       await t.pump();
-      expect(store.state.drafts[date]!['content'], '確定した本文');
+      expect(
+        jsonMap(store.state.drafts[date]!['pendingInput'])['text'],
+        '確定した本文',
+      );
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
       expect(find.byType(DiaryEditor), findsNothing);
-      await t.tap(find.byKey(const ValueKey('home-drafts')));
+      expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('home-write')));
       await t.pumpAndSettle();
       expect(find.byType(DiaryEditor), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('choose-voice')));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        '\u78ba\u5b9a\u3057\u305f\u672c\u6587',
+      );
+      await t.tap(find.byKey(const ValueKey('input-close')));
+      await event('確定した本文', done: true);
+      await t.pumpAndSettle();
       expect(find.byType(Scrollable), findsNothing);
       await t.pumpWidget(const SizedBox());
     },
@@ -309,28 +350,32 @@ void main() {
     },
   );
   testWidgets(
-    'small fixed navigation reaches all 20 characters and 30 themes with footer retained',
+    'scrolling character selection reaches all 20 and fixed settings reach 30 themes',
     (t) async {
       await mount(t, size: const Size(320, 568), scale: 1.3);
       final footer = t.getRect(find.byType(NavigationBar));
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
-      final ids = <String>{};
-      for (var i = 0; i < 20; i++) {
-        ids.add(t.widget<CharacterPortrait>(find.byType(CharacterPortrait)).id);
-        expect(find.byType(Scrollable), findsNothing);
+      expect(find.byKey(const ValueKey('character-list')), findsOneWidget);
+      for (final character in catalog.characters) {
+        final id = character['id'] as String;
+        await t.scrollUntilVisible(
+          find.byKey(ValueKey('character-card-$id')),
+          250,
+          scrollable: find.descendant(
+            of: find.byKey(const ValueKey('character-list')),
+            matching: find.byType(Scrollable),
+          ),
+        );
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(t.takeException(), isNull);
-        if (i < 19) {
-          await t.tap(find.byTooltip('次のページ').last);
-          await t.pumpAndSettle();
-        }
       }
-      expect(ids.length, 20);
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('次のページ').last);
-      await t.pumpAndSettle();
+      for (var i = 0; i < 10 && find.text('カラーテーマ').evaluate().isEmpty; i++) {
+        await t.tap(find.byTooltip('次のページ').last);
+        await t.pumpAndSettle();
+      }
       await t.tap(find.text('カラーテーマ'));
       await t.pumpAndSettle();
       final themes = <String>{};
@@ -418,7 +463,7 @@ void main() {
     await finalReceived.future;
     await t.pumpAndSettle();
 
-    await t.tap(find.byKey(const ValueKey('finish-content')));
+    await t.tap(find.byKey(const ValueKey('input-ok')));
     await t.pumpAndSettle();
     await capture('result');
     await t.pumpWidget(const SizedBox());

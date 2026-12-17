@@ -1,0 +1,77 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: manual keyboard keeps fixed background and buttons visible; close preserves independent pending text
+00:01 +1: small keyboard popup exposes OK and redo with a long native editing field
+00:01 +2: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+Pending timers:
+Timer (duration: 0:00:15.000000, periodic: false), created:
+#0      new FakeTimer._ (package:fake_async/fake_async.dart:342:62)
+#1      FakeAsync._createTimer (package:fake_async/fake_async.dart:260:29)
+#2      FakeAsync.run.<anonymous closure> (package:fake_async/fake_async.dart:185:15)
+#6      DiaryAds._preload (package:oshaberi_nikki/services/ads.dart:168:27)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 4 frames from dart:async and package:stack_trace)
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running invariant verifications after a test:
+A Timer is still pending even after the widget tree was disposed.
+'package:flutter_test/src/binding.dart':
+Failed assertion: line 2657 pos 12: '!timersPending'
+
+When the exception was thrown, this was the stack:
+#2      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2657:12)
+#3      TestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2207:9)
+#4      AutomatedTestWidgetsFlutterBinding.postTest (package:flutter_test/src/binding.dart:2662:11)
+#6      Invoker.runTearDowns.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/invoker.dart:296:18)
+#7      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:17)
+#10     Invoker._waitForOutstandingCallbacks (package:test_api/src/backend/invoker.dart:314:5)
+#11     Invoker.runTearDowns.<anonymous closure> (package:test_api/src/backend/invoker.dart:295:9)
+<asynchronous suspension>
+#12     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+(elided 5 frames from class _AssertionError and dart:async)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +2 -1: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once [E]
+  Test failed. See exception logs above.
+  The test description was: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+  
+00:02 +2 -1: permission pending close and background never lose pending text or restart recording
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown while dispatching notifications for
+WidgetsBindingObserver.didChangeAppLifecycleState:
+Invalid state transition from AppLifecycleState.paused to AppLifecycleState.resumed
+'package:flutter/src/widgets/app_lifecycle_listener.dart':
+Failed assertion: line 226 pos 11: 'previousState == null ||
+              previousState == AppLifecycleState.inactive ||
+              previousState == AppLifecycleState.detached'
+
+Either the assertion indicates an error in the framework itself, or we should provide substantially
+more information in this error message to help you determine and fix the underlying cause.
+In either case, please report this assertion by filing a bug on GitHub:
+  https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+
+When the exception was thrown, this was the stack:
+#2      AppLifecycleListener.didChangeAppLifecycleState (package:flutter/src/widgets/app_lifecycle_listener.dart:226:11)
+#3      WidgetsBinding.handleAppLifecycleStateChanged (package:flutter/src/widgets/binding.dart:1348:18)
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart:395:17)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from class _AssertionError and package:stack_trace)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +2 -2: permission pending close and background never lose pending text or restart recording [E]
+  Test failed. See exception logs above.
+  The test description was: permission pending close and background never lose pending text or restart recording
+  
+00:02 +2 -2: banner detaches during modal and reattaches once without a new request
+00:02 +3 -2: review two mock voice partial frames through the real modal
+00:03 +4 -2: (tearDownAll)
+00:03 +4 -2: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: permission pending close and background never lose pending text or restart recording
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once

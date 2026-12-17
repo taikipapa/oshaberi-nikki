@@ -1,0 +1,93 @@
+{
+  "completedAt": "2026-12-17T16:51:28.261880+00:00",
+  "ownerThread": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "baselineHead": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "branch": "feature/flutter-migration-20261217",
+  "scope": [
+    "manual/voice popup, pending buffer, save-once, redo, detached native banner",
+    "Home draft actions removed, draft/raw restoration preserved",
+    "shared saved/result renderer, Home read-only and Calendar management, month score alignment",
+    "2020 speech candidates and 20 one-line descriptions",
+    "settings, own mailto composer support, month300/firstmonthfree prepared plan, internal premium test",
+    "new earned-only UTC7day grants and duplicate-safe retry/fallback",
+    "20x5 approved transparent portraits and legacy aliases",
+    "persistent serverless iPhone17 Simulator app"
+  ],
+  "validation": {
+    "fullTests": 157,
+    "testLog": "../character-remake-20261218/all-tests-final.log",
+    "analyze": "../character-remake-20261218/analyze-final.log",
+    "analyzeIssues": 0,
+    "build": "../character-remake-20261218/build-simulator-final.log",
+    "buildExitCode": 0,
+    "earlierLogs": "Historic failures and before-art154 suite retained distinctly; early portrait capture harness stopped and fixed",
+    "catalogExportCheck": true,
+    "all2020RealJapaneseTextMetrics": "390 and320 width; small text1.3; max2lines",
+    "all100Portraits": "approved SHA/original bytes, alpha, real Flutter contain on light/dark; actual native new Leon picker",
+    "nativeRegenerationMatches": true
+  },
+  "dialogue": {
+    "activeCharacters": 20,
+    "categoriesEach": 13,
+    "candidatesEach": 101,
+    "total": 2020,
+    "originalPrefixKept": 740,
+    "newAdded": 1280,
+    "maxVisibleGraphemesPerLine": 14,
+    "maxLines": 2,
+    "duplicateWithinCategory": 0,
+    "descriptions": 20,
+    "descriptionMaxGraphemes": 12,
+    "legacyHanaAndExpoUnchanged": true
+  },
+  "portraits": {
+    "new": 95,
+    "existingMiria": 5,
+    "total": 100,
+    "pngBytes": 191804093,
+    "newPngBytes": 182222475,
+    "sourceByteExact": true,
+    "oldFlutter60AbsentFromFilesAndManifest": true,
+    "expoOriginalsAndPrototypesRetained": true,
+    "strictAnimationRegistration": false,
+    "provenance": "../character-remake-20261218/integration.json"
+  },
+  "simulator": {
+    "udid": "57401828-B7F6-4AA0-972B-7E8BE6C04F9B",
+    "device": "iPhone17 / iOS26.5",
+    "app": "com.daitaina.oshaberi-nikki",
+    "version": "1.0.3 (14)",
+    "configuration": "Debug Simulator arm64",
+    "standaloneIconLaunch": true,
+    "guiQuitAndReopen": "verified before art update; final100-art app separately installed and icon launched after SDK release",
+    "developmentHostServer": false,
+    "leftRunningForUser": true,
+    "allCurrentStateFileBytesUnchangedByFinalUpdateAndLaunch": true,
+    "nativeUiAddedOnlySyntheticDate": "2026-12-02",
+    "oldFourEntryAndDec17DraftHashesUnchanged": true,
+    "originalSettingsHashMatchedAfterRemovingNewTestKeys": [
+      "premiumTest",
+      "uiTheme:null"
+    ],
+    "permanentUnlocksPreserved": true,
+    "deleteAndRewardDialogsCancelled": true
+  },
+  "screenshots": "screenshots.json; ../character-remake-20261218/screenshots.json",
+  "limitations": [
+    "real microphone recording not started; voice frames are widget native-event mocks",
+    "Japanese real speech / physical-device migration / Android execution for this phase unverified",
+    "Android ad review result not verified",
+    "purchase/restore not connected, no real purchase",
+    "static five portraits; animation and strict pixel registration not implemented"
+  ],
+  "distribution": {
+    "newTestFlight": false,
+    "newVersionBuildNumber": false,
+    "archiveSigningUpload": false,
+    "physicalDeviceOperation": false
+  },
+  "cleanup": "cleanup.json",
+  "protectedV1Files": "protected-v1.json",
+  "sourceBuildProof": "native-build-proof-final.json",
+  "remainingApprovedImplementation": []
+}

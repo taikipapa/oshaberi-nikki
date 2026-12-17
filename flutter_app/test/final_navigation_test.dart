@@ -146,7 +146,13 @@ void main() {
           t.getCenter(find.byKey(const ValueKey('nav-surface-2'))).dx,
         );
         expect(t.getRect(find.byType(NavigationBar)), footer);
-        expect(find.byType(Scrollable), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('diary-home')),
+            matching: find.byType(Scrollable),
+          ),
+          findsNothing,
+        );
         await t.pumpWidget(const SizedBox());
       }
       semantics.dispose();
@@ -164,7 +170,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(DiaryEditor), findsNothing);
       expect(store.state.drafts[targetDate(DateTime.now())]!['score'], '87');
-      await t.tap(find.byKey(const ValueKey('home-drafts')));
+      await t.tap(find.byKey(const ValueKey('home-write')));
       await t.pumpAndSettle();
       expect(t.widget<Slider>(find.byType(Slider)).value, 87);
       await t.pumpWidget(const SizedBox());
@@ -221,8 +227,15 @@ void main() {
         t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
         3,
       );
-      await t.tap(find.byTooltip('\u6b21\u306e\u30da\u30fc\u30b8').last);
-      await t.pumpAndSettle();
+      for (
+        var i = 0;
+        i < 10 &&
+            find.byKey(const ValueKey('setting-theme')).evaluate().isEmpty;
+        i++
+      ) {
+        await t.tap(find.byTooltip('次のページ').last);
+        await t.pumpAndSettle();
+      }
       await t.tap(find.text('\u30ab\u30e9\u30fc\u30c6\u30fc\u30de'));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('nav-action-0')));

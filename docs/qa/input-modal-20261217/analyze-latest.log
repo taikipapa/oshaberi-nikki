@@ -1,0 +1,27 @@
+Resolving dependencies...
+Downloading packages...
+  jni_util 1.0.0 (1.0.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.11.1 (1.14.0 available)
+  test_api 0.7.14 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+5 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing flutter_app...                                        
+
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/services/ads.dart:77:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/services/ads.dart:324:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/ui/app.dart:125:17 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/ui/app.dart:262:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/ui/app.dart:307:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/ui/app.dart:311:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/ui/theme_settings.dart:106:7 • curly_braces_in_flow_control_structures
+warning • Unused import: 'package:oshaberi_nikki/ui/fixed_pages.dart'. Try removing the import directive • test/saved_view_test.dart:8:8 • unused_import
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • test/saved_view_test.dart:22:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • test/saved_view_test.dart:142:11 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • test/saved_view_test.dart:176:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • test/saved_view_test.dart:300:15 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • test/saved_view_test.dart:305:13 • curly_braces_in_flow_control_structures
+
+13 issues found. (ran in 2.5s)

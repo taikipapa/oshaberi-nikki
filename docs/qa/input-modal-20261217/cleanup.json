@@ -1,0 +1,66 @@
+{
+  "time": "2026-12-17T16:51:28.261345+00:00",
+  "removed": [
+    "bounded 28 result frames plus timing after raw frame22 matched formal result screenshot SHA",
+    "two redundant widget screenshots replaced by native Japanese keyboard/result",
+    "two one-shot authored dialogue construction scripts plus expansion output after canonical2020/base740 retained",
+    "finished task-local TMP empty lockfiles/keep-directory markers and generated terminated-test listener"
+  ],
+  "remainingTmpInventoryBeforeRemoval": [
+    {
+      "path": ".qa/input-modal-20261217/tmp/_Users_nishiyama_Projects_oshaberi-nikki_flutter_app_build_ios_SourcePackages_workspace-state.json.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/_Users_nishiyama_Library_Caches_org.swift.swiftpm_manifests_manifest.db.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/_Users_nishiyama_Projects_oshaberi-nikki_flutter_app_build_ios_SourcePackages_Package.resolved.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/TemporaryDirectory.BYtXz9/.keep-directory",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/flutter_tools.de7CRU/flutter_test_listener.wKvrZJ/listener.dart",
+      "bytes": 2348,
+      "sha256": "dbaba8f56fa1edc7330dbe1c5c4bfd17ba6c1c7ce17bd223f59ac0ac131fe236"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/TemporaryDirectory.4ofuRp/.keep-directory",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/TemporaryDirectory.ZX4IfO/.keep-directory",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".qa/input-modal-20261217/tmp/TemporaryDirectory.rJkQEm/.keep-directory",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "allRemovedPathsAbsent": true,
+  "recordingAndTestBuildProcessesFinished": true,
+  "sdkLeaseReleasedExitCode": 0,
+  "newTemporaryProjectWorktreeSimulatorSDKServer": 0,
+  "temporaryEnvironments": [],
+  "retained": [
+    "existing iPhone17 and installed app/data for user",
+    "normal Flutter/Xcode SDK/build caches",
+    "formal screenshots/tests/native proof",
+    "95 selected staging and generated originals as production source evidence",
+    "original Expo/prototypes/v1 six differences/Archive/signing/history"
+  ],
+  "extraProGuiWindowClosed": true,
+  "noOtherTaskStopped": true,
+  "cleanupAuditNote": "First cleanup pass stopped on unexpected TMP subdirectory; inspected exact remaining contents and open handles, then removed only identified task-generated empty markers and test listener. No unknown data removed."
+}

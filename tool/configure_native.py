@@ -16,6 +16,7 @@ import UIKit
   private var voice: VoiceBridge?
   private var voiceChannel: FlutterMethodChannel?
   private var legacyChannel: FlutterMethodChannel?
+  private var linksChannel: FlutterMethodChannel?
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -26,6 +27,12 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
     let messenger = registrar.messenger()
+    let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
+    linksChannel = links
+    links.setMethodCallHandler { call, result in
+      guard call.method == "support", let url = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(FlutterMethodNotImplemented); return }
+      UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
+    }
     let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
     legacyChannel = legacy
     legacy.setMethodCallHandler { call, result in
@@ -95,6 +102,13 @@ class MainActivity: FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method != "support") { result.notImplemented(); return@setMethodCallHandler }
+            try {
+                startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp")))
+                result.success(true)
+            } catch (_: Exception) { result.success(false) }
+        }
         MethodChannel(messenger, "com.daitaina.oshaberi/legacy_storage").setMethodCallHandler { call, result ->
             if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
             reader.execute {

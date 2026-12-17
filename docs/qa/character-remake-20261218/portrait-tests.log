@@ -1,0 +1,18 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: all 100 bundled portraits match the approved original byte hashes
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart: all 100 contain portraits render on light surfaces
+01:20 +1 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/portrait_assets_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 773:43  FlutterPlatform._startTest
+  
+One or more uncaught errors occurred shutting down:
+  Bad state: Cannot add event while adding stream.
+Unhandled exception:
+PathNotFoundException: Cannot open file, path = '/Users/nishiyama/Projects/oshaberi-nikki/.qa/input-modal-20261217/tmp/flutter_tools.z8WwZT/flutter_test_compiler.ONUlgf/output.dill' (OS Error: No such file or directory, errno = 2)
+#0      _checkForErrorResponse (dart:io/common.dart:58)
+#1      _File.open.<anonymous closure> (dart:io/file_impl.dart:438)
+<asynchronous suspension>
+#2      _FileStreamConsumer.addStream.<anonymous closure> (dart:io/file_impl.dart:223)
+<asynchronous suspension>

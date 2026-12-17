@@ -103,9 +103,8 @@ void main() {
         await t.pumpAndSettle();
         final prompt = t.widget<SpeechBubble>(find.byType(SpeechBubble)).text;
         expect(
-          prompt,
-          (jsonMap(catalog.speech[c['id']])['askDiaryContentChoice'] as List)
-              .single,
+          jsonMap(catalog.speech[c['id']])['askDiaryContentChoice'] as List,
+          contains(prompt),
         );
         expect(find.text('既存の本文'), findsNothing);
         final left = t.getRect(find.byKey(const ValueKey('choose-voice'))),
@@ -150,11 +149,19 @@ void main() {
           ),
           true,
         );
-        final portrait = t.widget<CharacterPortrait>(
-          find.byKey(const ValueKey('editor-portrait')),
-        );
+        final provider = t
+            .widget<Image>(
+              find.descendant(
+                of: find.byKey(const ValueKey('editor-portrait')),
+                matching: find.byType(Image),
+              ),
+            )
+            .image;
+        final asset = provider is ResizeImage
+            ? provider.imageProvider
+            : provider;
         expect(
-          portrait.assetPath,
+          (asset as AssetImage).assetName,
           'assets/characters/miria-approved/miria_${score >= 80
               ? 'joy'
               : score > 40
@@ -312,11 +319,11 @@ void main() {
       return null;
     });
     final store = await mount(t, phase: 'content');
-    await t.tap(find.byTooltip('話して入力'));
+    await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
     await event(token!, '途中の文字');
     await t.pump();
-    await t.tap(find.byKey(const ValueKey('finish-content')));
+    await t.tap(find.byKey(const ValueKey('input-ok')));
     await t.pump();
     await event(token!, '最後まで確定した本文', done: true);
     await t.pumpAndSettle();

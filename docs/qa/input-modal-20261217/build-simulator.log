@@ -1,0 +1,31 @@
+While building module 'google_mobile_ads':
+In file included from <module-includes>:1:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAdInstanceManager_Internal.h:17:
+/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTGoogleMobileAdsReaderWriter_Internal.h:24:5: warning: 'FLTMediationNetworkExtrasProvider' is deprecated [-Wdeprecated-declarations]
+   24 |     FLTMediationNetworkExtrasProvider> _Nullable mediationNetworkExtrasProvider;
+      |     ^
+While building module 'google_mobile_ads':
+In file included from <module-includes>:1:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAdInstanceManager_Internal.h:15:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAd_Internal.h:16:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTGoogleMobileAdsPlugin.h:21:
+/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTMediationNetworkExtrasProvider.h:24:16: note: 'FLTMediationNetworkExtrasProvider' has been explicitly marked deprecated here
+   24 | __attribute__((deprecated))
+      |                ^
+While building module 'google_mobile_ads':
+In file included from <module-includes>:1:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAdInstanceManager_Internal.h:17:
+/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTGoogleMobileAdsReaderWriter_Internal.h:33:5: warning: 'FLTMediationNetworkExtrasProvider' is deprecated [-Wdeprecated-declarations]
+   33 |     FLTMediationNetworkExtrasProvider> _Nullable mediationNetworkExtrasProvider;
+      |     ^
+While building module 'google_mobile_ads':
+In file included from <module-includes>:1:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAdInstanceManager_Internal.h:15:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTAd_Internal.h:16:
+In file included from /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTGoogleMobileAdsPlugin.h:21:
+/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/ios/Flutter/ephemeral/Packages/.packages/google_mobile_ads-9.3.0/Sources/google_mobile_ads/include/google_mobile_ads/FLTMediationNetworkExtrasProvider.h:24:16: note: 'FLTMediationNetworkExtrasProvider' has been explicitly marked deprecated here
+   24 | __attribute__((deprecated))
+      |                ^
+2 warnings generated.
+note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')

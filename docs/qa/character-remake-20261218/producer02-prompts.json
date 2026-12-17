@@ -1,0 +1,418 @@
+[
+  {
+    "id": "emi",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL portrait of Emi from image1. Keep young adult woman's youthful face, large warm brown eyes, chin/neck-length wavy brown bob with darker underside, pink heart hairclip, asymmetric dangling earrings (yellow smiley and pink bead), pink star/rainbow sweater over white neckline. Preserve original tilted friendly posture, head-to-waist/arms framing, anatomy and individual identity. NORMAL is soft closed-mouth smile/open relaxed eyes, less excited than original, to distinguish joy later. Image2 Miria supplies only painterly anime finish, scale and canvas occupancy, never maid outfit/face/hair. Exact 1086x1448 RGBA PNG 3:4, small top margin, full hair and earrings, torso natural crop at bottom, no clipped silhouette. True alpha transparent background and hair gaps. Keep sweater's star/rainbow and smiley earring but no written words/logos. No background/wall/floor/shadow/checker, isolated debris, frame, extra characters or props.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/emi_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+  },
+  {
+    "id": "emi",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open. Keep Emi's warm brown eyes, wavy brown bob/darker underside, pink heart clip, asymmetrical smiley/pink earrings and pink star/rainbow sweater. No hairstyle/pose/age change or extra symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-5b549e2a-676c-410f-9ee5-67af2c54bbf2.png"
+  },
+  {
+    "id": "emi",
+    "expression": "anger",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Keep Emi's warm brown eyes, wavy brown bob/darker underside, pink heart clip, asymmetrical smiley/pink earrings and pink star/rainbow sweater. No hairstyle/pose/age change or extra symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-09a2ccbc-ecb0-4d25-88ef-382405580636.png"
+  },
+  {
+    "id": "emi",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress. Keep Emi's warm brown eyes, wavy brown bob/darker underside, pink heart clip, asymmetrical smiley/pink earrings and pink star/rainbow sweater. No hairstyle/pose/age change or extra symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-15b70393-88c3-49de-943a-329d23a2639a.png"
+  },
+  {
+    "id": "emi",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment. Keep Emi's warm brown eyes, wavy brown bob/darker underside, pink heart clip, asymmetrical smiley/pink earrings and pink star/rainbow sweater. No hairstyle/pose/age change or extra symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-4b015d5c-4db8-4d21-a626-19650023c3c5.png"
+  },
+  {
+    "id": "jiiyamaru",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. Make one finished NORMAL transparent portrait of Jiiyamaru, the elderly Japanese grandfather in image1. Preserve his age, warm wrinkled face, silver-gray topknot with dark tie/hairpin, thick white eyebrows, white moustache and pointed short goatee, olive kimono with white collar, dark navy haori with the same circular floral crests, original belt/flower ornament and comfortable posture. Do not make younger or female, no new costume. Gentle neutral smile, softly open kind eyes (naturally small elderly eyelids, not fully closed), distinct from later cheerful/content expressions. Image2 Miria is only soft painterly anime polish/canvas occupancy reference, never her identity/outfit. Head/topknot to waist with original lower crop, near-full height, small top margin and full hairpin/shoulders. Exact1086x1448 RGBA PNG portrait3:4. True alpha outside figure and hair gaps. Preserve white hair/eyebrows/beard/collar as opaque foreground; remove ALL beige floral background/branches/flowers apart from his clothing ornament. No floor/checker/shadow/frame/text/logos/new objects.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/jiiyamaru_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+  },
+  {
+    "id": "jiiyamaru",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open. Preserve Jiiyamaru's ELDERLY male age, wrinkles and soft narrow brown eyes, silver topknot/hairpin, thick white brows/moustache/goatee, olive kimono/navy haori/floral crests/waist ornament. He is a kind wise grandfather, not youthful. Keep white beard/hair as solid foreground.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-9e4c609c-b367-4fbe-bd54-9103beff2651.png"
+  },
+  {
+    "id": "jiiyamaru",
+    "expression": "anger",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Preserve Jiiyamaru's ELDERLY male age, wrinkles and soft narrow brown eyes, silver topknot/hairpin, thick white brows/moustache/goatee, olive kimono/navy haori/floral crests/waist ornament. He is a kind wise grandfather, not youthful. Keep white beard/hair as solid foreground.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-30ab1548-f972-46d9-a02a-d2026b026d2f.png"
+  },
+  {
+    "id": "jiiyamaru",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress. Preserve Jiiyamaru's ELDERLY male age, wrinkles and soft narrow brown eyes, silver topknot/hairpin, thick white brows/moustache/goatee, olive kimono/navy haori/floral crests/waist ornament. He is a kind wise grandfather, not youthful. Keep white beard/hair as solid foreground.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-28e2b058-e0dd-482f-b21c-751632e47c83.png"
+  },
+  {
+    "id": "jiiyamaru",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment. Preserve Jiiyamaru's ELDERLY male age, wrinkles and soft narrow brown eyes, silver topknot/hairpin, thick white brows/moustache/goatee, olive kimono/navy haori/floral crests/waist ornament. He is a kind wise grandfather, not youthful. Keep white beard/hair as solid foreground.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-95196f96-11bf-42aa-b97f-c8acda214f47.png"
+  },
+  {
+    "id": "lulu",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL portrait of Lulu, the cute lavender ALIEN in image1. Preserve its round lavender head/body, two thin blue antennae with pink/purple and mint glowing orbs, huge purple starry eyes, turquoise triangular ear fins, crescent moon/soft star pattern, pastel aqua star cape and gold star clasp, ringed planet on belly and small hand at chin. Do not humanize or dress as a maid; no human hair or new outfit. Image2 Miria is only painterly polish and portrait canvas occupancy reference. Keep original inquisitive pose and nonhuman proportions, all antennae and fins visible without clipping. Head/antennae-to-torso crop, close to canvas edges with small clear top margin and natural bottom crop. Soft gentle open-eyed normal smile. Exact 1086x1448 RGBA PNG 3:4. Genuine alpha outside silhouette and gaps; preserve pale skin and white stars/eye highlights as foreground. No background, floor, baked checkerboard, detached specks, text, frame or extra objects.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/lulu_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fce21da5-0383-4cd9-9087-30709fb5e9f9.png"
+  },
+  {
+    "id": "lulu",
+    "expression": "joy",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact lulu joy illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/antennae or distort character. Keep natural torso crop at bottom. Do not redraw expression, identity, age/species, face, outfit, pose or colors. No background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-aed82994-28ec-4530-b561-e79b3a1c876b.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b1231f76-ff9c-470e-9b7c-7771bf75f598.png"
+  },
+  {
+    "id": "lulu",
+    "expression": "anger",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Lulu remains the cute lavender alien, not human: preserve huge purple eyes, aqua fins/cape, antenna star orbs, star/crescent patterns, gold star clasp, ringed planet and hand-at-chin pose. Only eyes/brows/small mouth change. Do not clip antennae.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fce21da5-0383-4cd9-9087-30709fb5e9f9.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fb8e084-42d7-4a1d-997e-93992770abd3.png"
+  },
+  {
+    "id": "lulu",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress. Lulu remains the cute lavender alien, not human: preserve huge purple eyes, aqua fins/cape, antenna star orbs, star/crescent patterns, gold star clasp, ringed planet and hand-at-chin pose. Only eyes/brows/small mouth change. Do not clip antennae. Clean transparent side margins with no detached residue.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fce21da5-0383-4cd9-9087-30709fb5e9f9.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-eaa875ec-56e5-4b32-bd66-9ba1239b9ea9.png"
+  },
+  {
+    "id": "lulu",
+    "expression": "content",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact lulu content illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/whiskers/antennae or distort character. Keep natural torso crop reaching bottom edge. Do not redraw expression, identity, age/species, face, outfit, pose or colors. Clean outside silhouette, no background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84dc5702-b5da-40e5-8126-d5948ea4bdb2.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-d50e6522-a8c0-42cf-bd4e-5c1a6f543ac3.png"
+  },
+  {
+    "id": "nyao",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL transparent portrait of Nyao, the gray tabby-and-white CAT in image1. Keep its olive/green calm cat eyes, pink triangular nose, white muzzle/blaze/chest, gray tabby stripes and fluffy texture, upright triangular ears, long fine whiskers, purple patterned neck bow and gold bell, original gentle head tilt and seated bust posture. Must remain a cat, no human hair/clothes/hands or maid outfit. Soft small closed-mouth normal smile, relaxed open eyes, no teeth or tongue. Image2 Miria only informs painterly finish and near-full canvas portrait scale, not identity. Keep whole ears and whiskers inside canvas with clear small margin; head/ears-to-chest/arms natural bottom crop, do not add legs. Exact1086x1448 RGBA PNG3:4. True clean alpha outside fur and whisker gaps; white fur, pale ear hair and eye highlights stay foreground. Remove all pink/beige background, pawprints/stars, floor/shadow/checker, text/frame/extra objects.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/nyao_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fd6ca66-e95a-4a9e-85a7-99d3d97a9956.png"
+  },
+  {
+    "id": "nyao",
+    "expression": "joy",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact nyao joy illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/whiskers/antennae or distort character. Keep natural torso crop reaching bottom edge. Do not redraw expression, identity, age/species, face, outfit, pose or colors. Clean outside silhouette, no background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-82aec92a-01e8-4cf2-98b6-382ded6c9ed0.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-26eb9f12-248f-4d74-b162-bb1626949b40.png"
+  },
+  {
+    "id": "nyao",
+    "expression": "anger",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact nyao anger illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip ears/fur/whiskers or distort character. Keep natural torso crop reaching bottom edge. Do not redraw expression, identity, age/species, face, outfit, pose or colors. Clean outside silhouette, no background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-1b71b48f-1a5d-4306-8d20-b65e3d53e80b.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-837c9635-f36c-421e-b63e-967486bb3707.png"
+  },
+  {
+    "id": "nyao",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress. Preserve Nyao as gray/white TABBY CAT, olive-green eyes, pink cat nose and small feline muzzle, whole triangular ears/fine whiskers, purple patterned bow/gold bell. Not human and no human lips. Concern has raised inner brow fur and tiny downturned cat mouth; content has relaxed narrowed smiling cat eyes and small closed smile. Keep white fur foreground and no added symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fd6ca66-e95a-4a9e-85a7-99d3d97a9956.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6f9995b5-ff6f-4d78-96a2-2c62730ea7b6.png"
+  },
+  {
+    "id": "nyao",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment. Preserve Nyao as gray/white TABBY CAT, olive-green eyes, pink cat nose and small feline muzzle, whole triangular ears/fine whiskers, purple patterned bow/gold bell. Not human and no human lips. Concern has raised inner brow fur and tiny downturned cat mouth; content has relaxed narrowed smiling cat eyes and small closed smile. Keep white fur foreground and no added symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fd6ca66-e95a-4a9e-85a7-99d3d97a9956.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-61ec5fe6-ad7d-4d2e-a211-79871abbf816.png"
+  },
+  {
+    "id": "pandamaru",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL transparent portrait of Pandamaru, the cute round PANDA in image1. Preserve fluffy cream-white and dark-brown/black fur pattern, round dark ears/eye patches, gentle brown eyes and dark panda nose, sage/olive green patterned scarf, bamboo stalk with green leaves held by dark rounded paws, original seated bust/head tilt and endearing soft face. No humanization, human hands/hair/maid outfit or costume replacement. Soft closed-mouth friendly normal smile and open relaxed eyes. Image2 Miria is only painterly polish and near-full portrait occupancy reference; never her face or attire. Keep both ears/paws/leaves fully visible, small clear top/side margin, head-to-torso natural bottom crop. Exact1086x1448 RGBA PNG3:4. Real clean alpha outside panda/bamboo and between leaf gaps; preserve white fur and highlights as foreground. Remove all beige/yellow botanical background, floor/board/shadow/checker/frame/text/logos/new objects.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/pandamaru_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84e3c01f-1cfe-4e2b-af00-f394549538d2.png"
+  },
+  {
+    "id": "pandamaru",
+    "expression": "joy",
+    "prompt": "画像1の通常パンダを直接編集してください。キャンバスは画像1と全く同じ幅1086×高さ1448、3:4の透過PNGを厳守。画像1の体・姿勢・顔の輪郭・耳・目の斑・服・竹・手の位置・大きさを変えません。変更するのは表情だけ：目を開いた明るい喜びの顔、きらっとした優しい茶色い目、小さく自然に口を開いた嬉しい笑顔。画像2の喜びの顔を表情のみの見本とし、画像2の細長いキャンバスは絶対に引き継がない。パンダのまま、人間化なし、文字なし、背景は本当のアルファ透過、白い毛や目は残す。完成した1枚のみ。",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84e3c01f-1cfe-4e2b-af00-f394549538d2.png",
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-d7cff5ca-cdc5-48d3-a7d2-dfa178f9ff43.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-25ac058c-0ec4-4c1b-90ac-b8af24fac05d.png"
+  },
+  {
+    "id": "pandamaru",
+    "expression": "anger",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Preserve Pandamaru as a fluffy cream/black PANDA, dark rounded ears/eye patches and paws, brown panda eyes/dark nose, green patterned scarf and same bamboo/leaves grip. No humanization, human lips/hands or new clothing. Joy has open warm panda eyes and small happy open panda mouth, anger a supportive mild closed-mouth pout without snarling. Keep white fur opaque.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84e3c01f-1cfe-4e2b-af00-f394549538d2.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fe27dd58-36f9-4a05-8984-45a02bbf62d3.png"
+  },
+  {
+    "id": "pandamaru",
+    "expression": "concern",
+    "prompt": "Canvas correction only. WIDEN this narrow image1 to the same THREE-TO-FOUR portrait canvas as image2. Deliver exactly 1086×1448 pixels, RGBA transparent PNG, NOT the old 1055×1491. Image1 supplies the concern face expression and all artwork to preserve. Image2 supplies the correct canvas, panda scale and positioning only; do not copy its neutral expression. Fit image1's panda proportionally with transparent space at left/right, complete ears/bamboo/paws, natural bottom edge crop, no background. Keep the existing panda, scarf, bamboo and expression unchanged. No other edits or text.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-da4c5554-8702-444e-b810-b61669290807.png",
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84e3c01f-1cfe-4e2b-af00-f394549538d2.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-2f08889f-40c7-4b15-b74e-b0be762ddf78.png"
+  },
+  {
+    "id": "pandamaru",
+    "expression": "content",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact pandamaru content illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip ears/fur/bamboo or distort character. Keep natural torso crop reaching bottom edge. Do not redraw expression, identity, age/species, face, outfit, pose or colors. Clean outside silhouette, no background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-489b1c66-041c-4524-895c-d54696754e8c.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-305193d8-6235-43f3-bf13-a75e07960619.png"
+  },
+  {
+    "id": "pochi",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL transparent portrait of Pochi, the fluffy tan-and-white puppy in image1. Preserve large warm brown eyes, black/brown dog nose, floppy furry ears, tan/white forehead blaze and muzzle/chest pattern, red plaid neckerchief and round gold paw medallion, cheerful cute puppy identity, head tilt and bust posture. It is a DOG, not a human or humanoid boy; no human hands/hair/maid clothing. Normal expression is gently closed-mouth friendly smile, relaxed open dog eyes, no tongue out, so joy can be distinct later. Image2 Miria only informs painterly polish and canvas occupancy, never identity/clothing. Full top fur and BOTH ears safely within canvas, small10-20px clear margin, near-full portrait height, chest/shoulders natural crop at bottom (no added legs). Exact1086x1448 RGBA PNG3:4. Genuine clean alpha around fur and gaps; preserve all WHITE FUR/eye highlights. No wall/floor/background/checker/shadow/debris/text/frame/new objects.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/pochi_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+  },
+  {
+    "id": "pochi",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open. Preserve Pochi as a tan/white fluffy PUPPY, dog nose and muzzle, floppy ears, red plaid scarf/gold paw medallion and same chest crop. Emotion through natural cartoon dog eye/brow fur and dog mouth, no human lips/teeth/hands. Joy may have small pink puppy tongue; anger is gentle closed-mouth mild dog pout, not snarling. Keep white fur solid and whole ears within frame.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-48e63f98-65f7-4db8-a3db-ea40f780120a.png"
+  },
+  {
+    "id": "pochi",
+    "expression": "anger",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Preserve Pochi as a tan/white fluffy PUPPY, dog nose and muzzle, floppy ears, red plaid scarf/gold paw medallion and same chest crop. Emotion through natural cartoon dog eye/brow fur and dog mouth, no human lips/teeth/hands. Joy may have small pink puppy tongue; anger is gentle closed-mouth mild dog pout, not snarling. Keep white fur solid and whole ears within frame.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-5bae3b93-76e6-4569-9fe5-953988f1925f.png"
+  },
+  {
+    "id": "pochi",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress. Preserve Pochi as a tan/white fluffy PUPPY, dog nose/muzzle, floppy ears, red plaid scarf/gold paw medallion and same chest crop. Emotion through natural cartoon dog eye/brow fur and dog mouth, no human lips/teeth/hands. Mouth is closed/small dog mouth, not panting; no tears. Keep white fur solid and whole ears within frame.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c157e819-bf27-4d68-a5da-67d6fb3d9f30.png"
+  },
+  {
+    "id": "pochi",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment. Preserve Pochi as a tan/white fluffy PUPPY, dog nose/muzzle, floppy ears, red plaid scarf/gold paw medallion and same chest crop. Emotion through natural cartoon dog eye/brow fur and dog mouth, no human lips/teeth/hands. Mouth is closed/small dog mouth, not panting; no tears. Keep white fur solid and whole ears within frame.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-e68528f2-0e81-4aa6-869d-e22b92855866.png"
+  },
+  {
+    "id": "pontarou",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. One finished NORMAL portrait of Pontarou, the cute small ROBOT from image1. Preserve round ivory/cream helmet and metal body, cyan glowing oval digital eyes and small cyan smile on navy face display, blue antenna orb and earpieces, blue scarf with white leaf motif, cyan heart chest light, jointed robot arms and original gentle personality. Do NOT humanize it, add hair/skin/human eyes/maid clothes, or change species. Image2 Miria is only composition/scale and soft painterly finish reference. Keep source's natural bust/arms-to-bottom portrait; make antenna tip close to top with a small clear margin, near-full canvas height, no cut-off antenna/earpods/arms and no added full lower body. Preserve original proportions and large helmet; comparable canvas occupancy to Miria without forcing a human facial mask. Exact 1086x1448 RGBA PNG 3:4. Genuine clean alpha transparency around robot, in silhouette gaps, and at sides; all ivory shell and cyan lights stay foreground. No background, checker, room/floor/plate, shadow outside silhouette, detached debris, text, logos, frame, extra objects or characters. Soft kind open LED eyes and tiny reassuring smile, NORMAL calm expression.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/pontarou_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a18009b3-b54d-4b45-80ed-3f64c85a1ceb.png"
+  },
+  {
+    "id": "pontarou",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open. This is Pontarou, a nonhuman robot: express emotion only by cyan digital eye/mouth shapes on the existing navy face screen; no human skin, human teeth, realistic brows or new face panels. Keep antenna, ivory shell, scarf/white leaf and heart light unchanged. ",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a18009b3-b54d-4b45-80ed-3f64c85a1ceb.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b8853f35-7adf-4cfb-bb99-e94815ef71b6.png"
+  },
+  {
+    "id": "pontarou",
+    "expression": "anger",
+    "prompt": "Edit the provided 1086×1448 transparent PNG IN PLACE. Output canvas MUST remain exactly 1086 pixels wide by 1448 pixels high (3:4). Do not change composition, scale, posture, antenna/ears/scarf/heart/body/crop or transparency. Change only Pontarou's cyan digital face expression. Supportive mild ANGER: eyebrow INNER ENDS lower than outer ends, a shallow V tilted down toward nose, gently narrowed determined eyes and small firm closed pout. Do not raise inner eyebrows into a sad arch. Friendly shared frustration, never hostile or shouting. No symbols or tears. Keep it a robot, no human features or new objects/background/text. Tiny digital brows may use the same cyan light. Preserve entire ivory shell and white leaf as foreground.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a18009b3-b54d-4b45-80ed-3f64c85a1ceb.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-838a211b-9b9c-45a7-ba58-8e2d39f2d1c5.png"
+  },
+  {
+    "id": "pontarou",
+    "expression": "concern",
+    "prompt": "Change only the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact sad robot illustration and true transparency. Fit it proportionally inside that 3:4 canvas using transparent space at sides; do not crop antenna or distort the robot. Do not redraw its expression, face, outfit, pose or colors. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-ef5e1130-286c-4c90-bbcb-881bf0ceaaab.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-4b7b46b9-503c-4220-b43c-aad61951b8ae.png"
+  },
+  {
+    "id": "pontarou",
+    "expression": "content",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact pontarou content illustration and true transparency. Fit the existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/antenna or distort the character. Keep natural torso crop at bottom. Do not redraw expression, identity, age/species, face, outfit, pose or colors. No background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-f65317c0-a832-4118-8643-d28ac00792fd.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-ab0ca46c-5061-4fb2-8cf1-ba2c0ee4f834.png"
+  },
+  {
+    "id": "takeru",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. Make ONE transparent NORMAL portrait of Takeru, preserving image1's young adult Japanese man's face, warm brown eyes, short tousled dark-brown hair, blue denim jacket with its yellow smiley patch and cream hoodie/white shirt, youthful friendly boyish personality and original posture. Use image2 Miria ONLY for soft painterly anime finish, face/torso scale and near-full canvas occupancy; never her face, hair, maid outfit or gender. Normal should be a warm soft closed-mouth smile with relaxed open eyes, so brighter joy can be distinct later. Preserve original head-to-waist/arms crop and proportions, small top margin, no clipped hair/shoulders. Exact 1086x1448 RGBA PNG, portrait 3:4. Clean true alpha transparent background including hair gaps. Hoodie, eye whites and skin remain foreground. No scene/wall/floor, baked checkerboard, outside shadow, detached debris, frame, letters, logos, new props or additional characters.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/takeru_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-7e94227c-f48a-4d56-bd8e-ef89a31e427e.png"
+  },
+  {
+    "id": "takeru",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open. Preserve Takeru's young adult male face, tousled dark brown hair, brown eyes, denim jacket/yellow smiley patch and cream hoodie; no feminization or outfit changes. Clean alpha outside silhouette.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-7e94227c-f48a-4d56-bd8e-ef89a31e427e.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-2d8e0357-d7cc-4aef-8b24-5c7533c6db67.png"
+  },
+  {
+    "id": "takeru",
+    "expression": "anger",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact takeru anger illustration and true transparency. Fit the existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/antenna or distort the character. Keep natural torso crop at bottom. Do not redraw expression, identity, age/species, face, outfit, pose or colors. No background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-ae18a947-b55e-471c-9d0d-914540f50ce1.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c81cb8a9-3c8a-4079-8411-08dc558332b2.png"
+  },
+  {
+    "id": "takeru",
+    "expression": "concern",
+    "prompt": "Change ONLY the canvas aspect ratio to exactly THREE BY FOUR (3:4), width 1086 pixels and height 1448 pixels. Preserve this exact takeru concern illustration and true transparency. Fit existing portrait proportionally inside that 3:4 canvas using transparent space at sides; do not clip hair/ears/antennae or distort character. Keep natural torso crop at bottom. Do not redraw expression, identity, age/species, face, outfit, pose or colors. No background, new objects or text. Output one transparent RGBA PNG.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-7a0e6791-cd8a-42ff-8eef-0d2346da9f29.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-1c6e0402-43b8-452d-acab-d59a2c28986e.png"
+  },
+  {
+    "id": "takeru",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. 1086×1448 pixel PNG (3:4). Edit only this EXACT young man's facial expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment. Preserve his identity, male age, eyes/nose, hair, blue denim jacket with yellow smiley patch, cream hoodie, posture, silhouette, frame and exact canvas as the source. True alpha transparent exterior and hair gaps; keep white hoodie and skin. No new objects/background/text, no recrop, no enlarging head/body. Output width1086 height1448.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-7e94227c-f48a-4d56-bd8e-ef89a31e427e.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c6af40ac-522f-4707-b524-a83edaf7301c.png"
+  },
+  {
+    "id": "yui",
+    "expression": "normal",
+    "prompt": "Use case: identity-preserve. Asset: one finished portrait PNG for the Japanese diary app, character Yui. Image 1 is the identity and pose reference: preserve this adult female school nurse/doctor's kind mature face, warm brown eyes, brown hair tied in a side low bun, pale pink blouse, white medical coat, breast pocket pens and badge, and clipboard held naturally with anatomically sound hands. Image 2 (Miria) is ONLY a framing, scale, painterly anime finish and transparent cutout standard; do not copy her maid clothing, headwear, age or facial identity. Make Yui's NORMAL expression: a soft reassuring closed-mouth smile with warm open eyes, matching the first image. Keep the same head-to-waist/arms portrait, gently tilted pose and original face position; Miria-comparable face area approx x28..68%,y25..48%, near-full canvas height, small top margin, natural bottom torso crop, no added lower full body. Preserve the entire hairstyle, hands, coat, clipboard and silhouette, without clipping sides or top. Output exact canvas 1086x1448, portrait 3:4, full-color RGBA PNG. Truly transparent alpha outside character and clipboard, including internal hair gaps. Retain white coat, white eyes and skin as opaque foreground. No beige/white background, no room/wall/floor, no shadows on background, no checkerboard baked in, no frame, no logos or written words; keep the ID badge as a plain badge without lettering. Single completed illustration, not face parts, not a collage, no facial distortion.",
+    "references": [
+      "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/yui_normal.png",
+      "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a264a5d4-602b-4762-95e3-c990e3e32e91.png"
+  },
+  {
+    "id": "yui",
+    "expression": "joy",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Bright shared joy: open warm sparkling eyes, gently raised happy brows and naturally slightly open smiling mouth. Friendly lively happiness, not a huge exaggerated grin. Clearly more joyful than normal, eyes remain open.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a264a5d4-602b-4762-95e3-c990e3e32e91.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b1443481-9a0a-4774-84c2-f6d78c6309b2.png"
+  },
+  {
+    "id": "yui",
+    "expression": "anger",
+    "prompt": "Use case: background-extraction. Edit target: supplied Yui mild-anger transparent portrait. Clean only the alpha cutout: remove every detached stray speck, opaque white blotch, red/yellow edge artifact and background residue OUTSIDE the connected character/clipboard silhouette, especially both side margins. True clean alpha=0 beyond actual hair and coat. Preserve all foreground pixels visually: the mature nurse's mild lower-inner-brow frown, brown bun, warm brown eyes, white coat, pink blouse, blank badge/pens/clipboard/hands, exact pose and 1086x1448 canvas and framing. Do not alter her face, eyebrows, expression, clothing, scale, posture or fine connected hair. White coat/eyes/skin stay foreground. No checkerboard, room, floor, new objects, text or symbols.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-8d6ed0cc-6d9b-4732-bd5a-686dac63120c.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b7315989-c159-4b2c-b382-87187a2e692a.png"
+  },
+  {
+    "id": "yui",
+    "expression": "concern",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Quiet compassionate concern: inner brows softly raised and drawn together, tender worried eyes and small subtly downturned closed mouth. Caring 'I am here with you', distinctly worried rather than neutral or angry. No tears or dramatic distress.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a264a5d4-602b-4762-95e3-c990e3e32e91.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-e57df99a-59cf-40cf-9ed8-78b22d0f65d6.png"
+  },
+  {
+    "id": "yui",
+    "expression": "content",
+    "prompt": "Use case: identity-preserve. Edit target: this supplied newly approved NORMAL transparent portrait, exactly 1086x1448. Make ONE finished RGBA PNG of exactly the same character by changing ONLY eyes, eyebrows, mouth and minimal natural cheek expression. Preserve face identity, age/species, face outline, nose, eye color, every hair/ear/antenna and accessory, clothing/material/colors, pose, hands, body outline, painterly finish, lighting, exact head/body scale/position and natural bottom crop. Keep exact 1086x1448 canvas and 3:4 ratio. No moving/resizing/rotating/recropping or outfit changes. Preserve real alpha transparency around and within silhouette gaps; white clothing/eyes/fur and skin must remain foreground. No background, checkerboard pixels, frame, floor, backdrop shadow, text, symbols, new props, extra limbs or collage. Expression: Relaxed quiet amusement: gently narrowed or half-lidded smiling eyes, relaxed brows and a small mostly closed peaceful chuckling smile. Clearly distinct from open-eyed open-mouth joy; calm soothing enjoyment.",
+    "references": [
+      "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a264a5d4-602b-4762-95e3-c990e3e32e91.png"
+    ],
+    "raw": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-99193854-0a8e-44ab-9b04-2f4e0957b795.png"
+  }
+]

@@ -23,3 +23,6 @@
 正式repoを使用し、新Project/SDK/Simulator/serverは作成していません。SDK/出力は既存guardに宣言して直列実行し、確認後にSDKを解放。所有テスト一時領域だけ整理し、通常cache、ユーザーデータ、採用画像・原画・過去試作、停止中v1差分6件を保持します。採番・Archive・署名・TestFlight/Store配布は行っていません。
 
 同時の記録依頼として [Android AdMob Play連携](ADMOB_PRODUCTION.md) の②の完了結果を追記。既存App ID/3unitを保持したセットアップ完了・Google審査待ちであり、配信制限解除や製品広告コード変更とは区別しています。コンソール画面をpublic repoへ転載していません。
+
+## 2026-12-18 本人追加承認
+現行は [LOCAL_PREVIEW_20261218](LOCAL_PREVIEW_20261218.md)。初回1か月無料／以後月額300円の案内、購入・復元は準備中。明示の試用構成だけpremium testのON/OFFを永続化し、ONでは既存25premium配色を保存して試せる。OFFは元のfree／従来／未知themeを保って復帰する。通常Store ReleaseにSwitchを出さず、実購読／永久解放を偽装しない。上の常時preview-onlyという説明は追加前の履歴として保持する。

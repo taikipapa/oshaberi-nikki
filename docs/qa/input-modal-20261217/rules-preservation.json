@@ -1,0 +1,12 @@
+{
+  "AGENTS.md": {
+    "bytes": 25519,
+    "sha256": "61c68b68d7a8f52efb0046bd2ada6e7c15e479f5a1c0615a1fdad2f324394589",
+    "previousBodyRetained": true
+  },
+  "docs/WORKFLOW.md": {
+    "bytes": 14761,
+    "sha256": "e2f60476920feebf54759482dde558d88669aa533a35ce18888573e87cc86bcd",
+    "previousBodyRetained": true
+  }
+}

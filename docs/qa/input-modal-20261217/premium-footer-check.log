@@ -1,0 +1,41 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: atomic test preference survives reopen and restores original unknown data without grants
+00:00 +1: switch commits before display, persists and failed OFF retains real ON state
+00:01 +2: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:02 +3: premium suppresses initialization and all ad requests/shows without marking a day
+00:02 +4: premium ON invalidates pending loadInterstitialAd before native show
+00:02 +5: premium ON invalidates pending loadRewardedAd before native show
+00:02 +6: premium banner has no native widget or request and keeps reserved height
+00:02 +7: ON can save a premium theme and OFF restores unknown original theme intact
+00:02 +8: premium and settings pages reach every prepared item with no purchase or scroll Size(390.0, 844.0)
+00:03 +9: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 56 pixels on the bottom.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart:434:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart line 434
+The test description was:
+  premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +9 -1: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0) [E]
+  Test failed. See exception logs above.
+  The test description was: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+  
+00:04 +9 -1: (tearDownAll)
+00:04 +9 -1: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)

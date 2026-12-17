@@ -57,6 +57,7 @@ final class VoiceBridge {
         }
         engine.prepare()
         try engine.start()
+        emit(["token": id, "ready": true])
         timer = Timer.scheduledTimer(withTimeInterval: 55, repeats: false) { [weak self] _ in self?.stop(id) }
     }
     func stop(_ id: String) {

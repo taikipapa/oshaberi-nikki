@@ -37,7 +37,12 @@ void main() {
   tearDown(
     () => messenger.setMockMethodCallHandler(instanceManager.channel, null),
   );
-  Future<void> event(int id, String name, {bool failed = false}) async {
+  Future<void> event(
+    int id,
+    String name, {
+    bool failed = false,
+    RewardItem? reward,
+  }) async {
     final done = Completer<void>();
     messenger.handlePlatformMessage(
       instanceManager.channel.name,
@@ -46,11 +51,67 @@ void main() {
           'adId': id,
           'eventName': name,
           if (failed) 'error': AdError(1, 'test', 'failed'),
+          'rewardItem': ?reward,
         }),
       ),
       (_) => done.complete(),
     );
     await done.future;
+  }
+
+  for (final earned in [false, true]) {
+    test(
+      'real reward callback earned=$earned stamps once before dismissal',
+      () async {
+        late DiaryAds ads;
+        DateTime? firstAt;
+        String? firstGrant;
+        messenger.setMockMethodCallHandler(instanceManager.channel, (
+          call,
+        ) async {
+          if (call.method == 'MobileAds#initialize') {
+            return InitializationStatus({});
+          }
+          if (call.method == 'loadRewardedAd') {
+            final id = (call.arguments as Map)['adId'] as int;
+            scheduleMicrotask(() => event(id, 'onAdLoaded'));
+          }
+          if (call.method == 'showAdWithoutView') {
+            final id = (call.arguments as Map)['adId'] as int;
+            scheduleMicrotask(() async {
+              if (earned) {
+                await event(
+                  id,
+                  'onRewardedAdUserEarnedReward',
+                  reward: RewardItem(1, 'character'),
+                );
+                firstAt = ads.rewardEarnedAtUtc;
+                firstGrant = ads.rewardGrantId;
+                await event(
+                  id,
+                  'onRewardedAdUserEarnedReward',
+                  reward: RewardItem(1, 'character'),
+                );
+              }
+              await event(id, 'onAdDismissedFullScreenContent');
+            });
+          }
+          return null;
+        });
+        ads = DiaryAds(AdsStore());
+        expect(await ads.reward(), earned);
+        expect(ads.rewardEarnedAtUtc, firstAt);
+        expect(ads.rewardGrantId, firstGrant);
+        if (earned) {
+          expect(firstAt?.isUtc, true);
+          expect(firstGrant, startsWith('reward-'));
+        } else {
+          expect(firstAt, isNull);
+          expect(firstGrant, isNull);
+        }
+        ads.dispose();
+      },
+    );
   }
 
   test('background while preloading invalidates return ownership before native show', () async {

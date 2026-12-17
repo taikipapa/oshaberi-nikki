@@ -1,0 +1,23 @@
+{
+  "CFBundleIdentifier": "com.daitaina.oshaberi-nikki",
+  "CFBundleDisplayName": "\u304a\u3057\u3083\u3079\u308a\u65e5\u8a18",
+  "CFBundleShortVersionString": "1.0.3",
+  "CFBundleVersion": "14",
+  "DTSDKName": "iphonesimulator26.5",
+  "MinimumOSVersion": "15.0",
+  "time": "2026-12-17T16:47:56.780521+00:00",
+  "configuration": "Debug Simulator arm64; signing disabled; no distribution",
+  "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/build/ios/Debug-iphonesimulator/Runner.app",
+  "executableSha256": "3dd23cbcea708ff54e1c6c6e46ee5ab7f27a5a17175b52ea1cb7de0765d1f312",
+  "debugDylibSha256": "c60a799bd28a11c04eee445a1f20cfee38d4f3d8aefd32ac9e923bd80a449e8e",
+  "kernelSha256": "a8cf2d14aa99df1a2093791a313bf6813bef97c8822fa87103e0aaee762aefef",
+  "catalogSha256": "86d5066ac9236c6af17ca9a641e1b40d7706064ba96ff7f609664d31d1c299a1",
+  "sourceNativeSha256": "44bc796d208f3dfd95fe3db0eb605d480e4d9dfd50c97acdff95b96521f1a268",
+  "packagedCharacterPngCount": 100,
+  "packagedCharacterPngBytes": 191804093,
+  "catalogCandidates": 2020,
+  "allPackagedPngBytesMatchOriginals": true,
+  "obsoleteAll60AbsentFromFilesAndManifest": true,
+  "sourceInputsMatchBuild": true,
+  "buildExitCode": 0
+}

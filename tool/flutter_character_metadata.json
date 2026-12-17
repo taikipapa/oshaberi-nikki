@@ -1,0 +1,82 @@
+{
+  "leon": {
+    "description": "元気いっぱいで前向き",
+    "fallbackCharacterId": "leon"
+  },
+  "miria": {
+    "description": "優しくて温かい",
+    "fallbackCharacterId": "miria"
+  },
+  "himari": {
+    "description": "明るく好奇心旺盛",
+    "fallbackCharacterId": "himari"
+  },
+  "chiyobaa": {
+    "description": "おっとり包み込む",
+    "fallbackCharacterId": "chiyobaa"
+  },
+  "genjii": {
+    "description": "優しく見守る物知り",
+    "fallbackCharacterId": "leon"
+  },
+  "aoi": {
+    "description": "物静かで頼れる",
+    "fallbackCharacterId": "leon"
+  },
+  "tsubaki": {
+    "description": "心を整える巫女",
+    "fallbackCharacterId": "miria"
+  },
+  "yui": {
+    "description": "優しく受け止める先生",
+    "fallbackCharacterId": "miria"
+  },
+  "jiiyamaru": {
+    "description": "殿を見守る忠実な家来",
+    "fallbackCharacterId": "leon"
+  },
+  "pochi": {
+    "description": "元気に応援する犬",
+    "fallbackCharacterId": "leon"
+  },
+  "nyao": {
+    "description": "のんびり寄り添う猫",
+    "fallbackCharacterId": "miria"
+  },
+  "pandamaru": {
+    "description": "ほんわか癒すパンダ",
+    "fallbackCharacterId": "leon"
+  },
+  "pontarou": {
+    "description": "気分を見守るロボット",
+    "fallbackCharacterId": "leon"
+  },
+  "takeru": {
+    "description": "明るい関西弁で励ます",
+    "fallbackCharacterId": "leon"
+  },
+  "emi": {
+    "description": "サバサバ優しい関西弁",
+    "fallbackCharacterId": "miria"
+  },
+  "lulu": {
+    "description": "地球の気持ちを観測",
+    "fallbackCharacterId": "leon"
+  },
+  "serina": {
+    "description": "上品で優しいお姫様",
+    "fallbackCharacterId": "miria"
+  },
+  "kaito": {
+    "description": "明るく褒めて甘やかす",
+    "fallbackCharacterId": "leon"
+  },
+  "haru": {
+    "description": "穏やかに聞くお兄さん",
+    "fallbackCharacterId": "leon"
+  },
+  "sakura": {
+    "description": "ほんわか優しく寄り添う",
+    "fallbackCharacterId": "miria"
+  }
+}

@@ -19,10 +19,12 @@ class VoiceInput extends ChangeNotifier {
   bool _busy = false;
   bool _disposed = false;
   bool _finalReceived = false;
+  bool _ready = false;
   String? message;
   Completer<void>? _terminal;
   Future<void>? _stopping;
   bool get active => draft.active;
+  bool get recognizing => active && _ready;
   bool get busy => _busy || _stopping != null;
   bool get preparing => _busy && _stopping == null && active;
   String get text => draft.visible;
@@ -36,8 +38,10 @@ class VoiceInput extends ChangeNotifier {
     if (args['token'] != _nativeToken) return;
     final token = _draftToken;
     if (token == null) return;
+    if (args['ready'] == true) _ready = true;
     if (args['text'] is String) {
       final words = args['text'] as String;
+      if (words.isNotEmpty) _ready = true;
       if (words.isNotEmpty || draft.preview.isEmpty) {
         draft.result(token, words);
       }
@@ -65,6 +69,7 @@ class VoiceInput extends ChangeNotifier {
     _busy = true;
     message = null;
     _finalReceived = false;
+    _ready = false;
     draft.replace(baseline);
     final token = draft.begin(
       selectionStart: selectionStart,

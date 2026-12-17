@@ -1,0 +1,877 @@
+{
+  "removedInCompletedPass": [
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_worry.png",
+      "sha256": "eaf46adf2f4505be23d5f5169d6ae5febf59bafaa443c4877a0859e2d8909e67",
+      "bytes": 2269741
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_worry.png",
+      "sha256": "412968febe35927da2b457caf43571f68f1a8f7157289f9b736d1548b5348170",
+      "bytes": 1961724
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_normal.png",
+      "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f",
+      "bytes": 1879654
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_normal.png",
+      "sha256": "394a63e706cd78a48faf34c1ed2646572b5b600331267b1343ec0e2bf7ca92de",
+      "bytes": 2317037
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_normal.png",
+      "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09",
+      "bytes": 1837848
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_worry.png",
+      "sha256": "2ba2d4ef473e44ab4ba6b1517e3a6539fc24283819d78ebf30273db6dafc4830",
+      "bytes": 1864282
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_normal.png",
+      "sha256": "204d3b4f1683535e93e2ba0e6e8ac5557062093ea8df37be312ca9dc4e132625",
+      "bytes": 2082677
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_worry.png",
+      "sha256": "9eb93fc6b35074cbc9b0c202fa78b7bb8929907ffa121c04f3280d14f66d0d8b",
+      "bytes": 2104655
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_normal.png",
+      "sha256": "a27c9da5312b60969871d1a5508ae5d549f562d5f60bdf5eb039bfb13ffdf660",
+      "bytes": 2294733
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_worry.png",
+      "sha256": "a08b3bd999e3b9e1921923812edf5c307db0ab6dafe21c2cbf9b758e8f279214",
+      "bytes": 2114820
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_normal.png",
+      "sha256": "f25bfa32c3a82941953db8a0ecc741f7eb6b8d4eee5ed03a1be38a6f74079e38",
+      "bytes": 2023131
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_normal.png",
+      "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a",
+      "bytes": 2136715
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_happy.png",
+      "sha256": "598d0cee0815bc63eed23912c22edeee0a6c0932e7fef535ec3eeca880bb9160",
+      "bytes": 1706658
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_happy.png",
+      "sha256": "63dcb3aac685b4385f4e11bfc410b79c4dfa0723953a5ae27d33f05a24c69e5e",
+      "bytes": 1812373
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_normal.png",
+      "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5",
+      "bytes": 1999742
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_happy.png",
+      "sha256": "524bc369404f275745fde2d769e4e5c81e70e9c1132eaad4767d9ec1059c13a7",
+      "bytes": 1904056
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_happy.png",
+      "sha256": "07e7b5c66476eace71e7d160de951dd73b3c063b131fed971b902c5695756b56",
+      "bytes": 1836336
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_worry.png",
+      "sha256": "c5fb22bdda04ad83a4722ecb8de4d33926de196783437d6874368039760950e0",
+      "bytes": 1790916
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_happy.png",
+      "sha256": "f8f91b68d2f5eb966ccc3c778e89eacc509085de24757d2a882245c3e90180d8",
+      "bytes": 1748619
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_normal.png",
+      "sha256": "96976cd2cc717547b1ce626ad27fe52c67402f4ac5f0fb2c827aca7d308b8eb1",
+      "bytes": 2330025
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_happy.png",
+      "sha256": "f0b18dd1e754c8c1a651b42ef968347fa70c22620af51aa1be0f06a50a4cf8fd",
+      "bytes": 2074013
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_worry.png",
+      "sha256": "be4f0fb55d059e8df4525b11ae917ca5bc3731c139894271fa9a5f34ef1f590e",
+      "bytes": 2030928
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_normal.png",
+      "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930",
+      "bytes": 1883850
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_worry.png",
+      "sha256": "7732e24d7e74104228b800b684fd4cc25080a159d7e60ea0c7b7fa7144dc634b",
+      "bytes": 1998424
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_normal.png",
+      "sha256": "0bbdc0bfb7a5acd2a42d51d92cdbde9e9f52b5113ba424cc2c7833b031419117",
+      "bytes": 2274899
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_happy.png",
+      "sha256": "c48c5479cd7532cff0b053984725dc070fc647fc1715643df0b7e4204b37eac0",
+      "bytes": 2183569
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_happy.png",
+      "sha256": "9ec02f0c9a4b28e25a4a95612dcedcbb3f31f7b2d4ffd5061c237ded7da1a3ab",
+      "bytes": 2211542
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_happy.png",
+      "sha256": "9ae59dda6133b3bf2e9e830a91910fed2d601b341aaa875a4d8289980c4a206e",
+      "bytes": 1928899
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_happy.png",
+      "sha256": "5902608fe17b9115111928e4c9ac202ae795765115aaba69f4101b38d0a19944",
+      "bytes": 2202694
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_happy.png",
+      "sha256": "3cffe19f3d8f85acbc94f3ae3316505272e45993bc239d9ad5eae857cced5cf2",
+      "bytes": 1840336
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_worry.png",
+      "sha256": "5d18df18ed9dbe3aaf851d701c7a1b48c55abc39767f94fbbcde5507d2d3a805",
+      "bytes": 1752950
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_normal.png",
+      "sha256": "c580768a2fc35b4c522af5938f0cd63dff9f4eacda8421aaa7b6c6c8e33cf9a9",
+      "bytes": 2246994
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_worry.png",
+      "sha256": "da302e375b7f7f111dc120073f80d8d6e96b4b99a71c87fdfab9177edee9f1fd",
+      "bytes": 1800220
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_worry.png",
+      "sha256": "2e857e094f802ba27cf8819c589473cda78625da90f0e0a1341f3f4a96105ae0",
+      "bytes": 1934366
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_worry.png",
+      "sha256": "2fffec1bf834780fe372564531d07fae3aefdf4f4431ae43605c2bb4de03747a",
+      "bytes": 1792467
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_normal.png",
+      "sha256": "8ed31b918d8842155ec37befc322d242cd099591d40c1828c3eaf37057444fcc",
+      "bytes": 1736420
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_normal.png",
+      "sha256": "f58954d51838238a2fa708981e23ab6fb199eda067554f707c5c8d02ff937ee5",
+      "bytes": 2072168
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_happy.png",
+      "sha256": "1fc586ed11dbf14a9283298ef1b3a175987acf4a9b5ca443782637e84254d964",
+      "bytes": 2215563
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_happy.png",
+      "sha256": "343b3f8dc0c45af14844bda7e8b2023b35698892814dd6a395f0d03a1930a3d5",
+      "bytes": 1972032
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_happy.png",
+      "sha256": "9cf4f16b61307c6a6229015bc1382f760db7dca1b2862f7075ed37b3b5a6ede8",
+      "bytes": 2087252
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_normal.png",
+      "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7",
+      "bytes": 1808461
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_happy.png",
+      "sha256": "2db7f85afa8803ab90ffe62270ec0787ab1133fe3fb2aab4d6872adf562eb9f3",
+      "bytes": 1871949
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_happy.png",
+      "sha256": "0d4b4b2e70f815eea4e62dcdb303d0821e315ed8ecfa9b14aa1ccdf2272f0d43",
+      "bytes": 2127080
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_normal.png",
+      "sha256": "1ea736b32d505ddde05c2f038965443969441529f3b16882f6292d0bd7b9b73d",
+      "bytes": 2136796
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_normal.png",
+      "sha256": "125431ca17261cfb9718356abf069d9d602e6b29796ceedc9e202e1c027d2e19",
+      "bytes": 1869422
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_worry.png",
+      "sha256": "9ffbd9477aa56fbba542a58c031bea47ee5ae60478e8f5fb703b9747b7fd0a4c",
+      "bytes": 2169773
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_worry.png",
+      "sha256": "d910b4500aa66e851b7965a3be86508828617f87c74710b4a3b1802d13d3aae8",
+      "bytes": 2183710
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_worry.png",
+      "sha256": "100bb4c567238dd7df7d638782d7844f8baa4249f7e87ff7cbb3493dc4ea75e9",
+      "bytes": 1861652
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_worry.png",
+      "sha256": "8932dfd3a108539266f2e89b4cb249e55f3eed8803be10ed45c3a0b32bb63736",
+      "bytes": 2177489
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_normal.png",
+      "sha256": "abda2bea593b882c8f108a2049a316481413994312bce574cadddb07028a1173",
+      "bytes": 1974861
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_worry.png",
+      "sha256": "f0c83003e41d8735e7d20c34c23e06da095154c845137df91ebeeaaa0991f979",
+      "bytes": 1956689
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_happy.png",
+      "sha256": "6bb010a7d608e0ed44d0d68917dd8b8c0c1af5895ff64bd28308dbc7ef9a5400",
+      "bytes": 2075234
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_happy.png",
+      "sha256": "65312b0689f3ea3b55f09b32fa807f989eddf36508bd088a049608adac56163d",
+      "bytes": 1785171
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_worry.png",
+      "sha256": "72e8ee5262ba2fc09d30f9d7cd26e1d5a9c62354d01c3b105fe0eb5342ac00f2",
+      "bytes": 1714123
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_worry.png",
+      "sha256": "ea29f12ec9ed544616de65fb1b13b77f25e18b5d451701c8d382176595f2c42c",
+      "bytes": 2064664
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_normal.png",
+      "sha256": "689ca0423ea6ea63cb9e8b45db6281667d98b01fe78f01dfccd23b9c39caa090",
+      "bytes": 1935255
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_happy.png",
+      "sha256": "d9f2685ccc65dd42d22a3d8affaa71a5493912504779dfcf2be900b5fb62e15b",
+      "bytes": 2094081
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_worry.png",
+      "sha256": "eaf46adf2f4505be23d5f5169d6ae5febf59bafaa443c4877a0859e2d8909e67",
+      "bytes": 2269741
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_worry.png",
+      "sha256": "412968febe35927da2b457caf43571f68f1a8f7157289f9b736d1548b5348170",
+      "bytes": 1961724
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_normal.png",
+      "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f",
+      "bytes": 1879654
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_normal.png",
+      "sha256": "394a63e706cd78a48faf34c1ed2646572b5b600331267b1343ec0e2bf7ca92de",
+      "bytes": 2317037
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_normal.png",
+      "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09",
+      "bytes": 1837848
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_worry.png",
+      "sha256": "2ba2d4ef473e44ab4ba6b1517e3a6539fc24283819d78ebf30273db6dafc4830",
+      "bytes": 1864282
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_normal.png",
+      "sha256": "204d3b4f1683535e93e2ba0e6e8ac5557062093ea8df37be312ca9dc4e132625",
+      "bytes": 2082677
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_worry.png",
+      "sha256": "9eb93fc6b35074cbc9b0c202fa78b7bb8929907ffa121c04f3280d14f66d0d8b",
+      "bytes": 2104655
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_normal.png",
+      "sha256": "a27c9da5312b60969871d1a5508ae5d549f562d5f60bdf5eb039bfb13ffdf660",
+      "bytes": 2294733
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_worry.png",
+      "sha256": "a08b3bd999e3b9e1921923812edf5c307db0ab6dafe21c2cbf9b758e8f279214",
+      "bytes": 2114820
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_normal.png",
+      "sha256": "f25bfa32c3a82941953db8a0ecc741f7eb6b8d4eee5ed03a1be38a6f74079e38",
+      "bytes": 2023131
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_normal.png",
+      "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a",
+      "bytes": 2136715
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_happy.png",
+      "sha256": "598d0cee0815bc63eed23912c22edeee0a6c0932e7fef535ec3eeca880bb9160",
+      "bytes": 1706658
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_happy.png",
+      "sha256": "63dcb3aac685b4385f4e11bfc410b79c4dfa0723953a5ae27d33f05a24c69e5e",
+      "bytes": 1812373
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_worry.png",
+      "sha256": "fca2beb3cfd76acec900305dcd076f36e47ea8061c8b2b01159a6d6da9fd87be",
+      "bytes": 1999612
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_normal.png",
+      "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5",
+      "bytes": 1999742
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_happy.png",
+      "sha256": "524bc369404f275745fde2d769e4e5c81e70e9c1132eaad4767d9ec1059c13a7",
+      "bytes": 1904056
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_happy.png",
+      "sha256": "07e7b5c66476eace71e7d160de951dd73b3c063b131fed971b902c5695756b56",
+      "bytes": 1836336
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_worry.png",
+      "sha256": "c5fb22bdda04ad83a4722ecb8de4d33926de196783437d6874368039760950e0",
+      "bytes": 1790916
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_happy.png",
+      "sha256": "f8f91b68d2f5eb966ccc3c778e89eacc509085de24757d2a882245c3e90180d8",
+      "bytes": 1748619
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_normal.png",
+      "sha256": "96976cd2cc717547b1ce626ad27fe52c67402f4ac5f0fb2c827aca7d308b8eb1",
+      "bytes": 2330025
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_happy.png",
+      "sha256": "f0b18dd1e754c8c1a651b42ef968347fa70c22620af51aa1be0f06a50a4cf8fd",
+      "bytes": 2074013
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_worry.png",
+      "sha256": "be4f0fb55d059e8df4525b11ae917ca5bc3731c139894271fa9a5f34ef1f590e",
+      "bytes": 2030928
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_normal.png",
+      "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930",
+      "bytes": 1883850
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_worry.png",
+      "sha256": "7732e24d7e74104228b800b684fd4cc25080a159d7e60ea0c7b7fa7144dc634b",
+      "bytes": 1998424
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_normal.png",
+      "sha256": "0bbdc0bfb7a5acd2a42d51d92cdbde9e9f52b5113ba424cc2c7833b031419117",
+      "bytes": 2274899
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_normal.png",
+      "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466",
+      "bytes": 2044031
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_happy.png",
+      "sha256": "c48c5479cd7532cff0b053984725dc070fc647fc1715643df0b7e4204b37eac0",
+      "bytes": 2183569
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_happy.png",
+      "sha256": "9ec02f0c9a4b28e25a4a95612dcedcbb3f31f7b2d4ffd5061c237ded7da1a3ab",
+      "bytes": 2211542
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_happy.png",
+      "sha256": "9ae59dda6133b3bf2e9e830a91910fed2d601b341aaa875a4d8289980c4a206e",
+      "bytes": 1928899
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_happy.png",
+      "sha256": "5902608fe17b9115111928e4c9ac202ae795765115aaba69f4101b38d0a19944",
+      "bytes": 2202694
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_happy.png",
+      "sha256": "3cffe19f3d8f85acbc94f3ae3316505272e45993bc239d9ad5eae857cced5cf2",
+      "bytes": 1840336
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_worry.png",
+      "sha256": "5d18df18ed9dbe3aaf851d701c7a1b48c55abc39767f94fbbcde5507d2d3a805",
+      "bytes": 1752950
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_normal.png",
+      "sha256": "c580768a2fc35b4c522af5938f0cd63dff9f4eacda8421aaa7b6c6c8e33cf9a9",
+      "bytes": 2246994
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_worry.png",
+      "sha256": "da302e375b7f7f111dc120073f80d8d6e96b4b99a71c87fdfab9177edee9f1fd",
+      "bytes": 1800220
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_happy.png",
+      "sha256": "846f674a508aac009e82fc4071a79a9c675ce0e261a5910bef97ddea7d893456",
+      "bytes": 2051167
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_worry.png",
+      "sha256": "2e857e094f802ba27cf8819c589473cda78625da90f0e0a1341f3f4a96105ae0",
+      "bytes": 1934366
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/haru_worry.png",
+      "sha256": "2fffec1bf834780fe372564531d07fae3aefdf4f4431ae43605c2bb4de03747a",
+      "bytes": 1792467
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_normal.png",
+      "sha256": "8ed31b918d8842155ec37befc322d242cd099591d40c1828c3eaf37057444fcc",
+      "bytes": 1736420
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_normal.png",
+      "sha256": "f58954d51838238a2fa708981e23ab6fb199eda067554f707c5c8d02ff937ee5",
+      "bytes": 2072168
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pochi_happy.png",
+      "sha256": "1fc586ed11dbf14a9283298ef1b3a175987acf4a9b5ca443782637e84254d964",
+      "bytes": 2215563
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/tsubaki_happy.png",
+      "sha256": "343b3f8dc0c45af14844bda7e8b2023b35698892814dd6a395f0d03a1930a3d5",
+      "bytes": 1972032
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/serina_happy.png",
+      "sha256": "9cf4f16b61307c6a6229015bc1382f760db7dca1b2862f7075ed37b3b5a6ede8",
+      "bytes": 2087252
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/aoi_normal.png",
+      "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7",
+      "bytes": 1808461
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/sakura_happy.png",
+      "sha256": "2db7f85afa8803ab90ffe62270ec0787ab1133fe3fb2aab4d6872adf562eb9f3",
+      "bytes": 1871949
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/takeru_happy.png",
+      "sha256": "0d4b4b2e70f815eea4e62dcdb303d0821e315ed8ecfa9b14aa1ccdf2272f0d43",
+      "bytes": 2127080
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_normal.png",
+      "sha256": "1ea736b32d505ddde05c2f038965443969441529f3b16882f6292d0bd7b9b73d",
+      "bytes": 2136796
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_normal.png",
+      "sha256": "125431ca17261cfb9718356abf069d9d602e6b29796ceedc9e202e1c027d2e19",
+      "bytes": 1869422
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/jiiyamaru_worry.png",
+      "sha256": "9ffbd9477aa56fbba542a58c031bea47ee5ae60478e8f5fb703b9747b7fd0a4c",
+      "bytes": 2169773
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/nyao_worry.png",
+      "sha256": "d910b4500aa66e851b7965a3be86508828617f87c74710b4a3b1802d13d3aae8",
+      "bytes": 2183710
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/genjii_worry.png",
+      "sha256": "100bb4c567238dd7df7d638782d7844f8baa4249f7e87ff7cbb3493dc4ea75e9",
+      "bytes": 1861652
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pandamaru_worry.png",
+      "sha256": "8932dfd3a108539266f2e89b4cb249e55f3eed8803be10ed45c3a0b32bb63736",
+      "bytes": 2177489
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/chiyobaa_normal.png",
+      "sha256": "abda2bea593b882c8f108a2049a316481413994312bce574cadddb07028a1173",
+      "bytes": 1974861
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/kaito_worry.png",
+      "sha256": "f0c83003e41d8735e7d20c34c23e06da095154c845137df91ebeeaaa0991f979",
+      "bytes": 1956689
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/emi_happy.png",
+      "sha256": "6bb010a7d608e0ed44d0d68917dd8b8c0c1af5895ff64bd28308dbc7ef9a5400",
+      "bytes": 2075234
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/pontarou_happy.png",
+      "sha256": "65312b0689f3ea3b55f09b32fa807f989eddf36508bd088a049608adac56163d",
+      "bytes": 1785171
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/yui_worry.png",
+      "sha256": "72e8ee5262ba2fc09d30f9d7cd26e1d5a9c62354d01c3b105fe0eb5342ac00f2",
+      "bytes": 1714123
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/leon_worry.png",
+      "sha256": "ea29f12ec9ed544616de65fb1b13b77f25e18b5d451701c8d382176595f2c42c",
+      "bytes": 2064664
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/lulu_normal.png",
+      "sha256": "689ca0423ea6ea63cb9e8b45db6281667d98b01fe78f01dfccd23b9c39caa090",
+      "bytes": 1935255
+    },
+    {
+      "path": "flutter_app/build/ios/iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/himari_happy.png",
+      "sha256": "d9f2685ccc65dd42d22a3d8affaa71a5493912504779dfcf2be900b5fb62e15b",
+      "bytes": 2094081
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pochi_worry.png",
+      "sha256": "eaf46adf2f4505be23d5f5169d6ae5febf59bafaa443c4877a0859e2d8909e67",
+      "bytes": 2269741
+    },
+    {
+      "path": "flutter_app/build/assets/characters/tsubaki_worry.png",
+      "sha256": "412968febe35927da2b457caf43571f68f1a8f7157289f9b736d1548b5348170",
+      "bytes": 1961724
+    },
+    {
+      "path": "flutter_app/build/assets/characters/kaito_normal.png",
+      "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f",
+      "bytes": 1879654
+    },
+    {
+      "path": "flutter_app/build/assets/characters/jiiyamaru_normal.png",
+      "sha256": "394a63e706cd78a48faf34c1ed2646572b5b600331267b1343ec0e2bf7ca92de",
+      "bytes": 2317037
+    },
+    {
+      "path": "flutter_app/build/assets/characters/haru_normal.png",
+      "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09",
+      "bytes": 1837848
+    },
+    {
+      "path": "flutter_app/build/assets/characters/sakura_worry.png",
+      "sha256": "2ba2d4ef473e44ab4ba6b1517e3a6539fc24283819d78ebf30273db6dafc4830",
+      "bytes": 1864282
+    },
+    {
+      "path": "flutter_app/build/assets/characters/serina_normal.png",
+      "sha256": "204d3b4f1683535e93e2ba0e6e8ac5557062093ea8df37be312ca9dc4e132625",
+      "bytes": 2082677
+    },
+    {
+      "path": "flutter_app/build/assets/characters/serina_worry.png",
+      "sha256": "9eb93fc6b35074cbc9b0c202fa78b7bb8929907ffa121c04f3280d14f66d0d8b",
+      "bytes": 2104655
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pandamaru_normal.png",
+      "sha256": "a27c9da5312b60969871d1a5508ae5d549f562d5f60bdf5eb039bfb13ffdf660",
+      "bytes": 2294733
+    },
+    {
+      "path": "flutter_app/build/assets/characters/takeru_worry.png",
+      "sha256": "a08b3bd999e3b9e1921923812edf5c307db0ab6dafe21c2cbf9b758e8f279214",
+      "bytes": 2114820
+    },
+    {
+      "path": "flutter_app/build/assets/characters/tsubaki_normal.png",
+      "sha256": "f25bfa32c3a82941953db8a0ecc741f7eb6b8d4eee5ed03a1be38a6f74079e38",
+      "bytes": 2023131
+    },
+    {
+      "path": "flutter_app/build/assets/characters/leon_normal.png",
+      "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a",
+      "bytes": 2136715
+    },
+    {
+      "path": "flutter_app/build/assets/characters/aoi_happy.png",
+      "sha256": "598d0cee0815bc63eed23912c22edeee0a6c0932e7fef535ec3eeca880bb9160",
+      "bytes": 1706658
+    },
+    {
+      "path": "flutter_app/build/assets/characters/lulu_happy.png",
+      "sha256": "63dcb3aac685b4385f4e11bfc410b79c4dfa0723953a5ae27d33f05a24c69e5e",
+      "bytes": 1812373
+    },
+    {
+      "path": "flutter_app/build/assets/characters/genjii_normal.png",
+      "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5",
+      "bytes": 1999742
+    },
+    {
+      "path": "flutter_app/build/assets/characters/chiyobaa_happy.png",
+      "sha256": "524bc369404f275745fde2d769e4e5c81e70e9c1132eaad4767d9ec1059c13a7",
+      "bytes": 1904056
+    },
+    {
+      "path": "flutter_app/build/assets/characters/haru_happy.png",
+      "sha256": "07e7b5c66476eace71e7d160de951dd73b3c063b131fed971b902c5695756b56",
+      "bytes": 1836336
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pontarou_worry.png",
+      "sha256": "c5fb22bdda04ad83a4722ecb8de4d33926de196783437d6874368039760950e0",
+      "bytes": 1790916
+    },
+    {
+      "path": "flutter_app/build/assets/characters/yui_happy.png",
+      "sha256": "f8f91b68d2f5eb966ccc3c778e89eacc509085de24757d2a882245c3e90180d8",
+      "bytes": 1748619
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pochi_normal.png",
+      "sha256": "96976cd2cc717547b1ce626ad27fe52c67402f4ac5f0fb2c827aca7d308b8eb1",
+      "bytes": 2330025
+    },
+    {
+      "path": "flutter_app/build/assets/characters/leon_happy.png",
+      "sha256": "f0b18dd1e754c8c1a651b42ef968347fa70c22620af51aa1be0f06a50a4cf8fd",
+      "bytes": 2074013
+    },
+    {
+      "path": "flutter_app/build/assets/characters/emi_worry.png",
+      "sha256": "be4f0fb55d059e8df4525b11ae917ca5bc3731c139894271fa9a5f34ef1f590e",
+      "bytes": 2030928
+    },
+    {
+      "path": "flutter_app/build/assets/characters/sakura_normal.png",
+      "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930",
+      "bytes": 1883850
+    },
+    {
+      "path": "flutter_app/build/assets/characters/himari_worry.png",
+      "sha256": "7732e24d7e74104228b800b684fd4cc25080a159d7e60ea0c7b7fa7144dc634b",
+      "bytes": 1998424
+    },
+    {
+      "path": "flutter_app/build/assets/characters/nyao_normal.png",
+      "sha256": "0bbdc0bfb7a5acd2a42d51d92cdbde9e9f52b5113ba424cc2c7833b031419117",
+      "bytes": 2274899
+    },
+    {
+      "path": "flutter_app/build/assets/characters/jiiyamaru_happy.png",
+      "sha256": "c48c5479cd7532cff0b053984725dc070fc647fc1715643df0b7e4204b37eac0",
+      "bytes": 2183569
+    },
+    {
+      "path": "flutter_app/build/assets/characters/nyao_happy.png",
+      "sha256": "9ec02f0c9a4b28e25a4a95612dcedcbb3f31f7b2d4ffd5061c237ded7da1a3ab",
+      "bytes": 2211542
+    },
+    {
+      "path": "flutter_app/build/assets/characters/genjii_happy.png",
+      "sha256": "9ae59dda6133b3bf2e9e830a91910fed2d601b341aaa875a4d8289980c4a206e",
+      "bytes": 1928899
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pandamaru_happy.png",
+      "sha256": "5902608fe17b9115111928e4c9ac202ae795765115aaba69f4101b38d0a19944",
+      "bytes": 2202694
+    },
+    {
+      "path": "flutter_app/build/assets/characters/kaito_happy.png",
+      "sha256": "3cffe19f3d8f85acbc94f3ae3316505272e45993bc239d9ad5eae857cced5cf2",
+      "bytes": 1840336
+    },
+    {
+      "path": "flutter_app/build/assets/characters/aoi_worry.png",
+      "sha256": "5d18df18ed9dbe3aaf851d701c7a1b48c55abc39767f94fbbcde5507d2d3a805",
+      "bytes": 1752950
+    },
+    {
+      "path": "flutter_app/build/assets/characters/takeru_normal.png",
+      "sha256": "c580768a2fc35b4c522af5938f0cd63dff9f4eacda8421aaa7b6c6c8e33cf9a9",
+      "bytes": 2246994
+    },
+    {
+      "path": "flutter_app/build/assets/characters/lulu_worry.png",
+      "sha256": "da302e375b7f7f111dc120073f80d8d6e96b4b99a71c87fdfab9177edee9f1fd",
+      "bytes": 1800220
+    },
+    {
+      "path": "flutter_app/build/assets/characters/chiyobaa_worry.png",
+      "sha256": "2e857e094f802ba27cf8819c589473cda78625da90f0e0a1341f3f4a96105ae0",
+      "bytes": 1934366
+    },
+    {
+      "path": "flutter_app/build/assets/characters/haru_worry.png",
+      "sha256": "2fffec1bf834780fe372564531d07fae3aefdf4f4431ae43605c2bb4de03747a",
+      "bytes": 1792467
+    },
+    {
+      "path": "flutter_app/build/assets/characters/yui_normal.png",
+      "sha256": "8ed31b918d8842155ec37befc322d242cd099591d40c1828c3eaf37057444fcc",
+      "bytes": 1736420
+    },
+    {
+      "path": "flutter_app/build/assets/characters/himari_normal.png",
+      "sha256": "f58954d51838238a2fa708981e23ab6fb199eda067554f707c5c8d02ff937ee5",
+      "bytes": 2072168
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pochi_happy.png",
+      "sha256": "1fc586ed11dbf14a9283298ef1b3a175987acf4a9b5ca443782637e84254d964",
+      "bytes": 2215563
+    },
+    {
+      "path": "flutter_app/build/assets/characters/tsubaki_happy.png",
+      "sha256": "343b3f8dc0c45af14844bda7e8b2023b35698892814dd6a395f0d03a1930a3d5",
+      "bytes": 1972032
+    },
+    {
+      "path": "flutter_app/build/assets/characters/serina_happy.png",
+      "sha256": "9cf4f16b61307c6a6229015bc1382f760db7dca1b2862f7075ed37b3b5a6ede8",
+      "bytes": 2087252
+    },
+    {
+      "path": "flutter_app/build/assets/characters/aoi_normal.png",
+      "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7",
+      "bytes": 1808461
+    },
+    {
+      "path": "flutter_app/build/assets/characters/sakura_happy.png",
+      "sha256": "2db7f85afa8803ab90ffe62270ec0787ab1133fe3fb2aab4d6872adf562eb9f3",
+      "bytes": 1871949
+    },
+    {
+      "path": "flutter_app/build/assets/characters/takeru_happy.png",
+      "sha256": "0d4b4b2e70f815eea4e62dcdb303d0821e315ed8ecfa9b14aa1ccdf2272f0d43",
+      "bytes": 2127080
+    },
+    {
+      "path": "flutter_app/build/assets/characters/emi_normal.png",
+      "sha256": "1ea736b32d505ddde05c2f038965443969441529f3b16882f6292d0bd7b9b73d",
+      "bytes": 2136796
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pontarou_normal.png",
+      "sha256": "125431ca17261cfb9718356abf069d9d602e6b29796ceedc9e202e1c027d2e19",
+      "bytes": 1869422
+    },
+    {
+      "path": "flutter_app/build/assets/characters/jiiyamaru_worry.png",
+      "sha256": "9ffbd9477aa56fbba542a58c031bea47ee5ae60478e8f5fb703b9747b7fd0a4c",
+      "bytes": 2169773
+    },
+    {
+      "path": "flutter_app/build/assets/characters/nyao_worry.png",
+      "sha256": "d910b4500aa66e851b7965a3be86508828617f87c74710b4a3b1802d13d3aae8",
+      "bytes": 2183710
+    },
+    {
+      "path": "flutter_app/build/assets/characters/genjii_worry.png",
+      "sha256": "100bb4c567238dd7df7d638782d7844f8baa4249f7e87ff7cbb3493dc4ea75e9",
+      "bytes": 1861652
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pandamaru_worry.png",
+      "sha256": "8932dfd3a108539266f2e89b4cb249e55f3eed8803be10ed45c3a0b32bb63736",
+      "bytes": 2177489
+    },
+    {
+      "path": "flutter_app/build/assets/characters/chiyobaa_normal.png",
+      "sha256": "abda2bea593b882c8f108a2049a316481413994312bce574cadddb07028a1173",
+      "bytes": 1974861
+    },
+    {
+      "path": "flutter_app/build/assets/characters/kaito_worry.png",
+      "sha256": "f0c83003e41d8735e7d20c34c23e06da095154c845137df91ebeeaaa0991f979",
+      "bytes": 1956689
+    },
+    {
+      "path": "flutter_app/build/assets/characters/emi_happy.png",
+      "sha256": "6bb010a7d608e0ed44d0d68917dd8b8c0c1af5895ff64bd28308dbc7ef9a5400",
+      "bytes": 2075234
+    },
+    {
+      "path": "flutter_app/build/assets/characters/pontarou_happy.png",
+      "sha256": "65312b0689f3ea3b55f09b32fa807f989eddf36508bd088a049608adac56163d",
+      "bytes": 1785171
+    },
+    {
+      "path": "flutter_app/build/assets/characters/yui_worry.png",
+      "sha256": "72e8ee5262ba2fc09d30f9d7cd26e1d5a9c62354d01c3b105fe0eb5342ac00f2",
+      "bytes": 1714123
+    },
+    {
+      "path": "flutter_app/build/assets/characters/leon_worry.png",
+      "sha256": "ea29f12ec9ed544616de65fb1b13b77f25e18b5d451701c8d382176595f2c42c",
+      "bytes": 2064664
+    },
+    {
+      "path": "flutter_app/build/assets/characters/lulu_normal.png",
+      "sha256": "689ca0423ea6ea63cb9e8b45db6281667d98b01fe78f01dfccd23b9c39caa090",
+      "bytes": 1935255
+    },
+    {
+      "path": "flutter_app/build/assets/characters/himari_happy.png",
+      "sha256": "d9f2685ccc65dd42d22a3d8affaa71a5493912504779dfcf2be900b5fb62e15b",
+      "bytes": 2094081
+    }
+  ],
+  "bytesInCompletedPass": 348280024,
+  "previousPass": "Stopped at approved Miria normal hash assertion after removing some verified legacy cache copies; approved file preserved. Corrected to exact legacy parent directory, not basename substring.",
+  "formalSourceOriginalsRetained": true
+}

@@ -1,0 +1,41 @@
+{
+  "removedGeneratedFiles": [
+    {
+      "path": "flutter_app/build/assets/characters/miria_normal.png",
+      "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466"
+    },
+    {
+      "path": "flutter_app/build/assets/characters/miria_happy.png",
+      "sha256": "846f674a508aac009e82fc4071a79a9c675ce0e261a5910bef97ddea7d893456"
+    },
+    {
+      "path": "flutter_app/build/assets/characters/miria_worry.png",
+      "sha256": "fca2beb3cfd76acec900305dcd076f36e47ea8061c8b2b01159a6d6da9fd87be"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/App.framework/flutter_assets/assets/characters/miria_normal.png",
+      "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/App.framework/flutter_assets/assets/characters/miria_happy.png",
+      "sha256": "846f674a508aac009e82fc4071a79a9c675ce0e261a5910bef97ddea7d893456"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/App.framework/flutter_assets/assets/characters/miria_worry.png",
+      "sha256": "fca2beb3cfd76acec900305dcd076f36e47ea8061c8b2b01159a6d6da9fd87be"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_normal.png",
+      "sha256": "33dc317c955e234067de3c4756eca9128f7de76bd818f777acfb5925b6a77466"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_happy.png",
+      "sha256": "846f674a508aac009e82fc4071a79a9c675ce0e261a5910bef97ddea7d893456"
+    },
+    {
+      "path": "flutter_app/build/ios/Debug-iphonesimulator/Runner.app/Frameworks/App.framework/flutter_assets/assets/characters/miria_worry.png",
+      "sha256": "fca2beb3cfd76acec900305dcd076f36e47ea8061c8b2b01159a6d6da9fd87be"
+    }
+  ],
+  "reason": "obsolete three Miria assets in owned debug build caches; original Expo and formal Archives untouched"
+}

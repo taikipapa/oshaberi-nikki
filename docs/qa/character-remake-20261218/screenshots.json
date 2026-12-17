@@ -1,0 +1,84 @@
+{
+  "images": [
+    {
+      "file": "character-picker-final-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "1f796aa06ab8d90c7957c6fc542ca47fb851fc97366a9b3abe7fe240c5399a95",
+      "source": "real final iPhone 17 Simulator app",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "home-final-native.png",
+      "width": 1206,
+      "height": 2622,
+      "sha256": "c1d3499a69196c908015a0cb9de9986006582eddca2f70676248470f15989fc6",
+      "source": "real final iPhone 17 Simulator app",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-dark-1.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "7b868313737955dc0e00f9134ef18c06b474252f02712b2408237e60ed4df5b8",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-dark-2.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "98902bb7579256d5eb2140ee9964a1b7c1bf40edc62b0306df007a812302af54",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-dark-3.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "3b72e3ba8fbf38cd8455aa0425b9bffa6dcf199c0ea8bffbb4cc640b26e18727",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-dark-4.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "0584f25f368bf0572dadf3fdfd01b494785d75a03f1a64099f783a0c5b1b514d",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-light-1.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "5e57b7b9e927195e6904b02dbacf4e05b168a8fc377ee2b37cb1ca15f77abd5b",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-light-2.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "716bd95af1ee1802f81152dc6ad8c4767a191b484eb56ec750fac9434368dd7e",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-light-3.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "fd59796fdce9445068b4c9cbe01d58301ffa530e059e4a16b580fcaf1c81bc53",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    },
+    {
+      "file": "portraits-light-4.png",
+      "width": 900,
+      "height": 1300,
+      "sha256": "3bf897385cbe1a9c9fd0e6c408759fad575be39ab8c530ba78a1b7f950521d51",
+      "source": "actual Flutter CharacterPortrait widget on test QA sheet",
+      "notAnimationRegistrationProof": true
+    }
+  ]
+}

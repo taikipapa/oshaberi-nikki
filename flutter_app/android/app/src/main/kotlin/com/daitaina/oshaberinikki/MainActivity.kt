@@ -13,6 +13,13 @@ class MainActivity: FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method != "support") { result.notImplemented(); return@setMethodCallHandler }
+            try {
+                startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp")))
+                result.success(true)
+            } catch (_: Exception) { result.success(false) }
+        }
         MethodChannel(messenger, "com.daitaina.oshaberi/legacy_storage").setMethodCallHandler { call, result ->
             if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
             reader.execute {

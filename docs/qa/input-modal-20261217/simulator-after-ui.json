@@ -1,0 +1,16 @@
+{
+  "oldEntryHashesUnchanged": true,
+  "oldDraftDateStillPresent": true,
+  "newSyntheticEntryDate": "2026-12-01",
+  "newSyntheticContent": "test\nmanual",
+  "latestFile": "state-000000000044.json",
+  "entryHashes": {
+    "2026-12-01": "27005ce6b310d1664c776ee9a94cc2dacc2e12024943af7ae247fd37caac916d",
+    "2026-12-15": "10bcb70573642d0c27c08a829a3897f3a85b4458b68aa1bd280aedb9287a7146",
+    "2026-12-16": "9b4e401b029df64849753c8a11ed411d8cc26ed91f9cc3d516eab72092678f46"
+  },
+  "appDisplayName": "\u304a\u3057\u3083\u3079\u308a\u65e5\u8a18",
+  "nativeVoiceRecordingStartedByAgent": false,
+  "softwareKeyboard": "Command-K shown; keys tapped on actual OS keyboard; Return inserted newline; redo verified",
+  "officialSampleInterstitial": "appeared on existing result idle return, dismissed with X only; no ad content click"
+}

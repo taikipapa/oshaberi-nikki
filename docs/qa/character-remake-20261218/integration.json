@@ -1,0 +1,2371 @@
+{
+  "time": "2026-12-17T16:39:30.279969+00:00",
+  "selected": [
+    {
+      "id": "emi",
+      "expression": "normal",
+      "path": "assets/characters/portraits/emi_normal.png",
+      "sha256": "e13e6d7f2013b2c1f72cb23d2a2e7d09300ebf9e42e0be5c8248d1e45e9be4fd",
+      "bytes": 1991275,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        37,
+        1046,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/emi/emi_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-cfd17c1b-93dd-4def-8ff9-660abacfa247.png"
+    },
+    {
+      "id": "emi",
+      "expression": "joy",
+      "path": "assets/characters/portraits/emi_joy.png",
+      "sha256": "5d8f8834181cf42aeda18420351b01e1b794780d93229893f9bf6f4396d8743a",
+      "bytes": 1859029,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        23,
+        1023,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/emi/emi_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-5b549e2a-676c-410f-9ee5-67af2c54bbf2.png"
+    },
+    {
+      "id": "emi",
+      "expression": "anger",
+      "path": "assets/characters/portraits/emi_anger.png",
+      "sha256": "f15356b748063372f262f622e20a4d28c873ab24e21baec375a93c8661d8e270",
+      "bytes": 1849791,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        33,
+        1054,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/emi/emi_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-09a2ccbc-ecb0-4d25-88ef-382405580636.png"
+    },
+    {
+      "id": "emi",
+      "expression": "concern",
+      "path": "assets/characters/portraits/emi_concern.png",
+      "sha256": "ed9833afd7eea2545c48401b8b5c0bb5073e459c1d0ce0bda10e332a80f94296",
+      "bytes": 1875652,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        38,
+        1015,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/emi/emi_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-15b70393-88c3-49de-943a-329d23a2639a.png"
+    },
+    {
+      "id": "emi",
+      "expression": "content",
+      "path": "assets/characters/portraits/emi_content.png",
+      "sha256": "027dd0b6ab2cf92c6bb8168ddaa59fb270617d508e57f9782ed13fb3db5f28ef",
+      "bytes": 1865886,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        23,
+        1029,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/emi/emi_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-4b015d5c-4db8-4d21-a626-19650023c3c5.png"
+    },
+    {
+      "id": "jiiyamaru",
+      "expression": "normal",
+      "path": "assets/characters/portraits/jiiyamaru_normal.png",
+      "sha256": "03ddb072c9a14cda7dc40c0c03a94a8ea9434bb8faf5fcaedaefd93caaf37cef",
+      "bytes": 1970914,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/jiiyamaru/jiiyamaru_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a12be664-5249-4732-b4bb-7920714ba68d.png"
+    },
+    {
+      "id": "jiiyamaru",
+      "expression": "joy",
+      "path": "assets/characters/portraits/jiiyamaru_joy.png",
+      "sha256": "a5919f6f304dc64b96b20a01e2a5c5e62374af74cc9eda409334df75d213cb07",
+      "bytes": 1824561,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/jiiyamaru/jiiyamaru_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-9e4c609c-b367-4fbe-bd54-9103beff2651.png"
+    },
+    {
+      "id": "jiiyamaru",
+      "expression": "anger",
+      "path": "assets/characters/portraits/jiiyamaru_anger.png",
+      "sha256": "6e4afb73b768957191faa5af99b148ceb0bbe46415e5c1b14b96d38e7354c97a",
+      "bytes": 1789524,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        8,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/jiiyamaru/jiiyamaru_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-30ab1548-f972-46d9-a02a-d2026b026d2f.png"
+    },
+    {
+      "id": "jiiyamaru",
+      "expression": "concern",
+      "path": "assets/characters/portraits/jiiyamaru_concern.png",
+      "sha256": "8a5190bf4e9c436c2cb4470d0fdb3e48bb32730b2572ef43c537c46a63b43fd1",
+      "bytes": 1801922,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        4,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/jiiyamaru/jiiyamaru_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-28e2b058-e0dd-482f-b21c-751632e47c83.png"
+    },
+    {
+      "id": "jiiyamaru",
+      "expression": "content",
+      "path": "assets/characters/portraits/jiiyamaru_content.png",
+      "sha256": "2927ce224b1aaf7e89f851ee3232c45ac11ff749d1b0a35f9187bbdc69cff47b",
+      "bytes": 1795643,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/jiiyamaru/jiiyamaru_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-95196f96-11bf-42aa-b97f-c8acda214f47.png"
+    },
+    {
+      "id": "lulu",
+      "expression": "normal",
+      "path": "assets/characters/portraits/lulu_normal.png",
+      "sha256": "60acfd829ce9a086ae554f21e60ac620148fc5903ddd30d9dbc23d68a642e828",
+      "bytes": 1704765,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/lulu/lulu_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fce21da5-0383-4cd9-9087-30709fb5e9f9.png"
+    },
+    {
+      "id": "lulu",
+      "expression": "joy",
+      "path": "assets/characters/portraits/lulu_joy.png",
+      "sha256": "9dd616f9e6f8fc2982db68e1dcb9c710c66d3e963d9af6c8ad4e93b13b42be9f",
+      "bytes": 1556702,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        14,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/lulu/lulu_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b1231f76-ff9c-470e-9b7c-7771bf75f598.png"
+    },
+    {
+      "id": "lulu",
+      "expression": "anger",
+      "path": "assets/characters/portraits/lulu_anger.png",
+      "sha256": "694edbba9ce3c6c3853e380050a0292a468fb213e3c08a5a100601a1ede6c969",
+      "bytes": 1592243,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1070,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/lulu/lulu_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fb8e084-42d7-4a1d-997e-93992770abd3.png"
+    },
+    {
+      "id": "lulu",
+      "expression": "concern",
+      "path": "assets/characters/portraits/lulu_concern.png",
+      "sha256": "65de2cd237d3f33588faed9fb78f514c79602f9b5fa6d4d1a5a63c408e7a8c67",
+      "bytes": 1546942,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/lulu/lulu_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-eaa875ec-56e5-4b32-bd66-9ba1239b9ea9.png"
+    },
+    {
+      "id": "lulu",
+      "expression": "content",
+      "path": "assets/characters/portraits/lulu_content.png",
+      "sha256": "eaa344e77ae0b5d3d0e83e89d1306274c5c9fc8a1e7ab0d0f93e5e7d10418e16",
+      "bytes": 1433516,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        37,
+        16,
+        1074,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/lulu/lulu_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-d50e6522-a8c0-42cf-bd4e-5c1a6f543ac3.png"
+    },
+    {
+      "id": "nyao",
+      "expression": "normal",
+      "path": "assets/characters/portraits/nyao_normal.png",
+      "sha256": "15f8d5c09ed17903334d127860d193c09ad8c14f32830f7f4da5be779bb634e3",
+      "bytes": 2253442,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1070,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/nyao/nyao_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6fd6ca66-e95a-4a9e-85a7-99d3d97a9956.png"
+    },
+    {
+      "id": "nyao",
+      "expression": "joy",
+      "path": "assets/characters/portraits/nyao_joy.png",
+      "sha256": "83cde4b6d82b0662651733aa408900f0d9e310163de2d97a18941ebbafdca791",
+      "bytes": 2012629,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        60,
+        34,
+        1048,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/nyao/nyao_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-26eb9f12-248f-4d74-b162-bb1626949b40.png"
+    },
+    {
+      "id": "nyao",
+      "expression": "anger",
+      "path": "assets/characters/portraits/nyao_anger.png",
+      "sha256": "c8171d57c7da9cd7fffd35c070f3d9b2fd7bf169518a9d4dd0454922b2e5a138",
+      "bytes": 2085016,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        21,
+        1068,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/nyao/nyao_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-837c9635-f36c-421e-b63e-967486bb3707.png"
+    },
+    {
+      "id": "nyao",
+      "expression": "concern",
+      "path": "assets/characters/portraits/nyao_concern.png",
+      "sha256": "d7d85a998ab8a1911d5e7d515d7be032ab22c0f78732d8ab796a75698144f4b5",
+      "bytes": 2104808,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1062,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/nyao/nyao_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-6f9995b5-ff6f-4d78-96a2-2c62730ea7b6.png"
+    },
+    {
+      "id": "nyao",
+      "expression": "content",
+      "path": "assets/characters/portraits/nyao_content.png",
+      "sha256": "5275d05e1c4a703abc59d4e88348b5f1829d6de5077aa7fc9ff22cf7286f9900",
+      "bytes": 2116996,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        2,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/nyao/nyao_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-61ec5fe6-ad7d-4d2e-a211-79871abbf816.png"
+    },
+    {
+      "id": "pandamaru",
+      "expression": "normal",
+      "path": "assets/characters/portraits/pandamaru_normal.png",
+      "sha256": "12f892a5ef722a3ba66a977f4777af1896a7135e87863d24ccd09a0561f06f3f",
+      "bytes": 2429794,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        4,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pandamaru/pandamaru_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-84e3c01f-1cfe-4e2b-af00-f394549538d2.png"
+    },
+    {
+      "id": "pandamaru",
+      "expression": "joy",
+      "path": "assets/characters/portraits/pandamaru_joy.png",
+      "sha256": "a5a2479585b173432ce11fd96dda1bb7dd2866e8ca9713388879dc3f3273e8d5",
+      "bytes": 2249413,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        40,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pandamaru/pandamaru_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-25ac058c-0ec4-4c1b-90ac-b8af24fac05d.png"
+    },
+    {
+      "id": "pandamaru",
+      "expression": "anger",
+      "path": "assets/characters/portraits/pandamaru_anger.png",
+      "sha256": "5fa1160e1924bc4a2b13d0ee97c388512ca0e656e798d2555a16831ae2b13cbd",
+      "bytes": 2220818,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        4,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pandamaru/pandamaru_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-fe27dd58-36f9-4a05-8984-45a02bbf62d3.png"
+    },
+    {
+      "id": "pandamaru",
+      "expression": "concern",
+      "path": "assets/characters/portraits/pandamaru_concern.png",
+      "sha256": "f94a07993e8d506aedac5d62ca0539742e7aa152a6a7156e5e9c16d93f47c60d",
+      "bytes": 2186975,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        32,
+        1071,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pandamaru/pandamaru_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-2f08889f-40c7-4b15-b74e-b0be762ddf78.png"
+    },
+    {
+      "id": "pandamaru",
+      "expression": "content",
+      "path": "assets/characters/portraits/pandamaru_content.png",
+      "sha256": "b4399f715c593956b7f24bfd028e60e681c532ae69625ee859ec1b43c6ff1c4e",
+      "bytes": 2111801,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        24,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pandamaru/pandamaru_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-305193d8-6235-43f3-bf13-a75e07960619.png"
+    },
+    {
+      "id": "pochi",
+      "expression": "normal",
+      "path": "assets/characters/portraits/pochi_normal.png",
+      "sha256": "b61b9e814444a972305db35964b8e5c0c0cd56b38550d822beb59c7c34805e5e",
+      "bytes": 2326807,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        42,
+        1078,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pochi/pochi_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-817ad835-456d-4faa-a7c4-c91536dc6e07.png"
+    },
+    {
+      "id": "pochi",
+      "expression": "joy",
+      "path": "assets/characters/portraits/pochi_joy.png",
+      "sha256": "ac50a3c3b1e88cc71de487af03802548a691506bd511be0faf3233ac15286617",
+      "bytes": 2237327,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        17,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pochi/pochi_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-48e63f98-65f7-4db8-a3db-ea40f780120a.png"
+    },
+    {
+      "id": "pochi",
+      "expression": "anger",
+      "path": "assets/characters/portraits/pochi_anger.png",
+      "sha256": "6a32093b36210b92d03369ee82812831106ad0e02caed3f4de6200f04bbd97a9",
+      "bytes": 2172495,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pochi/pochi_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-5bae3b93-76e6-4569-9fe5-953988f1925f.png"
+    },
+    {
+      "id": "pochi",
+      "expression": "concern",
+      "path": "assets/characters/portraits/pochi_concern.png",
+      "sha256": "2fe7995b52bf04c6da82c9ec677b5ac3515fab783650397f48b55e3389241cfb",
+      "bytes": 2198368,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        38,
+        17,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pochi/pochi_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c157e819-bf27-4d68-a5da-67d6fb3d9f30.png"
+    },
+    {
+      "id": "pochi",
+      "expression": "content",
+      "path": "assets/characters/portraits/pochi_content.png",
+      "sha256": "dfccfbbae264fe88456939c6ebd1272dace3d39591953219d641cb4b2852188d",
+      "bytes": 2213159,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        31,
+        21,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pochi/pochi_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-e68528f2-0e81-4aa6-869d-e22b92855866.png"
+    },
+    {
+      "id": "pontarou",
+      "expression": "normal",
+      "path": "assets/characters/portraits/pontarou_normal.png",
+      "sha256": "2fd7b93ee19fb3009a1dae515c30b9a0bc5dd88eb486cebf0f25fe06fda9e89e",
+      "bytes": 1688383,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1064,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pontarou/pontarou_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a18009b3-b54d-4b45-80ed-3f64c85a1ceb.png"
+    },
+    {
+      "id": "pontarou",
+      "expression": "joy",
+      "path": "assets/characters/portraits/pontarou_joy.png",
+      "sha256": "5e26cee7ac7e43d6dd8c1177ed3b785a410223a350269ac9de575161fa81ffe6",
+      "bytes": 1631070,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        58,
+        0,
+        1009,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pontarou/pontarou_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b8853f35-7adf-4cfb-bb99-e94815ef71b6.png"
+    },
+    {
+      "id": "pontarou",
+      "expression": "anger",
+      "path": "assets/characters/portraits/pontarou_anger.png",
+      "sha256": "987befceac8562fa7a15fca5a5e10fe5655cd6cf2e78d88b4b5042bac1fdced5",
+      "bytes": 1557624,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1064,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pontarou/pontarou_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-838a211b-9b9c-45a7-ba58-8e2d39f2d1c5.png"
+    },
+    {
+      "id": "pontarou",
+      "expression": "concern",
+      "path": "assets/characters/portraits/pontarou_concern.png",
+      "sha256": "227a76b6ffddbdf97cc932c831af874724746d19d9c5ec412420ca4df8228c1c",
+      "bytes": 1428914,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        34,
+        1037,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pontarou/pontarou_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-4b7b46b9-503c-4220-b43c-aad61951b8ae.png"
+    },
+    {
+      "id": "pontarou",
+      "expression": "content",
+      "path": "assets/characters/portraits/pontarou_content.png",
+      "sha256": "39d24013e58e7e469490240de8bafe73a0c29c0c2cd7cd9f3b17ff3c12ee5af5",
+      "bytes": 1482733,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        43,
+        0,
+        1048,
+        1433
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/pontarou/pontarou_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-ab0ca46c-5061-4fb2-8cf1-ba2c0ee4f834.png"
+    },
+    {
+      "id": "takeru",
+      "expression": "normal",
+      "path": "assets/characters/portraits/takeru_normal.png",
+      "sha256": "d1938f3d1d0abf13ae4d479bc8d7d3f6aaafd75f1adad1d665ec6c82c76c14bd",
+      "bytes": 2100714,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        24,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/takeru/takeru_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-7e94227c-f48a-4d56-bd8e-ef89a31e427e.png"
+    },
+    {
+      "id": "takeru",
+      "expression": "joy",
+      "path": "assets/characters/portraits/takeru_joy.png",
+      "sha256": "30dcb16b86cd3b44bf88bb907d726a7ad44943b436f7b22e104b6fbc8dea115a",
+      "bytes": 1955261,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        19,
+        1086,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/takeru/takeru_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-2d8e0357-d7cc-4aef-8b24-5c7533c6db67.png"
+    },
+    {
+      "id": "takeru",
+      "expression": "anger",
+      "path": "assets/characters/portraits/takeru_anger.png",
+      "sha256": "846bdf1a5006a5c2b1e9ac3db404b3595ff4a2ab736bfb6c06c4e074793e405b",
+      "bytes": 1884684,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        31,
+        20,
+        1060,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/takeru/takeru_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c81cb8a9-3c8a-4079-8411-08dc558332b2.png"
+    },
+    {
+      "id": "takeru",
+      "expression": "concern",
+      "path": "assets/characters/portraits/takeru_concern.png",
+      "sha256": "a0a470c9bce6cbbc77c3b82156f64963cd926e3b6eecf8ca11696245a5f757b6",
+      "bytes": 1796634,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        37,
+        1064,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/takeru/takeru_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-1c6e0402-43b8-452d-acab-d59a2c28986e.png"
+    },
+    {
+      "id": "takeru",
+      "expression": "content",
+      "path": "assets/characters/portraits/takeru_content.png",
+      "sha256": "9a63f4c41844414e36379f629890ad96d746fb78e4343e74e65758cff2400263",
+      "bytes": 1956889,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        24,
+        1082,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/takeru/takeru_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-c6af40ac-522f-4707-b524-a83edaf7301c.png"
+    },
+    {
+      "id": "yui",
+      "expression": "normal",
+      "path": "assets/characters/portraits/yui_normal.png",
+      "sha256": "1bc10f398744a92d36d3dfed7436236662fbf61fbd06ade53b43a05c59077514",
+      "bytes": 1686942,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        16,
+        19,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/yui/yui_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-a264a5d4-602b-4762-95e3-c990e3e32e91.png"
+    },
+    {
+      "id": "yui",
+      "expression": "joy",
+      "path": "assets/characters/portraits/yui_joy.png",
+      "sha256": "2f13df2282af5fa6bdff53ad37b758411e0a49bd8b0a620846ca572f666d3e69",
+      "bytes": 1595444,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        19,
+        1068,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/yui/yui_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b1443481-9a0a-4774-84c2-f6d78c6309b2.png"
+    },
+    {
+      "id": "yui",
+      "expression": "anger",
+      "path": "assets/characters/portraits/yui_anger.png",
+      "sha256": "e5cd3f097ff22b4e5cc945bc5357cd0e08c99e4c788dc29812f932137594aeef",
+      "bytes": 1554265,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        32,
+        1085,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/yui/yui_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-b7315989-c159-4b2c-b382-87187a2e692a.png"
+    },
+    {
+      "id": "yui",
+      "expression": "concern",
+      "path": "assets/characters/portraits/yui_concern.png",
+      "sha256": "e6fc0a9c29dd51d65434c5b8b53bb8ec8acbdd7c3f4c0a768ec5a4f32f85178f",
+      "bytes": 1615293,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        34,
+        1072,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/yui/yui_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-e57df99a-59cf-40cf-9ed8-78b22d0f65d6.png"
+    },
+    {
+      "id": "yui",
+      "expression": "content",
+      "path": "assets/characters/portraits/yui_content.png",
+      "sha256": "04f432e9c55b3fd17658a367c8051792cd49bfeae7017b9344923fa401996264",
+      "bytes": 1593334,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        33,
+        1070,
+        1448
+      ],
+      "producer": "producer02",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer02/yui/yui_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280cf-e9ba-79d2-857f-13969ab3961c/exec-99193854-0a8e-44ab-9b04-2f4e0957b795.png"
+    },
+    {
+      "id": "aoi",
+      "expression": "normal",
+      "path": "assets/characters/portraits/aoi_normal.png",
+      "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b",
+      "bytes": 1658800,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png"
+    },
+    {
+      "id": "aoi",
+      "expression": "joy",
+      "path": "assets/characters/portraits/aoi_joy.png",
+      "sha256": "1ccebeeabf02bf758de8b09303301d094cd95616dbcb1e0ecee891f1ef0ac2d9",
+      "bytes": 1581584,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        31,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b748581c-f8b2-4843-924c-3a627f29c5ad.png"
+    },
+    {
+      "id": "aoi",
+      "expression": "anger",
+      "path": "assets/characters/portraits/aoi_anger.png",
+      "sha256": "65bcf7da3445cca5aeefd0e06bb0f8c9e241c82e68499f9a977ba7aa66e9c95b",
+      "bytes": 1586195,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9240daf8-5da9-4cd1-871e-f650eb126565.png"
+    },
+    {
+      "id": "aoi",
+      "expression": "concern",
+      "path": "assets/characters/portraits/aoi_concern.png",
+      "sha256": "5b8a696f4343ff25ede4b97886a67670b333ae21a4595e1a690a2db0889ac80f",
+      "bytes": 1596172,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        10,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-bfdd8755-2fbc-4d95-b665-8e4ee6d46da8.png"
+    },
+    {
+      "id": "aoi",
+      "expression": "content",
+      "path": "assets/characters/portraits/aoi_content.png",
+      "sha256": "1ecce34b261c63f776ba13a50c1f25bc049732b09d7f5bc1f6d49d63fbe21ba6",
+      "bytes": 1608465,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        30,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6333a5fe-65cd-4d97-b70c-b3747f92740d.png"
+    },
+    {
+      "id": "chiyobaa",
+      "expression": "normal",
+      "path": "assets/characters/portraits/chiyobaa_normal.png",
+      "sha256": "988da92232e1e68589ec6869d66e63bf9f11be3df549ddece0856f77f1f72f34",
+      "bytes": 1926661,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        1,
+        1068,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/chiyobaa/chiyobaa_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7cd1df15-4438-4d3f-a11b-97ce24142157.png"
+    },
+    {
+      "id": "chiyobaa",
+      "expression": "joy",
+      "path": "assets/characters/portraits/chiyobaa_joy.png",
+      "sha256": "8ccd285c6ced75e0219c47e3c34cacc0f06b39064a765c0e5e4d0ed39a852e04",
+      "bytes": 1874992,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1054,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/chiyobaa/chiyobaa_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-293c996e-abbe-4a5a-99a5-bfc64fe59995.png"
+    },
+    {
+      "id": "chiyobaa",
+      "expression": "anger",
+      "path": "assets/characters/portraits/chiyobaa_anger.png",
+      "sha256": "048f353a88fb41469e0b78b6b75e56b8f2a9416f3bc7f106e807add13652e15d",
+      "bytes": 1841645,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1070,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/chiyobaa/chiyobaa_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-f5b0c81e-efeb-4063-8f69-47c9c518ba57.png"
+    },
+    {
+      "id": "chiyobaa",
+      "expression": "concern",
+      "path": "assets/characters/portraits/chiyobaa_concern.png",
+      "sha256": "72c83b7e13dc2c7825b5c259168ca306d8eb9a6f4a5b800935b1238026ba12c8",
+      "bytes": 1865348,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1052,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/chiyobaa/chiyobaa_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-af210946-5173-460c-9c38-8b6e1414f5bc.png"
+    },
+    {
+      "id": "chiyobaa",
+      "expression": "content",
+      "path": "assets/characters/portraits/chiyobaa_content.png",
+      "sha256": "a64cc7f01b84d1c83233cd52c44decb14492b958d5a500a3f4fef7f23c2b17d5",
+      "bytes": 1877541,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1074,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/chiyobaa/chiyobaa_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-5106d24f-4db4-43f7-bbd7-1553cd0df45f.png"
+    },
+    {
+      "id": "genjii",
+      "expression": "normal",
+      "path": "assets/characters/portraits/genjii_normal.png",
+      "sha256": "081a0ed26debeb86cd287d035e92b49440aab4d21eedb089bde6dcbb728e4765",
+      "bytes": 2047043,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        14,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0eaf2ee1-cf6e-404c-a418-864614151721.png"
+    },
+    {
+      "id": "genjii",
+      "expression": "anger",
+      "path": "assets/characters/portraits/genjii_anger.png",
+      "sha256": "c80501dfe213d35ac2920e943a5cdcef89f5a1f76fe01622d3414fff26e6ac30",
+      "bytes": 1911957,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-c8b5e1d0-348d-4ebb-a360-69272cae02d1.png"
+    },
+    {
+      "id": "genjii",
+      "expression": "content",
+      "path": "assets/characters/portraits/genjii_content.png",
+      "sha256": "b28e883d8bb76af6e6b5d2a3a0c54f084f29d0a4360205bf11ec89cf269670ad",
+      "bytes": 1855768,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad3bedc7-9e84-4e73-8c13-be76c8e3a845.png"
+    },
+    {
+      "id": "genjii",
+      "expression": "joy",
+      "path": "assets/characters/portraits/genjii_joy.png",
+      "sha256": "dd02560b4188c60e45bad3eb9558acfefd36cace00b19c0cc4cdce48526c1a55",
+      "bytes": 1906941,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        1,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-7a432454-ce7f-48aa-aeb8-8e99d1667ce6.png"
+    },
+    {
+      "id": "genjii",
+      "expression": "concern",
+      "path": "assets/characters/portraits/genjii_concern.png",
+      "sha256": "32547cd428efb38a667c4d64c250e0fd84bf5681143145f04e6756610c99a58e",
+      "bytes": 1879748,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/genjii/genjii_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0019dd36-b80a-4984-b534-3e6c5d25ecf3.png"
+    },
+    {
+      "id": "haru",
+      "expression": "normal",
+      "path": "assets/characters/portraits/haru_normal.png",
+      "sha256": "9febe88ad5ab08c56867e3b31794085120a3fdf048dfd3f79d58f524d28152e2",
+      "bytes": 1936855,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3338f807-611f-41d6-bb37-14b7457a90d5.png"
+    },
+    {
+      "id": "haru",
+      "expression": "joy",
+      "path": "assets/characters/portraits/haru_joy.png",
+      "sha256": "09866938ce86843a5d99acf8e60d9af906dad63ab3d3a5f246bb5a8c3ffe89e2",
+      "bytes": 1869087,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9040c213-7c56-4eef-88f7-884e5edcd8aa.png"
+    },
+    {
+      "id": "haru",
+      "expression": "anger",
+      "path": "assets/characters/portraits/haru_anger.png",
+      "sha256": "d862dfcc26a9a03d6dd4fa2e7b481bc81d904290cba44f501d0f82ea1f84cbb3",
+      "bytes": 1841294,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-43602686-ee04-46c5-bc45-625de0bcd2d3.png"
+    },
+    {
+      "id": "haru",
+      "expression": "content",
+      "path": "assets/characters/portraits/haru_content.png",
+      "sha256": "746957949dffd28ed15ab797d20028b5fffc2f768faceaee7e697825e6c2bb99",
+      "bytes": 1857498,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b66d1041-fbe8-4aff-acd6-3cd21c1495ca.png"
+    },
+    {
+      "id": "haru",
+      "expression": "concern",
+      "path": "assets/characters/portraits/haru_concern.png",
+      "sha256": "d6abede4736dde05e4b1084f6e21110cabfb0e60a766f332ed2b1dd47fa3f347",
+      "bytes": 1795555,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/haru/haru_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1a870f13-6baa-4534-9c65-b86612f24ec6.png"
+    },
+    {
+      "id": "himari",
+      "expression": "normal",
+      "path": "assets/characters/portraits/himari_normal.png",
+      "sha256": "fe9348432e5bd8ab0909bfe1e357ca3882d05dd8b0233f44733904a6b12b233c",
+      "bytes": 2166571,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        25,
+        0,
+        1085,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/himari/himari_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-94f5a013-779a-4ae3-aeb7-924739aa5299.png"
+    },
+    {
+      "id": "himari",
+      "expression": "joy",
+      "path": "assets/characters/portraits/himari_joy.png",
+      "sha256": "b47f97f80f03b5184eb4df43527745e23652d7d4ee9be2483c424a68706aedb5",
+      "bytes": 2166573,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        33,
+        0,
+        1058,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/himari/himari_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-d1a6c34b-ad65-4b95-9f26-f90ae2e43e4e.png"
+    },
+    {
+      "id": "himari",
+      "expression": "anger",
+      "path": "assets/characters/portraits/himari_anger.png",
+      "sha256": "52825a7fba9c6d6e388032a5b5bb53479f789a5f7c0c4df378e8476f1ab5976e",
+      "bytes": 2083231,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1071,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/himari/himari_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-bff301a0-3d19-45ea-b9a6-78931285095e.png"
+    },
+    {
+      "id": "himari",
+      "expression": "concern",
+      "path": "assets/characters/portraits/himari_concern.png",
+      "sha256": "40cabe849568ab0a128c01d0436e2cd813c08b2f2c1c20ef544a5f28ffe8ae61",
+      "bytes": 2135688,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        1,
+        1074,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/himari/himari_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b947d86a-4ac7-4092-9afa-17276bb89d0b.png"
+    },
+    {
+      "id": "himari",
+      "expression": "content",
+      "path": "assets/characters/portraits/himari_content.png",
+      "sha256": "363559399bfee3c207c1e5340116105e812bec2f0c19e567678ee255f03b3c61",
+      "bytes": 2095852,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1060,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/himari/himari_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9ef78504-3a5f-4a74-a831-6c2acada981e.png"
+    },
+    {
+      "id": "kaito",
+      "expression": "normal",
+      "path": "assets/characters/portraits/kaito_normal.png",
+      "sha256": "c85cb95f61f082ec87e04f6408d5d54eda37d0ce5d53339a779137a6ad723d61",
+      "bytes": 1970776,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b282a446-26fd-4ff7-9478-d71f31bbe913.png"
+    },
+    {
+      "id": "kaito",
+      "expression": "joy",
+      "path": "assets/characters/portraits/kaito_joy.png",
+      "sha256": "a9f3f76a6fa967cf704fc87033ad6ec24a976b0652426c7a7b2c7bd0935bc1e9",
+      "bytes": 1853806,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-49e621e8-148d-4864-bb37-ccffb4df1f6a.png"
+    },
+    {
+      "id": "kaito",
+      "expression": "anger",
+      "path": "assets/characters/portraits/kaito_anger.png",
+      "sha256": "b5e0929e26fc5be89f75dad466f4360fc7463e2b3c4c5bc6dd927e1a29354ec5",
+      "bytes": 1880651,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-37b66db5-9924-4c07-8d9e-aa452c9a9096.png"
+    },
+    {
+      "id": "kaito",
+      "expression": "concern",
+      "path": "assets/characters/portraits/kaito_concern.png",
+      "sha256": "51eae560b6460fdf70cf2a6f5ef6c94af15ef9c7c7d64ebc6b729413f42ad0dd",
+      "bytes": 1919208,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9ad7783b-5e72-4e9f-a8dd-434653fc79fb.png"
+    },
+    {
+      "id": "kaito",
+      "expression": "content",
+      "path": "assets/characters/portraits/kaito_content.png",
+      "sha256": "df2e31c5de23f6cd49363b9b61557de0dc929f5c31a7787420f828a5dce4bf54",
+      "bytes": 1828684,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/kaito/kaito_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-ad8a1c1e-7478-42a1-84e9-062b3fd0ccb5.png"
+    },
+    {
+      "id": "leon",
+      "expression": "normal",
+      "path": "assets/characters/portraits/leon_normal.png",
+      "sha256": "474fdf6877056850c61a850c01610c105b3cfa96d87ccd5586d55119649458ce",
+      "bytes": 2024193,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-a4c512bd-cc05-4973-b42e-7732eaaa9c00.png"
+    },
+    {
+      "id": "leon",
+      "expression": "joy",
+      "path": "assets/characters/portraits/leon_joy.png",
+      "sha256": "086032c9e7ff871c268be34952cb736adc66608c4f0182813b90d184aa8257d0",
+      "bytes": 1957733,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        10,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-f9a0a8cc-8b06-4a8f-b1cd-b95365d35049.png"
+    },
+    {
+      "id": "leon",
+      "expression": "anger",
+      "path": "assets/characters/portraits/leon_anger.png",
+      "sha256": "dd9e98fb36987ab65a72488ed81886b80c28a2d2102b4b04bb8fcbd0fd01074a",
+      "bytes": 1945433,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        1,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-46cfe93c-15a8-4693-a62d-fe1c7881901b.png"
+    },
+    {
+      "id": "leon",
+      "expression": "concern",
+      "path": "assets/characters/portraits/leon_concern.png",
+      "sha256": "d4503f17d1bd83cebb0b34e28c11449bc45bbb43e6d84bf287e59ec474617c1a",
+      "bytes": 1934079,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        12,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6f1b8769-b33f-4e60-9f57-6bd864583775.png"
+    },
+    {
+      "id": "leon",
+      "expression": "content",
+      "path": "assets/characters/portraits/leon_content.png",
+      "sha256": "b23110b637ef465899852ee5e5e918a3e7a0d70d88aa38a36f423c70e361c59e",
+      "bytes": 1965519,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        11,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/leon/leon_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1ae5e157-cf21-4f2a-8bae-39666bb9efe0.png"
+    },
+    {
+      "id": "sakura",
+      "expression": "normal",
+      "path": "assets/characters/portraits/sakura_normal.png",
+      "sha256": "02538eda7bfaec3a4f4b3845ed2feb993d74484b0a56647aa69515e43813406a",
+      "bytes": 2142654,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        18,
+        1068,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0354b22f-8cdc-4f5b-aae7-ce4dfab891cd.png"
+    },
+    {
+      "id": "sakura",
+      "expression": "joy",
+      "path": "assets/characters/portraits/sakura_joy.png",
+      "sha256": "b0d57fbca297452c459fda5cb2b7d30d9ed70857f80e18f357b07ce6c67a3a56",
+      "bytes": 2068506,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        55,
+        19,
+        1060,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-fc75779d-ce9d-49a8-b9ea-45bfe4492401.png"
+    },
+    {
+      "id": "sakura",
+      "expression": "anger",
+      "path": "assets/characters/portraits/sakura_anger.png",
+      "sha256": "9c1db4ca01eba0c22f07ab7789e1b65a042c7e0a229eedf790ccf3efa6152be7",
+      "bytes": 2053433,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        23,
+        1,
+        1070,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-79f1df9b-5b1d-4a69-a8fc-a5234653cbb8.png"
+    },
+    {
+      "id": "sakura",
+      "expression": "concern",
+      "path": "assets/characters/portraits/sakura_concern.png",
+      "sha256": "42e3c40e4d05f0f3ad3f1636548e46b63c2ace034a6691a914d65d9a01bf67e1",
+      "bytes": 2032390,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        27,
+        18,
+        1064,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-0344fc0c-ed1c-47ad-b4ec-0972bc7fb5fa.png"
+    },
+    {
+      "id": "sakura",
+      "expression": "content",
+      "path": "assets/characters/portraits/sakura_content.png",
+      "sha256": "fc0d615a8f274e3f87812456f376c3d143ef2b74b6c90021e1c6d414e46fb742",
+      "bytes": 2021929,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        76,
+        19,
+        1072,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/sakura/sakura_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-cd24916b-1c92-4a98-836b-c0e1b31b97d1.png"
+    },
+    {
+      "id": "serina",
+      "expression": "normal",
+      "path": "assets/characters/portraits/serina_normal.png",
+      "sha256": "defb87b18fd570265f93921abb262a30220583d60fca9c898a674173c8cec54f",
+      "bytes": 2135771,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        17,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/serina/serina_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-5738ff14-29bd-42db-800e-959f3d21a0d7.png"
+    },
+    {
+      "id": "serina",
+      "expression": "joy",
+      "path": "assets/characters/portraits/serina_joy.png",
+      "sha256": "5472b0d41dfca3347d5fbb4d14348cedb2f83f60e98bd6e64f4fba60ac4c98d1",
+      "bytes": 2085407,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/serina/serina_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-5d67d6cc-c583-448f-9a20-10a7ca6507ff.png"
+    },
+    {
+      "id": "serina",
+      "expression": "anger",
+      "path": "assets/characters/portraits/serina_anger.png",
+      "sha256": "f4c23b66f2393923081c317bfbb32d04f84b0c75e1993f5d7475b6bf1d846161",
+      "bytes": 2075868,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        17,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/serina/serina_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-5ee7eebe-df4b-44a2-8941-749b98de606f.png"
+    },
+    {
+      "id": "serina",
+      "expression": "concern",
+      "path": "assets/characters/portraits/serina_concern.png",
+      "sha256": "ae1356f837c583ed6f5905f0ce81228a5711eefc664fab305fc7bc2dcaf052d8",
+      "bytes": 2084736,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        0,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/serina/serina_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-128cc9ef-7a4d-467d-b373-1205bf833b33.png"
+    },
+    {
+      "id": "serina",
+      "expression": "content",
+      "path": "assets/characters/portraits/serina_content.png",
+      "sha256": "36577ae533ee9eeeb44378530df1dbbd8fb3c8858c0e5807adcd48c5a1c33035",
+      "bytes": 2058217,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        17,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/serina/serina_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-c8383b37-0912-4057-af0e-47a918306547.png"
+    },
+    {
+      "id": "tsubaki",
+      "expression": "normal",
+      "path": "assets/characters/portraits/tsubaki_normal.png",
+      "sha256": "7afadb07580a8c9d9d9f6a9b18469d61bb2c3ef1550fed98407610021f0a1194",
+      "bytes": 2126274,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/tsubaki/tsubaki_normal.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-2540a960-af3e-4415-84be-956b71b64182.png"
+    },
+    {
+      "id": "tsubaki",
+      "expression": "joy",
+      "path": "assets/characters/portraits/tsubaki_joy.png",
+      "sha256": "37242efee3521b426749f2afe567d357d642afaf5c4fcbd0d16427abc1a56fa5",
+      "bytes": 2044925,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/tsubaki/tsubaki_joy.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-d0c0a2c0-467c-4db8-9962-913e50b50ee1.png"
+    },
+    {
+      "id": "tsubaki",
+      "expression": "anger",
+      "path": "assets/characters/portraits/tsubaki_anger.png",
+      "sha256": "cf0b5851319a41a4834e83f4fb154594d89341cd51072808cd550c8f02331dbc",
+      "bytes": 2055549,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/tsubaki/tsubaki_anger.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b1c8db0b-0a2f-41bd-945f-336e09956427.png"
+    },
+    {
+      "id": "tsubaki",
+      "expression": "concern",
+      "path": "assets/characters/portraits/tsubaki_concern.png",
+      "sha256": "b87df53ec94084a1024fb3a51efdd7c970ddf7f4b979e766b0ae8b19e8de32a1",
+      "bytes": 2033165,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/tsubaki/tsubaki_concern.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-3050bcf7-6f81-4597-acf3-5119bcbe1e22.png"
+    },
+    {
+      "id": "tsubaki",
+      "expression": "content",
+      "path": "assets/characters/portraits/tsubaki_content.png",
+      "sha256": "568bda6c15c35dff919de1342324f88f791812e0e5e817333547ab5b764ca9e8",
+      "bytes": 2050108,
+      "size": [
+        1086,
+        1448
+      ],
+      "mode": "RGBA",
+      "alphaBBox": [
+        0,
+        13,
+        1086,
+        1448
+      ],
+      "producer": "producer03",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/tsubaki/tsubaki_content.png",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-1c4c0cd0-6ed1-4a26-890c-b3414841fbb6.png"
+    }
+  ],
+  "newCount": 95,
+  "newBytes": 182222475,
+  "all20TotalPng": 100,
+  "all20Bytes": 191804093,
+  "sourceByteMatch": true,
+  "rgbaAndAlphaValidated": true,
+  "noPixelPostprocessing": true,
+  "legacyFlutterRemoved": [
+    {
+      "path": "flutter_app/assets/characters/aoi_normal.png",
+      "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7",
+      "bytes": 1808461,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/aoi_happy.png",
+      "sha256": "598d0cee0815bc63eed23912c22edeee0a6c0932e7fef535ec3eeca880bb9160",
+      "bytes": 1706658,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/aoi_worry.png",
+      "sha256": "5d18df18ed9dbe3aaf851d701c7a1b48c55abc39767f94fbbcde5507d2d3a805",
+      "bytes": 1752950,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/chiyobaa_normal.png",
+      "sha256": "abda2bea593b882c8f108a2049a316481413994312bce574cadddb07028a1173",
+      "bytes": 1974861,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/chiyobaa_happy.png",
+      "sha256": "524bc369404f275745fde2d769e4e5c81e70e9c1132eaad4767d9ec1059c13a7",
+      "bytes": 1904056,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/chiyobaa_worry.png",
+      "sha256": "2e857e094f802ba27cf8819c589473cda78625da90f0e0a1341f3f4a96105ae0",
+      "bytes": 1934366,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/emi_normal.png",
+      "sha256": "1ea736b32d505ddde05c2f038965443969441529f3b16882f6292d0bd7b9b73d",
+      "bytes": 2136796,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/emi_happy.png",
+      "sha256": "6bb010a7d608e0ed44d0d68917dd8b8c0c1af5895ff64bd28308dbc7ef9a5400",
+      "bytes": 2075234,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/emi_worry.png",
+      "sha256": "be4f0fb55d059e8df4525b11ae917ca5bc3731c139894271fa9a5f34ef1f590e",
+      "bytes": 2030928,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/genjii_normal.png",
+      "sha256": "338f04e2601b77624ddea59f6d5a47d2aab8379d382a6e8941893cfe6c65b0a5",
+      "bytes": 1999742,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/genjii_happy.png",
+      "sha256": "9ae59dda6133b3bf2e9e830a91910fed2d601b341aaa875a4d8289980c4a206e",
+      "bytes": 1928899,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/genjii_worry.png",
+      "sha256": "100bb4c567238dd7df7d638782d7844f8baa4249f7e87ff7cbb3493dc4ea75e9",
+      "bytes": 1861652,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/haru_normal.png",
+      "sha256": "1585ef8c5005a0af109a0b68edf843f959b417f9401e58f969ce2fee94fa7d09",
+      "bytes": 1837848,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/haru_happy.png",
+      "sha256": "07e7b5c66476eace71e7d160de951dd73b3c063b131fed971b902c5695756b56",
+      "bytes": 1836336,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/haru_worry.png",
+      "sha256": "2fffec1bf834780fe372564531d07fae3aefdf4f4431ae43605c2bb4de03747a",
+      "bytes": 1792467,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/himari_normal.png",
+      "sha256": "f58954d51838238a2fa708981e23ab6fb199eda067554f707c5c8d02ff937ee5",
+      "bytes": 2072168,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/himari_happy.png",
+      "sha256": "d9f2685ccc65dd42d22a3d8affaa71a5493912504779dfcf2be900b5fb62e15b",
+      "bytes": 2094081,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/himari_worry.png",
+      "sha256": "7732e24d7e74104228b800b684fd4cc25080a159d7e60ea0c7b7fa7144dc634b",
+      "bytes": 1998424,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/jiiyamaru_normal.png",
+      "sha256": "394a63e706cd78a48faf34c1ed2646572b5b600331267b1343ec0e2bf7ca92de",
+      "bytes": 2317037,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/jiiyamaru_happy.png",
+      "sha256": "c48c5479cd7532cff0b053984725dc070fc647fc1715643df0b7e4204b37eac0",
+      "bytes": 2183569,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/jiiyamaru_worry.png",
+      "sha256": "9ffbd9477aa56fbba542a58c031bea47ee5ae60478e8f5fb703b9747b7fd0a4c",
+      "bytes": 2169773,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/kaito_normal.png",
+      "sha256": "4204831d6247434b56b996acc4a42ff54e614c21d26bdafb939f56a28b62098f",
+      "bytes": 1879654,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/kaito_happy.png",
+      "sha256": "3cffe19f3d8f85acbc94f3ae3316505272e45993bc239d9ad5eae857cced5cf2",
+      "bytes": 1840336,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/kaito_worry.png",
+      "sha256": "f0c83003e41d8735e7d20c34c23e06da095154c845137df91ebeeaaa0991f979",
+      "bytes": 1956689,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/leon_normal.png",
+      "sha256": "a9ece153d74d395a2fa021c4ee8ae8782f62acf8e5630a09056f1d39cae37c0a",
+      "bytes": 2136715,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/leon_happy.png",
+      "sha256": "f0b18dd1e754c8c1a651b42ef968347fa70c22620af51aa1be0f06a50a4cf8fd",
+      "bytes": 2074013,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/leon_worry.png",
+      "sha256": "ea29f12ec9ed544616de65fb1b13b77f25e18b5d451701c8d382176595f2c42c",
+      "bytes": 2064664,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/lulu_normal.png",
+      "sha256": "689ca0423ea6ea63cb9e8b45db6281667d98b01fe78f01dfccd23b9c39caa090",
+      "bytes": 1935255,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/lulu_happy.png",
+      "sha256": "63dcb3aac685b4385f4e11bfc410b79c4dfa0723953a5ae27d33f05a24c69e5e",
+      "bytes": 1812373,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/lulu_worry.png",
+      "sha256": "da302e375b7f7f111dc120073f80d8d6e96b4b99a71c87fdfab9177edee9f1fd",
+      "bytes": 1800220,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/nyao_normal.png",
+      "sha256": "0bbdc0bfb7a5acd2a42d51d92cdbde9e9f52b5113ba424cc2c7833b031419117",
+      "bytes": 2274899,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/nyao_happy.png",
+      "sha256": "9ec02f0c9a4b28e25a4a95612dcedcbb3f31f7b2d4ffd5061c237ded7da1a3ab",
+      "bytes": 2211542,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/nyao_worry.png",
+      "sha256": "d910b4500aa66e851b7965a3be86508828617f87c74710b4a3b1802d13d3aae8",
+      "bytes": 2183710,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pandamaru_normal.png",
+      "sha256": "a27c9da5312b60969871d1a5508ae5d549f562d5f60bdf5eb039bfb13ffdf660",
+      "bytes": 2294733,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pandamaru_happy.png",
+      "sha256": "5902608fe17b9115111928e4c9ac202ae795765115aaba69f4101b38d0a19944",
+      "bytes": 2202694,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pandamaru_worry.png",
+      "sha256": "8932dfd3a108539266f2e89b4cb249e55f3eed8803be10ed45c3a0b32bb63736",
+      "bytes": 2177489,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pochi_normal.png",
+      "sha256": "96976cd2cc717547b1ce626ad27fe52c67402f4ac5f0fb2c827aca7d308b8eb1",
+      "bytes": 2330025,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pochi_happy.png",
+      "sha256": "1fc586ed11dbf14a9283298ef1b3a175987acf4a9b5ca443782637e84254d964",
+      "bytes": 2215563,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pochi_worry.png",
+      "sha256": "eaf46adf2f4505be23d5f5169d6ae5febf59bafaa443c4877a0859e2d8909e67",
+      "bytes": 2269741,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pontarou_normal.png",
+      "sha256": "125431ca17261cfb9718356abf069d9d602e6b29796ceedc9e202e1c027d2e19",
+      "bytes": 1869422,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pontarou_happy.png",
+      "sha256": "65312b0689f3ea3b55f09b32fa807f989eddf36508bd088a049608adac56163d",
+      "bytes": 1785171,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/pontarou_worry.png",
+      "sha256": "c5fb22bdda04ad83a4722ecb8de4d33926de196783437d6874368039760950e0",
+      "bytes": 1790916,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/sakura_normal.png",
+      "sha256": "c36447c6ca30b57756858b90dff96df490f2fedffb0dcc98a96665b7f39ef930",
+      "bytes": 1883850,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/sakura_happy.png",
+      "sha256": "2db7f85afa8803ab90ffe62270ec0787ab1133fe3fb2aab4d6872adf562eb9f3",
+      "bytes": 1871949,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/sakura_worry.png",
+      "sha256": "2ba2d4ef473e44ab4ba6b1517e3a6539fc24283819d78ebf30273db6dafc4830",
+      "bytes": 1864282,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/serina_normal.png",
+      "sha256": "204d3b4f1683535e93e2ba0e6e8ac5557062093ea8df37be312ca9dc4e132625",
+      "bytes": 2082677,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/serina_happy.png",
+      "sha256": "9cf4f16b61307c6a6229015bc1382f760db7dca1b2862f7075ed37b3b5a6ede8",
+      "bytes": 2087252,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/serina_worry.png",
+      "sha256": "9eb93fc6b35074cbc9b0c202fa78b7bb8929907ffa121c04f3280d14f66d0d8b",
+      "bytes": 2104655,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/takeru_normal.png",
+      "sha256": "c580768a2fc35b4c522af5938f0cd63dff9f4eacda8421aaa7b6c6c8e33cf9a9",
+      "bytes": 2246994,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/takeru_happy.png",
+      "sha256": "0d4b4b2e70f815eea4e62dcdb303d0821e315ed8ecfa9b14aa1ccdf2272f0d43",
+      "bytes": 2127080,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/takeru_worry.png",
+      "sha256": "a08b3bd999e3b9e1921923812edf5c307db0ab6dafe21c2cbf9b758e8f279214",
+      "bytes": 2114820,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/tsubaki_normal.png",
+      "sha256": "f25bfa32c3a82941953db8a0ecc741f7eb6b8d4eee5ed03a1be38a6f74079e38",
+      "bytes": 2023131,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/tsubaki_happy.png",
+      "sha256": "343b3f8dc0c45af14844bda7e8b2023b35698892814dd6a395f0d03a1930a3d5",
+      "bytes": 1972032,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/tsubaki_worry.png",
+      "sha256": "412968febe35927da2b457caf43571f68f1a8f7157289f9b736d1548b5348170",
+      "bytes": 1961724,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/yui_normal.png",
+      "sha256": "8ed31b918d8842155ec37befc322d242cd099591d40c1828c3eaf37057444fcc",
+      "bytes": 1736420,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/yui_happy.png",
+      "sha256": "f8f91b68d2f5eb966ccc3c778e89eacc509085de24757d2a882245c3e90180d8",
+      "bytes": 1748619,
+      "expoOriginalRetained": true
+    },
+    {
+      "path": "flutter_app/assets/characters/yui_worry.png",
+      "sha256": "72e8ee5262ba2fc09d30f9d7cd26e1d5a9c62354d01c3b105fe0eb5342ac00f2",
+      "bytes": 1714123,
+      "expoOriginalRetained": true
+    }
+  ],
+  "stagingAndGeneratedOriginalsRetained": true,
+  "producerVisualInspection": "all selected outputs reviewed by respective producer; main representative samples; product rendering QA follows",
+  "productVisualQA": {
+    "renderer": "actual Flutter CharacterPortrait / BoxFit.contain / cacheHeight230",
+    "all100OnLightAndDark": true,
+    "files": [
+      "portraits-dark-1.png",
+      "portraits-dark-2.png",
+      "portraits-dark-3.png",
+      "portraits-dark-4.png",
+      "portraits-light-1.png",
+      "portraits-light-2.png",
+      "portraits-light-3.png",
+      "portraits-light-4.png"
+    ],
+    "review": "all 20 rows and 5 expressions reviewed on light/dark; identity, elder ages, robot/alien/animal species preserved; head/ears/antennae visible, natural lower torso crop, no opaque background panel; some generated pose/framing variation retained",
+    "labels": "normal, joy, anger, concern, content left to right; test-only text labels not product UI",
+    "strictPixelRegistration": false,
+    "testHarnessInitialCaptureStall": "owned run terminated after one page; corrected capture to runAsync and reused actual resized ImageProvider; final full suite157 passed"
+  }
+}

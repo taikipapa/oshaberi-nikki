@@ -1,0 +1,482 @@
+{
+  "workKey": "character-remake-20261218-producer03",
+  "ownerThread": "01a280d0-09c1-7cd2-ad80-f89ef2755a4c",
+  "id": "aoi",
+  "createdAt": "2026-12-18T00:41:14.918808+09:00",
+  "mode": "builtin-image_gen",
+  "transparent_background": true,
+  "expectedSize": [
+    1086,
+    1448
+  ],
+  "status": "complete",
+  "identityReference": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/aoi_normal.png",
+  "references": [
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/aoi_normal.png",
+      "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7"
+    },
+    {
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+    }
+  ],
+  "outputs": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/aoi_normal.png",
+          "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 626814,
+        "partialAlphaPixels": 945352,
+        "alpha255Pixels": 362,
+        "bytes": 1658800,
+        "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+      },
+      "visualInspection": "Viewed: same gray-eyed black-haired adult male butler, black formal suit/patterned waistcoat, white shirt/glove/pocket square, black cravat/gold pin/lapel star/chain. Calm closed smile and chest glove pose retained, complete cowlick and transparent surround, white subject details preserved.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.324829+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b748581c-f8b2-4843-924c-3a627f29c5ad.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          31,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 621219,
+        "partialAlphaPixels": 950980,
+        "alpha255Pixels": 329,
+        "bytes": 1581584,
+        "sha256": "1ccebeeabf02bf758de8b09303301d094cd95616dbcb1e0ecee891f1ef0ac2d9"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Open eyes and bright open-mouth joy. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.261967+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9240daf8-5da9-4cd1-871e-f650eb126565.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 617032,
+        "partialAlphaPixels": 955216,
+        "alpha255Pixels": 280,
+        "bytes": 1586195,
+        "sha256": "65bcf7da3445cca5aeefd0e06bb0f8c9e241c82e68499f9a977ba7aa66e9c95b"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.294492+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-bfdd8755-2fbc-4d95-b665-8e4ee6d46da8.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          10,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 619157,
+        "partialAlphaPixels": 953124,
+        "alpha255Pixels": 247,
+        "bytes": 1596172,
+        "sha256": "5b8a696f4343ff25ede4b97886a67670b333ae21a4595e1a690a2db0889ac80f"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.326575+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6333a5fe-65cd-4d97-b70c-b3747f92740d.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          30,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 622178,
+        "partialAlphaPixels": 949991,
+        "alpha255Pixels": 359,
+        "bytes": 1608465,
+        "sha256": "1ecce34b261c63f776ba13a50c1f25bc049732b09d7f5bc1f6d49d63fbe21ba6"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.358105+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_content.png"
+    }
+  ],
+  "attempts": [
+    {
+      "expression": "normal",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+      "prompt": "Use case: identity-preserve with composition-reference.\nCreate ONE finished character portrait, real alpha-transparent RGBA PNG, EXACTLY 1086 x 1448 pixels (3:4).\nInput image 1 is the character's identity and outfit reference, the ONLY source of the person's identity. Input image 2 (Miria) is ONLY the target framing, scale, density, polished soft anime watercolor rendering reference, NOT identity, hair, gender, age, accessories, or clothing.\nRecreate image 1's character as a complete head-to-waist portrait with finished face, soft calm NORMAL expression, warm open eyes and small gentle closed smile. Preserve face proportions and recognizable likeness, original age/gender, hair shape and color, eye color, original clothing design/colors/accessories and original characteristic arm/hand pose. Never turn the person into Miria or put them in a maid outfit. Do not make an older person young.\nMatch image 2's substantial on-canvas presence: ALL topmost hair/cowlick/hat fully drawn, NEVER touching/clipping the top edge, with about 11–14px of actual transparent margin above the highest strand, all hair/ears/hat and any fingers fully visible, face around x28–68% y25–48%, torso filling lower half to natural waist-level bottom edge. Keep source-specific silhouette and hands; very little empty padding, no extra cropping of head/hair/hands. Figure may naturally continue through the bottom crop like Miria; no full-body tiny figure.\nPreserve white clothing, white eye highlights, skin and fine hair as opaque subject. Background is genuinely empty alpha everywhere outside the person and in gaps, no background color, pale wall, floor, checkerboard, shadow panel, frame, text, watermark, symbols, collage or extra objects. Soft clear painterly anime portrait with refined edges and original palette.\nCharacter-specific invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/assets/characters/aoi_normal.png",
+          "sha256": "8db23fcb757ca72db225463a2a0274e6caed260e865bfbd3ea2b9843bb89bbd7"
+        },
+        {
+          "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+          "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 626814,
+        "partialAlphaPixels": 945352,
+        "alpha255Pixels": 362,
+        "bytes": 1658800,
+        "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+      },
+      "visualInspection": "Viewed: same gray-eyed black-haired adult male butler, black formal suit/patterned waistcoat, white shirt/glove/pocket square, black cravat/gold pin/lapel star/chain. Calm closed smile and chest glove pose retained, complete cowlick and transparent surround, white subject details preserved.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:05:09.324829+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_normal.png"
+    },
+    {
+      "expression": "joy",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b748581c-f8b2-4843-924c-3a627f29c5ad.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Bright shared joy: open warm eyes with subtly lifted happy eyebrows and a naturally open smiling mouth. Unmistakably happier than normal, lively but gentle. Both eyes OPEN; no squinting or closed eyes. Friendly smile not huge exaggerated mouth.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          31,
+          12,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 621219,
+        "partialAlphaPixels": 950980,
+        "alpha255Pixels": 329,
+        "bytes": 1581584,
+        "sha256": "1ccebeeabf02bf758de8b09303301d094cd95616dbcb1e0ecee891f1ef0ac2d9"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Open eyes and bright open-mouth joy. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.261967+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_joy.png"
+    },
+    {
+      "expression": "anger",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-9240daf8-5da9-4cd1-871e-f650eb126565.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Gentle supportive shared indignation at an unfair event: eyebrows slightly knit/lowered and a small closed mildly miffed mouth. Clearly distinguish from normal and concern. Not threatening/scolding the viewer, no shouting, bared teeth, symbols or rage marks.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 617032,
+        "partialAlphaPixels": 955216,
+        "alpha255Pixels": 280,
+        "bytes": 1586195,
+        "sha256": "65bcf7da3445cca5aeefd0e06bb0f8c9e241c82e68499f9a977ba7aa66e9c95b"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Lowered knitted inner brows with small miffed closed mouth, supportive rather than aggressive. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.294492+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_anger.png"
+    },
+    {
+      "expression": "concern",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-bfdd8755-2fbc-4d95-b665-8e4ee6d46da8.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Quiet compassionate concern: inner eyebrows slightly raised and drawn together, tender worried eyes, small closed subtly downturned mouth. Clearly worried and sad rather than neutral or angry. No sobbing, large tears, new objects or drama.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          0,
+          10,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 619157,
+        "partialAlphaPixels": 953124,
+        "alpha255Pixels": 247,
+        "bytes": 1596172,
+        "sha256": "5b8a696f4343ff25ede4b97886a67670b333ae21a4595e1a690a2db0889ac80f"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Raised inner brows with soft worried eyes and subtly downturned small mouth. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.326575+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_concern.png"
+    },
+    {
+      "expression": "content",
+      "generatedOriginal": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-6333a5fe-65cd-4d97-b70c-b3747f92740d.png",
+      "prompt": "Use case: identity-preserve. Edit the supplied approved NORMAL transparent portrait into ONE complete portrait by changing ONLY facial expression.\nCanvas EXACT 1086 x 1448 pixels, 3:4 RGBA PNG. Preserve genuine alpha transparency. Keep the exact normal portrait's composition, framing, scale, position, top margin, face outline, age, gender, hair, eyes' iris color, clothing, accessories, pose, arms and fingers, lighting, palette, linework and watercolor texture. Do NOT move, resize, crop or rotate the head/body. All non-face content stays as close to normal as possible. Never copy Miria identity or clothes. Face changes limited to eyebrows, eyes, mouth and natural small cheek changes.\nBackground stays genuinely empty alpha, including hair gaps. White clothing, eye whites/highlights, skin and hair remain opaque. No background, white panel, checkerboard, wall/floor, shadow, text, symbols, props, sprite sheet or collage. Do not clip hair/ears/hat/fingers; preserve natural existing waist crop.\nCharacter invariants: Aoi: refined adult young male butler with smooth side-parted black hair and subtle cowlick, gray/violet-gray eyes, calm masculine face. Formal black suit and dark subtly patterned waistcoat, high white shirt collar, black cravat with gold fleur-de-lis pin, tiny gold lapel star, white pocket square, gold waistcoat chain. Preserve white-gloved hand held near center chest. Never copy Miria's gender, face, headband or maid outfit.\nExpression: Calm contented enjoyment: relaxed eyebrows, eyes gently narrowed/half-lidded with a smiling curve, small peaceful mostly closed smile as if quietly chuckling. Distinct from bright open-eyed open-mouth joy. No exuberant grin.",
+      "references": [
+        {
+          "path": "/Users/nishiyama/.codex/generated_images/01a280d0-09c1-7cd2-ad80-f89ef2755a4c/exec-b9654b3a-6d20-4868-a8f3-7893b32e8a89.png",
+          "sha256": "812665a921d0241e7eefd4c7e1ccb10ff797c92cd8a4a2e09c5b8b2ea07bd65b"
+        }
+      ],
+      "transparent_background": true,
+      "analysis": {
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA",
+        "alphaMinMax": [
+          0,
+          255
+        ],
+        "alphaBBox": [
+          30,
+          11,
+          1086,
+          1448
+        ],
+        "alpha0Pixels": 622178,
+        "partialAlphaPixels": 949991,
+        "alpha255Pixels": 359,
+        "bytes": 1608465,
+        "sha256": "1ecce34b261c63f776ba13a50c1f25bc049732b09d7f5bc1f6d49d63fbe21ba6"
+      },
+      "visualInspection": "Viewed actual output and compared with normal. Narrowed relaxed eyes and quiet closed smile, clearly distinct from open-eyed joy. Aoi's masculine identity, gray eyes/black hair, black butler suit/patterned waistcoat, gold cravat pin/star/chain, white shirt/glove/pocket square, chest hand and head/body position retained. Full cowlick, true transparent surround, white subject details preserved; no obvious eye or finger defects.",
+      "accepted": true,
+      "recordedAt": "2026-12-18T01:23:31.358105+09:00",
+      "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi/aoi_content.png"
+    }
+  ],
+  "cleanup": "No new project, SDK, Simulator, server or background helper. Owned short guard commands exited normally. Keep final staging and generated originals until writer confirms formal integration; no artwork deleted.",
+  "handoffReady": true,
+  "completedAt": "2026-12-18T01:27:23.100000+09:00",
+  "repoHeadAtHandoff": "89e049ad94ff403fd8f3d6f85330a8f97e681c92",
+  "visualStyleReferences": [
+    {
+      "expression": "normal",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_normal.png",
+      "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "joy",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_joy.png",
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "anger",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_anger.png",
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "concern",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_concern.png",
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    },
+    {
+      "expression": "content",
+      "path": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/assets/characters/miria-approved/miria_content.png",
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "role": "visually inspected style/framing/expression reference; actual generation input paths are recorded per attempt"
+    }
+  ],
+  "finalQA": {
+    "completeSet": [
+      "normal",
+      "joy",
+      "anger",
+      "concern",
+      "content"
+    ],
+    "allFiveViewed": true,
+    "fiveDifferentExpressions": true,
+    "allFiveUniquePNGHashes": true,
+    "allRGBA1086x1448": true,
+    "alphaMin0Max255Each": true,
+    "generatedOriginalAndStagingByteIdentical": true,
+    "sameIdentityAgeOutfitAndPoseVisuallyChecked": true,
+    "noOpaqueBackgroundOrWhiteSkinEyeFabricLossObserved": true,
+    "renderingScope": "Generative static portrait editing, not pixel-exact foreground or animation registration",
+    "groupCharacters": 10,
+    "groupPNGCount": 50,
+    "groupPNGBytes": 97316078,
+    "groupBuiltinCallsIncludingRejected": 58
+  },
+  "scope": {
+    "productCodeAssetsDocsRulesGitWritten": false,
+    "SDKSimulatorBuildStarted": false,
+    "stagingOnlyWrites": true,
+    "stagingPath": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/character-remake-20261218/producer03/aoi",
+    "noCLIOrPythonRasterEditing": true,
+    "guard": "Short scoped staging copy/metadata transactions, released after each command; no lease held during image_gen"
+  }
+}

@@ -1,0 +1,45 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:00 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:00 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection
+00:00 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+00:00 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+00:00 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+00:00 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+00:01 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+00:01 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: (tearDownAll)
+00:01 +9: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+00:02 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (setUpAll)
+00:02 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: all 20 choices use character questions, equal two buttons and no transcript
+00:03 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:03 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:03 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:03 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:03 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:03 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:03 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: other characters retain happy normal worry assets at the same thresholds
+00:04 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:04 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:04 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:04 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:04 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:04 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (tearDownAll)
+00:04 +22: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:05 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=false stamps once before dismissal
+00:05 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=true stamps once before dismissal
+00:05 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:05 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:05 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:05 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:05 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:05 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:05 +30: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart
+00:05 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (setUpAll)
+00:05 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all active candidates preserve keys counts diversity meaning lines and exact Kaito choice
+00:06 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 740 actual Japanese line metrics fit two body lines Size(390.0, 844.0)
+00:06 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 740 actual Japanese line metrics fit two body lines Size(320.0, 568.0)
+00:06 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all Miria expression aliases resolve to five approved assets and old three are absent
+00:06 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (tearDownAll)
+00:06 +34: All tests passed!

@@ -1,0 +1,393 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: migration commits once; reopened edited data wins over old source
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: interruption before publication has no success receipt; retry reads source
+00:00 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: failed save preserves previous generation and a later operation recovers
+00:00 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: concurrent settings changes merge newest disk state
+00:00 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: stale edit and deletion cannot overwrite a newer diary
+00:00 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: corrupt latest generation blocks instead of silently restoring old data
+00:00 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: draft survives restart and is cleared atomically with successful diary save
+00:00 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: generation pruning retains original migration receipt and last two
+00:00 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: drafts on other dates survive editing and saving one date
+00:00 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/store_test.dart: a committed request retries without a second revision after post-rename failure
+00:00 +10: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart
+00:00 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: (setUpAll)
+00:00 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Home reads exact entry using common result without management, write or idle return
+00:02 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar grants icons only for its selected entry and cancel preserves data
+00:02 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar edit preserves identity character content and expected timestamp
+00:02 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar deletion conflict keeps original and passes selected date token
+00:03 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(390.0, 844.0)
+00:03 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(320.0, 568.0)
+00:03 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: (tearDownAll)
+00:03 +16: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart
+00:04 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (setUpAll)
+00:04 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:04 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:08 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:08 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:08 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: keyboard activates a destination and Home exits nested theme route
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "カラーテーマ": []" (used in a call to "tap()") could not find any
+matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2094:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+#3      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart:232:15)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  keyboard activates a destination and Home exits nested theme route
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +20 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: keyboard activates a destination and Home exits nested theme route [E]
+  Test failed. See exception logs above.
+  The test description was: keyboard activates a destination and Home exits nested theme route
+  
+00:09 +20 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in mint
+00:09 +21 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in dark
+00:09 +22 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (tearDownAll)
+00:09 +22 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/fixed_pages_test.dart
+00:10 +22 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/fixed_pages_test.dart: pagination preserves every grapheme, newline and trailing space
+00:10 +23 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/fixed_pages_test.dart: long text remains fixed and every page is reachable without scroll
+00:10 +24 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart
+00:11 +24 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: late final during stop is retained; old tokens cannot edit next session
+00:11 +25 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: denied permissions preserve baseline and release busy state
+00:11 +26 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: permission result after stop cannot start or overwrite another session
+00:11 +27 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: partial-only natural ending remains visible with explicit review message
+00:11 +28 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: empty OS final cannot discard an already visible partial
+00:11 +29 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart
+00:11 +29 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (setUpAll)
+00:11 +29 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:13 +30 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:14 +31 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:15 +32 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:16 +33 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:17 +34 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home never scrolls or exposes draft entries and all original drafts remain
+00:17 +35 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: zero or one draft preserves start and calendar without resume actions
+00:17 +36 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:17 +37 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:17 +37 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:18 +37 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:18 +37 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:18 +38 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:18 +39 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:18 +40 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:19 +41 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:20 +42 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:20 +43 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:21 +44 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:21 +45 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:21 +45 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+00:21 +45 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (setUpAll)
+00:21 +45 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: all 20 choices use character questions, equal two buttons and no transcript
+00:22 +46 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_concern.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 0 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 0 with matched result band and centered score
+  
+00:23 +46 -2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_concern.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 40 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 40 with matched result band and centered score
+  
+00:23 +46 -3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_normal.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 41 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 41 with matched result band and centered score
+  
+00:23 +46 -4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_normal.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 79 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 79 with matched result band and centered score
+  
+00:23 +46 -5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_joy.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 80 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 80 with matched result band and centered score
+  
+00:23 +46 -6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'assets/characters/miria-approved/miria_joy.png'
+  Actual: <null>
+   Which: not an <Instance of 'String'>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart:156:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart line 156
+The test description was:
+  skip autosaves 100 with matched result band and centered score
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +46 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score [E]
+  Test failed. See exception logs above.
+  The test description was: skip autosaves 100 with matched result band and centered score
+  
+00:23 +46 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: other characters retain happy normal worry assets at the same thresholds
+00:23 +47 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:23 +48 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:23 +49 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:24 +50 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:24 +51 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:24 +52 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (tearDownAll)
+00:24 +52 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:24 +52 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:26 +53 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:26 +54 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:26 +55 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:26 +56 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart
+00:26 +56 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: (setUpAll)
+00:26 +56 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: manual keyboard keeps fixed background and buttons visible; close preserves independent pending text
+00:28 +57 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: small keyboard popup exposes OK and redo with a long native editing field
+00:28 +58 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+00:28 +59 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: permission pending close and background never lose pending text or restart recording
+00:29 +60 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: banner detaches during modal and reattaches once without a new request
+00:29 +61 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: manual OK failure preserves the full candidate for retry
+00:29 +62 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: permission denial stays readable and close remains reachable on small display
+00:29 +63 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: review two mock voice partial frames through the real modal
+00:29 +64 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: (tearDownAll)
+00:29 +64 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart
+00:30 +64 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: release formats match the existing Expo units for both platforms
+00:30 +65 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: debug and profile select only platform-specific official sample units
+00:30 +66 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart
+00:30 +66 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: time boundaries preserve local date, month/year/leap changes
+00:30 +67 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 七十五点
+00:30 +68 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score ７５点
+00:30 +69 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score にじゅういち
+00:30 +70 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 百
+00:30 +71 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 0
+00:30 +72 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 100点
+00:30 +73 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: Japanese score 四十
+00:30 +74 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 101
+00:30 +75 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score -1
+00:30 +76 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75.5
+00:30 +77 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 7.5
+00:30 +78 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 0.5
+00:30 +79 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score ７．５
+00:30 +80 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 0x4B
+00:30 +81 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score +75
+00:30 +82 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75abc
+00:30 +83 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 75点か80点
+00:30 +84 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 
+00:30 +85 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 1000
+00:30 +86 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: reject whole invalid score 八十十一
+00:30 +87 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: partial correction replaces and final adoption is once per session
+00:30 +88 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: manual selection and no-result stop preserve source
+00:30 +89 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy values preserve identity, comments, exact timestamps and unknown fields
+00:30 +90 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: orphan valid diary is recovered without merging matching IDs
+00:30 +91 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: absent index permits all valid diary keys
+00:30 +92 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: unknown or locked stored selection remains intact
+00:30 +93 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_all_ids ["2026-12-17"]
+00:30 +94 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_all_ids broken
+00:30 +95 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid app_settings []
+00:30 +96 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid interstitial_last_date 2026-02-30
+00:30 +97 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-02-30 {}
+00:30 +98 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:30 +99 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:30 +100 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:30 +101 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:30 +102 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: impossible or incomplete legacy timestamps fail without normalization
+00:30 +103 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/domain_test.dart: schema 1 single draft upgrades without changing diary data
+00:30 +104 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:31 +104 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:31 +105 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:31 +106 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:31 +107 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:31 +108 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:31 +109 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:31 +110 -7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart
+00:31 +110 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:32 +110 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:33 +111 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:33 +112 -7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: no matching candidates
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "Scrollable": [
+            Scrollable-[GlobalKey#4dad7](axisDirection: down, physics: null, restorationId:
+"editable", dependencies: [InheritedCupertinoTheme, MediaQuery, UnmanagedRestorationScope,
+_InheritedTheme, _LocalizationsScope-[GlobalKey#5c30d]], state: ScrollableState#0caab(position:
+ScrollPositionWithSingleContext#fc574(offset: 0.0, range: 0.0..0.0, viewport: 27.0, ScrollableState,
+ClampingScrollPhysics -> RangeMaintainingScrollPhysics -> ClampingScrollPhysics ->
+RangeMaintainingScrollPhysics, IdleScrollActivity#df4ea, ScrollDirection.idle), effective physics:
+ClampingScrollPhysics -> RangeMaintainingScrollPhysics -> ClampingScrollPhysics ->
+RangeMaintainingScrollPhysics)),
+          ]>
+   Which: means one was found but none were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart:320:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart line 320
+The test description was:
+  voice partial stops and persists before tab switch, late final cannot change another date
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:34 +112 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date [E]
+  Test failed. See exception logs above.
+  The test description was: voice partial stops and persists before tab switch, late final cannot change another date
+  
+00:34 +112 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:34 +113 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: scrolling character selection reaches all 20 and fixed settings reach 30 themes
+00:35 +114 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+00:35 +115 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+00:35 +115 -8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:36 +115 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (setUpAll)
+00:36 +115 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:36 +116 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:37 +117 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:38 +118 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:38 +119 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:38 +120 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:38 +121 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:38 +122 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(390.0, 844.0)
+00:38 +123 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+00:38 +124 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (tearDownAll)
+00:38 +124 -8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart
+00:39 +124 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (setUpAll)
+00:39 +124 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all active candidates preserve keys counts diversity meaning lines and exact Kaito choice
+00:39 +125 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 740 actual Japanese line metrics fit two body lines Size(390.0, 844.0)
+00:39 +126 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all 740 actual Japanese line metrics fit two body lines Size(320.0, 568.0)
+00:39 +127 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: all Miria expression aliases resolve to five approved assets and old three are absent
+00:39 +128 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/dialogue_test.dart: (tearDownAll)
+00:39 +128 -8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:40 +128 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (setUpAll)
+00:40 +128 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: new score is provisional until accepted; zero and boundaries are valid
+00:41 +129 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: explicit next accepts displayed 50 without altering legacy method settings
+00:41 +130 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: legacy confirm draft keeps zero text identity and same save candidate on failure
+00:41 +131 -8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (tearDownAll)
+00:41 +131 -8: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+  ... and 4 more

@@ -1,0 +1,120 @@
+{
+  "selectedFrame": "frame-22.png",
+  "sha256": "dd92b71413b88712fd54be877467ed15d4f8524fef0b7639eb1a38d13ec72292",
+  "timing": [
+    {
+      "frame": "frame-00.png",
+      "time": 1797523264.352851
+    },
+    {
+      "frame": "frame-01.png",
+      "time": 1797523264.837749
+    },
+    {
+      "frame": "frame-02.png",
+      "time": 1797523265.25002
+    },
+    {
+      "frame": "frame-03.png",
+      "time": 1797523265.661122
+    },
+    {
+      "frame": "frame-04.png",
+      "time": 1797523266.066835
+    },
+    {
+      "frame": "frame-05.png",
+      "time": 1797523266.481557
+    },
+    {
+      "frame": "frame-06.png",
+      "time": 1797523266.8985732
+    },
+    {
+      "frame": "frame-07.png",
+      "time": 1797523267.313389
+    },
+    {
+      "frame": "frame-08.png",
+      "time": 1797523267.73355
+    },
+    {
+      "frame": "frame-09.png",
+      "time": 1797523268.1482198
+    },
+    {
+      "frame": "frame-10.png",
+      "time": 1797523268.563599
+    },
+    {
+      "frame": "frame-11.png",
+      "time": 1797523268.9799502
+    },
+    {
+      "frame": "frame-12.png",
+      "time": 1797523269.3959491
+    },
+    {
+      "frame": "frame-13.png",
+      "time": 1797523269.80799
+    },
+    {
+      "frame": "frame-14.png",
+      "time": 1797523270.227767
+    },
+    {
+      "frame": "frame-15.png",
+      "time": 1797523270.6480901
+    },
+    {
+      "frame": "frame-16.png",
+      "time": 1797523271.053959
+    },
+    {
+      "frame": "frame-17.png",
+      "time": 1797523271.4775648
+    },
+    {
+      "frame": "frame-18.png",
+      "time": 1797523271.895252
+    },
+    {
+      "frame": "frame-19.png",
+      "time": 1797523272.316763
+    },
+    {
+      "frame": "frame-20.png",
+      "time": 1797523272.748728
+    },
+    {
+      "frame": "frame-21.png",
+      "time": 1797523273.177739
+    },
+    {
+      "frame": "frame-22.png",
+      "time": 1797523273.612541
+    },
+    {
+      "frame": "frame-23.png",
+      "time": 1797523274.048631
+    },
+    {
+      "frame": "frame-24.png",
+      "time": 1797523274.481193
+    },
+    {
+      "frame": "frame-25.png",
+      "time": 1797523274.9084249
+    },
+    {
+      "frame": "frame-26.png",
+      "time": 1797523275.337486
+    },
+    {
+      "frame": "frame-27.png",
+      "time": 1797523275.76864
+    }
+  ],
+  "method": "bounded 28-frame simctl screenshot burst around actual OK; selected unmodified native result before 3-second idle home",
+  "allOtherFrames": "owned intermediates to be removed after formal evidence is preserved"
+}

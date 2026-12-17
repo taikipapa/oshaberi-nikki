@@ -41,7 +41,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             val instance = SpeechRecognizer.createSpeechRecognizer(activity)
             recognizer = instance
             instance.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onReadyForSpeech(params: Bundle?) { if (token == id) emit(mapOf("token" to id, "ready" to true)) }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
