@@ -1,0 +1,52 @@
+{
+  "time": "2026-12-17T21:56:28.849457+00:00",
+  "uploadInvocations": 1,
+  "uiResult": "Upload completed with warnings",
+  "appleReceipt": {
+    "adamId": "6785041220",
+    "certificateSHA1": "9BB5C5719C16A2AC781B8BA88EE2B78D5A8EED6D",
+    "destination": "upload",
+    "identifier": "93527630-c609-4f5a-a0c6-3ab611d3c2f7",
+    "preparationEvent": {
+      "date": "2026-12-17T21:51:02Z",
+      "errors": [],
+      "infoMessages": [],
+      "shortTitle": "Prepared",
+      "state": "success",
+      "title": "Prepared archive for uploading",
+      "warnings": []
+    },
+    "providerId": "d4692217-58f1-459f-ba8d-d3f376974167",
+    "task": "distribute",
+    "teamID": "C8A6C4FS4B",
+    "uploadDestination": "App Store",
+    "uploadEvent": {
+      "date": "2026-12-17T21:55:49Z",
+      "errors": [],
+      "infoMessages": [],
+      "shortTitle": "Uploaded with warnings",
+      "state": "warnings",
+      "title": "Uploaded with warnings",
+      "warnings": [
+        {
+          "code": 90725,
+          "description": "App Store Connect Warning",
+          "domain": "ContentDelivery",
+          "recoverySuggestion": "SDK version issue. This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution."
+        }
+      ]
+    },
+    "uploadedBuildNumber": "15"
+  },
+  "archiveChangedFiles": [
+    "Info.plist"
+  ],
+  "allOtherArchiveFilesUnchanged": true,
+  "majorFourSymbolsPreserved": true,
+  "warnings": [
+    "iOS27 SDK required starting April2027",
+    "GoogleMobileAds static stub dSYM absent",
+    "UserMessagingPlatform static stub dSYM absent"
+  ],
+  "appleProcessingAndGroup": "pending verification"
+}

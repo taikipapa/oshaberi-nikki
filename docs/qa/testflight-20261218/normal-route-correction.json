@@ -1,0 +1,25 @@
+{
+  "time": "2026-12-17T21:37:55.158631+00:00",
+  "correctionTurn": "01a285e9-f9aa-7343-9d80-0b68d1bf1c0a",
+  "browserAuthNotMandatoryPipelineGate": true,
+  "ownSafariSheetCancelled": true,
+  "availableOwnAcceptedUpload": "1.0.3 (14)",
+  "latestRemoteBuildVerified": false,
+  "next": "1.0.3 (15)",
+  "parallelResourceOwner": {
+    "pid": 69205,
+    "repo": "/Users/nishiyama/Projects/PixelArtEditor-next",
+    "resources": [
+      "Archives/2026-12-18",
+      "apple-signing",
+      "xcode-distribution"
+    ]
+  },
+  "sameGuardSessionWaiting": 25461,
+  "independentSourceChangesProtectedBySeparateShortGuard": 35214,
+  "sdkNotHeldWhileWaiting": true,
+  "archiveResourceAcquired": true,
+  "resumedAt": "2026-12-17T21:45:02.410852+00:00",
+  "independentUnsignedCompile": "exit0, 1.0.3(15),100PNG,productionAds,premiumSwitchAbsent",
+  "oldBrowserAuthStopSuperseded": true
+}

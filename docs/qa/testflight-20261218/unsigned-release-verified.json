@@ -1,0 +1,14 @@
+{
+  "fixedSHA": "2ee044c7a3f7544f5c529778e9b027388f5c912a",
+  "version": "1.0.3",
+  "build": "15",
+  "app": "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/build/ios-testflight-derived/Build/Products/Release-iphoneos/Runner.app",
+  "releaseIphoneOsArm64": true,
+  "productionAds": true,
+  "normalReleasePremiumSwitchAbsent": true,
+  "100OriginalPortraitBytes": true,
+  "2020CatalogUnchanged": true,
+  "codeSigningPerformed": false,
+  "archiveExportUpload": 0,
+  "purpose": "independent Release compile while another task owns Archive/signing; same DerivedData reused for final signed Archive"
+}

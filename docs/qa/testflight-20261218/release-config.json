@@ -1,0 +1,14 @@
+{
+  "fixedSHA": "2ee044c7a3f7544f5c529778e9b027388f5c912a",
+  "version": "1.0.3",
+  "build": "15",
+  "bundle": "com.daitaina.oshaberi-nikki",
+  "team": "C8A6C4FS4B",
+  "ascAppId": "6785041220",
+  "numberEvidence": {
+    "source": "own formal Archive Apple receipt and internal provision record",
+    "ownAcceptedUploadBuild": "14",
+    "nextBuild": "15",
+    "remoteLatestVerified": false
+  }
+}

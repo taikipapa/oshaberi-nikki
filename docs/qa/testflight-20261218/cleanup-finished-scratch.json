@@ -1,0 +1,18 @@
+{
+  "time": "2026-12-17T22:13:27.163084+00:00",
+  "removedPipeline": "/private/var/folders/y3/8ww6dxm51n30t6xjvn2lh12h0000gn/T/XcodeDistPipeline.~~~38T9cs",
+  "pipelineBytes": 551566015,
+  "identityAndExactIpaAndSymbolsVerified": true,
+  "noOpenHandles": true,
+  "removedTaskTmp": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/testflight-20261218-01a280cf/tmp",
+  "retained": [
+    "formal Archive with dSYMs and upload receipt",
+    "store-export IPA",
+    "actual upload IPA",
+    "UploadSymbols",
+    "QA records",
+    "normal caches",
+    "Simulator app/data"
+  ],
+  "otherAppleTemporaryDirectories": "retained unless exact ownership independently proved"
+}

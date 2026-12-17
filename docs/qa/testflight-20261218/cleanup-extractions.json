@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-17T22:05:58.670740+00:00",
+  "removed": [
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/testflight-20261218-01a280cf/check-store-export",
+      "files": 179,
+      "bytes": 279789138,
+      "ownership": "created by task IPA verifier with exist_ok=False",
+      "retainedFormalSource": "store-export IPA / Build15-xcode-upload.ipa / major dSYMs and UploadSymbols / verification JSON"
+    },
+    {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/testflight-20261218-01a280cf/check-upload-gui",
+      "files": 179,
+      "bytes": 279789138,
+      "ownership": "created by task IPA verifier with exist_ok=False",
+      "retainedFormalSource": "store-export IPA / Build15-xcode-upload.ipa / major dSYMs and UploadSymbols / verification JSON"
+    }
+  ],
+  "allFormalIpaArchiveSymbolsPreserved": true
+}

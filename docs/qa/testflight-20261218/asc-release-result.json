@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-17T22:24:11.006919+00:00",
+  "task": "oshaberi-testflight-20261218",
+  "fixedProductSHA": "2ee044c7a3f7544f5c529778e9b027388f5c912a",
+  "version": "1.0.3",
+  "build": "15",
+  "appId": "6785041220",
+  "buildId": "93527630-c609-4f5a-a0c6-3ab611d3c2f7",
+  "uploadInvocations": 1,
+  "appleAccepted": true,
+  "processingComplete": true,
+  "complianceSaved": true,
+  "japaneseNotesSavedAndReadBack": true,
+  "buildStatus": "Ready to Test",
+  "group": {
+    "id": "9977549a-95c9-432d-ad55-7ea96475a224",
+    "name": "Team (Expo)",
+    "testers": 1,
+    "automaticXcodeDistribution": true,
+    "manualSelectionDisabled": true,
+    "observedBuilds": [
+      "1.0.3 (14)"
+    ],
+    "newBuildAssociationVerified": false
+  },
+  "internalProvisionComplete": false,
+  "resume": "Only check existing group/build for Testing; never repeat Archive/export/upload; no new testers/groups/certificates or device changes",
+  "mainNotified": false,
+  "evidence": [
+    "asc-build15-ready.png",
+    "asc-group-awaiting.png",
+    "saved-what-to-test.png"
+  ],
+  "notes": "Apple automatic distribution association remains unverified; do not infer availability from one invitation count"
+}

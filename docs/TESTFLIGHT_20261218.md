@@ -1,5 +1,23 @@
 # 2026年12月18日 内部TestFlight
 
+## 実行結果
+
+固定製品ソースは `2ee044c7a3f7544f5c529778e9b027388f5c912a`、版は **1.0.3 (15)**。既存Xcode Accounts／Organizer／Cloud Managedの通常経路で、同じArchiveをStore署名し、内部限定ON・symbols ON・自動採番OFFでuploadを1回実行した。新しい本人認証や証明書作成は不要だった。Safari認証を先に必須とした停止は誤りとして撤回済み。
+
+Appleの受付と処理は完了し、実質問の暗号回答、日本語What to Test全文の保存・再読込一致まで確認した。既存内部group「Team (Expo)」は自動配信設定・本人1名を維持している。現在はビルドが「テスト準備完了」、group一覧への反映は待機中であり、内部提供完了とはまだ扱わない。
+
+[到達点の記録](qa/testflight-20261218/asc-release-result.json)／[ビルド15の実画面](qa/testflight-20261218/asc-build15-ready.png)／[既存グループの実画面](qa/testflight-20261218/asc-group-awaiting.png)／[日本語案内の保存確認](qa/testflight-20261218/notes-verified.json)。再開は同じbuild ID `93527630-c609-4f5a-a0c6-3ab611d3c2f7` の状態と既存groupの反映確認だけでよく、Archive／export／uploadを繰り返さない。自動配信groupが手動選択不可になること自体は[Appleの説明](https://developer.apple.com/forums/thread/841000)にもあるが、本アプリの実際の利用可能状態をそれだけで推定しない。
+
+[実Archive検証](qa/testflight-20261218/archive-verified.json)と[送信IPA検証](qa/testflight-20261218/ipa-upload-gui.json)で、Release/iphoneos/arm64、Bundle ID／番号／Team、100PNGの原本byte一致・旧60枚不在、2020候補、通常Releaseのpremium Switch不在、本番AdMob構成、fixture・本人データ非混入、主要4binary/dSYM UUID一致を確認した。基準製品の157回帰と静的解析を継承し、今回は独立unsigned Release compile・正式署名Archive・実際の送信IPAも照合した。実機音声・公開版更新移行・Android動作は未検証。
+
+実送信IPAは208,407,054bytes、SHA-256 `58354314497e87f78b8c8ff07acd9a8392c95ddf9bb53fcf47fe55735995d9bc`。正式Archive、事前export IPA、実送信IPA、4種類のUploadSymbols、dSYMと受付証跡は下の正式QA先へ保護した。事前export IPAは別署名処理のためSHAが異なるが、AOTコード・全UUID・素材・署名leafは送信IPAと照合済み。
+
+Xcodeの完了は「Upload completed with warnings」。iOS27 SDKの2027年4月以降の要件予告、およびGoogleMobileAds／UMPのXcode生成static stubに独立dSYMがない既存警告を記録した。主要4種類のdSYMは一致し送信symbolsも保全。Appleは本buildを受け付けており、警告だけを理由に再作成・再送・SDK更新は行わない。
+
+新Project／worktree／Simulator／SDK／serverは作成していない。送信終了後にSDKと署名資源を解放し、所有と最後の使用を照合したIPA展開物2件と自分の正確なXcode upload pipeline／空のtask tmpだけを整理した。Build14の145fileと保護v1六差分のSHAは変わらず、本人のSimulatorアプリ／データ、通常cache、制作原本とstagingを保持している。
+
+## 依頼と当初の準備記録
+
 仕事キー `oshaberi-testflight-20261218`。固定メインの本人原文「テストフライト作成してください。」（turn `01a285e2-8a2a-71d3-b7c7-6c3574fd3d58`）を公式読取りで確認。基準製品commitは `d91c9f12026732a538c77a75cd0ab16a0dd4ae28`。全20体100透明PNG・2020候補・入力popup／保存済み閲覧／設定／新earned7日期限を含むFlutter版を、既存本人向け内部TestFlightへ提供する。
 
 既存iOS Bundle ID `com.daitaina.oshaberi-nikki`、ASC `6785041220`、Team `C8A6C4FS4B` をアプリ自身の設定・現物と照合する。version/buildは本アプリ自身の利用可能な最新送信／提供記録と既存正規経路で照合して固定し、通常feature commit/push・読戻し後の同一製品treeからRelease arm64 Archiveを作る。他アプリの番号を流用しない。

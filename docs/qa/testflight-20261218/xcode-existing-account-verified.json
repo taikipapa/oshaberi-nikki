@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-17T21:46:42.412917+00:00",
+  "method": "normal Xcode Apple Accounts / Organizer GUI after shared signing/distribution lease acquisition",
+  "ownProduct": "Runner (com.daitaina.oshaberi-nikki)",
+  "existingOwnArchiveDisplayed": "1.0.3 (14), Uploaded with warnings, Build Number14",
+  "accounts": "existing Apple Account present; Developer Team Admin; Certificates Identifiers Profiles checked; no Sign In warning",
+  "manageCertificates": "existing Mac development identity; second existing item Not in Keychain; Create certificate never used",
+  "newCertificateCreated": false,
+  "newAccountOrTeam": false,
+  "browserMacAuthRequiredForThisCheck": false,
+  "otherAppDistribution": "observed completed69 and no active modal after foreign lease release; switched only product dropdown to own app",
+  "settingsWindowClosed": true
+}

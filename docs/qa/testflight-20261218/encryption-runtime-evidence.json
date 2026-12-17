@@ -1,0 +1,17 @@
+{
+  "dartVersion": "3.14.0",
+  "dartRevision": "fa8c1270c374c1346931583a17c3b7f278d3822d",
+  "source": "https://raw.githubusercontent.com/dart-lang/sdk/fa8c1270c374c1346931583a17c3b7f278d3822d/runtime/bin/secure_socket_filter.cc",
+  "sourceEvidence": "Dart SecureSocket native implementation includes openssl/ssl.h and performs TLS/SSL handshakes; official Dart API documents TLS/SSL.",
+  "engineLiteralEvidence": {
+    "SSL_CTX": true,
+    "SecureSocket": true,
+    "BoringSSL": false,
+    "EVP_AEAD": false
+  },
+  "heuristicCaveat": "The false standardCryptoInFlutterEngine value in the raw verifier JSON only means both literal markers were not found; it is not a determination of no encryption.",
+  "applicationCrypto": "SHA-256 for saved-data integrity; no proprietary encryption, encrypted diary vault or custom secure communication implemented.",
+  "classificationBasis": "Contains standard TLS implementation in runtime in addition to Apple OS networking; answer actual Apple questions from this implementation.",
+  "franceAnswer": "Not answered; wait for actual build question and scope.",
+  "currentTask": "same Dart3.14.0/Flutter engine; verifier false marker remains a heuristic, not no-encryption"
+}
