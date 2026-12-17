@@ -1,0 +1,18 @@
+{
+  "created_record_at": "2026-12-17T10:32:47.963661+09:00",
+  "owner_session": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "repo": "/Users/nishiyama/Projects/oshaberi-nikki",
+  "avd_name": "OshaberiMigration_01a280cf_20261217",
+  "avd_path": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/android-runtime/avd",
+  "registry": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/android-runtime/registry",
+  "serial": "emulator-5580",
+  "adb_server_port": 5039,
+  "reason": "既存Android AVDがなく、Android旧DB/WAL/journal/Roomの実行試験をiOS/ビルドだけでは代替できない",
+  "deletion_condition": "専用AVDのみ。必要な検証記録/実画像を正式保存し、固有データが所有fixtureだけで他の参照/利用がなく、所有emulator/adbの通常終了確認後にavdmanagerで削除。既存SDK/runtime/cache/署名/認証は保持",
+  "booted_at": "2026-12-17T10:37:43.256658+09:00",
+  "emulator_pid": 89251,
+  "adb_server_pid": 89192,
+  "pre_shutdown_checked_at": "2026-12-17T10:54:27.155645+09:00",
+  "only_owned_app_installed": true,
+  "personal_accounts_present": false
+}

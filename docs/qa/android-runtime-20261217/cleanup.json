@@ -1,0 +1,101 @@
+{
+  "logical_bytes": 2902643653,
+  "allocated_kib": 2776276,
+  "avd_path": "/Users/nishiyama/Projects/oshaberi-nikki/.qa/android-runtime/avd",
+  "owner_session": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "normal_shutdown_processes_absent": true,
+  "personal_accounts_absent": true,
+  "only_owned_fixture_app": true,
+  "completed_at": "2026-12-17T10:58:20.233064+09:00",
+  "avd_deleted_by": "avdmanager delete avd",
+  "registry_entry_absent": true,
+  "sdk_system_image_preserved": true,
+  "host_fixture_files_removed": [
+    {
+      "path": ".qa/android-runtime/fixtures/orphan-journal/RKStorage-journal",
+      "bytes": 17944,
+      "sha256": "0a9b618fbb713a7d6eb6042212e8516658a2e3965a9507315ded2e3865a5743e"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/room/AsyncStorage",
+      "bytes": 20480,
+      "sha256": "a1cbc532341d22bcc286ea0b82f475b77d55061170a4bdb1a65a1f69914b042f"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal/RKStorage-wal",
+      "bytes": 20632,
+      "sha256": "3e31fb6881e1c2ac388bac1ec6cfb28facc09afb08140fb6e61d066775a7b4d1"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal/RKStorage-shm",
+      "bytes": 32768,
+      "sha256": "258870c7baa7a5a68d920d24b088f06807ffdd479db294887ab0f9d83ea29b7b"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal/RKStorage",
+      "bytes": 12288,
+      "sha256": "a0a7460140488c571840a52745d4f1c566f416f59ee070fc744ccd65db23bd17"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/denied/RKStorage",
+      "bytes": 20480,
+      "sha256": "a7a91e32e965fb13d74375e942eedac6c16256648d3a0dd4d3e6d057d0ad2051"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/hot-native/RKStorage",
+      "bytes": 6221824,
+      "sha256": "4d9efadc06cd0f92eb5ef09d668595c9579ca66f7dd09718b9fe2b353fa81ea5"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/hot-native/RKStorage-journal",
+      "bytes": 17944,
+      "sha256": "072ec166dc3323eb83652c0b251c1c7405fa4c5fc9818d9a6fd6a263df6b37b3"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/ui-wal/RKStorage-wal",
+      "bytes": 20632,
+      "sha256": "de2ba8f7e89403c8ba376fb631b6c3f97187176c11619344edd5ec702583b04c"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/ui-wal/RKStorage-shm",
+      "bytes": 32768,
+      "sha256": "998e3817fe7e97d6342cdbfffbdbe2288f27a0f1017c3765bc36061575cb75cf"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/ui-wal/RKStorage",
+      "bytes": 12288,
+      "sha256": "a0a7460140488c571840a52745d4f1c566f416f59ee070fc744ccd65db23bd17"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/hot/RKStorage",
+      "bytes": 20480,
+      "sha256": "a7a91e32e965fb13d74375e942eedac6c16256648d3a0dd4d3e6d057d0ad2051"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/hot/RKStorage-journal",
+      "bytes": 8720,
+      "sha256": "c70b8ee83e49110258b4ebba94acc3b015e350c46d374b3be163de5bc9b0aac5"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/normal/RKStorage",
+      "bytes": 20480,
+      "sha256": "a7a91e32e965fb13d74375e942eedac6c16256648d3a0dd4d3e6d057d0ad2051"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal-native/RKStorage-wal",
+      "bytes": 20632,
+      "sha256": "311f2ceafb616079427437019412b574a0e574531df6af1cdf60f1f428301bab"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal-native/RKStorage-shm",
+      "bytes": 32768,
+      "sha256": "137dc0ecaf414b7e4bd53b8ba822207b5bd0bc9fece87bd7d1fe0d56e883553f"
+    },
+    {
+      "path": ".qa/android-runtime/fixtures/wal-native/RKStorage",
+      "bytes": 12288,
+      "sha256": "a0a7460140488c571840a52745d4f1c566f416f59ee070fc744ccd65db23bd17"
+    }
+  ],
+  "host_fixture_logical_bytes": 6545416
+}

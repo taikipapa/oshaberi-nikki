@@ -1,0 +1,10 @@
+{
+  "case": "wal-native",
+  "mode": "wal",
+  "blocked": false,
+  "statePublished": true,
+  "sourceFilesUnchanged": true,
+  "revision": 1,
+  "entryCount": 2,
+  "verified": true
+}

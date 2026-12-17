@@ -1,4 +1,4 @@
-おしゃべり日記 Flutter移植 / 最新検証 2026-12-17
+おしゃべり日記 Flutter移植 / 検証記録 2026-12-17（0da7199と追加実行を区別）
 作業キー: oshaberi-flutter-migration-20261217 / 製品書込み①
 レビュー基準 ef0341b → 指摘反映2e66ad5 → 待機/通知是正889c392。
 その後のformat、probe括弧、試験lifecycle遷移修正を含むソースで検証。
@@ -32,11 +32,34 @@ PASS:
 PID74396の通常解放後に正規取得し、検証へ自動進行。owner保持を迂回しない。
 
 未確認:
-- Android native reader/音声/UIの実行（既存AVDなし）。
-- 実端末の日本語認識/権限/着信中断、報酬・全画面テスト広告の実再生。
+- Android実端末の音声/権限/着信（下記の所有AVD保存/UIは実行済み）。
+- 実端末の日本語認識/権限/着信中断（iOS公式報酬/全画面は下記で実再生済み）。
 - 公開版binary/main一致、更新署名、公開版→Flutter実機更新。
 
 Store配布/採番/本人端末導入/実広告/実購入なし。Expo/mainを維持。
 一時Project/worktree/Simulator新設なし。所有アプリ終了、Simulator Shutdown。
 所有TERM fixture論理11,943 bytesは記録保全後に整理、残留process観測なし。
 正常build/cacheと既存Simulatorの所有fixtureは保持。
+
+
+0da7199後の追加実行：product source不変、関連probe/実UI test/証跡を追加。
+Android実行: docs/qa/android-runtime-20261217/ 以下。
+通常DB/未checkpoint WAL/Room形は2件・raw・未知値・孤立/長文/絵文字・ID日時・
+設定/広告日次値の取込み/再起動PASS。real hot journal/DBなしjournal/親chmod000は
+blocked・state未公開PASS。全原本SHA不変。
+実UI integration1フローPASS、確認→修正→保存→Home/別日付draft保持。
+通常APK再導入後の実プロセス再起動でrevision9/新本文/82点/元IDcreatedAt/未知値保持。
+旧DBアクセス不能でも実Home表示、再移行なし。
+初回driveの既定uninstallを確認後、OS再起動用UIだけkeep-app-runningで再実行。
+所有log/DDSをTERMしguardの自己所有リース回収後、通常APKへ戻した。
+Android画像: flutter-android-confirm.png / flutter-android-home.png（未加工）。
+
+公式テスト広告: docs/qa/ios-test-ads-20261217/ 以下。
+iOS reward Test mode/報酬獲得→閉じる→カイト解放/選択、再起動保持PASS。
+interstitial Test mode→閉じる→実Home、実表示callback時だけ日次値更新PASS。
+PID3644再起動後revision30、選択/解放/日次値/日記/draft/raw旧SHA保持PASS。
+画像: flutter-ios-reward.png / flutter-ios-interstitial.png。
+
+一時Projectなし。既存imageで必要最小の専用AVD1台を作成、証跡/所有/個人accountなし/
+終了/開放を確認後avdmanager deleteで整理、SDK/runtime保持。専用adbも通常終了。
+iOS既存Simulatorは広告試験後もShutdown。配布/採番/本人端末/実広告/購入なし。

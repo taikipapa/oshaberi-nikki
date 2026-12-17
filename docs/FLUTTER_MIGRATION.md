@@ -20,7 +20,7 @@
 
 ## 現在の状態
 
-Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付きnative bridge・公式テスト広告を実装し、承認範囲の最新版検証を実施した。**format/analyze・全62件回帰・rename前後の実TERM・両OS debugビルド・最新iOS所有fixtureでの画面/保存/再起動を確認済み。** 公開版からの実機更新や実音声等は下記の未確認条件として分ける。配布・採番・本人端末操作はしていない。
+Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付きnative bridge・公式テスト広告を実装し、承認範囲の最新版検証を実施した。**format/analyze・全62件回帰・rename前後の実TERM・両OS debugビルド・両OS所有環境での旧保存/画面/保存/再起動・iOSの報酬/全画面公式テスト広告を確認済み。** 公開版からの実機更新や実音声等は下記の未確認条件として分ける。配布・採番・本人端末操作はしていない。
 
 実行ログ・検証ソース/画像SHAは [検証記録](qa/flutter-validation-20261217/execution.json)、要約は [validation-20261217.txt](qa/validation-20261217.txt)。②③のレビュー基準は `ef0341b`、反映は `2e66ad5`、待機/報告是正は `889c392`。その後のDart format・probeの波括弧・試験内lifecycle遷移修正を含むソースを検証した。検証した個々のファイルSHAを記録に固定している。
 
@@ -30,11 +30,37 @@ Flutter移植基盤・両OSの旧領域reader・入力/画面・録音token付�
 - [実プロセス中断](qa/flutter-validation-20261217/restart-report.json)：rename直前PID80364と直後PID80369へTERM、どちらもreturncode -15。直前は別PIDでrevision3を再開→一度の再試行で4、直後は4を再開→同一要求の再試行でも4。両経路で1日記・元ID・更新本文・Serina選択を確認し、移行後に旧readerを再読込みしない。作成日時/書きかけも直前の再開、Flutter回帰、iOS再起動で照合した。
 - [iOS debug Simulator build](qa/flutter-validation-20261217/build-ios.log) 成功（24.6秒、no-codesign）。[Android debug APK build](qa/flutter-validation-20261217/build-android.log) 成功（61.6秒）。Android初回はJava未検出で停止し、既存Temurin17をコマンド単位のJAVA_HOME/PATHで指定して成功した。グローバル設定・SDK更新/複製はしていない。
 - [パッケージ照合](qa/flutter-validation-20261217/package-inspection.json)：両OSのキャラ画像60枚は元PNGとバイト一致。元の参考画像5枚も保持。iOS `com.daitaina.oshaberi-nikki` / Android `com.daitaina.oshaberinikki`、version `1.0.2` / build13を維持。APKのmanifestも読戻した。
-- [Swift host reader](qa/flutter-validation-20261217/native-ios-reader.txt)：不在/inline/MD5外部UTF-8/同一・競合複数配置/欠落・破損/元バイト不変、アクセス不能の親で停止→回復後の再読込みに合格。現行の同じnativeソースでiOS/Androidのビルドも成功した。Android DB/WAL/hot journal fixtureの実行確認とは区別する。
+- [Swift host reader](qa/flutter-validation-20261217/native-ios-reader.txt)：不在/inline/MD5外部UTF-8/同一・競合複数配置/欠落・破損/元バイト不変、アクセス不能の親で停止→回復後の再読込みに合格。現行の同じnativeソースでiOS/Androidのビルドも成功した。この先行段階のSwift確認とは別に、下記のAndroid実行確認を追加した。
 - 既存iPhone 17 / iOS26.5（UDID57401828-B7F6-4AA0-972B-7E8BE6C04F9B）を再利用。旧2.2.0形式の所有fixture（2日記、一覧1/孤立1）の先行移行後schema1/revision11へ最新binaryを上書きし、[旧原文・ファイルSHA・元ID/createdAt・編集本文・Serina/未知解放の保持](qa/flutter-validation-20261217/sim-after-update.json)を確認した。install時にOSがdata container UUIDを変更したためsimctlで正規の現containerを再取得し、再照合した。uninstall/初期化/再seedはしていない。
 - 12/17の書きかけを本文段階・確認段階で保存し、PID82182→82361→82448等の別プロセス再起動後に各段階へ直接復元、同じ反応文も保持した。schema2へ更新。12/16の日記を最新UIで「さいかくにんしました」へ編集、確認→修正→確認→保存し、カレンダー経由でも実際のホームタブへ帰還した。
 - [保存後](qa/flutter-validation-20261217/sim-after-save.json) / [PID82647での再起動後](qa/flutter-validation-20261217/sim-after-relaunch.json)：schema2/revision24、2日記・新本文・元ID/createdAt・選択/未知解放・移行raw/旧SHAを保持。保存した12/16のdraftだけがなく、12/17の確認段階draftは残る。最新binaryでもGoogle公式バナーのTest modeを実表示。
 - 更新した実画像：[ホーム](qa/flutter-ios-home.png)、[確認](qa/flutter-ios-confirm.png)。今回の最新binary・所有fixtureのみ。先行版画像は過去commitに残る。
+
+## 0da7199後の追加実行（Android・テスト広告）
+
+製品コードは `0da7199` から変更していない。追加は所有fixtureの実行用probe、実UI integration test、証跡・台帳。先行62件/TERM/両buildの結果を保全し、今回の関連実行を区別する。
+
+### Android実行
+
+既存AVDがなかったため、iOS/ビルドだけでは代替できない旧DB/WAL/journal/Room試験に必要な専用AVDを1台だけ作成した。既存emulator37.3.10/API36 Google APIs 16KB ARM64 imageを使用し、SDK/runtimeの追加・複製はしていない。owner `01a280cf-b0b2-7033-88bf-8d602bf8608d`、一時保存先 `.qa/android-runtime/avd`、専用adb5039/serial emulator-5580、no-audio/2core/1536MB。作成理由・所有・終了/削除条件は [owner](qa/android-runtime-20261217/owner.json) に記録した。
+
+インストール済みavdmanagerがsymlink先のSDKをcanonical祖父pathから参照するため最初はimage未認識だった。実ツールの処理を確認し、コマンド単位のSDK location propertyで既存SDKを指定して通常createした。グローバル設定やSDK package.xmlは変更していない（[AVD Managerの参照元](https://android.googlesource.com/platform/tools/base/+/mirror-goog-studio-master-dev/sdklib/src/main/java/com/android/sdklib/tool/AvdManagerCli.java)）。
+
+[実行記録](qa/android-runtime-20261217/execution.json) / [fixture SHA](qa/android-runtime-20261217/fixture-shas.json)：
+
+- 通常RKStorage/catalystLocalStorage、未checkpoint WAL、Room保存テーブル形AsyncStorage/StorageをAndroid native readerで取り込み、別プロセス再起動でも2件・原文raw・未知キー/フィールド・孤立日記・長い日本語/絵文字・選択/未知解放・広告日次値・元ID/createdAtを保持。WALはDB本体だけでは0行の状態で、確定行がWALに存在するfixtureを使った。Room全配布版や元ライブラリ初期化を試験したものではない。
+- 実際のhot journalは所有writerをTERM(-15)しヘッダーmagicを確認して作成。hot journal、DBなしjournal、親chmod000はいずれも実UIでblockedとなり、新しいstate世代を作成しない。全caseで元ファイルSHAは不変。原本側でSQLite回復/削除を実行していない。
+- SDK integration runnerで実Android UIのカレンダー→日付別draft→本文/確認の復元→既存日記の82点/本文編集→確認→修正→保存→実Homeタブを確認。[UIログ要約](qa/android-runtime-20261217/ui-flow-summary.log)、[確認画像](qa/flutter-android-confirm.png)、[通常APKの再起動後ホーム画像](qa/flutter-android-home.png)。画像は未加工。実IME/音声入力の確認とは区別する。
+- 初回のdriveは既定の終了処理で検証アプリをuninstallしたため、OS再起動照合用の1フローだけを `--keep-app-running` で再実行した。テスト終了後の所有adb log/DDSを識別してTERM、guardが自分のdead leaseを回収してから通常 `lib/main.dart` のAPKへ戻した。元のproduct sourceは不変。実行していなかった連続送信コマンドも1つずつ完了確認へ修正した。
+- [通常APKへ上書き後の実プロセス再起動](qa/android-runtime-20261217/android-ui-result.json)：revision9、2件、新本文「Androidで編集を確認しました😊」/82点、元ID/createdAt/未知値/12月17日draftを保持。旧DBの親をchmod000にしても実Homeを表示でき、その後に原本SHA不変を照合した。新しい編集を旧DBから再移行していない。
+
+### iOS公式テスト広告
+
+既存所有iPhone17/iOS26.5を再利用。日次制限の試験条件としてShutdown中の所有Flutter fixtureの日次値だけを前日へ1回設定し、元raw/旧ファイルは不変。[準備記録](qa/ios-test-ads-20261217/preparation.json)。
+
+- Google公式報酬広告のTest mode表示と「報酬を獲得しました」を確認してXで閉じ、カイト解放・選択を確認。[報酬画像](qa/flutter-ios-reward.png)。PID2105→3046の再起動でもrevision26、カイト選択/解放・Serina/未知解放・日記/draftを保持。
+- 保存後ホーム帰還で公式全画面テスト広告を表示し、Xで閉じて実Homeへ帰還。[全画面画像](qa/flutter-ios-interstitial.png)。表示前の日次値12/16が、実表示callback後だけ12/17へ更新された。
+- PID3644で再起動後もrevision30、カイト選択/解放と日次値、元ID/createdAt/本文、12月17日draft、移行raw/旧ファイルSHAを保持。[広告実行記録](qa/ios-test-ads-20261217/execution.json)。外部広告リンク/入手/購入は操作していない。これは公式テスト構成での確認であり実広告の配信確認ではない。
 
 ## 反映した修正
 
@@ -59,10 +85,9 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 
 ## 未確認条件
 
-- Android実行時の旧DB/WAL/SHM/hot rollback journal/Room fixture、音声・画面。既存AVDがなく、新規端末作成や本人端末導入はしていない。ビルド成功を移行実行の保証と呼ばない。
-- iOS/Android実端末の日本語音声、権限画面、着信/OS中断とcallback順序。mock試験だけで実マイクの合格とはしない。
-- Google公式の報酬/全画面テスト広告の実再生。本番広告・実購入は範囲外。
-- 公開配布binaryとGitHub mainの一致、既存更新署名、公開版からFlutterへの実機上書き更新。所有fixtureを本人の既存日記での更新保証として扱わない。
+- iOS/Android実端末の日本語音声、権限画面、着信/OS中断とcallback順序。mockと所有emulatorで実マイクの合格とはしない。
+- 公開配布binaryとGitHub mainの一致、既存更新署名、公開版からFlutterへの本人端末での上書き更新。所有fixtureを本人の既存日記での更新保証として扱わない。
+- Android全機種/全旧版の保存形式や広告配信。本試験はAPI36 16KB ARM64の所有環境と上記の既知形式を対象にした。Androidの報酬/全画面は未実再生だが、同導線の実再生はiOS公式テスト構成で確認した。
 
 ## 今後の課題（自動着手しない）
 
@@ -70,6 +95,8 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 
 ## 整理
 
-正式repoを使い、一時Project/worktree/新規Simulatorは作成していない。所有アプリを通常終了し、再利用SimulatorのShutdownを確認。自分のDart/Java/test/git/Reporter残留は観測されず、既存Simulator.appや他Projectのprocessを停止していない。
+正式repoを使い、一時Project/worktreeは作成していない。iOSは既存Simulatorを再利用。追加Android実行だけ、既存AVDがないため必要最小の所有AVDを1台作成した。所有アプリを通常終了し、再利用SimulatorのShutdownを確認。自分のDart/Java/test/git/Reporter残留は観測されず、既存Simulator.appや他Projectのprocessを停止していない。
 
 実TERM試験の専用2fixtureはchecksum/内容/所有/開放を照合し、ログとSHA記録を保全後、論理11,943 bytesを整理済み（[整理記録](qa/flutter-validation-20261217/cleanup.json)）。前段のSwift試験fixture/実行ファイル155,646 bytesと初回の133,907 bytesも整理済み。正式ソース・記録・画像・正常なbuild/SDK/pub/Gradle/module cacheは保持。既存Shutdown Simulatorの所有fixtureは継続検証に使う小さなデータとして保持し、本人データを削除していない。
+
+追加Android AVDは、所有アプリだけ・個人アカウントなし・プロセス終了・開いたファイルなし・証跡保全を確認後、通常のavdmanager deleteで削除した。論理2,902,643,653 bytes/割当2,776,276 KiBのAVDと、完了したhost DB fixtureを整理。SDK/system imageは保持（[追加整理記録](qa/android-runtime-20261217/cleanup.json)）。専用adb5039も空の接続一覧を確認して終了。iOS広告確認後も所有アプリを通常終了し既存SimulatorをShutdown。追加常駐監視や新しい監査は導入していない。

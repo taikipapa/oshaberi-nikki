@@ -1,0 +1,13 @@
+Running Gradle task 'assembleDebug'...                             22.4s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+I/flutter ( 7891): 00:00 +0: Android native fixture editing and per-date draft restart
+I/Ads     ( 7891): This request is sent from a test device.
+W/GooglePlayServicesUtil( 7891): Google Play services out of date for com.daitaina.oshaberinikki.  Requires 254730000 but found 252635035
+I/Ads     ( 7891): This request is sent from a test device.
+W/GooglePlayServicesUtil( 7891): Google Play services out of date for com.daitaina.oshaberinikki.  Requires 254730000 but found 252635035
+I/Ads     ( 7891): This request is sent from a test device.
+W/GooglePlayServicesUtil( 7891): Google Play services out of date for com.daitaina.oshaberinikki.  Requires 254730000 but found 252635035
+I/flutter ( 7891): 00:12 +1: (tearDownAll)
+I/flutter ( 7891): 00:12 +2: All tests passed!
+All tests passed.
+Leaving the application running.

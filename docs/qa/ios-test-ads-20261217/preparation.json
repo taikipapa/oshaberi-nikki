@@ -1,0 +1,10 @@
+{
+  "prepared_at": "2026-12-17T11:00:02.123792+09:00",
+  "reason": "Owned test fixture only: set Flutter daily-ad date to yesterday to exercise one test interstitial today",
+  "before_revision": 24,
+  "after_revision": 25,
+  "before_payload_sha256": "61ccee0dfcb8f76fde11835b1ff0e1a3b7cc2c94b5e34eb258aacbed24d12e60",
+  "after_payload_sha256": "c4e8e70b46e65d891659f7c2bb847ea8145e449973cb2b5494cd61dd4e653ebd",
+  "legacy_files_unchanged": true,
+  "legacy_raw_unchanged": true
+}

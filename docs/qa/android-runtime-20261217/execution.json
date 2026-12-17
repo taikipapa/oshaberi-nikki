@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-12-17T10:58:18.877628+09:00",
+  "baseline_commit": "0da71992970e7c61667da0d263934814c4708550",
+  "product_source_changed": false,
+  "native_cases_passed": [
+    "normal",
+    "wal-native",
+    "room",
+    "hot-native",
+    "orphan-journal",
+    "denied",
+    "ui-wal"
+  ],
+  "real_ui_flow_passed": true,
+  "ui_process_restart_and_legacy_not_reread": true,
+  "standard_apk_sha256": "d3543f133891d1c619af4ee7e9f79cebdcc679feb968e52980cc8528560b1c94",
+  "source_sha256": {
+    "tool/android_runtime_probe.py": "b7b4ddb9b560a1e9210ea54995be4debd302fdbf8c5733782d5e03b34a183853",
+    "flutter_app/integration_test/android_flow_test.dart": "96e7c07d6877c18eac053eee6eb430327b0495a184f05cc3ec1148748ba69231",
+    "flutter_app/test_driver/android_flow.dart": "5cfa5a988b00c4c1024534b2a472ea8faa14fa01770249cb3b05c42aaf40899c",
+    "tool/native/LegacyStorage.kt": "bc85140edb8394646a650677818e5e8f0822773aa8131581b9420c691fcf9aa9"
+  },
+  "screenshots_sha256": {
+    "docs/qa/flutter-android-home.png": "fd0344ef9bdd7b1053385226d438323c0a903b9842fa7c90eecbb2f9ea3bbdfe",
+    "docs/qa/flutter-android-confirm.png": "78ce8638ea0ed78599b2a8add25af715d402978ba3b38548c65ecdea62ab0df3"
+  },
+  "harness_notes": [
+    "Initial drive default uninstalled its fixture app after PASS; rerun only UI flow with --keep-app-running for OS restart checks.",
+    "Owned adb log/DDS children95445/95446 were identified by start/cwd/ports and TERM stopped; guard recovered its own dead lease before standard build.",
+    "Temporary AVD uses existing image; no system image/SDK install or copy; command-scoped CLI SDK-root location corrected for installed symlink.",
+    "Final probe also rejects an absent or mismatched owned AVD/registry before invoking adb, so stale metadata cannot clear another device."
+  ],
+  "unverified": [
+    "real physical-device speech/permissions/calls",
+    "published app signing/update migration"
+  ],
+  "post_cleanup_owner_guard_negative_check": "PASS: absent owned AVD rejects before adb/data mutation"
+}

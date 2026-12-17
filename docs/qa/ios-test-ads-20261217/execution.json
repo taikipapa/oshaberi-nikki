@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-12-17T11:08:55.577544+09:00",
+  "baseline_commit": "0da71992970e7c61667da0d263934814c4708550",
+  "product_source_unchanged": true,
+  "simulator": "existing iPhone17/iOS26.5/57401828-B7F6-4AA0-972B-7E8BE6C04F9B",
+  "process_ids": [
+    2105,
+    3046,
+    3644
+  ],
+  "reward_test_ad_seen": true,
+  "earned_reward_label_seen": true,
+  "closed_reward_then_kaito_unlocked_selected": true,
+  "reward_state_retained_after_process_restart": true,
+  "interstitial_test_ad_seen_and_closed": true,
+  "home_tab_after_close": true,
+  "daily_date_marked_only_on_show": true,
+  "state_retained_after_final_process_restart": true,
+  "test_fixture_preparation": "Owned Flutter daily date changed from17 to16 once while Simulator Shutdown; legacy raw/files were untouched. The real show callback then marked17.",
+  "external_ad_links_or_purchases_used": false,
+  "simulator_final_state": "Shutdown",
+  "screenshots_sha256": {
+    "docs/qa/flutter-ios-reward.png": "38763725b802e03f5f91b4436a20b626284a690a9bbeea66731404671a0f019c",
+    "docs/qa/flutter-ios-interstitial.png": "693a1fd0c24f6dea432d6685e9070f31a717bed2beb4f68dcea7a8d391d8b281"
+  },
+  "fixture_probe_sha256": "6612cae9a65591db6dc8e6fdb6ceecacf5956e1b6a7d7485b1c57035e8ab372c",
+  "remaining_unverified": [
+    "physical-device Japanese speech/permission/call interruption",
+    "published binary/main equality, signing and physical-device update migration"
+  ]
+}

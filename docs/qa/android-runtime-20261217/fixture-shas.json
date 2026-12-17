@@ -1,0 +1,56 @@
+{
+  "normal": {
+    "mode": "normal",
+    "files": {
+      "RKStorage": "a7a91e32e965fb13d74375e942eedac6c16256648d3a0dd4d3e6d057d0ad2051"
+    },
+    "hot_writer_pid": null
+  },
+  "wal-native": {
+    "mode": "wal",
+    "files": {
+      "RKStorage-wal": "311f2ceafb616079427437019412b574a0e574531df6af1cdf60f1f428301bab",
+      "RKStorage-shm": "137dc0ecaf414b7e4bd53b8ba822207b5bd0bc9fece87bd7d1fe0d56e883553f",
+      "RKStorage": "a0a7460140488c571840a52745d4f1c566f416f59ee070fc744ccd65db23bd17"
+    },
+    "hot_writer_pid": null
+  },
+  "room": {
+    "mode": "room",
+    "files": {
+      "AsyncStorage": "a1cbc532341d22bcc286ea0b82f475b77d55061170a4bdb1a65a1f69914b042f"
+    },
+    "hot_writer_pid": null
+  },
+  "hot-native": {
+    "mode": "hot",
+    "files": {
+      "RKStorage": "4d9efadc06cd0f92eb5ef09d668595c9579ca66f7dd09718b9fe2b353fa81ea5",
+      "RKStorage-journal": "072ec166dc3323eb83652c0b251c1c7405fa4c5fc9818d9a6fd6a263df6b37b3"
+    },
+    "hot_writer_pid": 86820
+  },
+  "orphan-journal": {
+    "mode": "orphan-journal",
+    "files": {
+      "RKStorage-journal": "0a9b618fbb713a7d6eb6042212e8516658a2e3965a9507315ded2e3865a5743e"
+    },
+    "hot_writer_pid": 86822
+  },
+  "denied": {
+    "mode": "denied",
+    "files": {
+      "RKStorage": "a7a91e32e965fb13d74375e942eedac6c16256648d3a0dd4d3e6d057d0ad2051"
+    },
+    "hot_writer_pid": null
+  },
+  "ui-wal": {
+    "mode": "wal",
+    "files": {
+      "RKStorage-wal": "de2ba8f7e89403c8ba376fb631b6c3f97187176c11619344edd5ec702583b04c",
+      "RKStorage-shm": "998e3817fe7e97d6342cdbfffbdbe2288f27a0f1017c3765bc36061575cb75cf",
+      "RKStorage": "a0a7460140488c571840a52745d4f1c566f416f59ee070fc744ccd65db23bd17"
+    },
+    "hot_writer_pid": null
+  }
+}
