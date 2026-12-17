@@ -104,3 +104,5 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 ## 内部TestFlightへの追加作業（2026-12-17）
 
 本人の追加許可により、バナーを最下部へ分離し関連13件/analyze/実iOS画面を確認した。次の内部版はASC実照合後の1.0.3（14）。詳細と提供状態は [Build14記録](TESTFLIGHT_BUILD14.md)。一般公開・Android配布・本人端末操作は範囲外。
+
+Build14は固定製品ソースc31a500から署名Release Archiveまで作成・現物照合済み。Xcode distribution一時出力の共通guardが別アプリの使用中socketを検出し、Store export前に停止した。upload0回、TestFlight提供未完了。正式Archive/dSYMを保持し、正規の一時資源保護方法が確認できれば同じArchiveから継続する。詳細はBuild14記録を参照。

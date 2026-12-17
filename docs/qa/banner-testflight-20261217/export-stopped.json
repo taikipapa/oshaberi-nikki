@@ -1,0 +1,18 @@
+{
+  "observed": "2026-12-17T12:20:40.231944+09:00",
+  "state": "stopped-before-export",
+  "fixedSHA": "c31a50010c20511c6ae85065426706ac0c9d8fae",
+  "version": "1.0.3",
+  "build": "14",
+  "archiveSucceeded": true,
+  "archiveSigning": "existing development identity and wildcard development profile; Store export not started",
+  "exportInvocations": 0,
+  "uploadInvocations": 0,
+  "guardExit": 74,
+  "guardMessage": "WORKSPACE DEFERRED: resource conflict with writable file handle pid=980 command=Code Helper",
+  "claimedSharedTemporaryParent": "/private/var/folders/y3/8ww6dxm51n30t6xjvn2lh12h0000gn/T",
+  "foreignHandleRelativePath": "vscode-ah-0694c735dab1/tGiiqgLynOzCJie9QlMToQ.sock",
+  "nativeTemporaryDirectoryProbe": "NSTemporaryDirectory and FileManager.temporaryDirectory both returned system T despite task-specific TMPDIR",
+  "safety": "No foreign process stopped; no guard change, lease override, credential extraction or new certificate.",
+  "resumeCondition": "A supported, guarded way to cover only Xcode distribution temporary writes is confirmed; reuse preserved same Archive and remaining existing authorization."
+}

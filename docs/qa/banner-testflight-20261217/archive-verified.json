@@ -1,0 +1,30 @@
+{
+  "fixedSHA": "c31a50010c20511c6ae85065426706ac0c9d8fae",
+  "version": "1.0.3",
+  "build": "14",
+  "archive": "/Users/nishiyama/Library/Developer/Xcode/Archives/2026-12-17/OshaberiNikki-1.0.3-Build14-Internal.xcarchive",
+  "releaseArm64": true,
+  "sampleAds": true,
+  "characters": 60,
+  "legacyVoiceBridges": true,
+  "fixtureFilesAbsent": true,
+  "binaryUUIDs": {
+    "Runner": "F6C5F193-29E0-3B51-9550-890C42325292",
+    "Frameworks/objective_c.framework/objective_c": "A5B50775-DFAF-3C1E-81F6-CCBABAD4D002",
+    "Frameworks/Flutter.framework/Flutter": "4C4C441E-5555-3144-A1CD-E35D1786310F",
+    "Frameworks/App.framework/App": "9DB04C9D-B2BF-9816-EAA5-61DA30843933",
+    "Frameworks/GoogleMobileAds.framework/GoogleMobileAds": "BD91B026-034D-3ED8-928A-9B87D2F19A73",
+    "Frameworks/UserMessagingPlatform.framework/UserMessagingPlatform": "8ED9D002-00C2-3E9C-9789-E4F77180A998"
+  },
+  "dSYMsMatched": [
+    "Runner",
+    "App",
+    "Flutter",
+    "objective_c"
+  ],
+  "staticSDKStubExceptions": [
+    "GoogleMobileAds",
+    "UserMessagingPlatform"
+  ],
+  "uploaded": false
+}

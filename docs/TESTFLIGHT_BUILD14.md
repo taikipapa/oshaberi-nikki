@@ -21,3 +21,15 @@ Google公式の[非推奨配置](https://support.google.com/admob/answer/6275345
 広告はGoogle公式テストIDのみ。Flutter engine内の標準暗号実装も考慮し、未確認の非免除暗号なし宣言を外してAppleの実質問で確認する。独自の暗号化/暗号保存/独自通信は実装しておらず、SHA-256は保存内容の整合確認に使用する。
 
 実機の日本語音声・権限/中断、公開版からFlutter版への本人端末での更新/データ保持は未確認。既存保存を保護し、アプリを削除せずTestFlightで確認する。所有fixtureの合格を実機保証とは呼ばない。
+
+## 作成済みArchiveと送信前停止
+
+固定製品ソースは [`c31a50010c20511c6ae85065426706ac0c9d8fae`](https://github.com/taikipapa/oshaberi-nikki/commit/c31a50010c20511c6ae85065426706ac0c9d8fae)。同ソースからXcode26.6でRelease/iphoneos/arm64 Archiveを1回作成し、既存Development identity＋有効な既存wildcard profileで署名を確認した。Store署名済みIPAとは区別する。[現物照合](qa/banner-testflight-20261217/archive-verified.json)：ID/番号/Team、音声・旧保存bridge、キャラ60PNGとJSON一致、公式テスト広告、fixture/debug snapshot非混入、既存1024px不透明アイコンを確認。
+
+Runner/App/Flutter/objective_cのdSYM UUIDは現物と一致。GoogleMobileAds/UMPの元SDKはar形式の静的ライブラリ、Archive中の約51KBの枠はXcode生成stubで別dSYMなし。最初の全framework一律検査をそこで停止し、元SDK形式と[Google SDKチームの説明](https://groups.google.com/g/google-admob-ads-sdk/c/EUpnsUuV2bU)を確認後、この2つだけを区別して再照合した。製品ソース/Archiveの再作成はしていない。
+
+**内部TestFlightの送信・提供は未完了。Store export/uploadは各0回。** [停止記録](qa/banner-testflight-20261217/export-stopped.json)：Xcodeが標準一時フォルダにランダム名のdistribution出力を作るため親Tを宣言したところ、共通guardが別アプリCode Helper PID980の使用中socketを検出してexit74。実際のexportコマンド起動前に停止した。専用TMPDIRを指定したFoundationの小さな確認でも、標準temporaryDirectoryは共通Tを返し、出力先の分離が確認できなかった。他アプリの停止・guard変更・lease迂回はしていない。
+
+再開にはXcodeの標準distribution一時出力だけを正規guardで保護できる運用確認が必要。既存Archive・固定ソース・既存署名照合・Export/UploadOptions・検証scriptは正式保存先に保持しており、確認後は今回の許可範囲で同じArchiveからStore export/IPA照合→1回upload→Apple処理/暗号質問→既存内部groupのinstall可能確認を続ける。Appleの暗号に関する実質問と提供地域の確認も残る。他アプリの地域回答を流用しない。
+
+[整理記録](qa/banner-testflight-20261217/cleanup.json)：新規Project/Simulatorなし、既存SimulatorはShutdown、今回追加Safariタブは閉じ既存6タブ保持。所有build/git/Reporter残留なし。専用の短いSwift診断cacheだけ整理し、正式Archive/dSYMと次工程用build cache・検証記録は保護した。
