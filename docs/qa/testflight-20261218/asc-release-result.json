@@ -25,11 +25,13 @@
   },
   "internalProvisionComplete": false,
   "resume": "Only check existing group/build for Testing; never repeat Archive/export/upload; no new testers/groups/certificates or device changes",
-  "mainNotified": false,
+  "mainNotified": true,
   "evidence": [
     "asc-build15-ready.png",
     "asc-group-awaiting.png",
     "saved-what-to-test.png"
   ],
-  "notes": "Apple automatic distribution association remains unverified; do not infer availability from one invitation count"
+  "notes": "Apple automatic distribution association remains unverified; do not infer availability from one invitation count",
+  "lastRecheckAt": "2026-12-17T22:27:21.290Z",
+  "lastRecheckRecord": "availability-final-recheck.json"
 }

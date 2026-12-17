@@ -1,0 +1,37 @@
+{
+  "checkedAtUTC": "2026-12-17T22:27:21.290Z",
+  "checkedAtJST": "2026-12-18T07:27:21.290+09:00",
+  "buildId": "93527630-c609-4f5a-a0c6-3ab611d3c2f7",
+  "build": "1.0.3 (15)",
+  "fixedProductSHA": "2ee044c7a3f7544f5c529778e9b027388f5c912a",
+  "buildState": "Ready to Test",
+  "groupId": "9977549a-95c9-432d-ad55-7ea96475a224",
+  "groupName": "Team (Expo)",
+  "testers": 1,
+  "groupBuilds": [
+    "1.0.3 (14) Testing"
+  ],
+  "automaticXcodeDistribution": true,
+  "buildGroupsCount": 0,
+  "addExistingGroupCheckboxDisabled": true,
+  "addButtonDisabled": true,
+  "noStartTestingOrNotifyButtonInBuildDetail": true,
+  "otherHoldExplanationInUI": null,
+  "cause": "Not determined. Auto distribution is configured but current UI does not prove whether this is a temporary delay or a server-side association issue.",
+  "appleDefinition": "Ready to Test is distinct from Testing; availability must not be inferred from green icon or one invitation count.",
+  "sources": [
+    "https://developer.apple.com/help/app-store-connect/reference/app-uploads/app-build-statuses",
+    "https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers",
+    "https://developer.apple.com/forums/thread/841000"
+  ],
+  "internalAvailabilityVerified": false,
+  "oneFollowupVerificationOnly": true,
+  "newUploadOrArchiveOrGroupOrTesterOrSettingChanges": false,
+  "userAuthenticationRequested": false,
+  "evidence": [
+    "asc-build15-final-recheck.png",
+    "asc-group-final-recheck.png",
+    "asc-group-add-final.png"
+  ],
+  "pending": "Verify same build in existing internal group as Testing/available; no repeated upload and no monitoring daemon."
+}

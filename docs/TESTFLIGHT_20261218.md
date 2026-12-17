@@ -8,6 +8,8 @@ Appleの受付と処理は完了し、実質問の暗号回答、日本語What t
 
 [到達点の記録](qa/testflight-20261218/asc-release-result.json)／[ビルド15の実画面](qa/testflight-20261218/asc-build15-ready.png)／[既存グループの実画面](qa/testflight-20261218/asc-group-awaiting.png)／[日本語案内の保存確認](qa/testflight-20261218/notes-verified.json)。再開は同じbuild ID `93527630-c609-4f5a-a0c6-3ab611d3c2f7` の状態と既存groupの反映確認だけでよく、Archive／export／uploadを繰り返さない。自動配信groupが手動選択不可になること自体は[Appleの説明](https://developer.apple.com/forums/thread/841000)にもあるが、本アプリの実際の利用可能状態をそれだけで推定しない。
 
+**07:27 JSTの依頼後1回の再確認でも未反映。** 15は「テスト準備完了」、既存groupは本人1名／14だけ「テスト中」、設定は「Xcodeビルドを自動配信」、15のgroup0、同groupの追加checkboxと追加buttonは無効だった。build詳細に別の開始／通知buttonや保留理由の説明は見当たらない。[再確認記録](qa/testflight-20261218/availability-final-recheck.json)と同所の実画面3枚を保存した。[Appleの状態定義](https://developer.apple.com/help/app-store-connect/reference/app-uploads/app-build-statuses)でもReady to TestとTestingは別なので、招待数1や緑色だけで内部利用可能と呼ばない。自動配信未反映という表示事実は確認できるが、一時的遅延かApple側の関連付け不整合かは未特定。設定変更・再送・本人認証要求・定期監視は追加していない。
+
 [実Archive検証](qa/testflight-20261218/archive-verified.json)と[送信IPA検証](qa/testflight-20261218/ipa-upload-gui.json)で、Release/iphoneos/arm64、Bundle ID／番号／Team、100PNGの原本byte一致・旧60枚不在、2020候補、通常Releaseのpremium Switch不在、本番AdMob構成、fixture・本人データ非混入、主要4binary/dSYM UUID一致を確認した。基準製品の157回帰と静的解析を継承し、今回は独立unsigned Release compile・正式署名Archive・実際の送信IPAも照合した。実機音声・公開版更新移行・Android動作は未検証。
 
 実送信IPAは208,407,054bytes、SHA-256 `58354314497e87f78b8c8ff07acd9a8392c95ddf9bb53fcf47fe55735995d9bc`。正式Archive、事前export IPA、実送信IPA、4種類のUploadSymbols、dSYMと受付証跡は下の正式QA先へ保護した。事前export IPAは別署名処理のためSHAが異なるが、AOTコード・全UUID・素材・署名leafは送信IPAと照合済み。
