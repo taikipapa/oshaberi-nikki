@@ -1,0 +1,53 @@
+[
+  {
+    "file": "score.png",
+    "sha256": "7f3119a81d917d6bbad6cacb2bdd442c166e351e3150e93ff07a2c947bcd934b",
+    "bytes": 461429,
+    "pixels": [
+      780,
+      1688
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering; not actual device or Simulator",
+    "voice": "mock final transcript for result",
+    "ads": "unloaded reserved banner slot; no ad click"
+  },
+  {
+    "file": "choice.png",
+    "sha256": "ed2ba986cff7c8bb1a2237e4b5899ba4ca1158c717f67118c1a15c46e62564f9",
+    "bytes": 460625,
+    "pixels": [
+      780,
+      1688
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering; not actual device or Simulator",
+    "voice": "mock final transcript for result",
+    "ads": "unloaded reserved banner slot; no ad click"
+  },
+  {
+    "file": "result.png",
+    "sha256": "a57e555424b50673049176ec4508d90f9d75b875b8d4c076bdee0710190f86ae",
+    "bytes": 474584,
+    "pixels": [
+      780,
+      1688
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "source": "Flutter widget-test rendering; not actual device or Simulator",
+    "voice": "mock final transcript for result",
+    "ads": "unloaded reserved banner slot; no ad click"
+  }
+]

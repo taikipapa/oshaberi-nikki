@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,18 @@ import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
 import 'fixtures.dart';
+
+class MarkingAdsStore extends AdsStore {
+  DiaryState current = DiaryState();
+  int marks = 0;
+  @override
+  DiaryState get state => current;
+  @override
+  Future<DiaryState> markInterstitial(String date) async {
+    marks++;
+    return current = current.copy(lastInterstitialDate: date);
+  }
+}
 
 class AdsStore extends DiaryStore {
   AdsStore() : super(Directory('unused-ad-fixture'), FakeLegacy({}));
@@ -24,6 +37,95 @@ void main() {
   tearDown(
     () => messenger.setMockMethodCallHandler(instanceManager.channel, null),
   );
+  Future<void> event(int id, String name, {bool failed = false}) async {
+    final done = Completer<void>();
+    messenger.handlePlatformMessage(
+      instanceManager.channel.name,
+      instanceManager.channel.codec.encodeMethodCall(
+        MethodCall('onAdEvent', {
+          'adId': id,
+          'eventName': name,
+          if (failed) 'error': AdError(1, 'test', 'failed'),
+        }),
+      ),
+      (_) => done.complete(),
+    );
+    await done.future;
+  }
+
+  test('background while preloading invalidates return ownership before native show', () async {
+    final loaded = Completer<int>();
+    var allowed = true;
+    var shows = 0;
+    messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+      if (call.method == 'MobileAds#initialize') {
+        return InitializationStatus({});
+      }
+      if (call.method == 'loadInterstitialAd') {
+        loaded.complete((call.arguments as Map)['adId'] as int);
+      }
+      if (call.method == 'showAdWithoutView') shows++;
+      return null;
+    });
+    final ads = DiaryAds(AdsStore());
+    final returning = ads.returnHome(canPresent: () => allowed);
+    final id = await loaded.future;
+    allowed = false;
+    await event(id, 'onAdLoaded');
+    await returning;
+    expect(shows, 0);
+    ads.dispose();
+  });
+  for (final failShow in [false, true]) {
+    test(
+      'native show fail=$failShow marks only real display and limits daily repeats',
+      () async {
+        final store = MarkingAdsStore();
+        var shows = 0;
+        messenger.setMockMethodCallHandler(instanceManager.channel, (
+          call,
+        ) async {
+          if (call.method == 'MobileAds#initialize') {
+            return InitializationStatus({});
+          }
+          final args = call.arguments;
+          if (call.method == 'loadInterstitialAd') {
+            final id = (args as Map)['adId'] as int;
+            scheduleMicrotask(() => event(id, 'onAdLoaded'));
+          }
+          if (call.method == 'showAdWithoutView') {
+            shows++;
+            final id = (args as Map)['adId'] as int;
+            scheduleMicrotask(() async {
+              if (failShow) {
+                await event(
+                  id,
+                  'onFailedToShowFullScreenContent',
+                  failed: true,
+                );
+              } else {
+                await event(id, 'onAdShowedFullScreenContent');
+                await event(id, 'onAdDismissedFullScreenContent');
+              }
+            });
+          }
+          return null;
+        });
+        final ads = DiaryAds(store);
+        await ads.returnHome();
+        expect(store.marks, failShow ? 0 : 1);
+        await ads.returnHome();
+        expect(shows, failShow ? 2 : 1);
+        ads.dispose();
+        if (!failShow) {
+          final reopened = DiaryAds(store);
+          await reopened.returnHome();
+          expect(shows, 1);
+          reopened.dispose();
+        }
+      },
+    );
+  }
   test('failed native initialization can be retried', () async {
     var calls = 0;
     messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {

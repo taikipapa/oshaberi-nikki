@@ -198,7 +198,7 @@ void main() {
       final beforeSlot = slot(tester), beforeNav = nav(tester);
       await tester.tap(find.text('日記を書く'));
       await tester.pumpAndSettle();
-      for (final action in ['この点数で次へ', '確認する']) {
+      for (final action in ['この点数で次へ']) {
         expect(slot(tester), beforeSlot);
         expect(nav(tester), beforeNav);
         expect(find.byType(DiaryAdBanner), findsOneWidget);

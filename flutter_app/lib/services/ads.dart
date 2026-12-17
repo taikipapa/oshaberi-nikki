@@ -10,7 +10,7 @@ import 'ad_units.dart';
 abstract interface class AdsGateway {
   Future<bool> reward();
   Future<void> preloadInterstitial();
-  Future<void> returnHome();
+  Future<void> returnHome({bool Function()? canPresent});
   void dispose();
 }
 
@@ -174,7 +174,8 @@ class DiaryAds implements AdsGateway {
   }
 
   @override
-  Future<void> returnHome() async {
+  Future<void> returnHome({bool Function()? canPresent}) async {
+    if (canPresent?.call() == false) return;
     if (_disposed ||
         _presenting ||
         _shownDate == dateKey(DateTime.now()) ||
@@ -184,6 +185,13 @@ class DiaryAds implements AdsGateway {
     try {
       await preloadInterstitial().timeout(const Duration(milliseconds: 1500));
     } catch (_) {
+      return;
+    }
+    if (canPresent?.call() == false ||
+        _disposed ||
+        _presenting ||
+        _shownDate == dateKey(DateTime.now()) ||
+        store.state.lastInterstitialDate == dateKey(DateTime.now())) {
       return;
     }
     final ad = _interstitial;

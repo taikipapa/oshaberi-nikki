@@ -1,0 +1,74 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+test/choice_result_test.dart:25:85: Error: Expected ';' after this.
+      restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                    ^
+test/choice_result_test.dart:25:86: Error: Expected an identifier, but got ')'.
+Try inserting an identifier before ')'.
+      restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                     ^
+test/choice_result_test.dart:25:86: Error: Unexpected token ';'.
+      restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                     ^
+00:00 +0 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart [E]
+  Failed to load "/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart":
+  Compilation failed for testPath=/Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: test/choice_result_test.dart:25:85: Error: Expected ';' after this.
+        restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                      ^
+  test/choice_result_test.dart:25:86: Error: Expected an identifier, but got ')'.
+  Try inserting an identifier before ')'.
+        restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                       ^
+  test/choice_result_test.dart:25:86: Error: Unexpected token ';'.
+        restored:{'score':'$score','content':content,'phase':phase,'characterId':id}))));
+                                                                                       ^
+  .
+00:00 +0 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:00 +0 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 36:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 990:13               Future._propagateToListeners
+  dart:async/future_impl.dart 874:9                Future._propagateToListeners
+  dart:async/future_impl.dart 732:5                Future._completeWithValue
+  dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone.dart 474:14                      Zone.runGuarded
+  dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (setUpAll)
+00:00 +0 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: new score is provisional until accepted; zero and boundaries are valid
+00:00 +1 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: explicit next accepts displayed 50 without altering legacy method settings
+00:00 +2 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: legacy confirm draft keeps zero text identity and same save candidate on failure
+00:00 +3 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: (tearDownAll)
+00:00 +3 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart
+00:01 +3 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:01 +3 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:02 +4 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:02 +5 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+00:02 +6 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:03 +7 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: small fixed navigation reaches all 20 characters and 30 themes with footer retained
+00:03 +8 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: render smartphone fixed home score content confirm for review
+00:04 +9 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+00:04 +9 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:04 +9 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:05 +10 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:05 +11 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:05 +12 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:05 +13 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:06 +13 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:06 +14 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:06 +15 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:06 +16 -1: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart
+00:06 +16 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: late final during stop is retained; old tokens cannot edit next session
+00:06 +17 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: denied permissions preserve baseline and release busy state
+00:06 +18 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: permission result after stop cannot start or overwrite another session
+00:06 +19 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: partial-only natural ending remains visible with explicit review message
+00:06 +20 -1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/voice_test.dart: empty OS final cannot discard an already visible partial
+00:06 +21 -1: Some tests failed.
+
+Failing tests:
+  /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart

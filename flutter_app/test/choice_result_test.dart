@@ -1,0 +1,325 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/fixed_pages.dart';
+
+import 'editor_test.dart' show MemoryStore, NoAds;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late CharacterCatalog catalog;
+  const voice = MethodChannel('com.daitaina.oshaberi/voice');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUpAll(() async {
+    catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    );
+  });
+  tearDown(() => messenger.setMockMethodCallHandler(voice, null));
+  Future<MemoryStore> mount(
+    WidgetTester t, {
+    MemoryStore? store,
+    NoAds? ads,
+    int score = 50,
+    String id = 'miria',
+    String content = '',
+    String phase = 'score',
+    VoidCallback? home,
+    bool shell = false,
+  }) async {
+    store ??= MemoryStore();
+    store.current = store.current.copy(
+      settings: DiarySettings({
+        ...store.state.settings.stored,
+        'selectedCharacterId': id,
+      }),
+    );
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(
+      MaterialApp(
+        home: shell
+            ? DiaryShell(store: store, catalog: catalog, ads: ads ?? NoAds())
+            : DiaryEditor(
+                store: store,
+                catalog: catalog,
+                ads: ads ?? NoAds(),
+                date: '2026-12-14',
+                onReturnHome: home,
+                restored: {
+                  'score': '$score',
+                  'content': content,
+                  'phase': phase,
+                  'characterId': id,
+                },
+              ),
+      ),
+    );
+    await t.pumpAndSettle();
+    return store;
+  }
+
+  Future<void> result(WidgetTester t) async {
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('skip-content')));
+    await t.pump();
+    await t.pump();
+  }
+
+  Future<void> event(String token, String text, {bool done = false}) async {
+    final c = Completer<void>();
+    messenger.handlePlatformMessage(
+      voice.name,
+      voice.codec.encodeMethodCall(
+        MethodCall('event', {
+          'token': token,
+          'text': text,
+          'done': done,
+          'final': done,
+        }),
+      ),
+      (_) => c.complete(),
+    );
+    await c.future;
+  }
+
+  testWidgets(
+    'all 20 choices use character questions, equal two buttons and no transcript',
+    (t) async {
+      for (final c in catalog.characters) {
+        await mount(t, id: c['id'] as String, content: '既存の本文');
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        final prompt = t.widget<SpeechBubble>(find.byType(SpeechBubble)).text;
+        expect(
+          prompt,
+          (jsonMap(catalog.speech[c['id']])['askDiaryContentChoice'] as List)
+              .single,
+        );
+        expect(find.text('既存の本文'), findsNothing);
+        final left = t.getRect(find.byKey(const ValueKey('choose-voice'))),
+            right = t.getRect(find.byKey(const ValueKey('choose-manual')));
+        expect(left.width, right.width);
+        expect(left.top, right.top);
+        expect(
+          t.getRect(find.byKey(const ValueKey('skip-content'))).width,
+          left.width + right.width + 8,
+        );
+        expect(find.byType(Scrollable), findsNothing);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
+  for (final score in [0, 40, 41, 79, 80, 100]) {
+    testWidgets(
+      'skip autosaves $score with matched result band and centered score',
+      (t) async {
+        final store = await mount(t, score: score);
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('skip-content')));
+        await t.tap(
+          find.byKey(const ValueKey('skip-content')),
+          warnIfMissed: false,
+        );
+        await t.pumpAndSettle();
+        expect(store.attempts.length, 1);
+        final saved = store.state.entries['2026-12-14']!;
+        expect(saved.score, score);
+        expect(saved.content, '');
+        final kind = score >= 80
+            ? 'highScoreReactions'
+            : score > 40
+            ? 'normalScoreReactions'
+            : 'lowScoreReactions';
+        expect(
+          (jsonMap(catalog.speech['miria'])[kind] as List).contains(
+            saved.comment,
+          ),
+          true,
+        );
+        final portrait = t.widget<CharacterPortrait>(
+          find.byKey(const ValueKey('editor-portrait')),
+        );
+        expect(
+          portrait.assetPath,
+          'assets/characters/miria-approved/miria_${score >= 80
+              ? 'joy'
+              : score > 40
+              ? 'normal'
+              : 'concern'}.png',
+        );
+        expect(t.getCenter(find.byKey(const ValueKey('result-score'))).dx, 195);
+        expect(find.byKey(const ValueKey('editor-back')), findsNothing);
+        expect(find.text('この内容で保存する'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+  testWidgets(
+    'other characters retain happy normal worry assets at the same thresholds',
+    (t) async {
+      for (final score in [40, 41, 80]) {
+        await mount(t, score: score, id: 'leon');
+        await result(t);
+        final portrait = t.widget<CharacterPortrait>(
+          find.byKey(const ValueKey('editor-portrait')),
+        );
+        expect(
+          portrait.expression,
+          score >= 80
+              ? 'happy'
+              : score > 40
+              ? 'normal'
+              : 'worry',
+        );
+        expect(portrait.assetPath, isNull);
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
+  testWidgets(
+    'idle starts after result, page action without pointer resets it, home and ad entry run once',
+    (t) async {
+      final ads = NoAds();
+      var homes = 0;
+      await mount(
+        t,
+        ads: ads,
+        content: List.filled(80, '本文を全文残します。').join(),
+        home: () => homes++,
+      );
+      await result(t);
+      expect(homes, 0);
+      await t.pump(const Duration(milliseconds: 2900));
+      final pager = find.descendant(
+        of: find.byKey(const ValueKey('result-content-frame')),
+        matching: find.byType(PageButtons),
+      );
+      t.widget<PageButtons>(pager).onPage(1);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 2900));
+      expect(homes, 0);
+      await t.pump(const Duration(milliseconds: 110));
+      await t.pump();
+      expect(homes, 1);
+      expect(ads.returns, 1);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets('manual home races idle safely and waits for ad completion', (
+    t,
+  ) async {
+    final ads = NoAds()..returning = Completer<void>();
+    var homes = 0;
+    await mount(t, ads: ads, home: () => homes++);
+    await result(t);
+    await t.pump(const Duration(milliseconds: 2900));
+    await t.tap(find.byKey(const ValueKey('result-home')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 5));
+    expect(ads.returns, 1);
+    expect(homes, 0);
+    ads.returning!.complete();
+    await t.pumpAndSettle();
+    expect(homes, 1);
+    expect(ads.returns, 1);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets('background and tab hide cancel old result callbacks', (t) async {
+    final ads = NoAds();
+    var homes = 0;
+    await mount(t, ads: ads, home: () => homes++);
+    await result(t);
+    await t.pump(const Duration(milliseconds: 2900));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pump(const Duration(seconds: 5));
+    expect(ads.returns, 0);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump(const Duration(milliseconds: 2990));
+    expect(homes, 0);
+    await t.pump(const Duration(milliseconds: 20));
+    await t.pump();
+    expect(homes, 1);
+    await t.pumpWidget(const SizedBox());
+    await mount(t, ads: NoAds(), shell: true);
+    await t.tap(find.byKey(const ValueKey('home-write')));
+    await t.pumpAndSettle();
+    await result(t);
+    await t.pump(const Duration(milliseconds: 2900));
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 5));
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+    'saving in background never starts timer or advertising until visible result',
+    (t) async {
+      final store = MemoryStore()..saving = Completer<void>();
+      final ads = NoAds();
+      var homes = 0;
+      await mount(t, store: store, ads: ads, home: () => homes++);
+      await t.tap(find.text('この点数で次へ'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('skip-content')));
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump(const Duration(seconds: 5));
+      expect(homes, 0);
+      expect(ads.returns, 0);
+      store.saving!.complete();
+      await t.pump();
+      await t.pump(const Duration(seconds: 5));
+      expect(homes, 0);
+      expect(ads.returns, 0);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(homes, 1);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets('input finish stops voice and saves the late final once', (
+    t,
+  ) async {
+    String? token;
+    messenger.setMockMethodCallHandler(voice, (call) async {
+      if (call.method == 'start') {
+        token = (call.arguments as Map)['token'] as String;
+        return true;
+      }
+      return null;
+    });
+    final store = await mount(t, phase: 'content');
+    await t.tap(find.byTooltip('話して入力'));
+    await t.pumpAndSettle();
+    await event(token!, '途中の文字');
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('finish-content')));
+    await t.pump();
+    await event(token!, '最後まで確定した本文', done: true);
+    await t.pumpAndSettle();
+    expect(store.state.entries['2026-12-14']!.content, '最後まで確定した本文');
+    expect(store.attempts.length, 1);
+    await event(token!, '古い通知', done: true);
+    await t.pump();
+    expect(store.state.entries['2026-12-14']!.content, '最後まで確定した本文');
+    await t.pumpWidget(const SizedBox());
+  });
+}

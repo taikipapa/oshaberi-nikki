@@ -15,12 +15,18 @@ import 'fixtures.dart';
 import 'package:oshaberi_nikki/data/migration.dart';
 
 class NoAds implements AdsGateway {
+  int returns = 0;
+  Completer<void>? returning;
   @override
   Future<bool> reward() async => false;
   @override
   Future<void> preloadInterstitial() async {}
   @override
-  Future<void> returnHome() async {}
+  Future<void> returnHome({bool Function()? canPresent}) async {
+    returns++;
+    await returning?.future;
+  }
+
   @override
   void dispose() {}
 }
@@ -31,6 +37,7 @@ class MemoryStore extends DiaryStore {
   bool fail = false;
   bool failDraft = false;
   String? expected;
+  final attempts = <DiaryEntry>[];
   Completer<void>? saving;
   @override
   DiaryState get state => current;
@@ -53,6 +60,7 @@ class MemoryStore extends DiaryStore {
   );
   @override
   Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) async {
+    attempts.add(entry);
     expected = expectedUpdatedAt;
     await saving?.future;
     if (fail) throw StateError('disk full');
@@ -152,84 +160,44 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
-  for (final phase in ['content', 'confirm']) {
-    testWidgets(
-      'restore $phase zero preserves content reaction unknown data and save identity',
-      (t) async {
-        final store = MemoryStore();
-        final old = store.state.entries.values.single;
-        final draft = <String, dynamic>{
-          'score': '０点',
-          'content': '保持する本文\n末尾も残す\n',
-          'phase': phase,
-          'characterId': 'miria',
-          'characterComment': '保持する反応',
-          'reactionScore': 0,
-          'baseUpdatedAt': old.updatedAt,
-        };
-        await mount(t, store, draft: draft, entry: old);
-        expect(
-          t.widget<SpeechBubble>(find.byType(SpeechBubble)).text,
-          '保持する反応',
-        );
-        if (phase == 'confirm') {
-          await t.tap(find.byTooltip('戻って修正する'));
-          await t.pumpAndSettle();
-        }
-        await t.tap(find.byTooltip('点数を修正する'));
-        await t.pumpAndSettle();
-        expect(find.text('0点'), findsOneWidget);
-        await click(t, 'この点数で次へ');
-        expect(
-          t.widget<SpeechBubble>(find.byType(SpeechBubble)).text,
-          '保持する反応',
-        );
-        await click(t, '確認する');
-        store.fail = true;
-        await click(t, 'この内容で保存する');
-        expect(store.state.entries[old.date]!.content, old.content);
-        store.fail = false;
-        await click(t, 'この内容で保存する');
-        final saved = store.state.entries[old.date]!;
-        expect(saved.score, 0);
-        expect(saved.content, draft['content']);
-        expect(saved.id, old.id);
-        expect(saved.createdAt, old.createdAt);
-        expect(saved.fields['futureField'], old.fields['futureField']);
-        expect(store.expected, old.updatedAt);
-        expect(saved.comment, '保持する反応');
-        await t.pumpWidget(const SizedBox());
-      },
-    );
-  }
   testWidgets(
-    'background during saving cannot resurrect a draft or remove another date',
+    'legacy confirm draft keeps zero text identity and same save candidate on failure',
     (t) async {
       final store = MemoryStore();
       final old = store.state.entries.values.single;
       final draft = <String, dynamic>{
-        'score': '80',
-        'content': '保持する本文',
+        'score': '０点',
+        'content': '保持する本文\n末尾も残す\n',
         'phase': 'confirm',
+        'characterId': 'miria',
+        'characterComment': '保持する反応',
+        'reactionScore': 0,
         'baseUpdatedAt': old.updatedAt,
       };
-      store.current = store.current.copy(
-        drafts: {
-          old.date: {...draft, 'targetDate': old.date},
-          '2026-12-13': {'targetDate': '2026-12-13', 'content': '別日'},
-        },
-      );
       await mount(t, store, draft: draft, entry: old);
-      store.saving = Completer<void>();
-      await t.tap(find.text('この内容で保存する'));
-      await t.pump();
-      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      await t.pump();
-      store.saving!.complete();
-      await t.pumpAndSettle();
-      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      expect(store.state.drafts.containsKey(old.date), false);
-      expect(store.state.drafts['2026-12-13']!['content'], '別日');
+      expect(find.byKey(const ValueKey('choose-voice')), findsOneWidget);
+      expect(
+        t.widget<SpeechBubble>(find.byType(SpeechBubble)).text,
+        isNot('保持する反応'),
+      );
+      store.fail = true;
+      await click(t, '日記は書かない');
+      expect(find.text('もう一度保存する'), findsOneWidget);
+      await t.pump(const Duration(seconds: 4));
+      expect(store.state.entries[old.date]!.content, old.content);
+      store.fail = false;
+      await click(t, 'もう一度保存する');
+      final saved = store.state.entries[old.date]!;
+      expect(identical(store.attempts[0], store.attempts[1]), true);
+      expect(saved.content, draft['content']);
+      expect(saved.score, 0);
+      expect(saved.id, old.id);
+      expect(saved.createdAt, old.createdAt);
+      expect(saved.fields['futureField'], old.fields['futureField']);
+      expect(saved.comment, '保持する反応');
+      expect(store.expected, old.updatedAt);
+      expect(find.byKey(const ValueKey('editor-back')), findsNothing);
+      expect(find.text('この内容で保存する'), findsNothing);
       await t.pumpWidget(const SizedBox());
     },
   );

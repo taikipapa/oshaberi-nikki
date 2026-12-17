@@ -103,10 +103,12 @@ class FixedTextPages extends StatefulWidget {
     required this.text,
     this.style,
     this.followEnd = false,
+    this.onInteraction,
   });
   final String text;
   final TextStyle? style;
   final bool followEnd;
+  final VoidCallback? onInteraction;
   @override
   State<FixedTextPages> createState() => _FixedTextPagesState();
 }
@@ -163,7 +165,10 @@ class _FixedTextPagesState extends State<FixedTextPages> {
             PageButtons(
               page: _page,
               count: pages.length,
-              onPage: (value) => setState(() => _page = value),
+              onPage: (value) {
+                widget.onInteraction?.call();
+                setState(() => _page = value);
+              },
             ),
         ],
       );

@@ -21,7 +21,7 @@ class FixedLayoutAds extends DiaryAds {
   @override
   Future<void> preloadInterstitial() async {}
   @override
-  Future<void> returnHome() async {}
+  Future<void> returnHome({bool Function()? canPresent}) async {}
 }
 
 void main() {
@@ -178,7 +178,7 @@ void main() {
           expect(bubble.height, 130);
           expect(find.byKey(const ValueKey('home-title')), findsNothing);
           await openEditor(t);
-          for (final action in ['この点数で次へ', '確認する']) {
+          for (final action in ['この点数で次へ', '日記は書かない']) {
             same(portrait, rect(t, 'editor-portrait'));
             same(bubble, rect(t, 'editor-comment'));
             expect(find.byType(Scrollable), findsNothing);
@@ -189,7 +189,10 @@ void main() {
           }
           same(portrait, rect(t, 'editor-portrait'));
           same(bubble, rect(t, 'editor-comment'));
-          expect(find.text('この内容で保存する').hitTestable(), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('result-home')).hitTestable(),
+            findsOneWidget,
+          );
           expect(find.byType(Scrollable), findsNothing);
           expect(t.takeException(), isNull);
           comparisons.add({
@@ -220,7 +223,7 @@ void main() {
       await openEditor(t);
       await t.tap(find.text('この点数で次へ'));
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('話して入力'));
+      await t.tap(find.byKey(const ValueKey('choose-voice')));
       await t.pumpAndSettle();
       Future<void> event(String text, {bool done = false}) async {
         final complete = Completer<void>();
@@ -330,13 +333,13 @@ void main() {
     },
   );
 
-  testWidgets('render smartphone fixed home score content confirm for review', (
+  testWidgets('render smartphone score choice and saved result for review', (
     t,
   ) async {
     final dir = Platform.environment['FIXED_LAYOUT_QA'];
     if (dir == null) return;
     await mount(t, capture: true, manual: false);
-    Future<void> capture(String name) async {
+    Future<void> capture(String name, {String? directory}) async {
       final portrait = find.byType(CharacterPortrait);
       final image = t.widget<Image>(
         find.descendant(of: portrait, matching: find.byType(Image)),
@@ -357,12 +360,12 @@ void main() {
       await t.runAsync(() async {
         final frame = await boundary.toImage(pixelRatio: 2);
         final bytes = await frame.toByteData(format: ui.ImageByteFormat.png);
-        await File('$dir/$name.png').writeAsBytes(bytes!.buffer.asUint8List());
+        await File('${directory ?? dir}/$name.png')
+            .writeAsBytes(bytes!.buffer.asUint8List());
         frame.dispose();
       });
     }
 
-    await capture('home');
     await openEditor(t);
     await capture('score');
     await t.tap(find.text('この点数で次へ'));
@@ -375,7 +378,8 @@ void main() {
       }
       return null;
     });
-    await t.tap(find.byTooltip('話して入力'));
+    await capture('choice');
+    await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
     final finalReceived = Completer<void>();
     messenger.handlePlatformMessage(
@@ -392,10 +396,25 @@ void main() {
     );
     await finalReceived.future;
     await t.pumpAndSettle();
-    await capture('content');
-    await t.tap(find.text('確認する'));
+
+    await t.tap(find.byKey(const ValueKey('finish-content')));
     await t.pumpAndSettle();
-    await capture('confirm');
+    await capture('result');
     await t.pumpWidget(const SizedBox());
+    final expressionDir = Platform.environment['EXPRESSION_QA'];
+    if (expressionDir != null) {
+      for (final score in [0, 80]) {
+        await mount(t, capture: true, manual: false);
+        await openEditor(t);
+        t.widget<Slider>(find.byType(Slider)).onChanged!(score.toDouble());
+        await t.pump();
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('skip-content')));
+        await t.pumpAndSettle();
+        await capture('result-$score', directory: expressionDir);
+        await t.pumpWidget(const SizedBox());
+      }
+    }
   });
 }

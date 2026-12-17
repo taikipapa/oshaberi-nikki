@@ -1,0 +1,87 @@
+{
+  "task": "oshaberi-diary-choice-result-20261217",
+  "baseline": "fb3a8b128b91574a7bf114ce822ab0691e62746e",
+  "recordedAt": "2026-12-17T23:09:53.970082+09:00",
+  "fullSuite": {
+    "passed": 105,
+    "log": "tests-final.log"
+  },
+  "finalLayout": {
+    "passed": 6,
+    "log": "final-layout.log"
+  },
+  "analysis": "No issues found",
+  "standardPortrait": [
+    24,
+    32,
+    342,
+    313
+  ],
+  "standardBubble": [
+    24,
+    355,
+    342,
+    130
+  ],
+  "small320x568Scale1_3Portrait": [
+    16,
+    28,
+    288,
+    53
+  ],
+  "smallBubble": [
+    16,
+    86,
+    288,
+    130
+  ],
+  "maximumRectDifference": 0,
+  "scoreBands": [
+    0,
+    40,
+    41,
+    79,
+    80,
+    100
+  ],
+  "activeChoiceCharacters": 20,
+  "legacySpeechHanaUnchanged": true,
+  "allOldPhrasesUnchanged": true,
+  "manualStatus": "popup/keyboard/inner scroll/banner hiding details still pending human decision; previous provisional flow protected, not a finalized design",
+  "realDeviceNativeVoiceOrAds": false,
+  "distribution": false,
+  "newProjectOrSimulatorOrServer": false,
+  "sdkGuard": {
+    "session": 49924,
+    "released": "2026-12-17T23:09:05+09:00",
+    "exit": 0
+  },
+  "expressionFrames": [
+    {
+      "score": 0,
+      "sha256": "5e7b08867f525df1072551993d6c48d3380e1386305d9e915e7fcbad494f9956",
+      "status": "visually reviewed in same product frame; owned intermediate removed after evidence record"
+    },
+    {
+      "score": 80,
+      "sha256": "1faf5af472f39041c8061d4e25c41cc6b9f69dfe677df47a1c86f8c3caba58e7",
+      "status": "visually reviewed in same product frame; owned intermediate removed after evidence record"
+    }
+  ],
+  "approvedAssets": {
+    "miria_content.png": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+    "miria_anger.png": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+    "miria_normal.png": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+    "miria_concern.png": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+    "miria_joy.png": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d"
+  },
+  "protectedV1FilesUnchanged": {
+    "preview.html": "6e8703224694a59edb7792869893fa88791410b9c66ad416aa3b977058ac0fca",
+    "preview.template.html": "3a5414077f540ee7da8171f9fb73597e490a8c28ab17740976af8a55391410f4",
+    "export-transparent.py": "c4b3c2b450239e88e66377ac277ef19ee68d0760e6ed35a29bcbb3247b5b1502",
+    "miria-demo-transparent.gif": "5145d55d9a38885841c306924cfd2e6e97f5e99deb3b4d845b43c2a3c363a67f",
+    "miria-demo-transparent.webp": "95c4e4ad4b4e00aa8f47b43dc8c60ae139849f09110bf7f75d1d1476a26e897b",
+    "qa/transparent-alpha.json": "1b85f31c28eb7d888cfb4eb88ba317dc70cc144a7e09119a3f212b41001b3463"
+  },
+  "cleanup": "owned TMP and two expression-render intermediates removed; SDK released; no owned dart/flutter_tester processes; formal evidence and user assets retained"
+}

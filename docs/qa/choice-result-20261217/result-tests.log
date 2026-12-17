@@ -1,0 +1,17 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: all 20 choices use character questions, equal two buttons and no transcript
+00:01 +1: skip autosaves 0 with matched result band and centered score
+00:01 +2: skip autosaves 40 with matched result band and centered score
+00:01 +3: skip autosaves 41 with matched result band and centered score
+00:01 +4: skip autosaves 79 with matched result band and centered score
+00:01 +5: skip autosaves 80 with matched result band and centered score
+00:01 +6: skip autosaves 100 with matched result band and centered score
+00:01 +7: other characters retain happy normal worry assets at the same thresholds
+00:01 +8: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:01 +9: manual home races idle safely and waits for ad completion
+00:01 +10: background and tab hide cancel old result callbacks
+00:01 +11: saving in background never starts timer or advertising until visible result
+00:01 +12: input finish stops voice and saves the late final once
+00:01 +13: (tearDownAll)
+00:01 +13: All tests passed!
