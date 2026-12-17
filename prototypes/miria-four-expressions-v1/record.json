@@ -1,0 +1,123 @@
+{
+  "workKey": "miria-four-expressions-20261217",
+  "ownerThread": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "approvalTurn": "01a283c9-f947-74f3-8f5b-0645b44a5b36",
+  "recordedAt": "2026-12-17T20:41:02.697359+09:00",
+  "reference": {
+    "path": "prototypes/miria-normal-transparent-v1/miria-normal-transparent.png",
+    "sha256": "708d2ec1ef97f9bd0a51b8f5701e7244d72273881d9fcb40f75eac2333bea6db",
+    "unchanged": true
+  },
+  "generation": {
+    "mode": "builtin-image_gen",
+    "calls": 4,
+    "oneExpressionPerCall": true,
+    "transparent_background": true,
+    "actualPromptsFile": "prompts.json",
+    "noRevisedPromptExposed": true
+  },
+  "outputs": [
+    {
+      "expression": "joy",
+      "label": "喜",
+      "path": "prototypes/miria-four-expressions-v1/miria-joy.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1928036,
+      "sha256": "5940172529a27395c7aabf2ff536f27bf6777fe7cb49e3037b8e93edaecc694d",
+      "alpha0Pixels": 534022,
+      "partialAlphaPixels": 1038211,
+      "alpha255Pixels": 295,
+      "bbox": [
+        15,
+        12,
+        1066,
+        1448
+      ]
+    },
+    {
+      "expression": "anger",
+      "label": "怒",
+      "path": "prototypes/miria-four-expressions-v1/miria-anger.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1899775,
+      "sha256": "a7bf22d7fdf2b72e8443eb0ca1c5a430607bd11777e3cf31387ce6f35bc3fc1f",
+      "alpha0Pixels": 539378,
+      "partialAlphaPixels": 1032817,
+      "alpha255Pixels": 333,
+      "bbox": [
+        17,
+        12,
+        1060,
+        1448
+      ]
+    },
+    {
+      "expression": "concern",
+      "label": "哀",
+      "path": "prototypes/miria-four-expressions-v1/miria-concern.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1905963,
+      "sha256": "3d7a8da917749dd5306b2001d53e2d54e1a8839634300f6495d999f00194a3fa",
+      "alpha0Pixels": 538366,
+      "partialAlphaPixels": 1033848,
+      "alpha255Pixels": 314,
+      "bbox": [
+        17,
+        12,
+        1067,
+        1448
+      ]
+    },
+    {
+      "expression": "content",
+      "label": "楽",
+      "path": "prototypes/miria-four-expressions-v1/miria-content.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1904402,
+      "sha256": "8e50759dc76fb1b1c0c5761996beff8a4b55a86759fefcef948ada720f12be1b",
+      "alpha0Pixels": 537552,
+      "partialAlphaPixels": 1034603,
+      "alpha255Pixels": 373,
+      "bbox": [
+        15,
+        12,
+        1056,
+        1448
+      ]
+    }
+  ],
+  "totalPNGBytes": 7638176,
+  "visualInspection": {
+    "eachGeneratedImageViewed": true,
+    "referenceAndFourExpressionsComparedOnWhiteAndDark": true,
+    "joyOpenEyesAndMouthDistinctFromContentHalfLiddedQuietSmile": true,
+    "angerMildMiffedConcernSoftWorried": true,
+    "identityHairOutfitPoseScaleCropVisuallyPreserved": true,
+    "whiteClothingEyesSkinMajorFineHairRetained": true,
+    "noBakedBackgroundCheckerboardOrRectangle": true,
+    "note": "Generative expression edits preserve appearance visually; not pixel-exact registration or unchanged foreground pixels."
+  },
+  "preservation": {
+    "normalReferenceAndOriginalSourcePNGsNotOverwritten": true,
+    "previousPrototypesAndPendingV1SixFilesUnchanged": true,
+    "productAssetsNotReplaced": true
+  },
+  "cleanup": {
+    "temporaryComparisonPNGRemovedAfterInspection": true,
+    "generatedOriginalsPreserved": true,
+    "noNewEnvironmentServerSDKSimulator": true
+  },
+  "scope": "Four static transparent portraits only; no app integration, animation, build, numbering, Archive, or distribution."
+}
