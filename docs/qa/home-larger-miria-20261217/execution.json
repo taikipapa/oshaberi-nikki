@@ -1,0 +1,119 @@
+{
+  "workKey": "oshaberi-home-larger-miria-20261217",
+  "owner": "01a280cf-b0b2-7033-88bf-8d602bf8608d",
+  "approvalTurn": "01a283f8-36bc-7e92-9be9-0571fd21aed0",
+  "recordedAt": "2026-12-17T21:33:54.472166+09:00",
+  "priorSource": "c358c75b5b01d4724bbf3cbcaf389ec55295026f",
+  "behavior": {
+    "homePortrait230CapRemoved": true,
+    "remainingBodyHeightAssignedToPortrait": true,
+    "lowerSpeechAndControlsAnchoredAboveFooter": true,
+    "buttonGapStandard": 12,
+    "buttonGapCompact": 8,
+    "homeToolbarStandard": 40,
+    "scaledToolbarFitsNaturalTitleHeight": true,
+    "otherRouteAndTabAppBarsUnchanged": true,
+    "containNoAdditionalCropping": true,
+    "footerNavigationSeparator25Banner50SafeAreaUnchanged": true
+  },
+  "standard": {
+    "logicalViewport": [
+      390.0,
+      844.0
+    ],
+    "textScale": 1.0,
+    "devicePixelRatio": 2,
+    "decodedAssetPixels": [
+      470,
+      626
+    ],
+    "PNGSize": [
+      780.0,
+      1688.0
+    ],
+    "portraitBox": [
+      24.0,
+      72.0,
+      342.0,
+      313.0
+    ],
+    "paintedCanvasHeight": 313.0,
+    "paintedCanvasWidth": 234.75,
+    "alphaVisibleHeight": 310.62223756906076,
+    "previousPortraitMax": 230,
+    "fit": "contain"
+  },
+  "small": {
+    "logicalViewport": [
+      320.0,
+      568.0
+    ],
+    "textScale": 1.3,
+    "devicePixelRatio": 2,
+    "decodedAssetPixels": [
+      107,
+      142
+    ],
+    "PNGSize": [
+      640.0,
+      1136.0
+    ],
+    "portraitBox": [
+      16.0,
+      68.0,
+      288.0,
+      71.0
+    ],
+    "paintedCanvasHeight": 71.0,
+    "paintedCanvasWidth": 53.25,
+    "alphaVisibleHeight": 70.46063535911603,
+    "previousPortraitMax": 230,
+    "fit": "contain"
+  },
+  "portraitIncreasePercent": 36.086956521739125,
+  "tests": {
+    "relatedPassed": 26,
+    "finalCapturePassed": 1,
+    "layoutCases": 100,
+    "all20CharactersWithLongestGreetings40Drafts": true,
+    "minimumPortraitHeight": 47.0,
+    "analyze": "No issues found"
+  },
+  "screenshots": [
+    {
+      "path": "docs/qa/home-larger-miria-20261217/miria-home.png",
+      "size": [
+        780,
+        1688
+      ],
+      "bytes": 472987,
+      "sha256": "d7ab332c11f94d41a79053435499605e1606477a7e6a17c39f071d5b938c78a4"
+    },
+    {
+      "path": "docs/qa/home-larger-miria-20261217/miria-home-small-enlarged.png",
+      "size": [
+        640,
+        1136
+      ],
+      "bytes": 119605,
+      "sha256": "85bcebd76d193610a659d576fe3f810351bf2d1ce3fc631f9aff763d7010dc2d"
+    }
+  ],
+  "rendering": "Flutter widget test engine; logical viewports unchanged, DPR2 and raster2; not Simulator/physical-device screenshots. Image stream explicitly awaited and decoded RawImage non-null verified.",
+  "captureCorrection": "Initial high-DPR capture ran before asynchronous image decode; corrected capture waits for image stream and is the only adopted PNG output.",
+  "preservation": {
+    "v1SixPendingFilesAndApprovedFiveSourcesAndProductCopiesSHAUnchanged": true,
+    "originalNormalBothLocationsSHAUnchanged": true,
+    "noNewGenerationOrDataSelectionChange": true
+  },
+  "notPerformed": [
+    "new environment/SDK/Simulator/server",
+    "new art/expressions/other characters",
+    "numbering/Archive/signing/TestFlight/Store distribution",
+    "physical device operation/real ad click"
+  ],
+  "sourceSHA256": {
+    "flutter_app/lib/ui/app.dart": "1ad9d27c9d5da498db8d07ddf9bb39c56d29e0bce05c50e33782ee2388a488dc",
+    "flutter_app/test/home_layout_test.dart": "01c28fadc81254f7d2e116a783f36b12e920134eb9bc49f7314a2d8297c3f275"
+  }
+}

@@ -202,8 +202,20 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         },
       ),
     ];
+    final titleStyle = Theme.of(context).textTheme.titleLarge;
+    final homeToolbarHeight =
+        (MediaQuery.textScalerOf(context).scale(titleStyle?.fontSize ?? 22) *
+                (titleStyle?.height ?? 1.3))
+            .clamp(40.0, double.infinity)
+            .toDouble();
     return Scaffold(
-      appBar: AppBar(title: Text(['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab])),
+      appBar: AppBar(
+        toolbarHeight: _tab == 0 ? homeToolbarHeight : null,
+        title: Text(
+          ['おしゃべり日記', 'カレンダー', 'キャラクター', '設定'][_tab],
+          key: _tab == 0 ? const ValueKey('home-title') : null,
+        ),
+      ),
       body: SafeArea(
         bottom: false,
         child: IndexedStack(index: _tab, children: pages),
@@ -262,7 +274,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             constraints.maxHeight < 500 ||
             MediaQuery.textScalerOf(context).scale(17) > 22;
         final gap = compact ? 5.0 : 10.0;
+        final buttonGap = compact ? 8.0 : 12.0;
         final calendar = OutlinedButton(
+          key: const ValueKey('home-calendar'),
           onPressed: () => setState(() => _tab = 1),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(48, 48),
@@ -279,15 +293,17 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(
-                child: CharacterPortrait(
-                  key: const ValueKey('home-portrait'),
-                  catalog: widget.catalog,
-                  id: id,
-                  assetPath: widget.catalog.displayId(id) == 'miria'
-                      ? 'assets/characters/miria-approved/miria_normal.png'
-                      : null,
-                  height: 230,
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, portraitConstraints) => CharacterPortrait(
+                    key: const ValueKey('home-portrait'),
+                    catalog: widget.catalog,
+                    id: id,
+                    assetPath: widget.catalog.displayId(id) == 'miria'
+                        ? 'assets/characters/miria-approved/miria_normal.png'
+                        : null,
+                    height: portraitConstraints.maxHeight,
+                  ),
                 ),
               ),
               SizedBox(height: gap),
@@ -301,10 +317,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
               ),
               SizedBox(height: gap),
               FilledButton(
+                key: const ValueKey('home-write'),
                 onPressed: exists ? () => _detail(date) : () => _edit(date),
                 child: Text(exists ? '書いた日記を見る' : '日記を書く'),
               ),
-              SizedBox(height: gap),
+              SizedBox(height: buttonGap),
               if (drafts.isEmpty)
                 calendar
               else

@@ -84,11 +84,12 @@ void main() {
     int draftCount, {
     bool written = false,
     bool capture = false,
+    double dpr = 1,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    tester.view.padding = const FakeViewPadding(top: 24, bottom: 34);
-    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 34);
+    tester.view.physicalSize = size * dpr;
+    tester.view.devicePixelRatio = dpr;
+    tester.view.padding = FakeViewPadding(top: 24 * dpr, bottom: 34 * dpr);
+    tester.view.viewPadding = FakeViewPadding(top: 24 * dpr, bottom: 34 * dpr);
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     final catalogData = jsonMap(jsonDecode(jsonEncode(data)));
     final speeches = jsonMap(catalogData['speech']);
@@ -204,6 +205,28 @@ void main() {
             find.byKey(const ValueKey('home-portrait')),
           );
           expect(portrait.height, greaterThan(24), reason: id);
+          final calendar = tester.getRect(
+            find.byKey(const ValueKey('home-calendar')),
+          );
+          final write = tester.getRect(
+            find.byKey(const ValueKey('home-write')),
+          );
+          final lastRow = tester.getRect(
+            find.byKey(const ValueKey('home-drafts')),
+          );
+          expect((bounds.bottom - lastRow.bottom), lessThanOrEqualTo(8.1));
+          expect(calendar.top - write.bottom, greaterThanOrEqualTo(8));
+          final image = tester.widget<Image>(
+            find.descendant(
+              of: find.byKey(const ValueKey('home-portrait')),
+              matching: find.byType(Image),
+            ),
+          );
+          expect(image.fit, BoxFit.contain);
+          expect(
+            tester.getRect(find.byKey(const ValueKey('home-title'))).top,
+            greaterThanOrEqualTo(24),
+          );
           final banner = tester.getRect(
             find.byKey(const ValueKey('diary-banner-slot')),
           );
@@ -320,6 +343,7 @@ void main() {
         'miria',
         c.$3 == 'miria-home' ? 0 : 40,
         capture: true,
+        dpr: 2,
       );
       expect(
         tester
@@ -332,12 +356,65 @@ void main() {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(const ValueKey('home-test-screen')),
       );
+      final portrait = tester.getRect(
+        find.byKey(const ValueKey('home-portrait')),
+      );
+      final paintedHeight = portrait.height < portrait.width * 4 / 3
+          ? portrait.height
+          : portrait.width * 4 / 3;
+      if (c.$3 == 'miria-home') {
+        expect(paintedHeight, greaterThan(230));
+      }
+      final image = tester.widget<Image>(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-portrait')),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(image.fit, BoxFit.contain);
+      await tester.runAsync(
+        () => precacheImage(
+          image.image,
+          tester.element(find.byKey(const ValueKey('home-portrait'))),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final decoded = tester
+          .widget<RawImage>(
+            find.descendant(
+              of: find.byKey(const ValueKey('home-portrait')),
+              matching: find.byType(RawImage),
+            ),
+          )
+          .image;
+      expect(decoded, isNotNull);
+      final decodedSize = [decoded!.width, decoded.height];
       await tester.runAsync(() async {
-        final image = await boundary.toImage(pixelRatio: 1);
+        final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         await File('$directory/${c.$3}.png')
             .writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
+        await File('$directory/${c.$3}-metrics.json').writeAsString(
+          const JsonEncoder.withIndent('  ').convert({
+            'logicalViewport': [c.$1.width, c.$1.height],
+            'textScale': c.$2,
+            'devicePixelRatio': 2,
+            'decodedAssetPixels': decodedSize,
+            'PNGSize': [c.$1.width * 2, c.$1.height * 2],
+            'portraitBox': [
+              portrait.left,
+              portrait.top,
+              portrait.width,
+              portrait.height,
+            ],
+            'paintedCanvasHeight': paintedHeight,
+            'paintedCanvasWidth': paintedHeight * 3 / 4,
+            'alphaVisibleHeight': paintedHeight * (1448 - 11) / 1448,
+            'previousPortraitMax': 230,
+            'fit': 'contain',
+          }),
+        );
       });
       await tester.pumpWidget(const SizedBox());
     }

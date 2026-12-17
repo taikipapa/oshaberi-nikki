@@ -1,0 +1,35 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:02 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:03 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:04 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:05 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: home never scrolls and every draft remains reachable, including the oldest
+00:05 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: zero or one draft and written entry keep the start/calendar/resume actions
+00:05 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:05 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:05 +8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:06 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:07 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:07 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:07 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: diary push and keyboard keep banners off input routes and restore footer once
+00:07 +12: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:08 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:08 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:08 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:08 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:08 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:09 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: premium only previews, never saves or grants a purchase
+00:09 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:09 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:10 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:10 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:10 +20: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart
+00:10 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: revise -> failed save -> retry preserves input and original identity
+00:11 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: editing an existing detail returns to the actual Home tab after saving
+00:11 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore content without rerolling the same-score reaction
+00:11 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: restore confirm without rerolling the same-score reaction
+00:11 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: background during saving cannot resurrect a stale draft or remove other dates
+00:11 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/editor_test.dart: permission-pending speech preserves the score in the persisted draft
+00:12 +26: All tests passed!
