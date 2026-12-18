@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
+import '../services/ads.dart';
 import '../services/premium_test.dart';
 import '../domain/ui_theme.dart';
 import 'theme.dart';
@@ -280,14 +281,14 @@ class ThemeSwatch extends StatelessWidget {
         ? [
             DiaryTheme.background,
             Colors.white,
-            const Color(0xff9b5e00),
+            const Color(0xff604b2a),
             DiaryTheme.accent,
           ]
         : themeSwatchColours(kind!);
     return ExcludeSemantics(
       child: SizedBox(
-        width: 48,
-        height: 48,
+        width: 64,
+        height: 64,
         child: Column(
           children: [
             for (var row = 0; row < 2; row++)
@@ -312,26 +313,36 @@ class ThemeSwatch extends StatelessWidget {
 }
 
 class ThemeSelectionPage extends StatefulWidget {
-  const ThemeSelectionPage({super.key, required this.store});
+  const ThemeSelectionPage({
+    super.key,
+    required this.store,
+    required this.onPreview,
+  });
   final DiaryStore store;
+  final ValueChanged<UiThemeKind?> onPreview;
   @override
   State<ThemeSelectionPage> createState() => _ThemeSelectionPageState();
 }
 
 class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
-  UiThemeKind? _selected;
+  late UiThemeKind? _selected = effectiveTheme(widget.store.state.settings);
+  final _current = GlobalKey();
   bool _saving = false;
   String? _error;
+
   @override
   void initState() {
     super.initState();
-    _selected = widget.store.state.settings.uiTheme;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final current = _current.currentContext;
+      if (current != null) Scrollable.ensureVisible(current, alignment: .5);
+    });
   }
 
   Future<void> _save() async {
-    if (_saving ||
-        (_selected?.premium == true &&
-            !testPremium(widget.store.state.settings))) {
+    if (_saving) return;
+    if (_selected == effectiveTheme(widget.store.state.settings)) {
+      Navigator.pop(context);
       return;
     }
     setState(() {
@@ -339,114 +350,223 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       _error = null;
     });
     try {
-      await widget.store.updateSettings(
-        (settings) => {
+      await widget.store.updateSettings((settings) {
+        if (_selected?.premium == true && !testPremium(settings)) {
+          throw StateError('Theme is unavailable');
+        }
+        return {
           'uiTheme': uiThemeUpdate(settings.fields['uiTheme'], _selected),
-        },
-      );
+        };
+      });
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
-      if (mounted) setState(() => _error = '配色を保存できませんでした。もう一度お試しください。');
-    } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = '配色を保存できませんでした。もう一度お試しください。';
+        });
+      }
     }
+  }
+
+  Widget _option(UiThemeKind? kind, Color accent) {
+    final locked =
+        kind?.premium == true && !testPremium(widget.store.state.settings);
+    final selected = kind == _selected;
+    return Semantics(
+      key: ValueKey('theme-${kind?.name ?? 'classic'}'),
+      selected: selected,
+      button: true,
+      enabled: !locked && !_saving,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: locked || _saving
+            ? null
+            : () {
+                setState(() {
+                  _selected = kind;
+                  _error = null;
+                });
+                widget.onPreview(kind);
+              },
+        child: SizedBox(
+          key: selected ? _current : null,
+          width: 108,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: selected ? accent : Colors.black45,
+                    width: selected ? 3 : 1,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ThemeSwatch(kind: kind),
+                    if (locked)
+                      const ColoredBox(
+                        color: Colors.black54,
+                        child: Center(child: PremiumMark(size: 36)),
+                      ),
+                    if (selected)
+                      const Positioned(
+                        top: 6,
+                        right: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.check_circle,
+                            color: Colors.black87,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                kind?.label ?? 'クラシック',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final premium =
-        _selected?.premium == true && !testPremium(widget.store.state.settings);
-    return Theme(
-      data: DiaryTheme.forKind(_selected),
-      child: Builder(
-        builder: (context) => PopScope(
-          canPop: !_saving,
-          child: Scaffold(
-            appBar: AppBar(
-              title: const Text('カラーテーマ'),
-              leading: BackButton(
-                onPressed: _saving ? null : () => Navigator.pop(context),
-              ),
-            ),
-            body: Padding(
-              padding: const EdgeInsets.all(12),
-              child: FixedItemPages(
-                key: const ValueKey('theme-options'),
-                count: UiThemeKind.values.length + 2,
-                single: true,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return FixedTextPages(
-                      text: !widget.store.state.settings.hasSupportedUiTheme
-                          ? '保存されている配色は現在表示できないため、これまでの配色で表示しています。'
-                          : '配色を選んでプレビューできます。決定するまで、ほかの画面の配色は変わりません。',
-                    );
-                  }
-                  final kind = index == 1
-                      ? null
-                      : UiThemeKind.values[index - 2];
-                  return InkWell(
-                    key: ValueKey('theme-${kind?.name ?? 'classic'}'),
-                    onTap: _saving
-                        ? null
-                        : () => setState(() {
-                            _selected = kind;
-                            _error = null;
-                          }),
+    final theme = DiaryTheme.forKind(_selected);
+    final classic = _selected == null;
+    final accent = classic ? DiaryTheme.accent : theme.colorScheme.primary;
+    return PopScope(
+      canPop: !_saving,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            8,
+            8,
+            8,
+            DiaryAdBanner.reservedHeight + 8,
+          ),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: Theme(
+                data: theme,
+                child: Material(
+                  key: const ValueKey('theme-panel'),
+                  color: classic ? Colors.white : theme.colorScheme.surface,
+                  elevation: 0,
+                  borderRadius: BorderRadius.circular(16),
+                  clipBehavior: Clip.antiAlias,
+                  child: SingleChildScrollView(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: FixedTextPages(
-                            text:
-                                '${_error ?? ''}\n${kind?.label ?? 'これまでの配色'}\n${kind?.premium == true ? 'プレミアム・プレビュー' : '利用できます'}${premium ? '\nこの配色はプレビューのみです。購入の提供は準備中です。初回1か月無料・以後月額300円の予定です。' : ''}',
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'カラーテーマを変更',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 19,
+                            ),
                           ),
                         ),
-                        SizedBox(
-                          height: 48,
+                        const Divider(height: 1),
+                        SingleChildScrollView(
+                          key: const ValueKey('theme-options'),
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ThemeSwatch(kind: kind),
-                              if (kind?.premium == true) const PremiumMark(),
-                              if (_selected == kind)
-                                const Icon(Icons.check_circle),
+                              _option(null, accent),
+                              for (final kind in UiThemeKind.values)
+                                _option(kind, accent),
+                            ],
+                          ),
+                        ),
+                        if (_error != null)
+                          Text(_error!, textAlign: TextAlign.center),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor:
+                                        theme.colorScheme.onSurface,
+                                    textStyle: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                    side: BorderSide.none,
+                                  ),
+                                  onPressed: _saving
+                                      ? null
+                                      : () => Navigator.pop(context),
+                                  child: Text(
+                                    'キャンセル',
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: theme.colorScheme.onSurface,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton(
+                                  key: const ValueKey('theme-save'),
+                                  style: FilledButton.styleFrom(
+                                    shape: const StadiumBorder(),
+                                    backgroundColor: accent,
+                                    foregroundColor: classic
+                                        ? const Color(0xff493414)
+                                        : theme.colorScheme.onPrimary,
+                                  ),
+                                  onPressed: _saving ? null : _save,
+                                  child: Text(
+                                    '決定',
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: classic
+                                          ? const Color(0xff493414)
+                                          : theme.colorScheme.onPrimary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
-            ),
-            bottomNavigationBar: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (premium) ...[
-                      OutlinedButton(
-                        onPressed: _saving
-                            ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      PremiumPlanPage(store: widget.store),
-                                ),
-                              ),
-                        child: const Text('プレミアムプランについて'),
-                      ),
-                    ] else
-                      FilledButton(
-                        key: const ValueKey('theme-save'),
-                        onPressed: _saving ? null : _save,
-                        child: Text(_saving ? '保存しています' : 'この配色を使う'),
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),

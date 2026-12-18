@@ -35,13 +35,13 @@ class DiaryApp extends StatefulWidget {
 
 class _DiaryAppState extends State<DiaryApp> {
   UiThemeKind? _theme;
+  void _preview(UiThemeKind? kind) {
+    if (mounted) setState(() => _theme = kind);
+  }
+
   void _syncTheme() {
     if (!mounted) return;
-    setState(
-      () => _theme = DiaryTheme.effectiveKind(
-        effectiveTheme(widget.store.state.settings),
-      ),
-    );
+    setState(() => _theme = effectiveTheme(widget.store.state.settings));
   }
 
   @override
@@ -1426,37 +1426,21 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         leading: const SettingsLeadingIcon(Icon(Icons.color_lens_outlined)),
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('カラーテーマ'),
-        subtitle: Text(
-          DiaryTheme.effectiveKind(effectiveTheme(settings))?.label ??
-              'これまでの配色',
-        ),
+        subtitle: Text(effectiveTheme(settings)?.label ?? 'クラシック'),
         onTap: _busy
             ? null
             : () async {
-                final saved = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute<bool>(
-                    builder: (_) => ThemeSelectionPage(store: widget.store),
+                final app = context.findAncestorStateOfType<_DiaryAppState>();
+                final saved = await showGeneralDialog<bool>(
+                  context: context,
+                  pageBuilder: (_, animation, secondary) => ThemeSelectionPage(
+                    store: widget.store,
+                    onPreview: (kind) => app?._preview(kind),
                   ),
                 );
+                app?._syncTheme();
                 if (saved == true && mounted) widget.onChange();
               },
-      ),
-      const ListTile(
-        contentPadding: EdgeInsets.zero,
-        minLeadingWidth: 32,
-        leading: SettingsLeadingIcon(Icon(Icons.linear_scale)),
-        title: Text('点数入力'),
-        subtitle: Text('横スライダーで0〜100点を選びます'),
-      ),
-      const ListTile(
-        contentPadding: EdgeInsets.zero,
-        minLeadingWidth: 32,
-        leading: SettingsLeadingIcon(Icon(Icons.keyboard_outlined)),
-        title: Text('日記の入力方法'),
-        subtitle: Text('毎回 音声入力・手入力を選べます'),
-      ),
-      const FixedTextPages(
-        text: 'データについて\n日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。',
       ),
       row(
         'guide',
@@ -1534,13 +1518,17 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         ),
       ),
     ];
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: FixedItemPages(
-        key: const ValueKey('settings-pages'),
-        count: items.length,
-        itemHeight: 112,
-        itemBuilder: (_, i) => items[i],
+    return SingleChildScrollView(
+      key: const ValueKey('settings-list'),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Column(
+        children: [
+          ...items,
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。'),
+          ),
+        ],
       ),
     );
   }

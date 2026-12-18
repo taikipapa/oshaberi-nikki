@@ -211,40 +211,41 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
-  testWidgets(
-    'keyboard activates a destination and Home exits nested theme route',
-    (t) async {
-      await mount(t);
-      final focus = find.descendant(
-        of: find.byKey(const ValueKey('nav-action-3')),
-        matching: find.byType(Focus),
-      );
-      ((t.state(focus.last) as dynamic).focusNode as FocusNode).requestFocus();
-      await t.pump();
-      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+  testWidgets('theme modal blocks background until cancelled', (t) async {
+    await mount(t);
+    final focus = find.descendant(
+      of: find.byKey(const ValueKey('nav-action-3')),
+      matching: find.byType(Focus),
+    );
+    ((t.state(focus.last) as dynamic).focusNode as FocusNode).requestFocus();
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+    for (
+      var i = 0;
+      i < 10 && find.byKey(const ValueKey('setting-theme')).evaluate().isEmpty;
+      i++
+    ) {
+      await t.tap(find.byTooltip('次のページ').last);
       await t.pumpAndSettle();
-      expect(
-        t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        3,
-      );
-      for (
-        var i = 0;
-        i < 10 &&
-            find.byKey(const ValueKey('setting-theme')).evaluate().isEmpty;
-        i++
-      ) {
-        await t.tap(find.byTooltip('次のページ').last);
-        await t.pumpAndSettle();
-      }
-      await t.tap(find.text('\u30ab\u30e9\u30fc\u30c6\u30fc\u30de'));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('nav-action-0')));
-      await t.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-write')), findsOneWidget);
-      expect(find.byKey(const ValueKey('theme-options')), findsNothing);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
+    }
+    await t.tap(find.text('\u30ab\u30e9\u30fc\u30c6\u30fc\u30de'));
+    await t.pumpAndSettle();
+    await t.tapAt(const Offset(20, 80));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('theme-options')), findsOneWidget);
+    await t.tap(find.text('キャンセル'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('nav-action-0')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-write')), findsOneWidget);
+    expect(find.byKey(const ValueKey('theme-options')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
   for (final kind in [UiThemeKind.mint, UiThemeKind.dark]) {
     testWidgets('back remains muted and hittable in ${kind.name}', (t) async {
       await mount(t, kind: kind);

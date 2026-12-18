@@ -75,9 +75,11 @@ void main() {
         (f) => f.path.contains(' W3.ttc') && f.path.contains('角'),
       );
       final bytes = await File(font.path).readAsBytes();
-      await (FontLoader(
-        'Roboto',
-      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      for (final family in ['Roboto', 'Ahem']) {
+        await (FontLoader(
+          family,
+        )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      }
     }
     await (FontLoader(
       'MaterialIcons',
@@ -239,18 +241,8 @@ void main() {
 
   Future<void> select(WidgetTester tester, String kind) async {
     final finder = find.byKey(ValueKey('theme-$kind'));
-    // The theme chooser keeps every option reachable by explicit page buttons.
-    for (var i = 0; i < 32 && finder.evaluate().isEmpty; i++) {
-      await tester.tap(
-        find
-            .descendant(
-              of: find.byKey(const ValueKey('theme-options')),
-              matching: find.byTooltip('次のページ'),
-            )
-            .last,
-      );
-      await tester.pumpAndSettle();
-    }
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -267,10 +259,12 @@ void main() {
     final shellState = tester.state(find.byType(DiaryShell));
     await openThemes(tester);
     await select(tester, 'blue');
-    expect(rootBackground(tester), DiaryTheme.background);
-    await tester.tap(find.byType(BackButton));
+    expect(rootBackground(tester), const Color(0xfff0f5fa));
+    expect(store.state.settings.uiTheme, isNull);
+    await tester.tap(find.text('キャンセル'));
     await tester.pumpAndSettle();
     expect(store.state.settings.uiTheme, isNull);
+    expect(rootBackground(tester), DiaryTheme.background);
     for (var i = 0; i < 10 && find.text('カラーテーマ').evaluate().isEmpty; i++) {
       await tester.tap(find.byTooltip('次のページ'));
       await tester.pumpAndSettle();
@@ -282,7 +276,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('theme-save')));
     await tester.pumpAndSettle();
     expect(find.textContaining('配色を保存できませんでした。'), findsOneWidget);
-    expect(rootBackground(tester), DiaryTheme.background);
+    expect(rootBackground(tester), const Color(0xfff0f5fa));
     expect(store.state.settings.uiTheme, isNull);
     store.fail = false;
     await tester.tap(find.byKey(const ValueKey('theme-save')));
@@ -296,32 +290,39 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('premium only previews, never saves or grants a purchase', (
-    tester,
-  ) async {
-    final store = ThemeStore();
-    await mount(tester, store);
-    await openThemes(tester);
-    await select(tester, 'oliveBrown');
-    expect(find.byKey(const ValueKey('theme-save')), findsNothing);
-    expect(find.textContaining('この配色はプレビューのみです。'), findsOneWidget);
-    expect(rootBackground(tester), DiaryTheme.background);
-    expect(store.state.settings.fields.containsKey('uiTheme'), false);
-    await tester.tap(find.text('プレミアムプランについて'));
-    await tester.pumpAndSettle();
-    final mark = tester.widget<Icon>(
-      find.descendant(
-        of: find.byType(PremiumMark).last,
-        matching: find.byType(Icon),
-      ),
-    );
-    expect(mark.icon, Icons.workspace_premium);
-    expect(mark.color, const Color(0xffd4af37));
-    expect(find.textContaining('購入の提供は準備中です'), findsOneWidget);
-    expect(store.state.settings.fields.containsKey('isPremium'), false);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'locked colours ignore taps and unchanged confirmation preserves unknown data',
+    (tester) async {
+      final store = ThemeStore();
+      const raw = {'version': 99, 'kind': 'future'};
+      await store.updateSettings((_) => {'uiTheme': raw});
+      await mount(tester, store);
+      await openThemes(tester);
+      expect(find.text('点数入力'), findsNothing);
+      expect(find.text('日記の入力方法'), findsNothing);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('theme-panel'))).bottom,
+        lessThan(
+          tester.getRect(find.byKey(const ValueKey('diary-banner-slot'))).top,
+        ),
+      );
+      for (final k in UiThemeKind.values.where((k) => k.premium)) {
+        final option = find.byKey(ValueKey('theme-${k.name}'));
+        expect(
+          find.descendant(of: option, matching: find.byType(PremiumMark)),
+          findsOneWidget,
+        );
+        await select(tester, k.name);
+        expect(rootBackground(tester), DiaryTheme.background);
+        expect(find.textContaining('プレビュー'), findsNothing);
+        expect(find.textContaining('選択中'), findsNothing);
+      }
+      await tester.tap(find.text('決定'));
+      await tester.pumpAndSettle();
+      expect(store.state.settings.fields['uiTheme'], raw);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'root theme change retains an active editor route and its input',
@@ -417,9 +418,20 @@ void main() {
 
     final store = ThemeStore();
     await mount(tester, store);
-    await openThemes(tester);
-    await select(tester, 'dark');
+    await tester.tap(find.text('設定').last);
+    await tester.pumpAndSettle();
+    await capture('settings');
+    await tester.tap(find.text('カラーテーマ'));
+    await tester.pumpAndSettle();
     await capture('theme-chooser');
+    await select(tester, 'pink');
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const ValueKey('theme-pink'))),
+      alignment: 0.1,
+    );
+    await tester.pumpAndSettle();
+    await capture('theme-locked');
+    await select(tester, 'dark');
     await tester.tap(find.byKey(const ValueKey('theme-save')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ホーム').last);

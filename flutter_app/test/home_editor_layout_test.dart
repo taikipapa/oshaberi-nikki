@@ -1,3 +1,5 @@
+import 'package:oshaberi_nikki/ui/theme_settings.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -378,23 +380,15 @@ void main() {
       }
       await t.tap(find.text('カラーテーマ'));
       await t.pumpAndSettle();
-      final themes = <String>{};
-      for (var i = 0; i < 31; i++) {
-        for (final e in find.byType(InkWell).evaluate()) {
-          final key = e.widget.key;
-          if (key is ValueKey<String> && key.value.startsWith('theme-')) {
-            themes.add(key.value);
-          }
-        }
-        expect(find.byType(Scrollable), findsNothing);
-        expect(t.getRect(find.byType(NavigationBar)), footer);
-        expect(t.takeException(), isNull);
-        if (i < 30) {
-          await t.tap(find.byTooltip('次のページ').last);
-          await t.pumpAndSettle();
-        }
-      }
-      expect(themes.length, 30);
+      expect(find.byType(ThemeSwatch), findsNWidgets(30));
+      await t.ensureVisible(find.byKey(const ValueKey('theme-oliveBrown')));
+      await t.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('theme-oliveBrown')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(t.getRect(find.byType(NavigationBar)), footer);
+      expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
     },
   );

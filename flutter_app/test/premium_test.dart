@@ -305,14 +305,8 @@ void main() {
       }
       await t.tap(find.byKey(const ValueKey('setting-theme')));
       await t.pumpAndSettle();
-      for (
-        var i = 0;
-        i < 32 && find.byKey(const ValueKey('theme-purple')).evaluate().isEmpty;
-        i++
-      ) {
-        await t.tap(find.byTooltip('次のページ').last);
-        await t.pumpAndSettle();
-      }
+      await t.ensureVisible(find.byKey(const ValueKey('theme-purple')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('theme-purple')));
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('theme-save')), findsOneWidget);
@@ -343,7 +337,7 @@ void main() {
     (const Size(320, 568), 1.3),
   ]) {
     testWidgets(
-      'premium and settings pages reach every prepared item with no purchase or scroll ${config.$1}',
+      'premium and settings pages reach every prepared item without purchase ${config.$1}',
       (t) async {
         final store = TestSettingsStore();
         await mount(t, store, size: config.$1, scale: config.$2);
@@ -383,7 +377,16 @@ void main() {
         ]) {
           expect(seen, contains('setting-$id'));
         }
-        expect(find.byType(Scrollable), findsNothing);
+        final navBefore = t.getRect(find.byType(NavigationBar));
+        await t.ensureVisible(find.byKey(const ValueKey('setting-license')));
+        await t.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('setting-license')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(t.getRect(find.byType(NavigationBar)), navBefore);
+        await t.ensureVisible(find.byKey(const ValueKey('setting-premium')));
+        await t.pumpAndSettle();
         for (
           var i = 0;
           i < 30 &&
