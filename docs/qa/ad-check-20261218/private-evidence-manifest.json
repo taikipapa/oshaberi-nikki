@@ -1,0 +1,47 @@
+{
+  "privateDirectory": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/ad-check-20261218-01a280cf",
+  "publicRawConsoleEvidence": false,
+  "reason": "AdMob console evidence includes account identity; only sanitized observations are committed.",
+  "files": {
+    "admob-ios-ready.ax.txt": {
+      "sha256": "bd435e295fa36dd8402aba64b37d9ecf7f6428f8de6b476957748fb458133975",
+      "bytes": 6288
+    },
+    "admob-ios-ready.png": {
+      "sha256": "42a96936e242f5f19f9fe1692f2570a863f0e97e718aa31208df94d859f416ac",
+      "bytes": 63542
+    },
+    "admob-ios-units.ax.txt": {
+      "sha256": "9ad7b1ad69d2a40750e9ef8836bd2052e6aced95e05f3f0890d7a8553b3cfa42",
+      "bytes": 9138
+    },
+    "admob-ios-units.png": {
+      "sha256": "cf214340eba3c0006275a3f27f9aec608e572739e1d95966f2241af0af0fddb1",
+      "bytes": 85310
+    },
+    "admob-banner-refresh.ax.txt": {
+      "sha256": "5930d191f91747a88e89b4df442c5d22bd175ebab6aa39d03c7918e916951921",
+      "bytes": 3978
+    },
+    "admob-banner-refresh.png": {
+      "sha256": "8b51ef5df20e8146adf86c239c17180a3cedb4e14089a168b206d40f1f4ff0a8",
+      "bytes": 49615
+    },
+    "asc-build15-group1.ax.txt": {
+      "sha256": "e4d3663943d33a3240cc928b3aa2e1171b6d65a8a27dc384ce2023ea5884361f",
+      "bytes": 8042
+    },
+    "asc-build15-group1.png": {
+      "sha256": "f55575c030920ddf8b0a9a2c71bc5b3a20773fe66398b30cfc61a3e0311c47be",
+      "bytes": 340995
+    },
+    "asc-build-list-now.ax.txt": {
+      "sha256": "071e80ef66cfa12e34efaff21eeb28ba7c2084c8145efdf3df38a4e2b856bbb9",
+      "bytes": 9029
+    },
+    "asc-build15-testing.png": {
+      "sha256": "b250a8a7d99e07b9a63679e05ea93e0bc4d7304f9512ad7b9c259aab18601dc5",
+      "bytes": 309337
+    }
+  }
+}

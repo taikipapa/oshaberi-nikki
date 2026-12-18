@@ -4,9 +4,11 @@
 
 固定製品ソースは `2ee044c7a3f7544f5c529778e9b027388f5c912a`、版は **1.0.3 (15)**。既存Xcode Accounts／Organizer／Cloud Managedの通常経路で、同じArchiveをStore署名し、内部限定ON・symbols ON・自動採番OFFでuploadを1回実行した。新しい本人認証や証明書作成は不要だった。Safari認証を先に必須とした停止は誤りとして撤回済み。
 
-Appleの受付と処理は完了し、実質問の暗号回答、日本語What to Test全文の保存・再読込一致まで確認した。既存内部group「Team (Expo)」は自動配信設定・本人1名を維持している。現在はビルドが「テスト準備完了」、group一覧への反映は待機中であり、内部提供完了とはまだ扱わない。
+Appleの受付と処理は完了し、実質問の暗号回答、日本語What to Test全文の保存・再読込一致まで確認した。既存内部group「Team (Expo)」は自動配信設定・本人1名を維持している。**21:30 JST、本人依頼の広告調査で同じ15を再確認し、「テスト中」・既存group1件への関連付け・内部tester1名を確認した。管理画面上の内部提供確認は完了した。** 本人端末への実インストールと広告表示は未確認。[現在の確認記録](qa/ad-check-20261218/asc-build15-confirmed.json)。新しいuploadや配布設定変更は行っていない。
 
-[到達点の記録](qa/testflight-20261218/asc-release-result.json)／[ビルド15の実画面](qa/testflight-20261218/asc-build15-ready.png)／[既存グループの実画面](qa/testflight-20261218/asc-group-awaiting.png)／[日本語案内の保存確認](qa/testflight-20261218/notes-verified.json)。再開は同じbuild ID `93527630-c609-4f5a-a0c6-3ab611d3c2f7` の状態と既存groupの反映確認だけでよく、Archive／export／uploadを繰り返さない。自動配信groupが手動選択不可になること自体は[Appleの説明](https://developer.apple.com/forums/thread/841000)にもあるが、本アプリの実際の利用可能状態をそれだけで推定しない。
+[到達点の記録](qa/testflight-20261218/asc-release-result.json)／[ビルド15の実画面](qa/testflight-20261218/asc-build15-ready.png)／[既存グループの実画面](qa/testflight-20261218/asc-group-awaiting.png)／[日本語案内の保存確認](qa/testflight-20261218/notes-verified.json)。今回の再確認は同じbuild ID `93527630-c609-4f5a-a0c6-3ab611d3c2f7` の状態と既存groupの表示の読取りだけで完了し、Archive／export／uploadを繰り返していない。自動配信groupが手動選択不可になること自体は[Appleの説明](https://developer.apple.com/forums/thread/841000)にもあるが、本アプリの実際の利用可能状態をそれだけで推定しない。
+
+以下は21:30の確認で解消した、07:27時点の履歴。
 
 **07:27 JSTの依頼後1回の再確認でも未反映。** 15は「テスト準備完了」、既存groupは本人1名／14だけ「テスト中」、設定は「Xcodeビルドを自動配信」、15のgroup0、同groupの追加checkboxと追加buttonは無効だった。build詳細に別の開始／通知buttonや保留理由の説明は見当たらない。[再確認記録](qa/testflight-20261218/availability-final-recheck.json)と同所の実画面3枚を保存した。[Appleの状態定義](https://developer.apple.com/help/app-store-connect/reference/app-uploads/app-build-statuses)でもReady to TestとTestingは別なので、招待数1や緑色だけで内部利用可能と呼ばない。自動配信未反映という表示事実は確認できるが、一時的遅延かApple側の関連付け不整合かは未特定。設定変更・再送・本人認証要求・定期監視は追加していない。
 

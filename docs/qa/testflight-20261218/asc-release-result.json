@@ -11,7 +11,7 @@
   "processingComplete": true,
   "complianceSaved": true,
   "japaneseNotesSavedAndReadBack": true,
-  "buildStatus": "Ready to Test",
+  "buildStatus": "Testing",
   "group": {
     "id": "9977549a-95c9-432d-ad55-7ea96475a224",
     "name": "Team (Expo)",
@@ -19,19 +19,39 @@
     "automaticXcodeDistribution": true,
     "manualSelectionDisabled": true,
     "observedBuilds": [
-      "1.0.3 (14)"
+      "1.0.3 (14)",
+      "1.0.3 (15)"
     ],
-    "newBuildAssociationVerified": false
+    "newBuildAssociationVerified": true
   },
-  "internalProvisionComplete": false,
-  "resume": "Only check existing group/build for Testing; never repeat Archive/export/upload; no new testers/groups/certificates or device changes",
+  "internalProvisionComplete": true,
+  "resume": "No release action pending. User installation is not inferred from management availability.",
   "mainNotified": true,
   "evidence": [
     "asc-build15-ready.png",
     "asc-group-awaiting.png",
     "saved-what-to-test.png"
   ],
-  "notes": "Apple automatic distribution association remains unverified; do not infer availability from one invitation count",
-  "lastRecheckAt": "2026-12-17T22:27:21.290Z",
-  "lastRecheckRecord": "availability-final-recheck.json"
+  "notes": "Existing internal group association and Testing confirmed during user-requested ads investigation; no new upload or distribution change. User installation and actual ads remain unverified.",
+  "lastRecheckAt": "2026-12-18T12:30:23.714Z",
+  "lastRecheckRecord": "../ad-check-20261218/asc-build15-confirmed.json",
+  "priorAvailabilityObservation": {
+    "buildStatus": "Ready to Test",
+    "group": {
+      "id": "9977549a-95c9-432d-ad55-7ea96475a224",
+      "name": "Team (Expo)",
+      "testers": 1,
+      "automaticXcodeDistribution": true,
+      "manualSelectionDisabled": true,
+      "observedBuilds": [
+        "1.0.3 (14)"
+      ],
+      "newBuildAssociationVerified": false
+    },
+    "internalProvisionComplete": false,
+    "resume": "Only check existing group/build for Testing; never repeat Archive/export/upload; no new testers/groups/certificates or device changes",
+    "notes": "Apple automatic distribution association remains unverified; do not infer availability from one invitation count",
+    "lastRecheckAt": "2026-12-17T22:27:21.290Z",
+    "lastRecheckRecord": "availability-final-recheck.json"
+  }
 }

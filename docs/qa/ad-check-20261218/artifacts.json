@@ -1,0 +1,58 @@
+{
+  "task": "oshaberi-testflight-ads-check-20261218",
+  "readAtUtc": "2026-12-18T12:38:14.581113+00:00",
+  "artifacts": [
+    {
+      "build": 14,
+      "frozenSource": "c31a50010c20511c6ae85065426706ac0c9d8fae",
+      "ipa": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/build14-internal-20261217-01a280cf/Build14-xcode-upload.ipa",
+      "bytes": 144854423,
+      "sha256": "c392c777d0e5efa975a6738d542b4182471faae27f2d82cb333bc3dc2b475d2d",
+      "bundleId": "com.daitaina.oshaberi-nikki",
+      "version": "1.0.3",
+      "plistBuild": "14",
+      "gadApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
+      "gadDelayAppMeasurementInit": true,
+      "skAdNetworkItemsPresent": false,
+      "trackingUsageDescriptionPresent": false,
+      "microphoneUsageDescriptionPresent": true,
+      "speechUsageDescriptionPresent": true,
+      "aotAdUnitLiterals": [
+        "ca-app-pub-3940256099942544/1712485313",
+        "ca-app-pub-3940256099942544/2934735716",
+        "ca-app-pub-3940256099942544/4411468910"
+      ],
+      "nativeSDKVersions": {
+        "GoogleMobileAds": "13.13.0",
+        "UserMessagingPlatform": "3.1.0"
+      }
+    },
+    {
+      "build": 15,
+      "frozenSource": "2ee044c7a3f7544f5c529778e9b027388f5c912a",
+      "ipa": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/testflight-20261218-01a280cf/Build15-xcode-upload.ipa",
+      "bytes": 208407054,
+      "sha256": "58354314497e87f78b8c8ff07acd9a8392c95ddf9bb53fcf47fe55735995d9bc",
+      "bundleId": "com.daitaina.oshaberi-nikki",
+      "version": "1.0.3",
+      "plistBuild": "15",
+      "gadApplicationIdentifier": "ca-app-pub-2833241675946579~6946681711",
+      "gadDelayAppMeasurementInit": true,
+      "skAdNetworkItemsPresent": false,
+      "trackingUsageDescriptionPresent": false,
+      "microphoneUsageDescriptionPresent": true,
+      "speechUsageDescriptionPresent": true,
+      "aotAdUnitLiterals": [
+        "ca-app-pub-2833241675946579/3654303967",
+        "ca-app-pub-2833241675946579/7593970431",
+        "ca-app-pub-2833241675946579/9583050974"
+      ],
+      "nativeSDKVersions": {
+        "GoogleMobileAds": "13.13.0",
+        "UserMessagingPlatform": "3.1.0"
+      }
+    }
+  ],
+  "deviceBuildConfirmed": false,
+  "note": "Binary configuration is not proof of an SDK request, impression, or the build currently installed by the user."
+}

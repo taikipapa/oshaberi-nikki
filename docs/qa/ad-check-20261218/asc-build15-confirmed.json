@@ -1,0 +1,24 @@
+{
+  "observedAtUtc": "2026-12-18T12:30:23.714Z",
+  "appId": "6785041220",
+  "buildId": "93527630-c609-4f5a-a0c6-3ab611d3c2f7",
+  "version": "1.0.3",
+  "build": "15",
+  "status": "Testing",
+  "display": "テスト中",
+  "group": {
+    "name": "Team (Expo)",
+    "id": "9977549a-95c9-432d-ad55-7ea96475a224",
+    "associatedGroups": 1,
+    "internalTesters": 1
+  },
+  "internalProvisionComplete": true,
+  "actualUserInstallConfirmed": false,
+  "newUploadOrDistributionChanges": false,
+  "privateEvidence": [
+    "asc-build15-group1.ax.txt",
+    "asc-build15-group1.png",
+    "asc-build-list-now.ax.txt",
+    "asc-build15-testing.png"
+  ]
+}

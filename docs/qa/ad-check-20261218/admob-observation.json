@@ -1,0 +1,27 @@
+{
+  "observedAtJst": "2026-12-18T21:23:00+09:00",
+  "appId": "ca-app-pub-2833241675946579~6946681711",
+  "storeId": "6785041220",
+  "platform": "iOS",
+  "freshPage": true,
+  "readiness": "準備完了",
+  "serving": "広告配信を有効化",
+  "units": {
+    "banner": "ca-app-pub-2833241675946579/3654303967",
+    "interstitial": "ca-app-pub-2833241675946579/7593970431",
+    "rewarded": "ca-app-pub-2833241675946579/9583050974"
+  },
+  "bannerRefreshSelected": "Google による最適化",
+  "interstitialAndRewardedCaps": "上限なし",
+  "settingsChanged": false,
+  "taskOwnedTabClosed": true,
+  "privateEvidence": [
+    "admob-ios-ready.ax.txt",
+    "admob-ios-ready.png",
+    "admob-ios-units.ax.txt",
+    "admob-ios-units.png",
+    "admob-banner-refresh.ax.txt",
+    "admob-banner-refresh.png"
+  ],
+  "note": "Readiness and enabled units do not establish device request success or impressions. The old cached Android-filtered tab was not used as current evidence."
+}

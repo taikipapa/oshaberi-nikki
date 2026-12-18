@@ -2,6 +2,8 @@
 
 仕事キー `oshaberi-flutter-migration-20261217`。製品書込み担当①。
 
+最新の広告調査は [TESTFLIGHT_ADS_CHECK_20261218](TESTFLIGHT_ADS_CHECK_20261218.md)。既存15の内部提供確認は21:30 JSTに完了。広告ID・AdMobの準備状態と本人端末の実表示を分け、使用build／SDKエラー／修正の実機効果を確認待ちとする。今回の広告復帰修正と先行の保存待ち表示修正は未配布で、追加採番・Archive・uploadを行っていない。
+
 ## 基準と配置
 - 正式repo復旧: 2026-12-17、`main`基準 `7272ff6`。正式継続環境であり使い捨てコピーではない。
 - `feature/flutter-migration-20261217`、Expoはrootに保持、Flutterは `flutter_app/`。
@@ -91,6 +93,8 @@ Speech APIの薄いnative adapterで毎開始のtokenを全callbackへ付ける�
 
 ## 今後の課題（自動着手しない）
 
+12月18日の広告調査で、送信済み14/15のInfo.plistにSKAdNetworkItemsがないことを確認した。Google公式導入設定との差分として、iOS広告構成の整備を残す。全3種不表示の実原因とは未確定であり、今回plist・ATT／同意方針・UMP経路を変更していない。[実物照合と未確認](TESTFLIGHT_ADS_CHECK_20261218.md)を参照。
+
 本人の追加指示で、従来配色を保持しつつドット絵工房の29カラーテーマと設定のプレミアム案内を実装しました（[仕様・確認](THEMES_PREMIUM.md)）。無料4色は保存可能、プレミアム25色はプレビューのみ。料金・商品/購入権利・契約/販売と日記固有のその他特典は未確定で、自動着手しません。
 
 
@@ -148,7 +152,7 @@ Build14は固定製品ソースc31a500の同じ署名Release Archiveから、既
 
 本人是正後、本アプリの正式upload14 receipt／既存提供記録／source14を根拠として今回1.0.3 (15)へ採番する。Safari認証だけを唯一前提にせず既存Xcode通常経路で進め、現時点remote最新番号を未確認のまま確認済みとは呼ばない。
 
-実行後、固定製品ソース `2ee044c7a3f7544f5c529778e9b027388f5c912a` の同一Archiveから既存Cloud Managed署名でupload1回が成功し、Appleは15を受付・処理済み。実暗号質問と日本語テスト案内の保存・再読込も完了。通常Release/arm64/100PNG/2020候補/主要4dSYM/本番広告/premium試験非公開を現物確認した。残るのは既存Team (Expo)の自動配信反映と内部利用可能確認で、15はまだ「テスト準備完了」、group画面は14だけが「テスト中」。本人認証・再upload・新groupを必要条件としていない。正式成果物を保全して所有の展開物と送信scratchだけを整理し、既存Simulatorデータ・Build14・v1六差分・素材原本は保持。[現在の到達点](TESTFLIGHT_20261218.md)を参照。
+実行後、固定製品ソース `2ee044c7a3f7544f5c529778e9b027388f5c912a` の同一Archiveから既存Cloud Managed署名でupload1回が成功し、Appleは15を受付・処理済み。実暗号質問と日本語テスト案内の保存・再読込も完了。通常Release/arm64/100PNG/2020候補/主要4dSYM/本番広告/premium試験非公開を現物確認した。07:27時点では自動配信反映が未確認だったが、21:30 JSTの本人依頼の広告調査で同じ15の「テスト中」と既存Team (Expo) group1件・内部tester1名を確認し、管理画面上の内部提供確認を完了した。本人の使用build・実インストール・広告表示は未確認。本人認証・再upload・新groupを必要条件としていない。正式成果物を保全して所有の展開物と送信scratchだけを整理し、既存Simulatorデータ・Build14・v1六差分・素材原本は保持。[現在の到達点](TESTFLIGHT_20261218.md)を参照。
 
 ### 12月18日 コメント切替のちらつき
 
