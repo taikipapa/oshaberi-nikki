@@ -92,7 +92,7 @@ void main() {
       expect(scores.means, [87, 67, 75, 82, 72, 81, 91]);
       expect(scores.comparison, [76, 89]);
       expect(scores.difference, 13);
-      expect(scores.commentOnWeek, '土曜日は2日とも90点以上');
+      expect(scores.commentOnWeek, '12月の土曜日は平均91点');
     },
   );
   test('zero, gaps, weekend holiday, substitute and bridge days are not double counted', () {
@@ -111,11 +111,25 @@ void main() {
     expect(b.average, '0');
     expect(b.difference, isNull);
   });
+  test(
+    'monthly averages cover ties, single days and years without holiday data',
+    () {
+      final same = MonthlyScores(dec, entries({1: 100, 2: 100}), dec);
+      expect(same.commentOnDay, '記録した日はすべて100点');
+      expect(same.commentOnWeek, '12月は平均100点が同率トップ');
+      expect(
+        MonthlyScores(dec, entries({1: 0}), dec).commentOnWeek,
+        '12月の火曜日は平均0点',
+      );
+      expect(MonthlyScores(DateTime(2028), {}, dec).comparisonTitle, '土日');
+    },
+  );
   test('all character lines fit two lines of 18 without punctuation', () {
     for (final e in [
       records,
       entries({}),
       entries({1: 0}),
+      entries({1: 99, 2: 99, 8: 100, 9: 100}),
       entries({5: 100, 6: 99, 11: 0, 14: 0}),
       entries({for (int i = 1; i <= 31; i++) i: i % 2 * 100}),
     ]) {
@@ -123,6 +137,7 @@ void main() {
       for (final c in catalog.characters) {
         for (final page in [1, 3, 5, 7]) {
           final message = s.speech(page, c['id'] as String);
+          expect(message, isNot(contains('日とも')));
           expect(message.split('\n').length, 2);
           expect(message.contains(RegExp('[、。]')), false);
           for (final line in message.split('\n')) {
@@ -228,6 +243,7 @@ void main() {
         await capture(t, 0, small);
         await t.tap(icon);
         await t.pumpAndSettle();
+        double dailyHeight = 0;
         for (int page = 1; page <= 7; page++) {
           expect(find.byKey(ValueKey('analysis-page-$page')), findsOneWidget);
           expect(t.getRect(find.byType(NavigationBar)), footer);
@@ -239,6 +255,24 @@ void main() {
               find.byKey(ValueKey('analysis-chart-$page')),
               findsOneWidget,
             );
+          }
+          if (page.isEven) {
+            expect(find.textContaining('記録日数'), findsNothing);
+            expect(find.textContaining('最高'), findsNothing);
+            expect(find.textContaining('日分'), findsNothing);
+            final height = t
+                .getSize(find.byKey(ValueKey('analysis-chart-$page')))
+                .height;
+            if (page == 2) dailyHeight = height;
+            if (page == 4) {
+              expect(height, greaterThan(dailyHeight * 1.2));
+              expect(find.text('91'), findsNothing);
+            }
+            if (page == 6) {
+              expect(find.text('平日と土日祝の差'), findsOneWidget);
+              expect(height, closeTo(dailyHeight, 1));
+              if (!small) expect(find.text('13'), findsOneWidget);
+            }
           }
           if (page == 2) {
             expect(find.text(small ? '0' : '78.9'), findsOneWidget);

@@ -244,18 +244,11 @@ class _ChartCard extends StatelessWidget {
         : theme.colorScheme.primary;
     final off = scores.comparisonTitle;
     final diff = scores.difference;
-    final best = scores.bestDays;
-    final (title, prefix, metric, suffix, note) = switch (page) {
-      2 => ('日ごとの点数', '平均', scores.average, '点', scores.daySummary),
-      4 => (
-        '曜日ごとの平均点',
-        best.length == 1 ? '${MonthlyScores.names[best.first]}曜日' : '最高平均',
-        pointLabel(scores.means[best.first]!),
-        '点',
-        scores.weekSummary,
-      ),
+    final (title, prefix, metric, suffix) = switch (page) {
+      2 => ('日ごとの点数', '平均', scores.average, '点'),
+      4 => ('曜日ごとの平均点', '', '', ''),
       _ => (
-        '平日と$offの平均点',
+        '平日と$offの差',
         diff == null
             ? ''
             : diff.abs() < .05
@@ -271,7 +264,6 @@ class _ChartCard extends StatelessWidget {
             : diff > 0
             ? '点高め'
             : '点低め',
-        scores.comparisonSummary,
       ),
     };
     Widget label(
@@ -331,29 +323,30 @@ class _ChartCard extends StatelessWidget {
                 ),
               ),
             ),
-            Expanded(
-              flex: 15,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    label('$prefix  ', 16),
-                    label(
-                      metric,
-                      diff == null && page == 6 ? 21 : 34,
-                      bold: true,
-                      color: accent,
-                    ),
-                    label(' $suffix', 16),
-                  ],
+            if (page != 4)
+              Expanded(
+                flex: 15,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      label('$prefix  ', 16),
+                      label(
+                        metric,
+                        diff == null && page == 6 ? 21 : 34,
+                        bold: true,
+                        color: accent,
+                      ),
+                      label(' $suffix', 16),
+                    ],
+                  ),
                 ),
               ),
-            ),
             Expanded(
-              flex: 54,
+              flex: page == 4 ? 82 : 67,
               child: Semantics(
                 label: spoken,
                 image: true,
@@ -369,27 +362,6 @@ class _ChartCard extends StatelessWidget {
                     theme.brightness == Brightness.dark
                         ? const Color(0xff78cbbd)
                         : const Color(0xff39857a),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 13,
-              child: Center(
-                child: Container(
-                  width: double.infinity,
-                  height: 45,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Color.lerp(colours.card, colours.accent, .12),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: label(note, 13, bold: true),
                   ),
                 ),
               ),

@@ -52,37 +52,19 @@ class MonthlyScores {
 
   String get span =>
       '${month.year}年${month.month}月${byDay.keys.first}日${byDay.length == 1 ? "" : "〜${byDay.keys.last}日"}';
-  String get daySummary {
-    if (byDay.length == 1) return '${byDay.keys.first}日の記録  $high点';
-    if (low == high) return '${byDay.length}日とも $high点';
-    return '最高 $high点（${dayOf(high)}日）   最低 $low点（${dayOf(low)}日）';
-  }
-
-  String get weekSummary {
-    final counts = weekdays.map((v) => v.length).toList();
-    return '記録日数　${[for (int i = 0; i < 7; i++) "${names[i]}${counts[i]}"].join("  ")}';
-  }
-
-  String get comparisonSummary =>
-      '平日  ${workdays.length}日分      $comparisonTitle  ${holidays.length}日分';
   String get comparisonTitle =>
       month.year >= 1955 && month.year <= 2027 ? '土日祝' : '土日';
   String get commentOnDay {
     if (byDay.length == 1) return '${byDay.keys.first}日は$high点';
-    if (low == high) return '${byDay.length}日とも$high点';
+    if (low == high) return '記録した日はすべて$high点';
     return '一番高いのは${dayOf(high)}日の$high点';
   }
 
   String get commentOnWeek {
     final top = bestDays;
-    if (top.length > 1) return '同じ平均の曜日が${top.length}つ';
-    final i = top.first;
-    final group = weekdays[i];
-    if (group.length >= 2 && group.every((v) => v >= 90)) {
-      return '${names[i]}曜日は${group.length}日とも90点以上';
-    }
-    if (group.length == 1) return '${names[i]}曜日の記録は${group.first}点';
-    return '${names[i]}曜日の平均は${pointLabel(means[i]!)}点';
+    final value = pointLabel(means[top.first]!);
+    if (top.length > 1) return '${month.month}月は平均$value点が同率トップ';
+    return '${month.month}月の${names[top.first]}曜日は平均$value点';
   }
 
   String get conclusion {
