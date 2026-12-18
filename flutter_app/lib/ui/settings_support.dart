@@ -68,10 +68,14 @@ class SettingsLeadingIcon extends StatelessWidget {
   );
 }
 
-// Switch these destinations only after the replacement pages are public.
+// Keep these exact destinations in sync with both native openWeb handlers.
 enum DiarySite {
-  homepage('https://taikipapa.github.io/oshaberi-nikki/support.html'),
-  privacy('https://taikipapa.github.io/oshaberi-nikki/privacy.html');
+  homepage(
+    'https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/',
+  ),
+  privacy(
+    'https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/',
+  );
 
   const DiarySite(this.url);
   final String url;

@@ -73,9 +73,10 @@ import UIKit
         guard let mail = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(false); return }
         url = mail
       case "openWeb":
-        guard let raw = call.arguments as? String, let site = URL(string: raw),
-              site.scheme == "https", site.host?.isEmpty == false,
-              site.user == nil, site.password == nil else { result(false); return }
+        guard let raw = call.arguments as? String,
+              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
+              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
+              let site = URL(string: raw) else { result(false); return }
         url = site
       default:
         result(FlutterMethodNotImplemented); return

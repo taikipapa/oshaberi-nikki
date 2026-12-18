@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,26 @@ void main() {
   final calls = <MethodCall>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  test('only the two published pages are wired on both platforms', () {
+    const home =
+        'https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/';
+    const privacy = '${home}privacy/';
+    expect(DiarySite.homepage.url, home);
+    expect(DiarySite.privacy.url, privacy);
+    for (final path in [
+      'ios/Runner/AppDelegate.swift',
+      'android/app/src/main/kotlin/com/daitaina/oshaberinikki/MainActivity.kt',
+      '../tool/configure_native.py',
+    ]) {
+      final source = File(path).readAsStringSync();
+      final urls = RegExp(r'https://[^"\s]+')
+          .allMatches(source)
+          .map((m) => m[0])
+          .where((url) => url!.contains('/oshaberi-nikki/'))
+          .toSet();
+      expect(urls, {home, privacy}, reason: path);
+    }
+  });
   setUp(() {
     calls.clear();
     messenger.setMockMethodCallHandler(channel, (call) async {

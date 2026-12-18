@@ -19,12 +19,13 @@ class MainActivity: FlutterActivity() {
                     "support" -> android.content.Intent(android.content.Intent.ACTION_SENDTO,
                         android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp"))
                     "openWeb" -> {
-                        val url = android.net.Uri.parse(call.arguments as? String ?: "")
-                        if (url.scheme != "https" || url.host.isNullOrEmpty() || url.userInfo != null) {
+                        val raw = call.arguments as? String
+                        if (raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
+                            raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
                             result.success(false)
                             return@setMethodCallHandler
                         }
-                        android.content.Intent(android.content.Intent.ACTION_VIEW, url)
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
                             .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                     }
                     else -> { result.notImplemented(); return@setMethodCallHandler }

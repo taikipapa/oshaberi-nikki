@@ -36,9 +36,10 @@ import UIKit
         guard let mail = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(false); return }
         url = mail
       case "openWeb":
-        guard let raw = call.arguments as? String, let site = URL(string: raw),
-              site.scheme == "https", site.host?.isEmpty == false,
-              site.user == nil, site.password == nil else { result(false); return }
+        guard let raw = call.arguments as? String,
+              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
+              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
+              let site = URL(string: raw) else { result(false); return }
         url = site
       default:
         result(FlutterMethodNotImplemented); return
@@ -120,12 +121,13 @@ class MainActivity: FlutterActivity() {
                     "support" -> android.content.Intent(android.content.Intent.ACTION_SENDTO,
                         android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp"))
                     "openWeb" -> {
-                        val url = android.net.Uri.parse(call.arguments as? String ?: "")
-                        if (url.scheme != "https" || url.host.isNullOrEmpty() || url.userInfo != null) {
+                        val raw = call.arguments as? String
+                        if (raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
+                            raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
                             result.success(false)
                             return@setMethodCallHandler
                         }
-                        android.content.Intent(android.content.Intent.ACTION_VIEW, url)
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
                             .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                     }
                     else -> { result.notImplemented(); return@setMethodCallHandler }
