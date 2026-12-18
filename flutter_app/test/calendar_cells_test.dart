@@ -82,6 +82,97 @@ void main() {
       }
     },
   );
+  test('holiday names distinguish legal categories', () {
+    for (final e in const {
+      '1987-05-04': '振替休日',
+      '1988-05-04': '国民の休日',
+      '2019-04-30': '国民の休日',
+      '2019-05-01': '天皇の即位の日',
+      '2026-05-06': '振替休日',
+      '2026-09-22': '国民の休日',
+    }.entries) {
+      expect(japanHolidayName(DateTime.parse(e.key)), e.value);
+    }
+    expect(japanHolidayName(DateTime(2026, 5, 10)), isNull);
+  });
+  testWidgets(
+    'six-week May keeps enlarged holiday between date and 100 points',
+    (t) async {
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      const d = '2026-05-06';
+      final entry = DiaryEntry({
+        ...ThemeStore().state.entries.values.single.fields,
+        'id': d,
+        'targetDate': d,
+        'score': 100,
+      });
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DiaryCalendar(
+              entries: {d: entry},
+              clock: () => DateTime(2026, 5, 31),
+              onDate: (_) async {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final title = item('holiday', d);
+      expect(t.widget<Text>(title).data, '振替休日');
+      expect(item('holiday', '2026-05-10'), findsNothing);
+      expect(
+        t.getTopLeft(title).dy,
+        greaterThanOrEqualTo(t.getBottomRight(item('date', d)).dy - .01),
+      );
+      expect(
+        t.getBottomRight(title).dy,
+        lessThanOrEqualTo(t.getTopLeft(item('score', d)).dy + .01),
+      );
+      expect(
+        t.getCenter(title).dx,
+        closeTo(t.getCenter(item('score', d)).dx, .01),
+      );
+    },
+  );
+  testWidgets('long holiday name accessible without opening the entry', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final taps = <String>[];
+    const date = '2019-10-22';
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DiaryCalendar(
+            entries: const {},
+            clock: () => DateTime(2019, 10, 31),
+            onDate: (d) async => taps.add(d),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.longPress(item('holiday', date));
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.text('即位礼正殿の儀の行われる日'), findsOneWidget);
+    expect(taps, isEmpty);
+    Tooltip.dismissAllToolTips();
+    await t.pumpAndSettle();
+    await t.tap(item('holiday', date));
+    await t.pumpAndSettle();
+    expect(taps, [date]);
+  });
   testWidgets(
     'one pixel above and below day boundary opens the matching date',
     (t) async {
@@ -303,6 +394,24 @@ void main() {
           expect(
             t.widget<Text>(item('score', '2026-09-22')).style!.color,
             scoreInk,
+          );
+          const holidayDate = '2026-09-22';
+          final title = item('holiday', holidayDate);
+          expect(
+            t.widget<Text>(title).style!.color,
+            t.widget<Text>(item('date', holidayDate)).style!.color,
+          );
+          expect(
+            t.getTopLeft(title).dy,
+            greaterThanOrEqualTo(
+              t.getBottomRight(item('date', holidayDate)).dy - .01,
+            ),
+          );
+          expect(
+            t.getBottomRight(title).dy,
+            lessThanOrEqualTo(
+              t.getTopLeft(item('score', holidayDate)).dy + .01,
+            ),
           );
           await capture('september');
           for (var i = 0; i < 3; i++) {

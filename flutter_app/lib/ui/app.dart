@@ -666,11 +666,13 @@ class CalendarDayLabel extends StatelessWidget {
     required this.date,
     required this.day,
     required this.dateInk,
+    required this.holiday,
     required this.score,
     required this.future,
   });
   final String date;
   final Color? dateInk;
+  final String? holiday;
   final int day;
   final int? score;
   final bool future;
@@ -707,7 +709,7 @@ class CalendarDayLabel extends StatelessWidget {
         child: Align(alignment: Alignment.topCenter, child: child),
       ),
     );
-    return Column(
+    final labels = Column(
       children: [
         half(label('$day', 'date')),
         half(
@@ -717,6 +719,74 @@ class CalendarDayLabel extends StatelessWidget {
         ),
       ],
     );
+    final name = holiday;
+    if (name == null) return labels;
+    return LayoutBuilder(
+      builder: (context, size) {
+        // Leave both original line boxes untouched, including the score on the last week.
+        final gap = size.maxHeight / 2 - line;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            labels,
+            Positioned(
+              left: 1,
+              right: 1,
+              top: 3 + line,
+              height: gap.clamp(0.0, size.maxHeight),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _holidayLabel(name, size.maxWidth - 2, gap),
+                    key: ValueKey('calendar-holiday-$date'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: dateInk,
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  static String _holidayLabel(String name, double width, double gap) {
+    final short = switch (name) {
+      '体育の日（スポーツの日）' => '体育の日',
+      '即位礼正殿の儀の行われる日' => '即位礼正殿の儀',
+      _ => name,
+    };
+    if (short.length * 10 <= width) return short;
+    if (gap >= 20) {
+      return switch (short) {
+        '建国記念の日' => '建国記念\nの日',
+        '勤労感謝の日' => '勤労感謝\nの日',
+        '天皇誕生日' => '天皇\n誕生日',
+        '国民の休日' => '国民の\n休日',
+        'みどりの日' => 'みどり\nの日',
+        'こどもの日' => 'こども\nの日',
+        'スポーツの日' => 'スポーツ\nの日',
+        '天皇の即位の日' => '天皇の\n即位の日',
+        '即位礼正殿の儀' => '即位礼\n正殿の儀',
+        _ => short,
+      };
+    }
+    return switch (short) {
+      '建国記念の日' => '建国記念',
+      '勤労感謝の日' => '勤労感謝',
+      'スポーツの日' => 'スポーツ',
+      '天皇の即位の日' => '即位の日',
+      '即位礼正殿の儀' => '即位礼',
+      _ => short,
+    };
   }
 }
 
@@ -809,9 +879,16 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                       56.0,
                       double.infinity,
                     );
-                final rows = ((size.maxHeight - 24 - 48) / cellHeight)
+                final textScale = MediaQuery.textScalerOf(context);
+                final minRow = 2 * (textScale.scale(18) + 11);
+                // Keep the existing grid unless the name would touch the score.
+                var rows = ((size.maxHeight - 24 - 48) / cellHeight)
                     .floor()
                     .clamp(1, weeks);
+                final available = size.maxHeight - textScale.scale(24);
+                if (available - (rows < weeks ? 48 : 0) < rows * minRow) {
+                  rows = ((available - 48) / minRow).floor().clamp(1, rows);
+                }
                 final pageCount = (weeks / rows).ceil();
                 _weekPage = _weekPage.clamp(0, pageCount - 1);
                 return Column(
@@ -862,17 +939,20 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                           final date = dateKey(value);
                                           final entry = widget.entries[date];
                                           final future = value.isAfter(today);
+                                          final holiday = japanHolidayName(
+                                            value,
+                                          );
                                           final dateInk = calendarInk(
                                             value.weekday,
                                             entry == null
                                                 ? surface
                                                 : DiaryTheme.colours(context)
                                                       .selected,
-                                            holiday: isJapanHoliday(value),
+                                            holiday: holiday != null,
                                           );
-                                          return Semantics(
+                                          final cell = Semantics(
                                             label:
-                                                '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
+                                                '$date${holiday == null ? '' : ' $holiday'}${entry == null ? ' 未記入' : ' ${entry.score}点'}',
                                             child: InkWell(
                                               key: ValueKey(
                                                 'calendar-cell-$date',
@@ -897,6 +977,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                                       : null,
                                                 ),
                                                 child: CalendarDayLabel(
+                                                  holiday: holiday,
                                                   dateInk: dateInk,
                                                   date: date,
                                                   day: day,
@@ -905,6 +986,12 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                                 ),
                                               ),
                                             ),
+                                          );
+                                          if (holiday == null) return cell;
+                                          return Tooltip(
+                                            message: holiday,
+                                            excludeFromSemantics: true,
+                                            child: cell,
                                           );
                                         },
                                       ),

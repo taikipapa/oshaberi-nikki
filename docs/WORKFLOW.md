@@ -1,5 +1,13 @@
 # おしゃべり日記の開発運用
 
+## カレンダーの祝日名（2026-12-19）
+[9月のFlutter見本](qa/holiday-names-20261219/september.png) ／ [テスト](qa/holiday-names-20261219/tests.log) ／ [解析](qa/holiday-names-20261219/analyze.log)
+
+日付の直下に赤字で祝日名を表示する。通常の日曜には名称を付けない。日付と点数の間に収め、長い名称は折返し・短縮し、長押しと読み上げでは正式名を提供する。内閣府の[公表データ](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)の1955〜2027年を対象とし、振替休日と国民の休日を区別する。公表範囲の更新時は tool/update_japan_holidays.py で再生成する。
+
+Flutter SDKの他案件との競合が発生したため、下記の第2環境の増設条件は充足済み。第1・第2とも Flutter 3.50.1（ae9b586f34a8443573f82ef57c3bf914a908cbf7）、Dart 3.14.0。第1は /Users/nishiyama/Development/flutter と /Users/nishiyama/.pub-cache。第2は /Users/nishiyama/Development/flutter-env-2 配下の flutter、pub-cache（PUB_CACHE）、home（HOMEとその配下のDart設定）、tmp（TMPDIR）、outputs（案件・作業別の出力）を使い、guardにこの親パスと flutter-sdk-2 を宣言する。共用checkout等は引き続き個別に排他する。空いている既存環境を優先する。
+
+
 ## プレミアムプランの購入画面（2026-12-19 本人是正）
 金色のマークとタイトルを一組で中央に置き、戻る矢印と高さをそろえる。現在のプラン表示と購入準備中の注記を外す。月額300円・初回1か月無料・アイコン付き3特典・「購入する」・枠なし「購入を復元」・横並びの利用規約とプライバシーポリシーを固定下部メニューの上に1画面で表示する。小画面や文字拡大時は料金を横並びにし、特典を短く表示する。
 
