@@ -1,0 +1,49 @@
+{
+  "task": "oshaberi-testflight-ads-check-20261218",
+  "recordedAtUtc": "2026-12-18T13:27:30.163229+00:00",
+  "confirmedRecordCommit": "a5e9d7b55c86a4b2b6c41d4acc9b5c82346f9c86",
+  "committedProductBase": "de272d4c0107694ae41e7255c76154a298fec7a6",
+  "sdkGuard": {
+    "pid": 98675,
+    "terminalSession": 90971,
+    "startedAtJst": "2026-12-18T21:26:46+09:00",
+    "endedAtUtc": "2026-12-18T13:26:46Z",
+    "maxWaitSeconds": 3600,
+    "exitCode": 74,
+    "acquired": false,
+    "outcome": "same invocation ended at 60-minute deadline without acquiring SDK",
+    "lastObservedConflictingOwner": {
+      "pid": 93460,
+      "startedAtJst": "2026-12-18T21:18:26+09:00",
+      "repo": "/Users/nishiyama/Projects/PixelArtEditor-next",
+      "task": "01a2690c-d999-7fb0-b443-1a8145ed47ad"
+    },
+    "foreignOwnerStoppedOrLockOverridden": false
+  },
+  "formatExecuted": false,
+  "testsExecuted": 0,
+  "analyzeExecuted": false,
+  "newTestCasesPrepared": 7,
+  "preparedTestFiles": [
+    "test/ads_test.dart",
+    "test/banner_test.dart"
+  ],
+  "requiredRegressionFiles": [
+    "test/ads_test.dart",
+    "test/banner_test.dart",
+    "test/premium_test.dart",
+    "test/input_modal_test.dart",
+    "test/choice_result_test.dart",
+    "test/ad_units_test.dart"
+  ],
+  "uncommittedSourceSHA256": {
+    "flutter_app/lib/services/ads.dart": "23f75e58bff159b2cb7cbcf69c276cf7b743b58120d9c75e32e8413a82785014",
+    "flutter_app/test/ads_test.dart": "af86ef355038e81973b47926657ca2305753b386ef8e9186c4bf2af720ec9b05",
+    "flutter_app/test/banner_test.dart": "e578017546b97859b2e67ce0c39c9d3c3525faa92445f0824629a00a59d91565"
+  },
+  "privateProposedPatchSHA256": "31cd0ac8c91295ded87cb8524abe1f5d9e7152c155fd298d2da5d7d3fab3ae32",
+  "protectedV1FilesUnchanged": 6,
+  "newProjectWorktreeSimulatorOrServer": false,
+  "newArchiveVersionUploadDistributionOrAdmobSettingChanges": false,
+  "resumeCondition": "After actual normal SDK resource release, acquire guards and run format, focused regression and analyze, then save verified product changes; no blind repeated wait invocation."
+}
