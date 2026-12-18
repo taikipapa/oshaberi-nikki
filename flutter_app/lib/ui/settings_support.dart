@@ -52,11 +52,41 @@ enum DiarySite {
   final String url;
 }
 
-bool _siteRequestActive = false;
+bool _leavingApp = false;
 
-Future<void> confirmSite(BuildContext context, DiarySite site) async {
-  if (_siteRequestActive) return;
-  _siteRequestActive = true;
+Future<void> confirmSite(BuildContext context, DiarySite site) => _confirmExit(
+  context,
+  message: 'サイトに移動します。よろしいですか？',
+  hint: site == DiarySite.contact
+      ? '広告の報告は、移動先のメール宛てに表示日時と広告の内容をお送りください。'
+      : null,
+  launch: () => _links.invokeMethod<bool>('openWeb', site.url),
+  failure: 'ブラウザを開けませんでした。',
+);
+
+Future<void> confirmAdSettings(BuildContext context) {
+  final ios = Theme.of(context).platform == TargetPlatform.iOS;
+  final hint = ios
+      ? 'トラッキングの項目がない場合は、設定の「プライバシーとセキュリティ」→「トラッキング」をご確認ください。'
+      : '広告の項目がない場合は、端末の設定で「広告」を検索してください。機種により表示が異なります。';
+  return _confirmExit(
+    context,
+    message: '端末の設定に移動します。よろしいですか？',
+    hint: hint,
+    launch: () => _links.invokeMethod<bool>('openAdSettings'),
+    failure: '端末の設定を開けませんでした。\n$hint',
+  );
+}
+
+Future<void> _confirmExit(
+  BuildContext context, {
+  required String message,
+  String? hint,
+  required Future<bool?> Function() launch,
+  required String failure,
+}) async {
+  if (_leavingApp) return;
+  _leavingApp = true;
   try {
     final approved = await showDialog<bool>(
       context: context,
@@ -88,7 +118,11 @@ Future<void> confirmSite(BuildContext context, DiarySite site) async {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('サイトに移動します。よろしいですか？', textAlign: TextAlign.center),
+                  Text(message, textAlign: TextAlign.center),
+                  if (hint != null) ...[
+                    const SizedBox(height: 12),
+                    Text(hint, style: Theme.of(dialog).textTheme.bodySmall),
+                  ],
                   const SizedBox(height: 16),
                   Row(children: [action('キャンセル', false), action('移動', true)]),
                 ],
@@ -100,9 +134,9 @@ Future<void> confirmSite(BuildContext context, DiarySite site) async {
     );
     if (approved != true || !context.mounted) return;
     try {
-      if (await _links.invokeMethod<bool>('openWeb', site.url) == true) return;
+      if (await launch() == true) return;
     } on PlatformException {
-      // A browser may be missing or unavailable on this device.
+      // The OS may have no handler for this destination.
     } on MissingPluginException {
       // Use the same failure message on unsupported platforms.
     }
@@ -110,7 +144,7 @@ Future<void> confirmSite(BuildContext context, DiarySite site) async {
     await showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        content: const Text('ブラウザを開けませんでした。'),
+        content: Text(failure),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
@@ -120,6 +154,6 @@ Future<void> confirmSite(BuildContext context, DiarySite site) async {
       ),
     );
   } finally {
-    _siteRequestActive = false;
+    _leavingApp = false;
   }
 }

@@ -8,6 +8,7 @@ import 'theme.dart';
 import 'fixed_pages.dart';
 import 'theme_catalog.dart';
 import 'settings_support.dart';
+import 'terms.dart';
 
 class PremiumMark extends StatelessWidget {
   const PremiumMark({super.key, this.size = 24});
@@ -47,7 +48,7 @@ class PremiumPlanPage extends StatelessWidget {
         child: const Text('購入を復元'),
       ),
       TextButton(
-        onPressed: () => preparedFeature(context, '利用規約'),
+        onPressed: () => openTerms(context),
         child: const Text('利用規約'),
       ),
       TextButton(
@@ -170,7 +171,11 @@ class CompactPremiumContent extends StatelessWidget {
         children: [
           const Text(
             '月額300円',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 24,
+              height: 1.25,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 6),
           DecoratedBox(
@@ -190,7 +195,7 @@ class CompactPremiumContent extends StatelessWidget {
           Text(
             testing ? 'テスト中：プレミアム\n購入の提供は準備中です' : '無料プラン：購入は準備中\n現在は課金されません',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12),
+            style: const TextStyle(fontSize: 12, height: 1.35),
           ),
         ],
       ),

@@ -1,7 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.INTERNET"/>
-    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService"/></intent>
+        <intent><action android:name="android.adservices.ui.SETTINGS"/></intent>
+        <intent><action android:name="android.settings.PRIVACY_SETTINGS"/></intent>
+        <intent><action android:name="android.settings.SETTINGS"/></intent>
+    </queries>
     <application
         android:label="おしゃべり日記"
         android:name="${applicationName}"

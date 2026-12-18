@@ -67,6 +67,11 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "openAdSettings" {
+        guard let settings = URL(string: UIApplication.openSettingsURLString) else { result(false); return }
+        UIApplication.shared.open(settings, options: [:]) { opened in result(opened) }
+        return
+      }
       guard call.method == "openWeb" else { result(FlutterMethodNotImplemented); return }
       guard let raw = call.arguments as? String,
             raw == "https://taikipapa.github.io/oshaberi-nikki/support.html" ||

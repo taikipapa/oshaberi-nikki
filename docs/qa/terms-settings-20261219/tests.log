@@ -1,0 +1,95 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/terms_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/terms_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=false (variant: TargetPlatform.iOS)
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.android)
+00:02 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/terms_test.dart: (tearDownAll)
+00:02 +2: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart
+00:03 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: only the published pages are wired on both platforms
+00:03 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: ad settings use public OS entry points and preserve Android fallback order
+00:03 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: homepage requires confirmation, cancel, outside and back never launch
+00:03 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: privacy requires confirmation, cancel, outside and back never launch
+00:03 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: plan requires confirmation, cancel, outside and back never launch
+00:04 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: contact requires confirmation, cancel, outside and back never launch
+00:04 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: web lock spans pending launch and failure including contact
+00:04 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=false (variant: TargetPlatform.android)
+00:04 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=true (variant: TargetPlatform.iOS)
+00:04 +11: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart
+00:05 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: (setUpAll)
+00:05 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:06 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:06 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:06 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:07 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:07 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:07 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:07 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:07 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: (tearDownAll)
+00:07 +19: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:08 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (setUpAll)
+00:08 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:08 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:09 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:10 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:10 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:10 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:10 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:10 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+00:11 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(390.0, 844.0)
+00:11 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(320.0, 568.0)
+00:11 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (tearDownAll)
+00:11 +29: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:12 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:12 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:12 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:12 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:12 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:13 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: locked colours ignore taps and unchanged confirmation preserves unknown data
+00:14 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:14 +35: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:14 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:14 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:14 +37: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:15 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:16 +38: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:16 +39: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:16 +40: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:16 +41: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:16 +42: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:16 +43: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:17 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:17 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:17 +46: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:17 +47: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart
+00:17 +47: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT authorized gates all three formats
+00:18 +48: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT denied gates all three formats
+00:18 +49: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT restricted gates all three formats
+00:18 +50: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT notDetermined gates all three formats
+00:18 +51: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT unknown gates all three formats
+00:18 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT failure gates all three formats
+00:18 +53: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: background invalidates pending answer and resume rechecks even after initialization
+00:18 +54: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:18 +54: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=false stamps once before dismissal
+00:18 +55: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=true stamps once before dismissal
+00:18 +56: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:18 +57: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:18 +58: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:18 +59: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:18 +60: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: shared SDK initialization may take longer than 12 seconds
+00:18 +61: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:18 +62: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:18 +63: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart
+00:19 +63: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: (setUpAll)
+00:19 +63: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:19 +64: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:19 +65: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:19 +66: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection
+00:19 +67: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+00:19 +68: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+00:19 +69: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: selected is inert and pending selection keeps every button stable
+00:19 +70: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+00:20 +71: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+00:20 +72: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+00:20 +73: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+00:21 +74: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+00:21 +75: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/character_access_test.dart: (tearDownAll)
+00:21 +75: All tests passed!

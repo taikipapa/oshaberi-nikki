@@ -40,6 +40,36 @@ void main() {
       expect(urls, {home, privacy, contact}, reason: path);
     }
   });
+  test('ad settings use public OS entry points and preserve Android fallback order', () {
+    final ios = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(ios, contains('UIApplication.openSettingsURLString'));
+    final android = File(
+      'android/app/src/main/kotlin/com/daitaina/oshaberinikki/MainActivity.kt',
+    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    final actions = [
+      'android.adservices.ui.SETTINGS',
+      'android.provider.Settings.ACTION_PRIVACY_SETTINGS',
+      'android.provider.Settings.ACTION_SETTINGS',
+    ];
+    var previous = -1;
+    for (final action in actions) {
+      final index = android.indexOf(action);
+      expect(index, greaterThan(previous));
+      previous = index;
+      expect(
+        manifest,
+        contains(
+          action.replaceFirst(
+            'android.provider.Settings.ACTION_',
+            'android.settings.',
+          ),
+        ),
+      );
+    }
+    expect(android, contains('ApplicationInfo.FLAG_SYSTEM'));
+  });
   setUp(() {
     calls.clear();
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -176,4 +206,48 @@ void main() {
     expect(calls.last.arguments, DiarySite.contact.url);
     expect(find.text(message), findsNothing);
   });
+  for (final ios in [false, true]) {
+    testWidgets(
+      'OS settings require one explicit approval ios=$ios',
+      (t) async {
+        await mount(t);
+        const prompt = '端末の設定に移動します。よろしいですか？';
+        for (final stop in ['cancel', 'outside', 'back', 'open']) {
+          await open(t, 'ad-privacy');
+          expect(find.text(prompt), findsOneWidget);
+          expect(find.textContaining(ios ? 'トラッキング' : '検索'), findsOneWidget);
+          expect(calls, isEmpty);
+          final cancel = find.widgetWithText(TextButton, 'キャンセル');
+          final go = find.widgetWithText(TextButton, '移動');
+          expect(t.getSize(cancel).width, t.getSize(go).width);
+          switch (stop) {
+            case 'cancel':
+              await t.tap(cancel);
+            case 'outside':
+              await t.tapAt(const Offset(3, 3));
+            case 'back':
+              await t.binding.handlePopRoute();
+            default:
+              final at = t.getCenter(go);
+              await t.tap(go);
+              await t.tapAt(at);
+          }
+          await t.pumpAndSettle();
+          expect(find.text(prompt), findsNothing);
+        }
+        expect(calls.single.method, 'openAdSettings');
+        expect(calls.single.arguments, isNull);
+        messenger.setMockMethodCallHandler(channel, (call) async => false);
+        await open(t, 'ad-privacy');
+        await t.tap(find.text('移動'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('端末の設定を開けませんでした'), findsOneWidget);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+      },
+      variant: TargetPlatformVariant.only(
+        ios ? TargetPlatform.iOS : TargetPlatform.android,
+      ),
+    );
+  }
 }

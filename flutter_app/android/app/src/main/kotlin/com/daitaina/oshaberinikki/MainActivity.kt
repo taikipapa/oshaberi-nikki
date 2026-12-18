@@ -14,6 +14,34 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "openAdSettings") {
+                val actions = listOf(
+                    "android.adservices.ui.SETTINGS",
+                    android.provider.Settings.ACTION_PRIVACY_SETTINGS,
+                    android.provider.Settings.ACTION_SETTINGS
+                )
+                for (action in actions) {
+                    try {
+                        val target = android.content.Intent(action)
+                        val handler = packageManager.queryIntentActivities(
+                            target, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY
+                        ).firstOrNull {
+                            it.activityInfo.exported &&
+                                (it.activityInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                        } ?: continue
+                        target.setClassName(handler.activityInfo.packageName, handler.activityInfo.name)
+                        startActivity(target)
+                        result.success(true)
+                        return@setMethodCallHandler
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        continue
+                    } catch (_: SecurityException) {
+                        continue
+                    }
+                }
+                result.success(false)
+                return@setMethodCallHandler
+            }
             if (call.method != "openWeb") { result.notImplemented(); return@setMethodCallHandler }
             val raw = call.arguments as? String
             if (raw != "https://taikipapa.github.io/oshaberi-nikki/support.html" &&

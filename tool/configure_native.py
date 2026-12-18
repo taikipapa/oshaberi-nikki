@@ -30,6 +30,11 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "openAdSettings" {
+        guard let settings = URL(string: UIApplication.openSettingsURLString) else { result(false); return }
+        UIApplication.shared.open(settings, options: [:]) { opened in result(opened) }
+        return
+      }
       guard call.method == "openWeb" else { result(FlutterMethodNotImplemented); return }
       guard let raw = call.arguments as? String,
             raw == "https://taikipapa.github.io/oshaberi-nikki/support.html" ||
@@ -84,6 +89,9 @@ s=manifest.read_text().replace('android:label="oshaberi_nikki"','android:label="
 s=s if 'android.permission.RECORD_AUDIO' in s else s.replace('<application','<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application',1)
 s=s if 'com.google.android.gms.ads.APPLICATION_ID' in s else s.replace('<activity','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n        <activity',1)
 s=s.replace('android:name=".MainActivity"','android:name="com.daitaina.oshaberinikki.MainActivity" android:screenOrientation="portrait"')
+for action in ['android.adservices.ui.SETTINGS','android.settings.PRIVACY_SETTINGS','android.settings.SETTINGS']:
+ if action not in s:
+  s=s.replace('</queries>',f'<intent><action android:name="{action}"/></intent></queries>',1)
 manifest.write_text(s)
 gradle=android/'app/build.gradle.kts'
 s=gradle.read_text()
@@ -108,6 +116,34 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "openAdSettings") {
+                val actions = listOf(
+                    "android.adservices.ui.SETTINGS",
+                    android.provider.Settings.ACTION_PRIVACY_SETTINGS,
+                    android.provider.Settings.ACTION_SETTINGS
+                )
+                for (action in actions) {
+                    try {
+                        val target = android.content.Intent(action)
+                        val handler = packageManager.queryIntentActivities(
+                            target, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY
+                        ).firstOrNull {
+                            it.activityInfo.exported &&
+                                (it.activityInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                        } ?: continue
+                        target.setClassName(handler.activityInfo.packageName, handler.activityInfo.name)
+                        startActivity(target)
+                        result.success(true)
+                        return@setMethodCallHandler
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        continue
+                    } catch (_: SecurityException) {
+                        continue
+                    }
+                }
+                result.success(false)
+                return@setMethodCallHandler
+            }
             if (call.method != "openWeb") { result.notImplemented(); return@setMethodCallHandler }
             val raw = call.arguments as? String
             if (raw != "https://taikipapa.github.io/oshaberi-nikki/support.html" &&

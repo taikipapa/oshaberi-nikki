@@ -18,6 +18,7 @@ import 'input_modal.dart';
 import 'diary_scene.dart';
 import 'theme_settings.dart';
 import 'settings_support.dart';
+import 'terms.dart';
 import '../domain/ui_theme.dart';
 
 class DiaryApp extends StatefulWidget {
@@ -1451,17 +1452,23 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
-    Widget row(String id, IconData icon, String title, VoidCallback onTap) =>
-        ListTile(
-          key: ValueKey('setting-$id'),
-          contentPadding: EdgeInsets.zero,
-          minLeadingWidth: 32,
-          minTileHeight: 48,
-          leading: SettingsLeadingIcon(Icon(icon)),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: onTap,
-        );
+    Widget row(
+      String id,
+      IconData icon,
+      String title,
+      VoidCallback onTap, {
+      String? subtitle,
+    }) => ListTile(
+      key: ValueKey('setting-$id'),
+      contentPadding: EdgeInsets.zero,
+      minLeadingWidth: 32,
+      minTileHeight: 48,
+      leading: SettingsLeadingIcon(Icon(icon)),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: const Icon(Icons.chevron_right, size: 20),
+      onTap: onTap,
+    );
     final items = <Widget>[
       if (premiumTestAvailable)
         SwitchListTile(
@@ -1548,6 +1555,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         Icons.support_agent,
         '問い合わせ',
         () => confirmSite(context, DiarySite.contact),
+        subtitle: '不適切な広告の報告もこちら',
       ),
       row(
         'privacy',
@@ -1561,23 +1569,12 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'ホームページ',
         () => confirmSite(context, DiarySite.homepage),
       ),
-      row(
-        'terms',
-        Icons.article_outlined,
-        '利用規約',
-        () => preparedFeature(context, '利用規約'),
-      ),
+      row('terms', Icons.article_outlined, '利用規約', () => openTerms(context)),
       row(
         'ad-privacy',
         Icons.shield_outlined,
         '広告のプライバシー設定',
-        () => preparedFeature(context, '広告のプライバシー設定'),
-      ),
-      row(
-        'ad-report',
-        Icons.outlined_flag,
-        '不適切な広告を報告',
-        () => preparedFeature(context, '不適切な広告を報告'),
+        () => confirmAdSettings(context),
       ),
       row(
         'about',

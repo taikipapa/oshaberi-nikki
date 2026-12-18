@@ -370,13 +370,14 @@ void main() {
           'homepage',
           'terms',
           'ad-privacy',
-          'ad-report',
           'about',
           'license',
         ]) {
           expect(seen, contains('setting-$id'));
         }
         expect(seen, isNot(contains('setting-restore')));
+        expect(seen, isNot(contains('setting-ad-report')));
+        expect(find.text('不適切な広告の報告もこちら'), findsOneWidget);
         expect(find.text('購入を復元'), findsNothing);
         final navBefore = t.getRect(find.byType(NavigationBar));
         await t.ensureVisible(find.byKey(const ValueKey('setting-license')));
