@@ -159,9 +159,8 @@ class DiaryStore {
           // Only the byte-equivalent request is an idempotent acknowledgement.
           if (old != null &&
               canonicalJson(old.fields) == canonicalJson(entry.fields)) {
-            return current.drafts.containsKey(entry.date)
-                ? current.copy(drafts: {...current.drafts}..remove(entry.date))
-                : current;
+            // A later draft belongs to a different editing session.
+            return current;
           }
           throw StateError('Diary changed; reload before saving');
         }
@@ -174,13 +173,54 @@ class DiaryStore {
           drafts: {...current.drafts}..remove(entry.date),
         );
       });
-  Future<DiaryState> delete(String date, String expectedUpdatedAt) =>
-      _change((current) {
-        if (current.entries[date]?.updatedAt != expectedUpdatedAt) {
-          throw StateError('Diary changed before deletion');
-        }
-        return current.copy(entries: {...current.entries}..remove(date));
-      });
+  static bool modifiedDraft(DiaryEntry entry, Map<String, dynamic>? draft) {
+    if (draft == null) return false;
+    final pending = draft['pendingInput'];
+    return draft['baseUpdatedAt'] != entry.updatedAt ||
+        draft['content'] != entry.content ||
+        draft['score']?.toString() != entry.score.toString() ||
+        draft['characterId'] != entry.characterId ||
+        pending != null &&
+            (pending is! Map || pending['text'] != entry.content);
+  }
+
+  Future<DiaryState> delete(
+    String date,
+    String expectedUpdatedAt, {
+    Map<String, dynamic>? expectedDraft,
+  }) => _change((current) {
+    final entry = current.entries[date];
+    final draft = current.drafts[date];
+    if (entry == null ||
+        entry.updatedAt != expectedUpdatedAt ||
+        canonicalJson(draft) != canonicalJson(expectedDraft)) {
+      throw StateError('Diary or draft changed before deletion');
+    }
+    final drafts = {...current.drafts}..remove(date);
+    if (draft != null && modifiedDraft(entry, draft)) {
+      drafts[date] = {...draft, 'baseUpdatedAt': null};
+    }
+    return current.copy(
+      entries: {...current.entries}..remove(date),
+      drafts: drafts,
+    );
+  });
+
+  Future<DiaryState> resolveOrphan(
+    String date,
+    Map<String, dynamic> expected, {
+    required bool recover,
+  }) => _change((current) {
+    if (current.entries.containsKey(date) ||
+        expected['baseUpdatedAt'] == null ||
+        canonicalJson(current.drafts[date]) != canonicalJson(expected)) {
+      throw StateError('Diary or draft changed during recovery');
+    }
+    final drafts = {...current.drafts}..remove(date);
+    if (recover) drafts[date] = {...expected, 'baseUpdatedAt': null};
+    return current.copy(drafts: drafts);
+  });
+
   Future<DiaryState> updateSettings(
     Map<String, dynamic> Function(DiarySettings) change,
   ) => _change((current) {

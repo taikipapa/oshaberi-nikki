@@ -125,7 +125,7 @@ class Fake implements SubscriptionStore {
   late rc.CustomerInfo current = info(apple: apple, paid: false);
   int orders = 0, restores = 0, manages = 0;
   bool eligible = true, offline = false;
-  rc.PurchasesErrorCode? error;
+  rc.PurchasesErrorCode? error, restoreError;
   Completer<void>? pause;
   @override
   Future<void> connect(void Function(rc.CustomerInfo) update) async {
@@ -155,6 +155,9 @@ class Fake implements SubscriptionStore {
   @override
   Future<rc.CustomerInfo> restore() async {
     restores++;
+    if (restoreError != null) {
+      throw PlatformException(code: restoreError!.index.toString());
+    }
     return current;
   }
 
@@ -473,6 +476,83 @@ void main() {
       api.listener(api.current);
       await Future<void>.delayed(Duration.zero);
       expect(c.active, false);
+    },
+  );
+  test(
+    'unresolved startup and network failure preserve selected character',
+    () async {
+      final api = Fake(true)..offline = true;
+      final c = Subscription(api, sales: false, clock: () => start);
+      addTearDown(c.dispose);
+      expect(c.canPersistFallback, false);
+      final opening = c.refresh();
+      expect(c.canPersistFallback, false);
+      await opening;
+      expect(c.canPersistFallback, false);
+      api.offline = false;
+      api.current = info();
+      await c.refresh();
+      expect(c.canPersistFallback, false);
+      api.current = info(paid: false);
+      await c.refresh();
+      expect(c.canPersistFallback, true);
+    },
+  );
+  test(
+    'cancelled restore cannot use an earlier free response to clear pending',
+    () async {
+      final api = Fake(true)..error = rc.PurchasesErrorCode.paymentPendingError;
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await c.refresh();
+      await c.buy();
+      await c.refresh();
+      expect(c.canResolvePending, false);
+      await c.restore();
+      expect(c.canResolvePending, true);
+      api.restoreError = rc.PurchasesErrorCode.purchaseCancelledError;
+      await c.restore();
+      c.confirmDeclined();
+      expect(c.pending, true);
+      expect(c.canBuy, false);
+    },
+  );
+  testWidgets(
+    'payment pending needs verified restore and explicit rejection before retry',
+    (t) async {
+      final api = Fake(true)..error = rc.PurchasesErrorCode.paymentPendingError;
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: PremiumPlanPage(
+            store: ThemeStore(),
+            onChange: () {},
+            chooseTheme: () async {},
+            billing: c,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> tap(String label) async {
+        await t.tap(find.text(label));
+        await t.pumpAndSettle();
+      }
+
+      await tap('購入する');
+      await tap('閉じる');
+      expect(c.pending, true);
+      await c.refresh();
+      await t.pumpAndSettle();
+      expect(c.canBuy, false);
+      await tap('承認待ち・購入を復元');
+      await tap('承認を待つ');
+      expect(c.pending, true);
+      await tap('購入を復元');
+      await tap('却下・取消を確認済み');
+      expect(c.canBuy, true);
+      expect(api.orders, 1);
+      await t.pumpWidget(const SizedBox());
     },
   );
   test('cancel does not grant, pending blocks another purchase until signed update', () async {

@@ -75,6 +75,29 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
         ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
+    if (restore && _billing.canResolvePending) {
+      final declined = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('申請の結果を確認してください'),
+          content: const Text(
+            '有効な購入が見つかりません。ストアで却下またはキャンセルを確認した場合だけ承認待ちを解除してください。新たな購入は行いません。',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('承認を待つ'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('却下・取消を確認済み'),
+            ),
+          ],
+        ),
+      );
+      if (mounted && declined == true) _billing.confirmDeclined();
+      return;
+    }
     await showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
@@ -471,7 +494,9 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             ),
                             onPressed: _saving || _billing.busy
                                 ? null
-                                : retry || pending
+                                : pending
+                                ? () => _transaction(true)
+                                : retry
                                 ? _billing.refresh
                                 : _billing.canBuy
                                 ? () => _transaction(false)
@@ -480,7 +505,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 pending
-                                    ? '承認待ち・再確認'
+                                    ? '承認待ち・購入を復元'
                                     : retry
                                     ? 'ストアを再確認'
                                     : live && !_billing.sales

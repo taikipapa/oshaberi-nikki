@@ -175,6 +175,75 @@ void main() {
     expect(store.state.draft!['content'], '先の日の書きかけ');
   });
 
+  for (final changed in [false, true]) {
+    test(
+      'delete and re-enter a date preserving edited draft=$changed',
+      () async {
+        final store = DiaryStore(directory, FakeLegacy(oldFixture()));
+        await store.open();
+        final old = store.state.entries.values.single;
+        final draft = {
+          'targetDate': old.date,
+          'baseUpdatedAt': old.updatedAt,
+          'score': old.score.toString(),
+          'content': old.content,
+          'characterId': old.characterId,
+          if (changed) 'pendingInput': {'text': '未確定の変更'},
+        };
+        await store.saveDraft(draft);
+        await expectLater(
+          store.delete(old.date, old.updatedAt),
+          throwsStateError,
+        );
+        await store.delete(old.date, old.updatedAt, expectedDraft: draft);
+        await store.open();
+        expect(store.state.drafts.containsKey(old.date), changed);
+        if (changed) {
+          expect(store.state.drafts[old.date]!['baseUpdatedAt'], isNull);
+          expect(
+            store.state.drafts[old.date]!['pendingInput'],
+            draft['pendingInput'],
+          );
+        }
+        await store.save(
+          DiaryEntry({...old.fields, 'id': 'replacement', 'content': '新規'}),
+        );
+        expect(store.state.entries[old.date]!.content, '新規');
+      },
+    );
+  }
+  test('orphan recovery and discard reject concurrent replacement', () async {
+    final store = DiaryStore(directory, FakeLegacy({}));
+    await store.open();
+    final old = diary();
+    final draft = {
+      'targetDate': old.date,
+      'baseUpdatedAt': old.updatedAt,
+      'content': '変更中',
+    };
+    await store.saveDraft(draft);
+    await expectLater(
+      store.resolveOrphan(old.date, {...draft, 'content': '別'}, recover: false),
+      throwsStateError,
+    );
+    await store.resolveOrphan(old.date, draft, recover: true);
+    expect(store.state.draft!['content'], '変更中');
+    expect(store.state.draft!['baseUpdatedAt'], isNull);
+    await store.saveDraft(draft);
+    await store.resolveOrphan(old.date, draft, recover: false);
+    expect(store.state.drafts, isEmpty);
+  });
+  test('post-rename acknowledgement never clears a newer draft', () async {
+    final store = DiaryStore(directory, FakeLegacy({}));
+    await store.open();
+    final entry = diary();
+    await store.save(entry);
+    await store.saveDraft({'targetDate': entry.date, 'content': '次の編集'});
+    final revision = store.state.revision;
+    await store.save(entry);
+    expect(store.state.revision, revision);
+    expect(store.state.draft!['content'], '次の編集');
+  });
   test('a committed request retries without a second revision after post-rename failure', () async {
     final initial = DiaryStore(directory, FakeLegacy(oldFixture()));
     await initial.open();

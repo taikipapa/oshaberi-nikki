@@ -4,23 +4,47 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
 
 class ReadingStore extends MemoryStore {
+  @override
+  Future<DiaryState> resolveOrphan(
+    String date,
+    Map<String, dynamic> expected, {
+    required bool recover,
+  }) async {
+    final drafts = {...current.drafts}..remove(date);
+    if (recover) drafts[date] = {...expected, 'baseUpdatedAt': null};
+    return current = current.copy(drafts: drafts);
+  }
+
   int deletes = 0;
   bool conflict = false;
   String? deletedDate, deletedExpected;
   @override
-  Future<DiaryState> delete(String date, String expectedUpdatedAt) async {
+  Future<DiaryState> delete(
+    String date,
+    String expectedUpdatedAt, {
+    Map<String, dynamic>? expectedDraft,
+  }) async {
     deletes++;
     deletedDate = date;
     deletedExpected = expectedUpdatedAt;
     if (conflict || state.entries[date]?.updatedAt != expectedUpdatedAt) {
       throw StateError('conflict');
     }
-    return current = current.copy(entries: {...current.entries}..remove(date));
+    final drafts = {...current.drafts}..remove(date);
+    if (expectedDraft != null &&
+        DiaryStore.modifiedDraft(current.entries[date]!, expectedDraft)) {
+      drafts[date] = {...expectedDraft, 'baseUpdatedAt': null};
+    }
+    return current = current.copy(
+      entries: {...current.entries}..remove(date),
+      drafts: drafts,
+    );
   }
 }
 
@@ -96,6 +120,78 @@ void main() {
     return (store, ads);
   }
 
+  for (final recover in [true, false]) {
+    testWidgets('orphan needs confirmation before recovery=$recover', (
+      t,
+    ) async {
+      final (store, _) = await mount(t);
+      final now = DateTime.now();
+      final date = dateKey(DateTime(now.year, now.month, 1));
+      final original = store.state.entries[date]!;
+      store.current = store.current.copy(
+        entries: {...store.state.entries}..remove(date),
+        draft: {
+          'baseUpdatedAt': original.updatedAt,
+          'content': '前の下書き',
+          'score': '55',
+          'targetDate': date,
+        },
+      );
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      await tap(find.text('カレンダー').last);
+      final day = find.byKey(ValueKey('calendar-date-$date'));
+      await tap(day);
+      await tap(find.text('キャンセル'));
+      expect(store.state.drafts[date]!['baseUpdatedAt'], original.updatedAt);
+      await tap(day);
+      await tap(find.text(recover ? '下書きを使う' : '新しく書く'));
+      final editor = t.widget<DiaryEditor>(find.byType(DiaryEditor));
+      expect(editor.restored?['baseUpdatedAt'], isNull);
+      expect(editor.restored?['content'], recover ? '前の下書き' : null);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets(
+    'pencil back delete and re-entry do not restore the deleted diary',
+    (t) async {
+      final (store, _) = await mount(t);
+      final now = DateTime.now();
+      final date = dateKey(DateTime(now.year, now.month, 1));
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      Future<void> key(String k) => tap(find.byKey(ValueKey(k)));
+      Future<void> calendar() async {
+        await tap(find.text('カレンダー').last);
+        await key('calendar-date-$date');
+      }
+
+      await calendar();
+      await key('view-edit');
+      await key('editor-back');
+      expect(
+        store.state.drafts[date]!['baseUpdatedAt'],
+        store.state.entries[date]!.updatedAt,
+      );
+      await calendar();
+      await key('view-delete');
+      await tap(find.text('削除する'));
+      expect(store.state.drafts.containsKey(date), false);
+      await key('calendar-date-$date');
+      expect(t.widget<DiaryEditor>(find.byType(DiaryEditor)).restored, isNull);
+      await tap(find.text('この点数で次へ'));
+      await key('skip-content');
+      expect(store.expected, isNull);
+      expect(store.attempts.single.content, '');
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'Home reads exact entry using common result without management, write or idle return',
     (t) async {

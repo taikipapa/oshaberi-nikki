@@ -10,66 +10,10 @@ android=app/'android'
 assert (ios/'Runner/AppDelegate.swift').exists() and (android/'app/build.gradle.kts').exists()
 if 'signingConfig = signingConfigs.getByName("upload")' not in (android/'app/build.gradle.kts').read_text():
     raise SystemExit("Restore the tracked Android upload signing configuration first.")
-swift='''import Flutter
-import UIKit
-
-@main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var voice: VoiceBridge?
-  private var voiceChannel: FlutterMethodChannel?
-  private var legacyChannel: FlutterMethodChannel?
-  private var linksChannel: FlutterMethodChannel?
-  override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
-    NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: UIApplication.didEnterBackgroundNotification, object: nil)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-  @objc private func interrupted() { voice?.interrupt() }
-  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
-    let messenger = registrar.messenger()
-    let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
-    linksChannel = links
-    links.setMethodCallHandler { call, result in
-      if call.method == "openAdSettings" {
-        guard let settings = URL(string: UIApplication.openSettingsURLString) else { result(false); return }
-        UIApplication.shared.open(settings, options: [:]) { opened in result(opened) }
-        return
-      }
-      guard call.method == "openWeb" else { result(FlutterMethodNotImplemented); return }
-      guard let raw = call.arguments as? String,
-            raw == "https://taikipapa.github.io/oshaberi-nikki/support.html" ||
-            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
-            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
-            let url = URL(string: raw) else { result(false); return }
-      UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
-    }
-    let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
-    legacyChannel = legacy
-    legacy.setMethodCallHandler { call, result in
-      guard call.method == "readLegacy" else { result(FlutterMethodNotImplemented); return }
-      DispatchQueue.global(qos: .userInitiated).async {
-        do { let value = try LegacyStorage().read(); DispatchQueue.main.async { result(value) } }
-        catch { DispatchQueue.main.async { result(FlutterError(code: "legacy_read_blocked", message: "Old data could not be read safely", details: nil)) } }
-      }
-    }
-    let channel = FlutterMethodChannel(name: "com.daitaina.oshaberi/voice", binaryMessenger: messenger)
-    voiceChannel = channel
-    let bridge = VoiceBridge { values in channel.invokeMethod("event", arguments: values) }
-    voice = bridge
-    channel.setMethodCallHandler { call, result in
-      guard let args = call.arguments as? [String: Any], let token = args["token"] as? String else { result(FlutterError(code: "invalid_voice_request", message: nil, details: nil)); return }
-      switch call.method {
-      case "start": bridge.start(token) { started in result(started) }
-      case "stop": bridge.stop(token); result(nil)
-      case "cancel": bridge.cancel(token); result(nil)
-      default: result(FlutterMethodNotImplemented)
-      }
-    }
-  }
-}
-'''
+# Keep the tracked native entry point, including its ATT gate and link allowlist.
+swift, marker, _ = (ios/'Runner/AppDelegate.swift').read_text().partition('\nimport Foundation\nimport CryptoKit')
+if not marker or 'ATTrackingManager.requestTrackingAuthorization' not in swift:
+    raise SystemExit('Restore the tracked iOS entry point before refreshing native bridges.')
 # Concatenation means no new Xcode build-file references or generated project editing.
 (ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text())
 plist=ios/'Runner/Info.plist'
@@ -77,7 +21,8 @@ data=plistlib.loads(plist.read_bytes())
 data.update({'CFBundleDisplayName':'おしゃべり日記','CFBundleName':'おしゃべり日記',
  'NSSpeechRecognitionUsageDescription':'日記の音声入力のために音声認識を使用します。',
  'NSMicrophoneUsageDescription':'日記の音声入力のためにマイクを使用します。',
- 'GADApplicationIdentifier':'ca-app-pub-3940256099942544~1458002511',
+ 'GADApplicationIdentifier':'$(ADMOB_APP_ID)',
+ 'NSUserTrackingUsageDescription':'広告の効果測定のためにトラッキングの許可をお願いします。許可しなくても日記を利用できます。',
  'GADDelayAppMeasurementInit':True,'ITSAppUsesNonExemptEncryption':False,
  'UISupportedInterfaceOrientations':['UIInterfaceOrientationPortrait']})
 plist.write_bytes(plistlib.dumps(data,sort_keys=False))

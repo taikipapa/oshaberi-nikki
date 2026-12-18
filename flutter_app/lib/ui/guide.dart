@@ -30,6 +30,7 @@ class GuidePage extends StatelessWidget {
     (Icons.mic_none, '本文を残す', '音声入力か手入力で書いて「OK」'),
     (Icons.tune, '点数だけ残す', '「日記は書かない」をタップ'),
     (Icons.calendar_month_rounded, 'カレンダー', '左右にスワイプして月を切り替え'),
+    (Icons.insights_rounded, '月別分析（プレミアム）', 'カレンダー右上から点数を振り返る'),
     (Icons.edit_outlined, '日記を編集・削除', '日付をタップ。鉛筆で編集、ゴミ箱で削除'),
     (Icons.face_rounded, 'キャラクター', '好きなキャラの「選ぶ」をタップ'),
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
@@ -57,7 +58,7 @@ class GuidePage extends StatelessWidget {
                   return FixedItemPages(
                     count: items.length,
                     itemHeight: width >= 260
-                        ? 64
+                        ? (_faq ? 64 : 58)
                         : width >= 160
                         ? 92
                         : 134,

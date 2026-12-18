@@ -56,6 +56,7 @@ void main() {
           child: DiaryAdBanner(ads: ads),
         ),
       );
+      final returning = ads.returnHome();
       final reward = ads.reward();
       final preload = ads.preloadInterstitial();
       await t.pump(const Duration(seconds: 36));
@@ -67,6 +68,7 @@ void main() {
       }
       await t.pump();
       await preload;
+      await returning;
       expect(await reward, false);
       if (status == 'authorized' || status == 'denied') {
         expect(calls.where((c) => c != '_init').take(2), [

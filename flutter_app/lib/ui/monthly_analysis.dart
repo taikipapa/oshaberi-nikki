@@ -251,15 +251,15 @@ class _ChartCard extends StatelessWidget {
         '平日と$offの差',
         diff == null
             ? ''
-            : diff.abs() < .05
+            : diff == 0
             ? ''
             : '$offが',
         diff == null
             ? '比較する記録が不足'
-            : diff.abs() < .05
+            : diff == 0
             ? '平均は同じ'
             : pointLabel(diff.abs()),
-        diff == null || diff.abs() < .05
+        diff == null || diff == 0
             ? ''
             : diff > 0
             ? '点高め'

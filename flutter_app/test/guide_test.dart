@@ -104,12 +104,13 @@ void main() {
           );
           expect(find.text('現在準備中です'), findsNothing);
           expect(find.byType(Scrollable), findsNothing);
+          final count = section == "faq" ? 7 : 8;
           final seen = <int>{};
-          for (var page = 0; page < 7; page++) {
+          for (var page = 0; page < count; page++) {
             expect(t.getRect(find.byType(NavigationBar)), nav);
             expect(t.getRect(banner), ad);
             expect(t.takeException(), isNull);
-            for (var i = 0; i < 7; i++) {
+            for (var i = 0; i < count; i++) {
               final tip = find.byKey(ValueKey('$section-tip-$i'));
               if (tip.evaluate().isEmpty) continue;
               expect(t.getRect(tip).bottom, lessThanOrEqualTo(nav.top + .01));
@@ -144,12 +145,15 @@ void main() {
                   ),
                 );
               }
+              if (section == 'guide' && i == 4) {
+                expect(find.text('月別分析（プレミアム）'), findsOneWidget);
+              }
               seen.add(i);
             }
             final dir = Platform.environment['GUIDE_QA'];
-            if (w >= 375) {
-              expect(seen.length, 7);
-              if (dir != null && w == 394 && section == 'faq') {
+            if (w == 394 || w >= 375 && section == 'faq') {
+              expect(seen.length, count);
+              if (dir != null && w == 394 && section == 'guide') {
                 final boundary = t.renderObject<RenderRepaintBoundary>(
                   find.byKey(const ValueKey('capture')),
                 );
@@ -164,11 +168,11 @@ void main() {
                 });
               }
             }
-            if (seen.length == 7) break;
+            if (seen.length == count) break;
             await t.tap(find.byTooltip('次のページ'));
             await t.pumpAndSettle();
           }
-          expect(seen.length, 7);
+          expect(seen.length, count);
           if (w == 320) {
             await t.tap(find.byTooltip('前のページ'));
             await t.pumpAndSettle();

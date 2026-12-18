@@ -86,7 +86,7 @@ void main() {
         ...entries({1: 0}, month: 11),
       }, dec);
       expect(scores.byDay.values, values);
-      expect(scores.average, '78.9');
+      expect(scores.average, '79');
       expect(scores.dayOf(scores.high), 12);
       expect(scores.dayOf(scores.low), 7);
       expect(scores.means, [87, 67, 75, 82, 72, 81, 91]);
@@ -124,6 +124,32 @@ void main() {
       expect(MonthlyScores(DateTime(2028), {}, dec).comparisonTitle, '土日');
     },
   );
+  test('round groups before comparing, drawing and choosing tied weekdays', () {
+    final s = MonthlyScores(
+      dec,
+      entries({
+        for (final d in [1, 2, 3, 4, 7, 8, 9, 5, 6, 12, 13, 19, 20])
+          d: d == 1 || d == 5 ? 51 : 50,
+      }),
+      DateTime(2026, 12, 31),
+    );
+    expect(s.comparison, [50, 50]);
+    expect(s.difference, 0);
+    expect(s.conclusion, contains('同じ'));
+    expect(s.means[2], 51);
+    expect(s.bestDays, [2]);
+    final tied = MonthlyScores(dec, entries({1: 51, 8: 50, 5: 51}), dec);
+    expect(tied.bestDays, [2, 6]);
+    expect(tied.commentOnWeek, contains('平均51点が同率'));
+    expect(averagePoints([49, 50]), 50);
+    final b = MonthlyScores(
+      dec,
+      entries({1: 50, 2: 51, 5: 50, 6: 50, 12: 51}),
+      dec,
+    );
+    expect(b.difference, -1);
+    expect(b.conclusion, contains('1点低め'));
+  });
   test('all character lines fit two lines of 18 without punctuation', () {
     for (final e in [
       records,
@@ -275,7 +301,7 @@ void main() {
             }
           }
           if (page == 2) {
-            expect(find.text(small ? '0' : '78.9'), findsOneWidget);
+            expect(find.text(small ? '0' : '79'), findsOneWidget);
           }
           if (page == 6 && small) {
             expect(find.text('比較する記録が不足'), findsOneWidget);

@@ -119,6 +119,50 @@ void main() {
       t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
   Rect nav(WidgetTester t) => t.getRect(find.byType(NavigationBar));
   testWidgets(
+    'iOS banner stays detached during ATT and after a restricted resume',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      var answer = Completer<String>();
+      messenger.setMockMethodCallHandler(
+        DiaryAds.tracking,
+        (_) async => answer.future,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(DiaryAds.tracking, null),
+      );
+      final ads = DiaryAds(LayoutStore(), ios: true);
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DiaryAdBanner(ads: ads),
+        ),
+      );
+      expect(loads, isEmpty);
+      answer.complete('denied');
+      await t.pump();
+      await event(loads.single, 'onAdLoaded');
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      answer = Completer<String>();
+      final check = ads.initialize();
+      await t.pump();
+      expect(find.byType(AdWidget), findsNothing);
+      answer.complete('restricted');
+      expect(await check, false);
+      await t.pump();
+      expect(find.byType(AdWidget), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      ads.suspendAds();
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump();
+      expect(loads.length, 1);
+      expect(find.byType(AdWidget), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      ads.dispose();
+    },
+  );
+  testWidgets(
     'failed banner retries after 30 seconds and stops after success',
     (t) async {
       reset(t);

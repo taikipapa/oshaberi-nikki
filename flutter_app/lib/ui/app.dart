@@ -99,14 +99,16 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!_loaded || !mounted || !_accessForeground || _refreshingAccess) return;
     _refreshingAccess = true;
     try {
-      if (!hasPremium(widget.store.state.settings) &&
+      if (subscription.canPersistFallback &&
+          !hasPremium(widget.store.state.settings) &&
           selectedRewardExpired(
             widget.store.state.settings,
             now: widget.clock(),
           )) {
         await widget.store.updateSettings(
           (current) =>
-              !hasPremium(current) &&
+              subscription.canPersistFallback &&
+                  !hasPremium(current) &&
                   selectedRewardExpired(current, now: widget.clock())
               ? {
                   'selectedCharacterId': regularSelected(
@@ -341,7 +343,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
     subscription.foreground(_accessForeground);
-    if (state == AppLifecycleState.paused && widget.ads is DiaryAds) {
+    if (!_accessForeground && widget.ads is DiaryAds) {
       (widget.ads as DiaryAds).suspendAds();
     }
     if (_accessForeground) {
@@ -364,6 +366,39 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
+    final orphan = draft ?? widget.store.state.drafts[date];
+    if (entry == null && orphan != null && orphan['baseUpdatedAt'] != null) {
+      final recover = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('以前の下書きがあります'),
+          content: const Text('削除した日記の下書きを使いますか？ 新しく書くとこの下書きは消えます。'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: const Text('キャンセル'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('新しく書く'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('下書きを使う'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || recover == null) return;
+      try {
+        await widget.store.resolveOrphan(date, orphan, recover: recover);
+        draft = widget.store.state.drafts[date];
+      } catch (_) {
+        if (mounted) showError(context, '下書きを確認できませんでした。もう一度お試しください。');
+        return;
+      }
+      if (!mounted) return;
+    }
     setState(() {
       _tab = 0;
       _viewEntry = null;
@@ -433,11 +468,15 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   Future<void> _deleteViewed(DiaryEntry entry) async {
+    final draft = widget.store.state.drafts[entry.date];
+    final preserve = DiaryStore.modifiedDraft(entry, draft);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('日記を削除しますか？'),
-        content: const Text('この操作は元に戻せません。'),
+        content: Text(
+          preserve ? '編集中の下書きは残ります。保存済みの日記の削除は元に戻せません。' : 'この操作は元に戻せません。',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -457,7 +496,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return;
     }
     try {
-      await widget.store.delete(entry.date, entry.updatedAt);
+      await widget.store.delete(
+        entry.date,
+        entry.updatedAt,
+        expectedDraft: draft,
+      );
       if (mounted) {
         setState(() {
           _viewEntry = null;
@@ -1531,10 +1574,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
       await widget.store.updateSettings((current) {
         final receipt = _pendingRewards[id];
         final Map<String, dynamic> update;
-        if (hasPremium(current) ||
-            regularCharacterAvailable(current, id, now: widget.clock())) {
-          update = {'selectedCharacterId': id};
-        } else if (receipt != null) {
+        if (receipt != null) {
           update = earnedCharacterUpdate(
             current,
             id,
@@ -1542,6 +1582,9 @@ class _CharacterPickerState extends State<CharacterPicker> {
             grantId: receipt.$2,
             now: widget.clock(),
           );
+        } else if (hasPremium(current) ||
+            regularCharacterAvailable(current, id, now: widget.clock())) {
+          update = {'selectedCharacterId': id};
         } else {
           throw StateError('Access changed while choosing');
         }
@@ -2059,6 +2102,36 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   Future<void> _skipContent() async {
     if (_busy) return;
+    final pending = _pendingInput?['text'];
+    if (pending is String && pending != _content.text) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('入力中の本文を破棄しますか？'),
+          content: Text(
+            _content.text.isEmpty && (widget.entry?.content ?? '').isEmpty
+                ? '入力中の本文を破棄して点数だけ保存します。'
+                : '入力中の変更を破棄して元の本文を残します。',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('キャンセル'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('破棄して保存'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted ||
+          discard != true ||
+          _busy ||
+          _pendingInput?['text'] != pending) {
+        return;
+      }
+    }
     if (_content.text.isEmpty) {
       final restored = widget.restored?['content'] as String? ?? '';
       final existing = widget.entry?.content ?? '';
@@ -2384,11 +2457,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     await _stop();
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
-    final pendingBaseline = _pendingInput?['baseline'];
     final pendingText = _pendingInput?['text'];
-    final baseline = pendingBaseline is String
-        ? pendingBaseline
-        : _content.text;
     final initial = pendingText is String ? pendingText : _content.text;
     final route = DialogRoute<DiaryInputResult>(
       context: context,
@@ -2396,7 +2465,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       barrierColor: Colors.black54,
       builder: (_) => DiaryInputModal(
         mode: mode,
-        baseline: baseline,
+        baseline: initial,
         initialText: initial,
         voice: _voice,
         onDraft: _persistPending,

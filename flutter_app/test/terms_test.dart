@@ -206,6 +206,7 @@ void main() {
             await t.tap(next);
             await t.pumpAndSettle();
           }
+          expect(read.join(), contains("月別分析"));
           expect(read, diaryTerms.map((s) => s.$2).toList());
           await t.tap(find.byTooltip('前のページ'));
           await t.pumpAndSettle();

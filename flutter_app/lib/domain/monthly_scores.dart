@@ -1,10 +1,10 @@
 import 'japan_holidays.dart';
 import 'models.dart';
 
-String pointLabel(num value) =>
-    value.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
-double? averagePoints(Iterable<int> values) =>
-    values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
+String pointLabel(num value) => value.round().toString();
+double? averagePoints(Iterable<int> values) => values.isEmpty
+    ? null
+    : (values.reduce((a, b) => a + b) / values.length).roundToDouble();
 
 /// A snapshot of scores only. Absence and a recorded zero have different meanings.
 class MonthlyScores {
@@ -72,7 +72,7 @@ class MonthlyScores {
     if (diff == null) {
       return holidays.isEmpty ? '今回は平日の記録だけ' : '今回は$comparisonTitleの記録だけ';
     }
-    if (diff.abs() < .05) return '平日と$comparisonTitleの平均は同じ';
+    if (diff == 0) return '平日と$comparisonTitleの平均は同じ';
     return '$comparisonTitleは平日より平均${pointLabel(diff.abs())}点${diff > 0 ? "高め" : "低め"}';
   }
 

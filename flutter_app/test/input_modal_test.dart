@@ -239,6 +239,37 @@ void main() {
   }
 
   testWidgets(
+    'skip asks before discarding pending manual text and cancel retains it',
+    (t) async {
+      final store = await mount(t);
+      await open(t, 'manual');
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '未確定の本文');
+      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.pumpAndSettle();
+      Future<void> skip() async {
+        await t.tap(find.byKey(const ValueKey('skip-content')));
+        await t.pumpAndSettle();
+      }
+
+      await skip();
+      await capture(t, 'pending-confirm');
+      expect(store.attempts, isEmpty);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      expect(
+        jsonMap(
+          store.state.drafts[targetDate(DateTime.now())]!['pendingInput'],
+        )['text'],
+        '未確定の本文',
+      );
+      await skip();
+      await t.tap(find.text('破棄して保存'));
+      await t.pumpAndSettle();
+      expect(store.attempts.single.content, '');
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'manual keyboard keeps fixed background and buttons visible; close preserves independent pending text',
     (t) async {
       final store = await mount(t, baseline: '\u5143\u306e\u672c\u6587');
@@ -323,9 +354,10 @@ void main() {
         field(t).controller!.text,
         '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
       );
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '再開後の変更');
       await t.tap(find.byKey(const ValueKey('input-redo')));
       await t.pumpAndSettle();
-      expect(field(t).controller!.text, '\u5143\u306e\u672c\u6587');
+      expect(field(t).controller!.text, 'まだ確定しない\n新しい候補');
       await t.tap(find.byKey(const ValueKey('input-close')));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);

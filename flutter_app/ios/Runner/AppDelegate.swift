@@ -9,19 +9,24 @@ import UIKit
   private var voiceChannel: FlutterMethodChannel?
   private var legacyChannel: FlutterMethodChannel?
   private var trackingChannel: FlutterMethodChannel?
-  private var trackingPending = false
+  private var trackingWaiters: [FlutterResult] = []
 
   private func resolveTracking(_ result: @escaping FlutterResult) {
-    guard UIApplication.shared.applicationState == .active, !trackingPending else {
+    guard UIApplication.shared.applicationState == .active else {
       result("unavailable")
       return
     }
+    if !trackingWaiters.isEmpty {
+      trackingWaiters.append(result)
+      return
+    }
     if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
-      trackingPending = true
+      trackingWaiters.append(result)
       ATTrackingManager.requestTrackingAuthorization { _ in
         DispatchQueue.main.async {
-          self.trackingPending = false
-          self.prepareAds(result)
+          let waiters = self.trackingWaiters
+          self.trackingWaiters.removeAll()
+          self.prepareAds { answer in waiters.forEach { $0(answer) } }
         }
       }
     } else {
@@ -30,6 +35,10 @@ import UIKit
   }
 
   private func prepareAds(_ result: FlutterResult) {
+    guard UIApplication.shared.applicationState == .active else {
+      result("unavailable")
+      return
+    }
     let answer: String
     switch ATTrackingManager.trackingAuthorizationStatus {
     case .authorized: answer = "authorized"

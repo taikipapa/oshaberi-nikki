@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show AppLifecycleState;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -59,11 +60,132 @@ void main() {
     await done.future;
   }
 
+  testWidgets(
+    'background blocks Android rewards even after returning during load',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      int? id;
+      var shows = 0;
+      messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+        if (call.method == 'MobileAds#initialize') {
+          return InitializationStatus({});
+        }
+        if (call.method == 'loadRewardedAd') {
+          id = (call.arguments as Map)['adId'] as int;
+        }
+        if (call.method == 'showAdWithoutView') shows++;
+        return null;
+      });
+      final ads = DiaryAds(AdsStore(), ios: false);
+      for (final resumeFirst in [false, true]) {
+        final request = ads.reward();
+        await t.pump();
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        ads.suspendAds();
+        expect(await ads.reward(), false);
+        if (resumeFirst) {
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        }
+        await event(id!, 'onAdLoaded');
+        await t.pump();
+        expect(await request, false);
+        expect(shows, 0);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      }
+      ads.dispose();
+    },
+  );
+  testWidgets(
+    'cached iOS ad cannot show during ATT recheck or after restriction',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      var answer = Completer<String>()..complete('authorized');
+      var shows = 0;
+      messenger.setMockMethodCallHandler(
+        DiaryAds.tracking,
+        (_) async => answer.future,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(DiaryAds.tracking, null),
+      );
+      messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+        if (call.method == 'MobileAds#initialize') {
+          return InitializationStatus({});
+        }
+        if (call.method == 'loadInterstitialAd') {
+          final id = (call.arguments as Map)['adId'] as int;
+          scheduleMicrotask(() => event(id, 'onAdLoaded'));
+        }
+        if (call.method == 'showAdWithoutView') shows++;
+        return null;
+      });
+      final ads = DiaryAds(AdsStore(), ios: true);
+      await ads.preloadInterstitial();
+      answer = Completer<String>();
+      final check = ads.initialize();
+      await ads.returnHome();
+      answer.complete('restricted');
+      expect(await check, false);
+      await ads.returnHome();
+      expect(shows, 0);
+      ads.dispose();
+    },
+  );
+  for (final earned in [false, true]) {
+    testWidgets(
+      'missing dismissal releases ownership and preserves earned=$earned',
+      (t) async {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        int? id;
+        var loads = 0;
+        messenger.setMockMethodCallHandler(instanceManager.channel, (
+          call,
+        ) async {
+          if (call.method == 'MobileAds#initialize') {
+            return InitializationStatus({});
+          }
+          if (call.method == 'loadRewardedAd') {
+            loads++;
+            id = (call.arguments as Map)['adId'] as int;
+          }
+          return null;
+        });
+        final ads = DiaryAds(AdsStore(), ios: false);
+        final first = ads.reward();
+        await t.pump();
+        await event(id!, 'onAdLoaded');
+        await t.pump();
+        if (earned) {
+          await event(
+            id!,
+            'onRewardedAdUserEarnedReward',
+            reward: RewardItem(1, 'character'),
+          );
+          await t.pump();
+          expect(await first, true);
+          expect(ads.rewardEarnedAtUtc, isNotNull);
+        }
+        expect(await ads.reward(), false);
+        await t.pump(const Duration(minutes: 3, seconds: 1));
+        expect(await first, earned);
+        final second = ads.reward();
+        await t.pump();
+        expect(loads, 2);
+        await event(id!, 'onAdLoaded');
+        await t.pump();
+        await event(id!, 'onAdDismissedFullScreenContent');
+        await t.pump();
+        expect(await second, false);
+        ads.dispose();
+      },
+    );
+  }
   for (final earned in [false, true]) {
     test(
       'real reward callback earned=$earned stamps once before dismissal',
       () async {
         late DiaryAds ads;
+        final dismissed = Completer<void>();
         DateTime? firstAt;
         String? firstGrant;
         messenger.setMockMethodCallHandler(instanceManager.channel, (
@@ -94,12 +216,14 @@ void main() {
                 );
               }
               await event(id, 'onAdDismissedFullScreenContent');
+              dismissed.complete();
             });
           }
           return null;
         });
         ads = DiaryAds(AdsStore());
         expect(await ads.reward(), earned);
+        await dismissed.future;
         expect(ads.rewardEarnedAtUtc, firstAt);
         expect(ads.rewardGrantId, firstGrant);
         if (earned) {

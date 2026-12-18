@@ -332,6 +332,26 @@ class Subscription extends ChangeNotifier {
       !active &&
       quote != null &&
       _foreground;
+  // Do not overwrite a subscriber's choice while entitlement is unknown.
+  bool get canPersistFallback =>
+      !configured || (checked && !active && status?.expires == null);
+  bool _restoredFree = false;
+  bool get canResolvePending =>
+      _restoredFree &&
+      pending &&
+      !busy &&
+      checked &&
+      status?.expires == null &&
+      !active &&
+      _foreground &&
+      !_disposed &&
+      problem == null;
+  void confirmDeclined() {
+    if (!canResolvePending) return;
+    pending = false;
+    _notify();
+  }
+
   bool get suppressAds =>
       active || configured && !checked && busy && status == null;
   void _notify() {
@@ -459,6 +479,7 @@ class Subscription extends ChangeNotifier {
     }
     busy = true;
     problem = null;
+    _restoredFree = false;
     final prior = quote;
     final start = _clock().toUtc().subtract(const Duration(minutes: 2));
     _notify();
@@ -472,6 +493,7 @@ class Subscription extends ChangeNotifier {
         if (!_foreground) return null;
         final result = await api.restore();
         if (!_apply(result, start)) throw const FormatException();
+        _restoredFree = pending && status?.expires == null;
         return active ? '購入を復元しました' : '有効な購入が見つかりませんでした';
       }
       final info = await api.read().timeout(const Duration(seconds: 15));
