@@ -1,11 +1,11 @@
 # おしゃべり日記 開発規約
 
 ## 外部サイトの確認（2026-12-19 本人指示）
-設定のホームページ・プライバシーポリシーとプレミアムプランの同ポリシーは共通の confirmSite を使う。「サイトに移動します。よろしいですか？」と等幅・枠なしの「キャンセル」「移動」を表示し、移動だけが外部ブラウザの起動を依頼する。メールは従来の別処理。利用規約等の未確定URLを推測しない。
+設定の問い合わせ・ホームページ・プライバシーポリシーとプレミアムプランの同ポリシーは共通の confirmSite を使う。「サイトに移動します。よろしいですか？」と等幅・枠なしの「キャンセル」「移動」を表示し、移動だけが外部ブラウザの起動を依頼する。キャンセル・外側タップ・戻るでは起動しない。問い合わせは[本アプリ専用サポート](https://taikipapa.github.io/oshaberi-nikki/support.html)を開く（HTTP 200、問い合わせ先掲載確認済み）。アプリの直接メール起動を廃止し、日記・設定・端末情報をURLに付けない。利用規約等の未確定URLを推測しない。
 
-本人承認で公開された[公式ホームページ](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/)と[プライバシーポリシー](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/)に切り替えた。両方ともHTTP 200、タイトルは「おしゃべり日記帳 | DAITAINA STUDIO」「おしゃべり日記 プライバシーポリシー | DAITAINA STUDIO」。DartのDiarySiteとiOS・AndroidのopenWebおよびtool/configure_native.pyの許可先を一致させ、末尾のスラッシュも含めた完全一致で2ページだけ許可する。ストア登録は変更していない。
+本人承認で公開された[公式ホームページ](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/)と[プライバシーポリシー](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/)に切り替えた。両方ともHTTP 200、タイトルは「おしゃべり日記帳 | DAITAINA STUDIO」「おしゃべり日記 プライバシーポリシー | DAITAINA STUDIO」。DartのDiarySiteとiOS・AndroidのopenWebおよびtool/configure_native.pyの許可先を一致させ、完全一致で上記3ページだけ許可する。ストア登録は変更していない。
 
-[Flutter検証](docs/qa/official-sites-20261219/tests.log) ／ [静的解析](docs/qa/official-sites-20261219/analyze.log)。起動はMethodChannelの代替処理で確認した。AppDelegate構文、実ハンドラのiOS Simulator SDK・FlutterでのSwift型検査、Android SDK 36・Flutter埋込みライブラリでのKotlinコンパイル、生成元との一致を確認した。実機・全体ビルド・配布は未実施。
+[Flutter検証](docs/qa/contact-web-20261219/tests.log) ／ [静的解析](docs/qa/contact-web-20261219/analyze.log)。起動はMethodChannelの代替処理で確認した。AppDelegate構文、実ハンドラのiOS Simulator SDK・FlutterでのSwift型検査、Android SDK 36・Flutter埋込みライブラリでのKotlinコンパイル、生成元との一致を確認した。実機・全体ビルド・配布は未実施。
 
 ## よくある質問（2026-12-19 本人指示）
 設定の「よくある質問」は「使い方」と同じページ表示を使う。保存先、アプリ削除、1日1件、過去の日付、カレンダーからの編集、音声入力の許可、広告報酬の7日間を案内する。音声入力はiOSでマイクと音声認識、Androidでマイクの設定を案内する。バックアップや復元を保証しない。
@@ -79,7 +79,7 @@ Flutter合成見本 [12月の境界](docs/qa/calendar-holidays-20261219/december
 - active20体の全740speechは意味で最大2行、各行18書記素以下、読点／句点なし。？／！は許容。名前は独立header、130枠／全文／口調／候補数を維持し、通常・小型の実描画も検証する。descriptionは別に1行12書記素以内、句読点／？／！なし。Flutter用curated再生成元を正とし、Expo TS／legacy hana／保存済みcomment／本人本文は短文化で書き換えない。
 - キャラ選択一覧だけscrollを許容する。Home等の固定画面と入力modal本文欄の例外を混同しない。ミリアは共通resolverで全画面に採用5枚を使い、旧happy／worry互換を保持。Flutter旧3枚を除去し、旧Expo原画／prototype／正式証跡／v1六差分を保護する。
 - 本人は残り19体×5枚の新画像作成と差替も承認。既存②③は各専用 `.qa/character-remake-20261218/producer02/`／`producer03/` の非製品stagingだけを書ける。①が唯一の製品統合writerとして、完成manifest／alpha／identity／実視／正式保全後に取り込む。未完の95枚を採用済みとせず、揃う前に旧57を削除しない。画像待ちだけで独立機能の試用・SDK解放を止めない。
-- プラン案内は初回1か月無料／以後月300円。購入・復元は準備中、他appの特典／URL／SKU／権利を持ち込まない。設定はicon＋項目名を参照して用意し、未確定リンクは準備中。確認済み自身のmailtoだけ本人操作でcomposerへ、本文自動添付／送信なし。
+- プラン案内は初回1か月無料／以後月300円。購入・復元は準備中、他appの特典／URL／SKU／権利を持ち込まない。設定はicon＋項目名を参照して用意し、未確定リンクは準備中。問い合わせは上記の外部サイト確認の規定に従う。
 - 開発／明示内部構成だけ「プレミアムテスト」ON/OFFを原子的に保存する。ONは広告全種なし・全20キャラ・既存premium25配色を試用可。実購入や旧永久権利への加算を偽装せず、OFFは正規権利と元のfree／未知themeを再評価・復帰。load／attach／show直前にも権利とepochを照合する。通常Store Releaseで自由解放のSwitchを公開しない。
 - 次版からの新しいearned報酬だけ7×24時間のUTC grantを別version mapへ保存。旧unlockedとbase4は永久保持。earnedAt／grantId／固定expiryで重複・保存再試行・rename後応答失敗でも延長し直さない。失効した選択だけ明示fallbackへ、進行Editor／本文／voice／draft／過去characterIdは保持する。起動／復帰／選択／commitと次期限への前景単発Timerで判定し、OS常駐や時計変更なし。解放popupは中央タイトル＋下線、本人指定本文＋7日説明、同幅のCancel／広告を見る。
 - TestFlight／採番／Archive／署名／配布は当回未依頼のまま。実マイク録音はagentが開始しない。全finalの末尾件数表／監視停止／完了時1回公式通知とreceipt確認を維持する。

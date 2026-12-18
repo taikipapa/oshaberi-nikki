@@ -30,20 +30,12 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
-      let url: URL
-      switch call.method {
-      case "support":
-        guard let mail = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(false); return }
-        url = mail
-      case "openWeb":
-        guard let raw = call.arguments as? String,
-              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
-              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
-              let site = URL(string: raw) else { result(false); return }
-        url = site
-      default:
-        result(FlutterMethodNotImplemented); return
-      }
+      guard call.method == "openWeb" else { result(FlutterMethodNotImplemented); return }
+      guard let raw = call.arguments as? String,
+            raw == "https://taikipapa.github.io/oshaberi-nikki/support.html" ||
+            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
+            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
+            let url = URL(string: raw) else { result(false); return }
       UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
     }
     let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
@@ -116,22 +108,17 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method != "openWeb") { result.notImplemented(); return@setMethodCallHandler }
+            val raw = call.arguments as? String
+            if (raw != "https://taikipapa.github.io/oshaberi-nikki/support.html" &&
+                raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
+                raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
+                result.success(false)
+                return@setMethodCallHandler
+            }
             try {
-                val intent = when (call.method) {
-                    "support" -> android.content.Intent(android.content.Intent.ACTION_SENDTO,
-                        android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp"))
-                    "openWeb" -> {
-                        val raw = call.arguments as? String
-                        if (raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
-                            raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
-                            result.success(false)
-                            return@setMethodCallHandler
-                        }
-                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
-                            .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-                    }
-                    else -> { result.notImplemented(); return@setMethodCallHandler }
-                }
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
+                    .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                 startActivity(intent)
                 result.success(true)
             } catch (_: Exception) { result.success(false) }

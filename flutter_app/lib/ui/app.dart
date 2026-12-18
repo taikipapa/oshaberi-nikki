@@ -1543,7 +1543,12 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const GuidePage.faq())),
       ),
-      row('contact', Icons.mail_outline, '問い合わせ', () => contactDiary(context)),
+      row(
+        'contact',
+        Icons.support_agent,
+        '問い合わせ',
+        () => confirmSite(context, DiarySite.contact),
+      ),
       row(
         'privacy',
         Icons.verified_user_outlined,

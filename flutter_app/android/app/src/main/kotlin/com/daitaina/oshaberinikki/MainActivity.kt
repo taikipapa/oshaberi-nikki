@@ -14,22 +14,17 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method != "openWeb") { result.notImplemented(); return@setMethodCallHandler }
+            val raw = call.arguments as? String
+            if (raw != "https://taikipapa.github.io/oshaberi-nikki/support.html" &&
+                raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
+                raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
+                result.success(false)
+                return@setMethodCallHandler
+            }
             try {
-                val intent = when (call.method) {
-                    "support" -> android.content.Intent(android.content.Intent.ACTION_SENDTO,
-                        android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp"))
-                    "openWeb" -> {
-                        val raw = call.arguments as? String
-                        if (raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" &&
-                            raw != "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/") {
-                            result.success(false)
-                            return@setMethodCallHandler
-                        }
-                        android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
-                            .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-                    }
-                    else -> { result.notImplemented(); return@setMethodCallHandler }
-                }
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(raw))
+                    .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                 startActivity(intent)
                 result.success(true)
             } catch (_: Exception) { result.success(false) }

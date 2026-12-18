@@ -67,20 +67,12 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
-      let url: URL
-      switch call.method {
-      case "support":
-        guard let mail = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(false); return }
-        url = mail
-      case "openWeb":
-        guard let raw = call.arguments as? String,
-              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
-              raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
-              let site = URL(string: raw) else { result(false); return }
-        url = site
-      default:
-        result(FlutterMethodNotImplemented); return
-      }
+      guard call.method == "openWeb" else { result(FlutterMethodNotImplemented); return }
+      guard let raw = call.arguments as? String,
+            raw == "https://taikipapa.github.io/oshaberi-nikki/support.html" ||
+            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/" ||
+            raw == "https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/",
+            let url = URL(string: raw) else { result(false); return }
       UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
     }
     let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)

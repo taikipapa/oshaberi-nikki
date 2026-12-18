@@ -17,10 +17,12 @@ void main() {
   final calls = <MethodCall>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  test('only the two published pages are wired on both platforms', () {
+  test('only the published pages are wired on both platforms', () {
     const home =
         'https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/';
     const privacy = '${home}privacy/';
+    const contact = 'https://taikipapa.github.io/oshaberi-nikki/support.html';
+    expect(DiarySite.contact.url, contact);
     expect(DiarySite.homepage.url, home);
     expect(DiarySite.privacy.url, privacy);
     for (final path in [
@@ -29,12 +31,13 @@ void main() {
       '../tool/configure_native.py',
     ]) {
       final source = File(path).readAsStringSync();
+      expect(source, isNot(contains('mailto:')), reason: path);
       final urls = RegExp(r'https://[^"\s]+')
           .allMatches(source)
           .map((m) => m[0])
-          .where((url) => url!.contains('/oshaberi-nikki/'))
+          .where((url) => url!.contains('workers.dev/') || url == contact)
           .toSet();
-      expect(urls, {home, privacy}, reason: path);
+      expect(urls, {home, privacy, contact}, reason: path);
     }
   });
   setUp(() {
@@ -67,9 +70,9 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  for (final entry in ['homepage', 'privacy', 'plan']) {
+  for (final entry in ['homepage', 'privacy', 'plan', 'contact']) {
     testWidgets(
-      '$entry requires confirmation, cancellation and back never launch',
+      '$entry requires confirmation, cancel, outside and back never launch',
       (t) async {
         t.view.physicalSize = const Size(320, 568);
         t.view.devicePixelRatio = 1;
@@ -114,6 +117,9 @@ void main() {
         await t.tap(cancel);
         await t.pumpAndSettle();
         await show();
+        await t.tapAt(const Offset(4, 4));
+        await t.pumpAndSettle();
+        await show();
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         await show();
@@ -122,10 +128,11 @@ void main() {
         await t.tapAt(point);
         await t.pumpAndSettle();
         expect(calls.single.method, 'openWeb');
-        expect(
-          calls.single.arguments,
-          entry == 'homepage' ? DiarySite.homepage.url : DiarySite.privacy.url,
-        );
+        expect(calls.single.arguments, switch (entry) {
+          'homepage' => DiarySite.homepage.url,
+          'contact' => DiarySite.contact.url,
+          _ => DiarySite.privacy.url,
+        });
         expect(Uri.parse(calls.single.arguments as String).scheme, 'https');
         expect(find.text(message), findsNothing);
         expect(
@@ -135,40 +142,38 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'web lock spans pending launch and failure; email stays separate',
-    (t) async {
-      await mount(t);
-      final done = Completer<bool>();
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        calls.add(call);
-        if (call.method == 'support') return true;
-        if (calls.length > 1) throw PlatformException(code: 'unavailable');
-        return done.future;
-      });
-      final context = t.element(find.byType(DiarySettingsPage));
-      unawaited(confirmSite(context, DiarySite.privacy));
-      await confirmSite(context, DiarySite.homepage);
-      await t.pumpAndSettle();
-      expect(find.text(message), findsOneWidget);
-      await t.tap(find.text('移動'));
-      await t.pumpAndSettle();
-      await confirmSite(context, DiarySite.homepage);
-      expect(calls.length, 1);
-      done.complete(false);
-      await t.pumpAndSettle();
-      expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
-      await t.tap(find.text('閉じる'));
-      await t.pumpAndSettle();
-      await open(t, 'homepage');
-      await t.tap(find.text('移動'));
-      await t.pumpAndSettle();
-      expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
-      await t.tap(find.text('閉じる'));
-      await t.pumpAndSettle();
-      await open(t, 'contact');
-      expect(calls.last.method, 'support');
-      expect(find.text(message), findsNothing);
-    },
-  );
+  testWidgets('web lock spans pending launch and failure including contact', (
+    t,
+  ) async {
+    await mount(t);
+    final done = Completer<bool>();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      if (calls.length > 1) throw PlatformException(code: 'unavailable');
+      return done.future;
+    });
+    final context = t.element(find.byType(DiarySettingsPage));
+    unawaited(confirmSite(context, DiarySite.privacy));
+    await confirmSite(context, DiarySite.homepage);
+    await t.pumpAndSettle();
+    expect(find.text(message), findsOneWidget);
+    await t.tap(find.text('移動'));
+    await t.pumpAndSettle();
+    await confirmSite(context, DiarySite.homepage);
+    expect(calls.length, 1);
+    done.complete(false);
+    await t.pumpAndSettle();
+    expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    await open(t, 'contact');
+    await t.tap(find.text('移動'));
+    await t.pumpAndSettle();
+    expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    expect(calls.last.method, 'openWeb');
+    expect(calls.last.arguments, DiarySite.contact.url);
+    expect(find.text(message), findsNothing);
+  });
 }

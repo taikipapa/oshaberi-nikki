@@ -1,11 +1,11 @@
 # おしゃべり日記の開発運用
 
 ## 外部サイトの確認（2026-12-19 本人指示）
-設定のホームページ・プライバシーポリシーとプレミアムプランの同ポリシーは共通の confirmSite を使う。「サイトに移動します。よろしいですか？」と等幅・枠なしの「キャンセル」「移動」を表示し、移動だけが外部ブラウザの起動を依頼する。メールは従来の別処理。利用規約等の未確定URLを推測しない。
+設定の問い合わせ・ホームページ・プライバシーポリシーとプレミアムプランの同ポリシーは共通の confirmSite を使う。「サイトに移動します。よろしいですか？」と等幅・枠なしの「キャンセル」「移動」を表示し、移動だけが外部ブラウザの起動を依頼する。キャンセル・外側タップ・戻るでは起動しない。問い合わせは[本アプリ専用サポート](https://taikipapa.github.io/oshaberi-nikki/support.html)を開く（HTTP 200、問い合わせ先掲載確認済み）。アプリの直接メール起動を廃止し、日記・設定・端末情報をURLに付けない。利用規約等の未確定URLを推測しない。
 
-本人承認で公開された[公式ホームページ](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/)と[プライバシーポリシー](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/)に切り替えた。両方ともHTTP 200、タイトルは「おしゃべり日記帳 | DAITAINA STUDIO」「おしゃべり日記 プライバシーポリシー | DAITAINA STUDIO」。DartのDiarySiteとiOS・AndroidのopenWebおよびtool/configure_native.pyの許可先を一致させ、末尾のスラッシュも含めた完全一致で2ページだけ許可する。ストア登録は変更していない。
+本人承認で公開された[公式ホームページ](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/)と[プライバシーポリシー](https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/privacy/)に切り替えた。両方ともHTTP 200、タイトルは「おしゃべり日記帳 | DAITAINA STUDIO」「おしゃべり日記 プライバシーポリシー | DAITAINA STUDIO」。DartのDiarySiteとiOS・AndroidのopenWebおよびtool/configure_native.pyの許可先を一致させ、完全一致で上記3ページだけ許可する。ストア登録は変更していない。
 
-[Flutter検証](qa/official-sites-20261219/tests.log) ／ [静的解析](qa/official-sites-20261219/analyze.log)。起動はMethodChannelの代替処理で確認した。AppDelegate構文、実ハンドラのiOS Simulator SDK・FlutterでのSwift型検査、Android SDK 36・Flutter埋込みライブラリでのKotlinコンパイル、生成元との一致を確認した。実機・全体ビルド・配布は未実施。
+[Flutter検証](qa/contact-web-20261219/tests.log) ／ [静的解析](qa/contact-web-20261219/analyze.log)。起動はMethodChannelの代替処理で確認した。AppDelegate構文、実ハンドラのiOS Simulator SDK・FlutterでのSwift型検査、Android SDK 36・Flutter埋込みライブラリでのKotlinコンパイル、生成元との一致を確認した。実機・全体ビルド・配布は未実施。
 
 ## よくある質問（2026-12-19 本人指示）
 設定の「よくある質問」は「使い方」と同じページ表示を使う。保存先、アプリ削除、1日1件、過去の日付、カレンダーからの編集、音声入力の許可、広告報酬の7日間を案内する。音声入力はiOSでマイクと音声認識、Androidでマイクの設定を案内する。バックアップや復元を保証しない。
