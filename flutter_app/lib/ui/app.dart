@@ -12,6 +12,7 @@ import '../services/character_access.dart';
 import 'theme.dart';
 import 'theme_catalog.dart' show calendarInk;
 import '../domain/japan_holidays.dart';
+import '../domain/monthly_scores.dart';
 import 'fixed_pages.dart';
 import 'guide.dart';
 import 'diary_navigation.dart';
@@ -21,6 +22,8 @@ import 'theme_settings.dart';
 import 'settings_support.dart';
 import 'terms.dart';
 import '../domain/ui_theme.dart';
+
+part 'monthly_analysis.dart';
 
 class DiaryApp extends StatefulWidget {
   const DiaryApp({
@@ -142,6 +145,50 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _revision.value++;
   }
 
+  bool _showingAnalysis = false;
+  Future<void> _analysis(DateTime month) async {
+    if (_showingAnalysis || _tab != 1) return;
+    _showingAnalysis = true;
+    try {
+      final state = widget.store.state;
+      if (!hasPremium(state.settings)) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            icon: const PremiumMark(size: 36),
+            title: const Text('データ分析'),
+            content: const Text('プレミアムプランの特典です。設定の「プレミアムプラン」からご確認ください。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: const Text('閉じる'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+      final now = widget.clock();
+      final scores = MonthlyScores(month, state.entries, now);
+      final id = widget.catalog.displayId(
+        effectiveSelected(state.settings, now: now),
+      );
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _AnalysisPage(
+            scores: scores,
+            catalog: widget.catalog,
+            id: id,
+            store: widget.store,
+            showSlot: widget.ads is DiaryAds,
+          ),
+        ),
+      );
+    } finally {
+      _showingAnalysis = false;
+    }
+  }
+
   Widget _tabs(BuildContext context) {
     final state = widget.store.state;
     Widget page(String title, Widget child) => Scaffold(
@@ -161,6 +208,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         DiaryCalendar(
           clock: widget.clock,
           entries: state.entries,
+          onAnalysis: _analysis,
           onDate: (date) => _detail(date, canManage: true),
         ),
         page(
@@ -815,11 +863,13 @@ class DiaryCalendar extends StatefulWidget {
     super.key,
     required this.entries,
     required this.onDate,
+    this.onAnalysis,
     this.clock = DateTime.now,
   });
   final DateTime Function() clock;
   final Map<String, DiaryEntry> entries;
   final Future<void> Function(String) onDate;
+  final ValueChanged<DateTime>? onAnalysis;
   @override
   State<DiaryCalendar> createState() => _DiaryCalendarState();
 }
@@ -855,7 +905,38 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
       // A platform cancellation can end a drag that already won the arena.
       onPointerCancel: (_) => _swipeStart = null,
       child: Scaffold(
-        appBar: AppBar(title: const Text('カレンダー')),
+        appBar: AppBar(
+          title: const Text('カレンダー'),
+          centerTitle: true,
+          actions: [
+            if (widget.onAnalysis != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton(
+                  key: const ValueKey('calendar-analysis'),
+                  tooltip: 'データ分析',
+                  onPressed: () => widget.onAnalysis!(month),
+                  padding: EdgeInsets.zero,
+                  icon: Container(
+                    width: 39,
+                    height: 39,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.primary
+                            .withValues(alpha: .55),
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.insights_rounded,
+                      size: 26,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
         body: SafeArea(bottom: false, child: _calendar(context)),
       ),
     ),
@@ -865,6 +946,13 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
     final today = widget.clock();
     final surface = Theme.of(context).scaffoldBackgroundColor;
     final first = DateTime(month.year, month.month, 1).weekday % 7;
+    final colours = DiaryTheme.colours(context);
+    final rule = BorderSide(
+      color: colours.border.withValues(
+        alpha: colours == DiaryTheme.classicColours ? 1 : .55,
+      ),
+      width: .8,
+    );
     final days = DateTime(month.year, month.month + 1, 0).day;
     final weeks = ((first + days + 6) ~/ 7);
     return Padding(
@@ -931,95 +1019,113 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                       ],
                     ),
                     Expanded(
-                      child: Column(
-                        children: [
-                          for (
-                            var week = _weekPage * rows;
-                            week < ((_weekPage + 1) * rows).clamp(0, weeks);
-                            week++
-                          )
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (var weekday = 0; weekday < 7; weekday++)
-                                    Expanded(
-                                      child: Builder(
-                                        builder: (_) {
-                                          final day =
-                                              week * 7 + weekday - first + 1;
-                                          if (day < 1 || day > days) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          final value = DateTime(
-                                            month.year,
-                                            month.month,
-                                            day,
-                                          );
-                                          final date = dateKey(value);
-                                          final entry = widget.entries[date];
-                                          final future = value.isAfter(today);
-                                          final holiday = japanHolidayName(
-                                            value,
-                                          );
-                                          final dateInk = calendarInk(
-                                            value.weekday,
-                                            entry == null
-                                                ? surface
-                                                : DiaryTheme.colours(context)
-                                                      .selected,
-                                            holiday: holiday != null,
-                                          );
-                                          final cell = Semantics(
-                                            label:
-                                                '$date${holiday == null ? '' : ' $holiday'}${entry == null ? ' 未記入' : ' ${entry.score}点'}',
-                                            child: InkWell(
-                                              key: ValueKey(
-                                                'calendar-cell-$date',
-                                              ),
-                                              onTap: future
-                                                  ? null
-                                                  : () => widget.onDate(date),
-                                              child: DecoratedBox(
-                                                decoration: BoxDecoration(
-                                                  color: entry == null
-                                                      ? null
-                                                      : DiaryTheme.colours(
-                                                          context,
-                                                        ).selected,
-                                                  border: date == dateKey(today)
-                                                      ? Border.all(
-                                                          color:
-                                                              DiaryTheme.colours(
-                                                                context,
-                                                              ).accent,
-                                                        )
-                                                      : null,
-                                                ),
-                                                child: CalendarDayLabel(
-                                                  holiday: holiday,
-                                                  dateInk: dateInk,
-                                                  date: date,
-                                                  day: day,
-                                                  score: entry?.score,
-                                                  future: future,
-                                                ),
-                                              ),
+                      child: DecoratedBox(
+                        key: const ValueKey('calendar-grid'),
+                        decoration: BoxDecoration(
+                          border: Border(top: rule, left: rule),
+                        ),
+                        child: Column(
+                          children: [
+                            for (
+                              var week = _weekPage * rows;
+                              week < ((_weekPage + 1) * rows).clamp(0, weeks);
+                              week++
+                            )
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (
+                                      var weekday = 0;
+                                      weekday < 7;
+                                      weekday++
+                                    )
+                                      Expanded(
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            border: Border(
+                                              right: rule,
+                                              bottom: rule,
                                             ),
-                                          );
-                                          if (holiday == null) return cell;
-                                          return Tooltip(
-                                            message: holiday,
-                                            excludeFromSemantics: true,
-                                            child: cell,
-                                          );
-                                        },
+                                          ),
+                                          child: Builder(
+                                            builder: (_) {
+                                              final day =
+                                                  week * 7 +
+                                                  weekday -
+                                                  first +
+                                                  1;
+                                              if (day < 1 || day > days) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              final value = DateTime(
+                                                month.year,
+                                                month.month,
+                                                day,
+                                              );
+                                              final date = dateKey(value);
+                                              final entry =
+                                                  widget.entries[date];
+                                              final future = value.isAfter(
+                                                today,
+                                              );
+                                              final holiday = japanHolidayName(
+                                                value,
+                                              );
+                                              final dateInk = calendarInk(
+                                                value.weekday,
+                                                surface,
+                                                holiday: holiday != null,
+                                              );
+                                              final cell = Semantics(
+                                                label:
+                                                    '$date${holiday == null ? '' : ' $holiday'}${entry == null ? ' 未記入' : ' ${entry.score}点'}',
+                                                child: InkWell(
+                                                  key: ValueKey(
+                                                    'calendar-cell-$date',
+                                                  ),
+                                                  onTap: future
+                                                      ? null
+                                                      : () =>
+                                                            widget.onDate(date),
+                                                  child: DecoratedBox(
+                                                    decoration: BoxDecoration(
+                                                      border:
+                                                          date == dateKey(today)
+                                                          ? Border.all(
+                                                              color: colours
+                                                                  .accent,
+                                                              width: 2.25,
+                                                            )
+                                                          : null,
+                                                    ),
+                                                    child: CalendarDayLabel(
+                                                      holiday: holiday,
+                                                      dateInk: dateInk,
+                                                      date: date,
+                                                      day: day,
+                                                      score: entry?.score,
+                                                      future: future,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                              if (holiday == null) return cell;
+                                              return Tooltip(
+                                                message: holiday,
+                                                excludeFromSemantics: true,
+                                                child: cell,
+                                              );
+                                            },
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     if (pageCount > 1)

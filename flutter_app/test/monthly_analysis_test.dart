@@ -1,0 +1,288 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/monthly_scores.dart';
+import 'package:oshaberi_nikki/domain/ui_theme.dart';
+import 'package:oshaberi_nikki/services/premium_test.dart';
+
+import 'package:oshaberi_nikki/ui/app.dart';
+
+import 'theme_test.dart' show ThemeStore, PreviewAds;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late CharacterCatalog catalog;
+  setUpAll(() async {
+    catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    );
+    if (Platform.isMacOS) {
+      final font = Directory('/System/Library/Fonts').listSync().firstWhere(
+        (f) => f.path.contains(' W3.ttc') && f.path.contains('角'),
+      );
+      final bytes = ByteData.sublistView(await File(font.path).readAsBytes());
+      for (final family in [
+        'Roboto',
+        'Ahem',
+        'CupertinoSystemText',
+        'CupertinoSystemDisplay',
+        '.SF UI Text',
+        '.SF UI Display',
+      ]) {
+        await (FontLoader(family)..addFont(Future.value(bytes))).load();
+      }
+    }
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+  });
+  final dec = DateTime(2026, 12, 19);
+  const values = [
+    68,
+    78,
+    72,
+    81,
+    90,
+    86,
+    64,
+    75,
+    83,
+    68,
+    79,
+    92,
+    88,
+    70,
+    82,
+    85,
+    76,
+    83,
+  ];
+  final sample = ThemeStore().state.entries.values.single;
+  Map<String, DiaryEntry> entries(Map<int, int> points, {int month = 12}) => {
+    for (final e in points.entries)
+      dateKey(DateTime(2026, month, e.key)): DiaryEntry({
+        ...sample.fields,
+        'targetDate': dateKey(DateTime(2026, month, e.key)),
+        'id': 'day-${e.key}',
+        'score': e.value,
+        'content': 'この本文は表示しない',
+      }),
+  };
+  final records = entries({for (final e in values.indexed) e.$1 + 1: e.$2});
+  test(
+    'calendar preview data match mean, range, weekdays and weighted comparison',
+    () {
+      final scores = MonthlyScores(dec, {
+        ...records,
+        ...entries({20: 100}),
+        ...entries({1: 0}, month: 11),
+      }, dec);
+      expect(scores.byDay.values, values);
+      expect(scores.average, '78.9');
+      expect(scores.dayOf(scores.high), 12);
+      expect(scores.dayOf(scores.low), 7);
+      expect(scores.means, [87, 67, 75, 82, 72, 81, 91]);
+      expect(scores.comparison, [76, 89]);
+      expect(scores.difference, 13);
+      expect(scores.commentOnWeek, '土曜日は2日とも90点以上');
+    },
+  );
+  test('zero, gaps, weekend holiday, substitute and bridge days are not double counted', () {
+    final a = MonthlyScores(
+      DateTime(2026, 5),
+      entries({3: 0, 6: 100, 7: 50}, month: 5),
+      dec,
+    );
+    expect(a.byDay.keys, [3, 6, 7]);
+    expect(a.holidays, [0, 100]);
+    expect(a.workdays, [50]);
+    expect(a.means[1], null);
+    expect(a.conclusion, '平日と土日祝の平均は同じ');
+    final b = MonthlyScores(DateTime(2026, 9), entries({22: 0}, month: 9), dec);
+    expect(b.holidays, [0]);
+    expect(b.average, '0');
+    expect(b.difference, isNull);
+  });
+  test('all character lines fit two lines of 18 without punctuation', () {
+    for (final e in [
+      records,
+      entries({}),
+      entries({1: 0}),
+      entries({5: 100, 6: 99, 11: 0, 14: 0}),
+      entries({for (int i = 1; i <= 31; i++) i: i % 2 * 100}),
+    ]) {
+      final s = MonthlyScores(dec, e, DateTime(2026, 12, 31));
+      for (final c in catalog.characters) {
+        for (final page in [1, 3, 5, 7]) {
+          final message = s.speech(page, c['id'] as String);
+          expect(message.split('\n').length, 2);
+          expect(message.contains(RegExp('[、。]')), false);
+          for (final line in message.split('\n')) {
+            expect(line.characters.length, lessThanOrEqualTo(18), reason: line);
+          }
+        }
+      }
+    }
+  });
+  final icon = find.byKey(const ValueKey('calendar-analysis'));
+  Future<ThemeStore> mount(
+    WidgetTester t, {
+    bool premium = true,
+    bool small = false,
+    bool empty = false,
+  }) async {
+    t.view.physicalSize = small ? const Size(640, 1136) : const Size(788, 1708);
+    t.view.devicePixelRatio = 2;
+    final padding = FakeViewPadding(
+      top: small ? 40 : 116,
+      bottom: small ? 0 : 68,
+    );
+    t.view.padding = padding;
+    t.view.viewPadding = padding;
+    t.platformDispatcher.textScaleFactorTestValue = small ? 1.6 : 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.view.resetPadding);
+    addTearDown(t.view.resetViewPadding);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = ThemeStore();
+    store.current = store.state.copy(
+      entries: empty
+          ? {}
+          : small
+          ? entries({5: 0}, month: 11)
+          : records,
+    );
+    if (premium) {
+      await store.updateSettings((s) => premiumTestUpdate(s, true));
+    }
+    if (small) {
+      await store.updateSettings(
+        (s) => {
+          'selectedCharacterId': 'pochi',
+          'uiTheme': uiThemeUpdate(null, UiThemeKind.dark),
+        },
+      );
+    }
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey('snapshot'),
+        child: DiaryApp(
+          store: store,
+          catalog: catalog,
+          ads: PreviewAds(store),
+          clock: () => dec,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    return store;
+  }
+
+  Future<void> capture(WidgetTester t, int n, bool small) async {
+    final dir = Platform.environment['ANALYSIS_QA'];
+    if (dir == null) return;
+    for (final image in find.byType(Image).evaluate()) {
+      final provider = (image.widget as Image).image;
+      await t.runAsync(() async {
+        await precacheImage(provider, image);
+      });
+    }
+    await t.pumpAndSettle();
+    final boundary = t.renderObject<RenderRepaintBoundary>(
+      find.byKey(const ValueKey('snapshot')),
+    );
+    await t.runAsync(() async {
+      final shot = await boundary.toImage(pixelRatio: 2);
+      final data = await shot.toByteData(format: ui.ImageByteFormat.png);
+      await File('$dir/${small ? "small-" : ""}0$n.png')
+          .writeAsBytes(data!.buffer.asUint8List());
+      shot.dispose();
+    });
+  }
+
+  for (final small in [false, true]) {
+    testWidgets(
+      'all seven taps, original month and fixed footer small=$small',
+      (t) async {
+        final store = await mount(t, small: small);
+        final before = jsonEncode(store.state.toJson());
+        if (small) {
+          await t.tap(find.byTooltip('前の月'));
+          await t.pumpAndSettle();
+        }
+        final month = small ? '2026年11月' : '2026年12月';
+        expect(find.text(month), findsOneWidget);
+        final footer = t.getRect(find.byType(NavigationBar));
+        expect(find.byKey(const ValueKey('calendar-grid')), findsOneWidget);
+        await capture(t, 0, small);
+        await t.tap(icon);
+        await t.pumpAndSettle();
+        for (int page = 1; page <= 7; page++) {
+          expect(find.byKey(ValueKey('analysis-page-$page')), findsOneWidget);
+          expect(t.getRect(find.byType(NavigationBar)), footer);
+          expect(find.textContaining('この本文'), findsNothing);
+          if (page.isOdd) {
+            expect(find.text(small ? 'ポチまる' : 'ミリア'), findsOneWidget);
+          } else {
+            expect(
+              find.byKey(ValueKey('analysis-chart-$page')),
+              findsOneWidget,
+            );
+          }
+          if (page == 2) {
+            expect(find.text(small ? '0' : '78.9'), findsOneWidget);
+          }
+          if (page == 6 && small) {
+            expect(find.text('比較する記録が不足'), findsOneWidget);
+          }
+          await capture(t, page, small);
+          expect(t.takeException(), isNull);
+          await t.tapAt(
+            page == 3
+                ? footer.centerLeft + const Offset(30, 0)
+                : page.isOdd
+                ? const Offset(2, 50)
+                : const Offset(140, 215),
+          );
+          await t.pumpAndSettle();
+        }
+        expect(find.text(month), findsOneWidget);
+        expect(icon, findsOneWidget);
+        expect(jsonEncode(store.state.toJson()), before);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+  testWidgets('empty returns on first tap and free cannot read the analysis', (
+    t,
+  ) async {
+    await mount(t, empty: true);
+    await t.tap(icon);
+    await t.pumpAndSettle();
+    expect(find.textContaining('まだ記録がない'), findsOneWidget);
+    await t.tapAt(const Offset(40, 100));
+    await t.pumpAndSettle();
+    expect(icon, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await mount(t, premium: false);
+    await t.tap(icon);
+    await t.pumpAndSettle();
+    expect(find.textContaining('プレミアムプランの特典'), findsOneWidget);
+    expect(find.byKey(const ValueKey('analysis-comment')), findsNothing);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    expect(icon, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+}
