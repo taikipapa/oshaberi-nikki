@@ -1,0 +1,45 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/calendar_cells_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/calendar_cells_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/calendar_cells_test.dart: calendar midpoint, full cell, final 100 and fixed footer small=false
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/calendar_cells_test.dart: calendar midpoint, full cell, final 100 and fixed footer small=true
+00:01 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/calendar_cells_test.dart: (tearDownAll)
+00:01 +2: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart
+00:02 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: (setUpAll)
+00:02 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Home reads exact entry using common result without management, write or idle return
+00:03 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar grants icons only for its selected entry and cancel preserves data
+00:03 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar edit preserves identity character content and expected timestamp
+00:03 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar deletion conflict keeps original and passes selected date token
+00:04 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(390.0, 844.0)
+00:04 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(320.0, 568.0)
+00:04 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/saved_view_test.dart: (tearDownAll)
+00:04 +8: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart
+00:05 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:05 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:06 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:06 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+00:07 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:07 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: scrolling character selection reaches all 20 and fixed settings reach 30 themes
+00:07 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+00:07 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+00:07 +14: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart
+00:08 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (setUpAll)
+00:08 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:08 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:12 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:12 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:12 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: theme modal blocks background until cancelled
+00:13 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in mint
+00:13 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in dark
+00:13 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (tearDownAll)
+00:13 +21: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:13 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:14 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:14 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:14 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:14 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:14 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:14 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:15 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:15 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:15 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:15 +31: All tests passed!

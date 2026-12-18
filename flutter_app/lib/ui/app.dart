@@ -156,6 +156,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         page(
           'カレンダー',
           DiaryCalendar(
+            clock: widget.clock,
             entries: state.entries,
             onDate: (date) => _detail(date, canManage: true),
           ),
@@ -328,7 +329,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   Future<void> _detail(String date, {bool canManage = false}) async {
-    if (_switching || DateTime.parse(date).isAfter(DateTime.now())) return;
+    if (_switching || DateTime.parse(date).isAfter(widget.clock())) return;
     final entry = widget.store.state.entries[date];
     if (entry == null) {
       await _edit(date);
@@ -672,45 +673,64 @@ class CalendarDayLabel extends StatelessWidget {
   final bool future;
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.textScalerOf(context).scale(18);
-    return DefaultTextStyle(
-      style: TextStyle(
-        fontSize: 13,
-        color: future
-            ? DiaryTheme.colours(context).muted
-            : Theme.of(context).textTheme.bodyMedium?.color,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: height,
-            width: double.infinity,
-            child: Center(
-              child: Text('$day', key: ValueKey('calendar-date-$date')),
+    final line = MediaQuery.textScalerOf(context).scale(18);
+    final color = future
+        ? DiaryTheme.colours(context).muted
+        : Theme.of(context).textTheme.bodyMedium?.color;
+    Widget label(String text, String id, {bool bold = false}) => SizedBox(
+      height: line,
+      width: double.infinity,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            key: ValueKey('calendar-$id-$date'),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: bold ? 15 : 13,
+              height: bold ? 1.15 : null,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.normal,
+              color: color,
             ),
           ),
-          SizedBox(
-            height: height,
-            width: double.infinity,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  score == null ? '' : '$score点',
-                  key: ValueKey('calendar-score-$date'),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+    // The old two-line block was centered in each week. Keep its first
+    // line and move its second line down by the remaining half-week gap.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              label('$day', 'date'),
+              SizedBox(height: line),
+            ],
+          ),
+        ),
+        if (score != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: label('$score点', 'score', bold: true),
+          ),
+      ],
     );
   }
 }
 
 class DiaryCalendar extends StatefulWidget {
-  const DiaryCalendar({super.key, required this.entries, required this.onDate});
+  const DiaryCalendar({
+    super.key,
+    required this.entries,
+    required this.onDate,
+    this.clock = DateTime.now,
+  });
+  final DateTime Function() clock;
   final Map<String, DiaryEntry> entries;
   final Future<void> Function(String) onDate;
   @override
@@ -718,7 +738,7 @@ class DiaryCalendar extends StatefulWidget {
 }
 
 class _DiaryCalendarState extends State<DiaryCalendar> {
-  DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime month = DateUtils.dateOnly(widget.clock());
   int _weekPage = 0;
   void _month(int delta) => setState(() {
     month = DateTime(month.year, month.month + delta);
@@ -726,6 +746,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
   });
   @override
   Widget build(BuildContext context) {
+    final today = widget.clock();
     final first = DateTime(month.year, month.month, 1).weekday % 7;
     final days = DateTime(month.year, month.month + 1, 0).day;
     final weeks = ((first + days + 6) ~/ 7);
@@ -786,6 +807,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                           )
                             Expanded(
                               child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   for (var weekday = 0; weekday < 7; weekday++)
                                     Expanded(
@@ -805,26 +827,25 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                           );
                                           final entry = widget.entries[date];
                                           final future = DateTime.parse(date)
-                                              .isAfter(DateTime.now());
+                                              .isAfter(today);
                                           return Semantics(
                                             label:
                                                 '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
                                             child: InkWell(
+                                              key: ValueKey(
+                                                'calendar-cell-$date',
+                                              ),
                                               onTap: future
                                                   ? null
                                                   : () => widget.onDate(date),
-                                              child: Container(
+                                              child: DecoratedBox(
                                                 decoration: BoxDecoration(
                                                   color: entry == null
                                                       ? null
                                                       : DiaryTheme.colours(
                                                           context,
                                                         ).selected,
-                                                  border:
-                                                      date ==
-                                                          dateKey(
-                                                            DateTime.now(),
-                                                          )
+                                                  border: date == dateKey(today)
                                                       ? Border.all(
                                                           color:
                                                               DiaryTheme.colours(
