@@ -1,3 +1,5 @@
+import AppTrackingTransparency
+import GoogleMobileAds
 import Flutter
 import UIKit
 
@@ -6,6 +8,45 @@ import UIKit
   private var voice: VoiceBridge?
   private var voiceChannel: FlutterMethodChannel?
   private var legacyChannel: FlutterMethodChannel?
+  private var trackingChannel: FlutterMethodChannel?
+  private var trackingPending = false
+
+  private func resolveTracking(_ result: @escaping FlutterResult) {
+    guard UIApplication.shared.applicationState == .active, !trackingPending else {
+      result("unavailable")
+      return
+    }
+    if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+      trackingPending = true
+      ATTrackingManager.requestTrackingAuthorization { _ in
+        DispatchQueue.main.async {
+          self.trackingPending = false
+          self.prepareAds(result)
+        }
+      }
+    } else {
+      prepareAds(result)
+    }
+  }
+
+  private func prepareAds(_ result: FlutterResult) {
+    let answer: String
+    switch ATTrackingManager.trackingAuthorizationStatus {
+    case .authorized: answer = "authorized"
+    case .denied: answer = "denied"
+    case .restricted: result("restricted"); return
+    case .notDetermined: result("notDetermined"); return
+    @unknown default: result("unknown"); return
+    }
+    // Apply the same limited, non-personalized mode for either answer.
+    UserDefaults.standard.set(0, forKey: "gad_has_consent_for_cookies")
+    let config = MobileAds.shared.requestConfiguration
+    config.maxAdContentRating = GADMaxAdContentRating.general
+    config.setPublisherFirstPartyIDEnabled(false)
+    config.publisherPrivacyPersonalizationState = .disabled
+    result(answer)
+  }
+
   private var linksChannel: FlutterMethodChannel?
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
@@ -17,6 +58,12 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
     let messenger = registrar.messenger()
+    let tracking = FlutterMethodChannel(name: "com.daitaina.oshaberi/tracking", binaryMessenger: messenger)
+    trackingChannel = tracking
+    tracking.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "resolve", let self = self else { result(FlutterMethodNotImplemented); return }
+      self.resolveTracking(result)
+    }
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in

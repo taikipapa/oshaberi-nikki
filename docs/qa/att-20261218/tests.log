@@ -1,0 +1,74 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT authorized gates all three formats
+00:00 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT denied gates all three formats
+00:00 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT restricted gates all three formats
+00:00 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT notDetermined gates all three formats
+00:00 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT unknown gates all three formats
+00:00 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: ATT failure gates all three formats
+00:00 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/att_test.dart: background invalidates pending answer and resume rechecks even after initialization
+00:00 +7: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart
+00:00 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=false stamps once before dismissal
+00:00 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: real reward callback earned=true stamps once before dismissal
+00:00 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:00 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:00 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:00 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:00 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: shared SDK initialization may take longer than 12 seconds
+00:00 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:00 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:00 +16: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:01 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:02 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:02 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:02 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:02 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:02 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:02 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:03 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:03 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:03 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:03 +26: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:03 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (setUpAll)
+00:03 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:03 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:04 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:06 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:06 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:06 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:06 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:06 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+00:06 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(390.0, 844.0)
+00:06 +35: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item with no purchase or scroll Size(320.0, 568.0)
+00:07 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (tearDownAll)
+00:07 +36: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart
+00:07 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: (setUpAll)
+00:07 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: manual keyboard keeps fixed background and buttons visible; close preserves independent pending text
+00:09 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: small keyboard popup exposes OK and redo with a long native editing field
+00:09 +38: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+00:09 +39: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: permission pending close and background never lose pending text or restart recording
+00:10 +40: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: banner detaches during modal and reattaches once without a new request
+00:10 +41: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: premium enabled during modal never reattaches the old banner
+00:10 +42: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: manual OK failure preserves the full candidate for retry
+00:10 +43: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: permission denial stays readable and close remains reachable on small display
+00:11 +44: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: review two mock voice partial frames through the real modal
+00:11 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/input_modal_test.dart: (tearDownAll)
+00:11 +45: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart
+00:11 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (setUpAll)
+00:11 +45: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: all 20 choices use character questions, equal two buttons and no transcript
+00:13 +46: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:13 +47: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:13 +48: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:13 +49: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:13 +50: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:13 +51: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:13 +52: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: other characters retain happy normal worry assets at the same thresholds
+00:13 +53: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:13 +54: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:13 +55: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:14 +56: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:14 +57: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:14 +58: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/choice_result_test.dart: (tearDownAll)
+00:14 +58: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart
+00:14 +58: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: release formats match the existing Expo units for both platforms
+00:14 +59: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/ad_units_test.dart: debug and profile select only platform-specific official sample units
+00:14 +60: All tests passed!

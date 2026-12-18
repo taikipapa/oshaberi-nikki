@@ -248,6 +248,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       if (mounted) {
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
+        _startIosAds();
         unawaited(_refreshAccess());
       }
     } catch (_) {
@@ -261,10 +262,21 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
   }
 
+  void _startIosAds() {
+    final ads = widget.ads;
+    if (_loaded && ads is DiaryAds && ads.ios) {
+      unawaited(ads.initialize());
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
+    if (state == AppLifecycleState.paused && widget.ads is DiaryAds) {
+      (widget.ads as DiaryAds).suspendAds();
+    }
     if (_accessForeground) {
+      _startIosAds();
       unawaited(_refreshAccess());
     } else {
       _accessTimer?.cancel();

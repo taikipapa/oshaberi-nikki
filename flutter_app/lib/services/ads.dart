@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -22,7 +25,20 @@ abstract interface class EarnedRewardDetails {
 
 /// Release uses this app's existing AdMob units; other builds use samples.
 class DiaryAds implements AdsGateway, EarnedRewardDetails {
-  DiaryAds(this.store);
+  DiaryAds(this.store, {bool? ios}) : ios = ios ?? Platform.isIOS;
+  final bool ios;
+  static const tracking = MethodChannel('com.daitaina.oshaberi/tracking');
+  bool get _active =>
+      !ios ||
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+  int _foregroundEpoch = 0;
+  void suspendAds() {
+    if (!ios) return;
+    _foregroundEpoch++;
+    _interstitial?.dispose();
+    _interstitial = null;
+  }
+
   final DiaryStore store;
   bool get premium => testPremium(store.state.settings);
   @override
@@ -54,18 +70,39 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   Future<void>? _preloading;
   Future<bool> initialize() async {
     if (_disposed || premium) return false;
-    if (_initialized) return true;
+    if (!_active) return false;
+    if (_initialized && !ios) return true;
     final current = _initializing;
     if (current != null) return current;
+    final epoch = _entitlementEpoch;
+    final foreground = _foregroundEpoch;
     final future = () async {
       try {
+        if (ios) {
+          final answer = await tracking
+              .invokeMethod<String>('resolve')
+              .timeout(const Duration(minutes: 2));
+          if (answer != 'authorized' && answer != 'denied') return false;
+          if (!_active ||
+              foreground != _foregroundEpoch ||
+              _disposed ||
+              premium ||
+              epoch != _entitlementEpoch) {
+            return false;
+          }
+          if (_initialized) return true;
+        }
         await MobileAds.instance.initialize().timeout(
           // The SDK's initialization callback can take up to 30 seconds.
           // Keep a bounded bridge margin rather than abandoning it at 12s.
           const Duration(seconds: 35),
         );
         _initialized = true;
-        return !premium && !_disposed;
+        return !premium &&
+            !_disposed &&
+            _active &&
+            foreground == _foregroundEpoch &&
+            epoch == _entitlementEpoch;
       } catch (_) {
         return false;
       }
@@ -84,12 +121,15 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     if (premium ||
         _presenting ||
         !await initialize() ||
+        _presenting ||
+        !_active ||
         _disposed ||
         premium ||
         epoch != _entitlementEpoch) {
       return false;
     }
     _presenting = true;
+    final foreground = _foregroundEpoch;
     final rewardSession = ++_rewardSession;
     rewardEarnedAtUtc = null;
     rewardGrantId = null;
@@ -126,7 +166,12 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         return null;
       },
     );
-    if (ad == null || _disposed || premium || epoch != _entitlementEpoch) {
+    if (ad == null ||
+        !_active ||
+        foreground != _foregroundEpoch ||
+        _disposed ||
+        premium ||
+        epoch != _entitlementEpoch) {
       ad?.dispose();
       _presenting = false;
       return false;
@@ -189,10 +234,13 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         _shownDate == dateKey(DateTime.now()) ||
         store.state.lastInterstitialDate == dateKey(DateTime.now()) ||
         !await initialize() ||
+        !_active ||
+        _disposed ||
         premium ||
         epoch != _entitlementEpoch) {
       return;
     }
+    final foreground = _foregroundEpoch;
     final complete = Completer<void>();
     try {
       await InterstitialAd.load(
@@ -201,6 +249,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             if (_disposed ||
+                foreground != _foregroundEpoch ||
+                !_active ||
                 premium ||
                 epoch != _entitlementEpoch ||
                 complete.isCompleted) {
@@ -403,6 +453,9 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
     setState(() => _foreground = state == AppLifecycleState.resumed);
+    if (state == AppLifecycleState.paused && widget.ads.ios) {
+      _removeAd();
+    }
     if (_foreground) _recover();
   }
 
