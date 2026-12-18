@@ -2,7 +2,7 @@
 
 仕事キー `oshaberi-flutter-migration-20261217`。製品書込み担当①。
 
-最新の広告調査は [TESTFLIGHT_ADS_CHECK_20261218](TESTFLIGHT_ADS_CHECK_20261218.md)。既存15の内部提供確認は21:30 JSTに完了。広告ID・AdMobの準備状態と本人端末の実表示を分け、使用build／SDKエラー／修正の実機効果を確認待ちとする。広告復帰修正案はSDK60分待機終了によりローカル未commit・未検証。SDK正常解放後のformat／関連回帰／analyze／製品保存が残る。先行の保存待ち表示修正を含め未配布で、追加採番・Archive・uploadを行っていない。
+最新の広告調査は [TESTFLIGHT_ADS_CHECK_20261218](TESTFLIGHT_ADS_CHECK_20261218.md)。既存15の内部提供確認は21:30 JSTに完了。広告ID・AdMobの準備状態と本人端末の実表示を分け、使用build／SDKエラー／修正の実機効果を確認待ちとする。共用SDKの競合解消後、広告修正の関連53件と静的解析に合格し、SDKを解放した。先行の保存待ち表示修正を含め未配布で、追加採番・Archive・uploadを行っていない。
 
 ## 基準と配置
 - 正式repo復旧: 2026-12-17、`main`基準 `7272ff6`。正式継続環境であり使い捨てコピーではない。

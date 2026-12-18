@@ -203,6 +203,45 @@ void main() {
     expect(calls, 2);
     ads.dispose();
   });
+  testWidgets('shared SDK initialization may take longer than 12 seconds', (
+    t,
+  ) async {
+    final native = Completer<InitializationStatus>();
+    var initializes = 0;
+    final requested = <String>[];
+    messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+      if (call.method == 'MobileAds#initialize') {
+        initializes++;
+        return native.future;
+      }
+      if (call.method == 'loadRewardedAd' ||
+          call.method == 'loadInterstitialAd') {
+        requested.add(call.method);
+        throw PlatformException(code: 'fixture_stop_after_request');
+      }
+      return null;
+    });
+    final ads = DiaryAds(AdsStore());
+    final reward = ads.reward();
+    final interstitial = ads.preloadInterstitial();
+    var finished = false;
+    final initializing = ads.initialize().then((v) {
+      finished = true;
+      return v;
+    });
+    await t.pump();
+    await t.pump(const Duration(seconds: 20));
+    expect(finished, false);
+    expect(requested, isEmpty);
+    native.complete(InitializationStatus({}));
+    await t.pump();
+    expect(await initializing, true);
+    expect(await reward, false);
+    await interstitial;
+    expect(initializes, 1);
+    expect(requested, containsAll(['loadRewardedAd', 'loadInterstitialAd']));
+    ads.dispose();
+  });
   test(
     'reward load exception releases presentation and does not grant unlock',
     () async {

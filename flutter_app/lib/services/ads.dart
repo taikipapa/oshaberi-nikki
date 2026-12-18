@@ -60,7 +60,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     final future = () async {
       try {
         await MobileAds.instance.initialize().timeout(
-          const Duration(seconds: 12),
+          // The SDK's initialization callback can take up to 30 seconds.
+          // Keep a bounded bridge margin rather than abandoning it at 12s.
+          const Duration(seconds: 35),
         );
         _initialized = true;
         return !premium && !_disposed;
@@ -330,70 +332,162 @@ class _DiaryBannerContent extends StatefulWidget {
   State<_DiaryBannerContent> createState() => _DiaryBannerContentState();
 }
 
-class _DiaryBannerContentState extends State<_DiaryBannerContent> {
+class _DiaryBannerContentState extends State<_DiaryBannerContent>
+    with WidgetsBindingObserver {
   BannerAd? _ad;
   bool _loaded = false;
+  bool _loading = false;
+  bool _foreground = true;
+  Timer? _retry;
+  int _retries = 0;
+  static const _retryDelay = Duration(seconds: 30);
+  static const _maxRetries = 3;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    unawaited(_load());
+  }
+
+  void _removeAd() {
+    final ad = _ad;
+    final attached = _loaded;
+    _ad = null;
+    _loaded = false;
+    if (ad == null) return;
+    if (attached) {
+      // Remove the AdWidget in this frame before releasing its native ad.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(ad.dispose()),
+      );
+    } else {
+      unawaited(ad.dispose());
+    }
+  }
+
+  void _recover() {
+    if (_loading || _ad != null) return;
+    _retries = 0;
+    if (_retry == null) unawaited(_load());
+  }
+
+  void _scheduleRetry() {
+    if (!mounted || _retry != null || _ad != null || widget.ads.premium) return;
+    // Recovery only after a failed/missing ad, never a refresh of a loaded ad.
+    // Retain the cooldown while hidden; its callback cannot request offscreen.
+    _retry = Timer(_retryDelay, () {
+      _retry = null;
+      if (_retries >= _maxRetries) return;
+      _retries++;
+      unawaited(_load());
+    });
+  }
+
+  @override
+  void didUpdateWidget(_DiaryBannerContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.ads, widget.ads)) {
+      _retry?.cancel();
+      _retry = null;
+      _removeAd();
+      _recover();
+    } else if (!oldWidget.visible && widget.visible) {
+      _recover();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) return;
+    setState(() => _foreground = state == AppLifecycleState.resumed);
+    if (_foreground) _recover();
   }
 
   Future<void> _load() async {
-    final epoch = widget.ads.entitlementEpoch;
-    if (widget.ads.premium ||
-        !await widget.ads.initialize() ||
-        !mounted ||
-        widget.ads.premium ||
-        epoch != widget.ads.entitlementEpoch) {
+    if (_loading ||
+        _ad != null ||
+        !_foreground ||
+        !widget.visible ||
+        widget.ads.premium) {
       return;
     }
-    final ad = BannerAd(
-      adUnitId: DiaryAds.bannerId,
-      size: AdSize.banner,
-      request: DiaryAds.request,
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (widget.ads.premium || epoch != widget.ads.entitlementEpoch) {
-            ad.dispose();
-            return;
-          }
-          if (mounted && identical(_ad, ad)) setState(() => _loaded = true);
-        },
-        onAdFailedToLoad: (ad, _) {
-          if (!mounted || !identical(_ad, ad)) return;
-          ad.dispose();
-          setState(() {
-            _ad = null;
-            _loaded = false;
-          });
-        },
-      ),
-    );
-    _ad = ad;
+    _loading = true;
+    final ads = widget.ads;
+    final epoch = ads.entitlementEpoch;
     try {
-      await ad.load();
-    } catch (_) {
-      if (mounted && identical(_ad, ad)) {
-        ad.dispose();
-        setState(() {
-          _ad = null;
-          _loaded = false;
-        });
+      if (!await ads.initialize() ||
+          !mounted ||
+          ads.premium ||
+          !identical(ads, widget.ads) ||
+          epoch != ads.entitlementEpoch ||
+          !_foreground ||
+          !widget.visible) {
+        _scheduleRetry();
+        return;
       }
+      final ad = BannerAd(
+        adUnitId: DiaryAds.bannerId,
+        size: AdSize.banner,
+        request: DiaryAds.request,
+        listener: BannerAdListener(
+          onAdLoaded: (ad) {
+            if (!mounted || !identical(_ad, ad)) {
+              unawaited(ad.dispose());
+              return;
+            }
+            if (ads.premium ||
+                !identical(ads, widget.ads) ||
+                epoch != ads.entitlementEpoch) {
+              setState(_removeAd);
+              _scheduleRetry();
+              return;
+            }
+            _retry?.cancel();
+            _retry = null;
+            _retries = 0;
+            setState(() => _loaded = true);
+          },
+          onAdFailedToLoad: (ad, _) {
+            if (!mounted || !identical(_ad, ad)) return;
+            setState(_removeAd);
+            _scheduleRetry();
+          },
+        ),
+      );
+      _ad = ad;
+      try {
+        await ad.load();
+      } catch (_) {
+        if (mounted && identical(_ad, ad)) {
+          setState(_removeAd);
+          _scheduleRetry();
+        }
+      }
+    } finally {
+      _loading = false;
+      if (mounted && !identical(ads, widget.ads)) _recover();
     }
   }
 
   @override
   Widget build(BuildContext context) =>
-      widget.ads.premium || !widget.visible || !_loaded || _ad == null
+      widget.ads.premium ||
+          !_foreground ||
+          !widget.visible ||
+          !_loaded ||
+          _ad == null
       ? const SizedBox.shrink()
       : Center(
           child: SizedBox(width: 320, height: 50, child: AdWidget(ad: _ad!)),
         );
   @override
   void dispose() {
-    _ad?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _retry?.cancel();
+    _removeAd();
     super.dispose();
   }
 }

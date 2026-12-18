@@ -49,6 +49,10 @@ Flutter表示の比較では、Dot Build41の`TRANSIENT_UI_INTERLOCKS.md`／`ste
 
 ## 検証・整理
 
+競合解消後に正式SDKを取得し、3ファイルを整形した。初回の失敗はmock内の非同期検査競合と描画停止中の画面検査。expectSyncと描画可能なinactiveでの検査に修正し、paused中の要求抑止も検査した。[関連6ファイル53件](qa/ad-check-20261218/final.log)が合格。波括弧の指摘2件を直して[静的解析](qa/ad-check-20261218/analyze.log)も問題なし。SDKを解放し専用空tmpを整理した。実機効果は未確認、未配布。
+
+### 前回停止時の履歴（解消済み）
+
 SDK guard PID98675／terminal90971は21:26:46〜22:26:46 JSTの同一invocationで最大60分待機し、SDK未取得のままexit74で終了した。最後に確認した競合は正式次期ドット絵工房のPID93460／21:18:26開始の有効leaseで、他task停止・lock迂回・待機の無限再発行はしていない。**format・test・analyzeは未実行、合格件数0。** 20秒のmock初期化、初回初期化失敗、失敗後復帰／回数上限／背景／popup／狭幅の新規7ケースは作成済みだが未実行である。
 
 修正案はローカル3ファイルの未commit差分と私有QAの `proposed-recovery.patch`／SHAで保全し、push済みの確認記録と検証済み製品を区別する。[停止時の事実と再開条件](qa/ad-check-20261218/validation-deferred.json)。実際のSDK正常解放後、guardを取得してformat、関連6ファイルの回帰、analyze、製品差分の通常保存を行う承認済み作業が残る。追加承認や本人の手動再開を必要条件にしない。

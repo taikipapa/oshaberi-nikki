@@ -46,7 +46,7 @@ void main() {
       }
       if (call.method == 'loadBannerAd') {
         loads.add((call.arguments as Map)['adId'] as int);
-        expect(
+        expectSync(
           (call.arguments as Map)['adUnitId'],
           startsWith('ca-app-pub-3940256099942544/'),
         );
@@ -118,6 +118,160 @@ void main() {
   Rect slot(WidgetTester t) =>
       t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
   Rect nav(WidgetTester t) => t.getRect(find.byType(NavigationBar));
+  testWidgets(
+    'failed banner retries after 30 seconds and stops after success',
+    (t) async {
+      reset(t);
+      await mount(t, 390);
+      final before = slot(t);
+      await event(loads.single, 'onAdFailedToLoad');
+      await t.pump();
+      await t.pump(const Duration(seconds: 29));
+      expect(loads.length, 1);
+      await t.pump(const Duration(seconds: 1));
+      expect(loads.length, 2);
+      expect(slot(t), before);
+      await event(loads.last, 'onAdLoaded');
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      await t.pump(const Duration(minutes: 2));
+      expect(loads.length, 2);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets('an initial SDK exception no longer strands a mounted banner', (
+    t,
+  ) async {
+    reset(t);
+    var initializes = 0;
+    messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+      if (call.method == 'MobileAds#initialize') {
+        initializes++;
+        if (initializes == 1) {
+          throw PlatformException(code: 'temporary_fixture');
+        }
+        return InitializationStatus({});
+      }
+      if (call.method == 'loadBannerAd') {
+        loads.add((call.arguments as Map)['adId'] as int);
+      }
+      return null;
+    });
+    await mount(t, 390);
+    expect(initializes, 1);
+    expect(loads, isEmpty);
+    await t.pump(const Duration(seconds: 30));
+    expect(initializes, 2);
+    expect(loads.length, 1);
+    await event(loads.single, 'onAdLoaded');
+    await t.pumpAndSettle();
+    expect(find.byType(AdWidget), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+    'automatic failure recovery is finite and disposed state cannot retry',
+    (t) async {
+      reset(t);
+      await mount(t, 390);
+      for (var attempt = 0; attempt < 4; attempt++) {
+        expect(loads.length, attempt + 1);
+        await event(loads.last, 'onAdFailedToLoad');
+        await t.pump();
+        await t.pump(const Duration(seconds: 30));
+      }
+      expect(loads.length, 4);
+      await t.pump(const Duration(minutes: 2));
+      expect(loads.length, 4);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(minutes: 1));
+      expect(loads.length, 4);
+    },
+  );
+  testWidgets(
+    'background waits without requesting then recovers one banner on resume',
+    (t) async {
+      reset(t);
+      await mount(t, 390);
+      await event(loads.single, 'onAdFailedToLoad');
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump(const Duration(seconds: 30));
+      expect(loads.length, 1);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(loads.length, 2);
+      await event(loads.last, 'onAdLoaded');
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      expect(find.byType(AdWidget), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      expect(loads.length, 2);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'hidden input keeps cooldown and loaded native ad without duplicate request',
+    (t) async {
+      reset(t);
+      t.view.physicalSize = const Size(390, 700);
+      t.view.devicePixelRatio = 1;
+      final ads = DiaryAds(LayoutStore());
+      final visible = ValueNotifier(true);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: visible,
+              builder: (_, value, _) => DiaryAdBanner(ads: ads, visible: value),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await event(loads.single, 'onAdFailedToLoad');
+      await t.pump();
+      visible.value = false;
+      await t.pump();
+      await t.pump(const Duration(seconds: 30));
+      expect(loads.length, 1);
+      visible.value = true;
+      await t.pumpAndSettle();
+      expect(loads.length, 2);
+      await event(loads.last, 'onAdLoaded');
+      await t.pumpAndSettle();
+      visible.value = false;
+      await t.pump();
+      expect(find.byType(AdWidget), findsNothing);
+      visible.value = true;
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      expect(loads.length, 2);
+      await t.pumpWidget(const SizedBox());
+      visible.dispose();
+      ads.dispose();
+    },
+  );
+  testWidgets('narrowing removes a failed slot and cancels its pending retry', (
+    t,
+  ) async {
+    reset(t);
+    await mount(t, 390);
+    await event(loads.single, 'onAdFailedToLoad');
+    await t.pump();
+    t.view.physicalSize = const Size(280, 700);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 30));
+    expect(loads.length, 1);
+    expect(slot(t).height, 50);
+    t.view.physicalSize = const Size(390, 700);
+    await t.pumpAndSettle();
+    expect(loads.length, 2);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'reserved bottom slot stays below navigation through load, refresh failure, tabs and retry',
     (tester) async {
