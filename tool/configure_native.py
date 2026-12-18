@@ -8,6 +8,8 @@ app=repo/'flutter_app'
 ios=app/'ios'
 android=app/'android'
 assert (ios/'Runner/AppDelegate.swift').exists() and (android/'app/build.gradle.kts').exists()
+if 'signingConfig = signingConfigs.getByName("upload")' not in (android/'app/build.gradle.kts').read_text():
+    raise SystemExit("Restore the tracked Android upload signing configuration first.")
 swift='''import Flutter
 import UIKit
 
@@ -101,7 +103,6 @@ s=re.sub(r'namespace = "[^"]+"','namespace = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'applicationId = "[^"]+"','applicationId = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'minSdk = (?:maxOf\(23, flutter.minSdkVersion\)|flutter.minSdkVersion)', 'minSdk = maxOf(24, flutter.minSdkVersion)', s)
 s=s.replace('versionCode = flutter.versionCode', 'versionCode = 8')
-s=s.replace('signingConfig = signingConfigs.getByName("debug")', '// Release signing deliberately unconfigured: existing store key verification required.')
 gradle.write_text(s)
 kt='''package com.daitaina.oshaberinikki
 
@@ -203,4 +204,4 @@ for placeholder in (android/'app/src/main/kotlin').rglob('MainActivity.kt'):
 (ktdir/'MainActivity.kt').write_text(kt)
 for name in ['LegacyStorage.kt','VoiceBridge.kt']:
  (ktdir/name).write_text((repo/'tool/native'/name).read_text())
-print('Native configuration installed. Existing IDs preserved; sample ads; no release signing.')
+print('Native configuration installed. Existing IDs preserved; Android upload signing configuration preserved.')

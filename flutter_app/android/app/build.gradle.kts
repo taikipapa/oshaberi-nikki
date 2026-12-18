@@ -1,3 +1,7 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -27,12 +31,42 @@ android {
         versionName = flutter.versionName
     }
 
+    // Only the verified local upload certificate may sign a release.
+    val uploadDir = File(System.getProperty("user.home"), ".config/oshaberi-nikki")
+    val uploadFile = uploadDir.resolve("upload.jks")
+    val uploadProperties = uploadDir.resolve("upload.properties")
+    if (!uploadFile.isFile || !uploadProperties.isFile) {
+        tasks.configureEach {
+            if (name == "preReleaseBuild" || name == "validateSigningRelease") {
+                doFirst { error("Verified local upload credentials are missing") }
+            }
+        }
+    }
+    signingConfigs {
+        create("upload") {
+            storeFile = uploadFile
+            if (uploadProperties.isFile && uploadFile.isFile) {
+                val values = Properties()
+                uploadProperties.inputStream().use { values.load(it) }
+                storePassword = values.getProperty("storePassword")
+                keyAlias = values.getProperty("keyAlias")
+                keyPassword = values.getProperty("keyPassword")
+                val keys = KeyStore.getInstance(uploadFile, requireNotNull(storePassword).toCharArray())
+                val cert = requireNotNull(keys.getCertificate(keyAlias))
+                val digest = MessageDigest.getInstance("SHA-256").digest(cert.encoded)
+                require(digest.joinToString("") { "%02x".format(it) } ==
+                    "337613c62efde4299c4c85a062b1e723bc4aa8cabb2a93edc81a241927aeb5a5") {
+                    "Upload certificate does not match Google Play"
+                }
+                storeType = keys.type
+            }
+        }
+    }
+
     buildTypes {
         release {
             manifestPlaceholders["adMobAppId"] = "ca-app-pub-2833241675946579~8381649947"
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            // Release signing deliberately unconfigured: existing store key verification required.
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 }
