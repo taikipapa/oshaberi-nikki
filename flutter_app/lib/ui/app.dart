@@ -1568,12 +1568,6 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         () => preparedFeature(context, '利用規約'),
       ),
       row(
-        'restore',
-        Icons.restore,
-        '購入を復元',
-        () => preparedFeature(context, '購入を復元'),
-      ),
-      row(
         'ad-privacy',
         Icons.shield_outlined,
         '広告のプライバシー設定',

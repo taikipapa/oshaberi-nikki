@@ -369,7 +369,6 @@ void main() {
           'privacy',
           'homepage',
           'terms',
-          'restore',
           'ad-privacy',
           'ad-report',
           'about',
@@ -377,6 +376,8 @@ void main() {
         ]) {
           expect(seen, contains('setting-$id'));
         }
+        expect(seen, isNot(contains('setting-restore')));
+        expect(find.text('購入を復元'), findsNothing);
         final navBefore = t.getRect(find.byType(NavigationBar));
         await t.ensureVisible(find.byKey(const ValueKey('setting-license')));
         await t.pumpAndSettle();
@@ -408,6 +409,9 @@ void main() {
           for (final key in ['premium-buy', 'premium-restore']) {
             final button = find.byKey(ValueKey(key));
             if (button.evaluate().isNotEmpty) {
+              if (key == 'premium-restore') {
+                expect(find.text('購入を復元').hitTestable(), findsOneWidget);
+              }
               await t.tap(button);
               await t.pumpAndSettle();
               expect(find.text('現在準備中です'), findsOneWidget);
