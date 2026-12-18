@@ -30,7 +30,19 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
-      guard call.method == "support", let url = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(FlutterMethodNotImplemented); return }
+      let url: URL
+      switch call.method {
+      case "support":
+        guard let mail = URL(string: "mailto:taikipapa1019@yahoo.co.jp") else { result(false); return }
+        url = mail
+      case "openWeb":
+        guard let raw = call.arguments as? String, let site = URL(string: raw),
+              site.scheme == "https", site.host?.isEmpty == false,
+              site.user == nil, site.password == nil else { result(false); return }
+        url = site
+      default:
+        result(FlutterMethodNotImplemented); return
+      }
       UIApplication.shared.open(url, options: [:]) { opened in result(opened) }
     }
     let legacy = FlutterMethodChannel(name: "com.daitaina.oshaberi/legacy_storage", binaryMessenger: messenger)
@@ -103,9 +115,22 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
-            if (call.method != "support") { result.notImplemented(); return@setMethodCallHandler }
             try {
-                startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp")))
+                val intent = when (call.method) {
+                    "support" -> android.content.Intent(android.content.Intent.ACTION_SENDTO,
+                        android.net.Uri.parse("mailto:taikipapa1019@yahoo.co.jp"))
+                    "openWeb" -> {
+                        val url = android.net.Uri.parse(call.arguments as? String ?: "")
+                        if (url.scheme != "https" || url.host.isNullOrEmpty() || url.userInfo != null) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, url)
+                            .addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                    }
+                    else -> { result.notImplemented(); return@setMethodCallHandler }
+                }
+                startActivity(intent)
                 result.success(true)
             } catch (_: Exception) { result.success(false) }
         }

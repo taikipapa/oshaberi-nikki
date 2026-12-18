@@ -51,7 +51,7 @@ class PremiumPlanPage extends StatelessWidget {
         child: const Text('利用規約'),
       ),
       TextButton(
-        onPressed: () => preparedFeature(context, 'プライバシーポリシー'),
+        onPressed: () => confirmSite(context, DiarySite.privacy),
         child: const Text('プライバシーポリシー'),
       ),
     ];

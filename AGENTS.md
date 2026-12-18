@@ -1,5 +1,12 @@
 # おしゃべり日記 開発規約
 
+## 外部サイトの確認（2026-12-19 本人指示）
+設定のホームページ・プライバシーポリシーとプレミアムプランの同ポリシーは共通の confirmSite を使う。「サイトに移動します。よろしいですか？」と等幅・枠なしの「キャンセル」「移動」を表示し、移動だけが外部ブラウザの起動を依頼する。メールは従来の別処理。利用規約等の未確定URLを推測しない。
+
+公開確認時にGoogle Play掲載のトップは404。ホームページには[本アプリのサポート](https://taikipapa.github.io/oshaberi-nikki/support.html)、ポリシーには[公開中のプライバシーポリシー](https://taikipapa.github.io/oshaberi-nikki/privacy.html)を使用する（両方HTTP 200）。正式サイト公開後、ページの内容と応答を確認して flutter_app/lib/ui/settings_support.dart の DiarySite を更新する。ストア掲載内容は変更していない。
+
+[Flutter検証](docs/qa/external-sites-20261219/tests.log) ／ [静的解析](docs/qa/external-sites-20261219/analyze.log)。起動はMethodChannelの代替処理で検証した。AppDelegateの構文、実際のリンクハンドラを抜き出したiOS Simulator SDK・FlutterでのSwift型検査、Android SDK 36・Flutter埋込みライブラリでのKotlinソースコンパイル、生成元とのハンドラ一致を確認した。アプリ全体のネイティブビルド、実機での外部起動、配布は未実施。
+
 ## よくある質問（2026-12-19 本人指示）
 設定の「よくある質問」は「使い方」と同じページ表示を使う。保存先、アプリ削除、1日1件、過去の日付、カレンダーからの編集、音声入力の許可、広告報酬の7日間を案内する。音声入力はiOSでマイクと音声認識、Androidでマイクの設定を案内する。バックアップや復元を保証しない。
 

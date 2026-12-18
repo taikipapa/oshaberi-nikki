@@ -67,3 +67,84 @@ class SettingsLeadingIcon extends StatelessWidget {
     ),
   );
 }
+
+// Switch these destinations only after the replacement pages are public.
+enum DiarySite {
+  homepage('https://taikipapa.github.io/oshaberi-nikki/support.html'),
+  privacy('https://taikipapa.github.io/oshaberi-nikki/privacy.html');
+
+  const DiarySite(this.url);
+  final String url;
+}
+
+bool _siteRequestActive = false;
+
+Future<void> confirmSite(BuildContext context, DiarySite site) async {
+  if (_siteRequestActive) return;
+  _siteRequestActive = true;
+  try {
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialog) {
+        Widget action(String label, bool open) => Expanded(
+          child: TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              side: BorderSide.none,
+            ),
+            onPressed: () {
+              if (ModalRoute.of(dialog)?.isCurrent == true) {
+                Navigator.pop(dialog, open);
+              }
+            },
+            child: Text(label, textAlign: TextAlign.center),
+          ),
+        );
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('サイトに移動します。よろしいですか？', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  Row(children: [action('キャンセル', false), action('移動', true)]),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (approved != true || !context.mounted) return;
+    try {
+      if (await _links.invokeMethod<bool>('openWeb', site.url) == true) return;
+    } on PlatformException {
+      // A browser may be missing or unavailable on this device.
+    } on MissingPluginException {
+      // Use the same failure message on unsupported platforms.
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: const Text('ブラウザを開けませんでした。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('閉じる'),
+          ),
+        ],
+      ),
+    );
+  } finally {
+    _siteRequestActive = false;
+  }
+}

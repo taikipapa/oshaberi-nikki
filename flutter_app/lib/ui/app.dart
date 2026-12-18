@@ -1548,13 +1548,13 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'privacy',
         Icons.verified_user_outlined,
         'プライバシーポリシー',
-        () => preparedFeature(context, 'プライバシーポリシー'),
+        () => confirmSite(context, DiarySite.privacy),
       ),
       row(
         'homepage',
         Icons.language,
         'ホームページ',
-        () => preparedFeature(context, 'ホームページ'),
+        () => confirmSite(context, DiarySite.homepage),
       ),
       row(
         'terms',
