@@ -153,13 +153,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             child: _editor ?? (_viewEntry == null ? _home() : _savedView()),
           ),
         ),
-        page(
-          'カレンダー',
-          DiaryCalendar(
-            clock: widget.clock,
-            entries: state.entries,
-            onDate: (date) => _detail(date, canManage: true),
-          ),
+        DiaryCalendar(
+          clock: widget.clock,
+          entries: state.entries,
+          onDate: (date) => _detail(date, canManage: true),
         ),
         page(
           'キャラクター',
@@ -744,8 +741,37 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
     month = DateTime(month.year, month.month + delta);
     _weekPage = 0;
   });
+
+  Offset? _swipeStart;
+
+  void _finishSwipe(DragEndDetails details) {
+    final start = _swipeStart;
+    _swipeStart = null;
+    if (start == null) return;
+    final delta = details.globalPosition - start;
+    if (delta.dx.abs() >= 48 && delta.dx.abs() > delta.dy.abs() * 1.3) {
+      _month(delta.dx < 0 ? 1 : -1);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onPanDown: (details) => _swipeStart = details.globalPosition,
+    onPanCancel: () => _swipeStart = null,
+    onPanEnd: _finishSwipe,
+    child: Listener(
+      // A platform cancellation can end a drag that already won the arena.
+      onPointerCancel: (_) => _swipeStart = null,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('カレンダー')),
+        body: SafeArea(bottom: false, child: _calendar(context)),
+      ),
+    ),
+  );
+
+  Widget _calendar(BuildContext context) {
     final today = widget.clock();
     final first = DateTime(month.year, month.month, 1).weekday % 7;
     final days = DateTime(month.year, month.month + 1, 0).day;

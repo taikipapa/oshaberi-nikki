@@ -83,6 +83,56 @@ void main() {
         await t.pumpAndSettle();
         await t.tap(find.text('カレンダー').last);
         await t.pumpAndSettle();
+        if (!small) {
+          final title = find.text('2026年12月');
+          final header = t.getCenter(title);
+          final blank = Offset(
+            t.getCenter(find.text('日').first).dx,
+            t.getCenter(item('date', '2026-12-01')).dy,
+          );
+          for (final origin in [
+            header,
+            t.getCenter(find.text('カレンダー').first),
+            t.getCenter(find.text('水').first),
+            blank,
+            t.getCenter(item('date', '2026-12-16')),
+            t.getCenter(item('score', '2026-12-17')),
+          ]) {
+            final right = origin == blank;
+            await t.dragFrom(origin, Offset(right ? 240 : -240, 0));
+            await t.pumpAndSettle();
+            expect(find.text(right ? '2026年11月' : '2027年1月'), findsOneWidget);
+            expect(find.byType(DiaryEditor), findsNothing);
+            expect(find.byType(SavedDiaryView), findsNothing);
+            await t.dragFrom(header, Offset(right ? -100 : 100, 0));
+            await t.pumpAndSettle();
+            expect(title, findsOneWidget);
+          }
+          for (final delta in [const Offset(35, 0), const Offset(-65, 140)]) {
+            await t.dragFrom(header, delta);
+            await t.pumpAndSettle();
+            expect(title, findsOneWidget);
+          }
+          final gesture = await t.startGesture(header);
+          await gesture.moveBy(const Offset(-100, 0));
+          await gesture.cancel();
+          await t.pumpAndSettle();
+          expect(title, findsOneWidget);
+          for (final footer in [
+            find.byType(NavigationBar),
+            find.byKey(const ValueKey('diary-banner-slot')),
+          ]) {
+            await t.dragFrom(t.getCenter(footer), const Offset(-120, 0));
+            await t.pumpAndSettle();
+            expect(title, findsOneWidget);
+          }
+        }
+        await t.drag(find.text("2026年12月"), const Offset(100, 0));
+        await t.pumpAndSettle();
+        expect(find.text("2026年11月"), findsOneWidget);
+        await t.tap(find.byTooltip("次の月"));
+        await t.pumpAndSettle();
+        expect(find.text("2026年12月"), findsOneWidget);
         final nav = t.getRect(find.byType(NavigationBar));
         final ad = t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
         Future<void> reveal(String date) async {
