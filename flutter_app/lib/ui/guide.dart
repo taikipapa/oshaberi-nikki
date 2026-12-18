@@ -5,7 +5,25 @@ import 'theme.dart';
 import 'theme_catalog.dart' show uiContrast, uiForeground;
 
 class GuidePage extends StatelessWidget {
-  const GuidePage({super.key});
+  const GuidePage({super.key}) : _faq = false;
+  const GuidePage.faq({super.key}) : _faq = true;
+  final bool _faq;
+
+  static List<(IconData, String, String)> _questions(
+    TargetPlatform platform,
+  ) => [
+    (Icons.phone_iphone, '日記はどこに保存される？', 'この端末のアプリ内に保存されます'),
+    (Icons.delete_outline, 'アプリを削除すると？', '日記と設定も消えます'),
+    (Icons.event_note_outlined, '同じ日に何件書ける？', '1日1件です。あとから編集できます'),
+    (Icons.history, '過去の日記も書ける？', 'カレンダーで書きたい日をタップ'),
+    (Icons.edit_outlined, '編集ボタンはどこ？', 'カレンダーから開くと鉛筆が出ます'),
+    (
+      Icons.mic_off_outlined,
+      '音声入力ができないときは？',
+      platform == TargetPlatform.iOS ? '設定でマイクと音声認識の許可を確認' : '端末の設定でマイクの許可を確認',
+    ),
+    (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '報酬を受け取ってから7日間です'),
+  ];
 
   static const _tips = [
     (Icons.edit_note_rounded, '日記を書く', '点数を決めて「この点数で次へ」'),
@@ -19,10 +37,11 @@ class GuidePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final items = _faq ? _questions(Theme.of(context).platform) : _tips;
     final colours = DiaryTheme.colours(context);
     final ink = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: const Text('使い方')),
+      appBar: AppBar(title: Text(_faq ? 'よくある質問' : '使い方')),
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -36,17 +55,19 @@ class GuidePage extends StatelessWidget {
                       (size.maxWidth - 56) /
                       MediaQuery.textScalerOf(context).scale(1);
                   return FixedItemPages(
-                    count: _tips.length,
+                    count: items.length,
                     itemHeight: width >= 260
-                        ? 68
+                        ? 64
                         : width >= 160
                         ? 92
                         : 134,
                     itemBuilder: (context, index) {
-                      final (icon, title, tip) = _tips[index];
+                      final (icon, title, tip) = items[index];
                       return MergeSemantics(
                         child: Row(
-                          key: ValueKey('guide-tip-$index'),
+                          key: ValueKey(
+                            _faq ? 'faq-tip-$index' : 'guide-tip-$index',
+                          ),
                           children: [
                             CircleAvatar(
                               radius: 21,

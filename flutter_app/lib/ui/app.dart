@@ -1539,7 +1539,9 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'faq',
         Icons.help_outline,
         'よくある質問',
-        () => preparedFeature(context, 'よくある質問'),
+        () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const GuidePage.faq())),
       ),
       row('contact', Icons.mail_outline, '問い合わせ', () => contactDiary(context)),
       row(
