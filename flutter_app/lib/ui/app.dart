@@ -180,6 +180,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           DiarySettingsPage(
             store: widget.store,
             onChange: () {
+              if (!mounted) return;
               if (widget.ads is DiaryAds) {
                 (widget.ads as DiaryAds).entitlementChanged();
               }
@@ -1535,7 +1536,20 @@ class DiarySettingsPage extends StatefulWidget {
 }
 
 class _DiarySettingsPageState extends State<DiarySettingsPage> {
-  bool _busy = false;
+  Future<void> _chooseTheme() async {
+    final app = context.findAncestorStateOfType<_DiaryAppState>();
+    final saved = await showGeneralDialog<bool>(
+      context: context,
+      pageBuilder: (_, animation, secondary) => ThemeSelectionPage(
+        store: widget.store,
+        onPreview: (kind) => app?._preview(kind),
+      ),
+    );
+    if (!mounted) return;
+    app?._syncTheme();
+    if (saved == true) widget.onChange();
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
@@ -1557,34 +1571,6 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
       onTap: onTap,
     );
     final items = <Widget>[
-      if (premiumTestAvailable)
-        SwitchListTile(
-          key: const ValueKey('premium-test-switch'),
-          contentPadding: EdgeInsets.zero,
-          secondary: const SettingsLeadingIcon(Icon(Icons.tune)),
-          title: const Text('プレミアムテスト'),
-          subtitle: Text(
-            testPremium(settings) ? 'ON：広告なし・全キャラ利用可能' : 'OFF：無料プラン',
-          ),
-          value: testPremium(settings),
-          onChanged: _busy
-              ? null
-              : (value) async {
-                  setState(() => _busy = true);
-                  try {
-                    await widget.store.updateSettings(
-                      (current) => premiumTestUpdate(current, value),
-                    );
-                    if (mounted) widget.onChange();
-                  } catch (_) {
-                    if (context.mounted) {
-                      showError(context, 'テスト設定を保存できませんでした。再試行してください。');
-                    }
-                  } finally {
-                    if (mounted) setState(() => _busy = false);
-                  }
-                },
-        ),
       ListTile(
         key: const ValueKey('setting-premium'),
         contentPadding: EdgeInsets.zero,
@@ -1592,9 +1578,15 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         leading: const SettingsLeadingIcon(PremiumMark()),
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('プレミアムプラン'),
-        subtitle: const Text('初回1か月無料・以後月額300円'),
+        subtitle: Text(testPremium(settings) ? '加入中（テスト）' : '初回1か月無料・以後月額300円'),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
+          MaterialPageRoute<void>(
+            builder: (_) => PremiumPlanPage(
+              store: widget.store,
+              onChange: widget.onChange,
+              chooseTheme: _chooseTheme,
+            ),
+          ),
         ),
       ),
       ListTile(
@@ -1605,20 +1597,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('カラーテーマ'),
         subtitle: Text(effectiveTheme(settings)?.label ?? 'クラシック'),
-        onTap: _busy
-            ? null
-            : () async {
-                final app = context.findAncestorStateOfType<_DiaryAppState>();
-                final saved = await showGeneralDialog<bool>(
-                  context: context,
-                  pageBuilder: (_, animation, secondary) => ThemeSelectionPage(
-                    store: widget.store,
-                    onPreview: (kind) => app?._preview(kind),
-                  ),
-                );
-                app?._syncTheme();
-                if (saved == true && mounted) widget.onChange();
-              },
+        onTap: _chooseTheme,
       ),
       row(
         'guide',

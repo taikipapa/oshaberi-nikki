@@ -1,5 +1,18 @@
 # おしゃべり日記の開発運用
 
+## プレミアム加入テスト（2026-12-19）
+設定一覧のテスト行を廃止し、プレミアムプラン画面の右上にスイッチを置く。開発中または OSHABERI_PREMIUM_TEST=true の明示内部構成だけで有効。通常のStore版では保存済みテスト値も無効。OFFの購入ボタンと復元は従来どおり未提供。ONの保存成功時にだけ課金のないテストであることを歓迎画面に明記し、再表示・復帰では繰り返さない。
+
+加入中は価格と購入欄を特典と操作に置き換える。「色を変更」は設定と同じ配色選択を開く。「契約管理・解約（テスト）」から確認して終了すると、直接OFFと同じ処理で配色と利用権を再評価し広告を再開する。永久解放・有効な7日間の権利・日記・下書きを維持する。実購入、外部契約管理、ストアへの移動は行わない。
+
+ドット絵工房の ad_free_plan_sheet、premium_feature_guide、premium_plan_status、premium_restore_success_dialog を参照。加入状態に応じた案内・管理の切替と完了通知を参考にした。復元成功の通知と今回の購入テストは区別し、歓迎画面は「はじめる」で閉じる。
+
+[未加入](qa/premium-flow-20261219/plan.png) ／ [歓迎](qa/premium-flow-20261219/plan-welcome.png) ／ [加入中](qa/premium-flow-20261219/plan-active.png) ／ [管理](qa/premium-flow-20261219/plan-manage.png)
+
+[小型・未加入](qa/premium-flow-20261219/plan-small.png) ／ [歓迎](qa/premium-flow-20261219/plan-welcome-small.png) ／ [加入中](qa/premium-flow-20261219/plan-active-small.png) ／ [管理](qa/premium-flow-20261219/plan-manage-small.png)
+
+第2環境で [Flutterテスト](qa/premium-flow-20261219/tests.log) と [解析](qa/premium-flow-20261219/analyze.log) を実施。394×854と320×568（文字1.6倍）のFlutter描画。保存失敗・連打・復帰、広告要求の抑止と再開、未完了の動画広告、テーマ復元、キャラ権利期限を代替データと広告モックで検証。通常版の制限は既存のビルド条件と無効時の権利判定を確認。実機、配布用ビルド、実広告、実購入は未実施。第2環境専用のFlutter設定でビルド先を各案件内の build/sdk2 に分離し、同じcheckoutは引き続き排他する。
+
 ## カレンダーの祝日名（2026-12-19）
 [9月のFlutter見本](qa/holiday-names-20261219/september.png) ／ [テスト](qa/holiday-names-20261219/tests.log) ／ [解析](qa/holiday-names-20261219/analyze.log)
 

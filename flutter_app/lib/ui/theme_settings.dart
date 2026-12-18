@@ -22,8 +22,99 @@ class PremiumMark extends StatelessWidget {
   );
 }
 
-class PremiumPlanPage extends StatelessWidget {
-  const PremiumPlanPage({super.key});
+class PremiumPlanPage extends StatefulWidget {
+  const PremiumPlanPage({
+    super.key,
+    required this.store,
+    required this.onChange,
+    required this.chooseTheme,
+  });
+  final DiaryStore store;
+  final VoidCallback onChange;
+  final Future<void> Function() chooseTheme;
+  @override
+  State<PremiumPlanPage> createState() => _PremiumPlanPageState();
+}
+
+class _PremiumPlanPageState extends State<PremiumPlanPage> {
+  bool _saving = false;
+  bool get _active => testPremium(widget.store.state.settings);
+
+  Future<void> _toggle(bool enabled) async {
+    if (!premiumTestAvailable || _saving || enabled == _active) return;
+    final notifyShell = widget.onChange;
+    setState(() => _saving = true);
+    try {
+      await widget.store.updateSettings(
+        (current) => premiumTestUpdate(current, enabled),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('テスト設定を保存できませんでした。再試行してください。')),
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    notifyShell();
+    if (!mounted ||
+        !enabled ||
+        !_active ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: const PremiumMark(size: 42),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('プレミアムへようこそ'),
+        ),
+        content: const Text(
+          '購入完了のテストです。実際の課金はありません。',
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            style: FilledButton.styleFrom(
+              textStyle: Theme.of(dialog).textTheme.labelLarge,
+            ),
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('はじめる'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _manage() async {
+    if (_saving || !_active) return;
+    final end = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const FittedBox(fit: BoxFit.scaleDown, child: Text('契約管理（テスト）')),
+        content: const Text('テストを終了して無料プランに戻りますか？実際の契約や解約は行いません。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              textStyle: Theme.of(dialog).textTheme.labelLarge,
+            ),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('テストを終了'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && end == true) await _toggle(false);
+  }
 
   static const _benefits = [
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
@@ -33,6 +124,7 @@ class PremiumPlanPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final active = _active;
     final theme = Theme.of(context);
     final colours = DiaryTheme.colours(context);
     final classic = colours == DiaryTheme.classicColours;
@@ -47,20 +139,37 @@ class PremiumPlanPage extends StatelessWidget {
       appBar: AppBar(
         centerTitle: true,
         titleSpacing: 0,
-        actions: const [SizedBox(width: 56)],
-        title: const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PremiumMark(size: 26),
-              SizedBox(width: 4),
-              Text(
-                'プレミアムプラン',
-                key: ValueKey('premium-title'),
-                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
-              ),
-            ],
+        actions: [
+          SizedBox(
+            width: 56,
+            child: premiumTestAvailable
+                ? Tooltip(
+                    message: 'プレミアムテスト',
+                    child: Switch(
+                      key: const ValueKey('premium-test-switch'),
+                      value: active,
+                      onChanged: _saving ? null : _toggle,
+                    ),
+                  )
+                : null,
+          ),
+        ],
+        title: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PremiumMark(size: 26),
+                SizedBox(width: 4),
+                Text(
+                  'プレミアムプラン',
+                  key: ValueKey('premium-title'),
+                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -178,7 +287,15 @@ class PremiumPlanPage extends StatelessWidget {
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: compact
+                            child: active
+                                ? const Text(
+                                    '加入中（テスト）',
+                                    style: TextStyle(
+                                      fontSize: 23,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )
+                                : compact
                                 ? Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -207,44 +324,75 @@ class PremiumPlanPage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: compact ? 6 : 18),
-                      SizedBox(
-                        height: compact ? 48 : 54,
-                        child: FilledButton(
-                          key: const ValueKey('premium-buy'),
-                          style: FilledButton.styleFrom(
-                            disabledBackgroundColor: accent,
-                            disabledForegroundColor: ink,
-                            textStyle: theme.textTheme.labelLarge,
-                            minimumSize: Size.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                      if (active) ...[
+                        SizedBox(
+                          height: compact ? 48 : 54,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              textStyle: theme.textTheme.labelLarge?.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: _saving ? null : widget.chooseTheme,
+                            icon: const Icon(Icons.palette_outlined),
+                            label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('色を変更'),
                             ),
                           ),
-                          onPressed: null,
-                          child: const FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '購入する',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                        ),
+                        SizedBox(
+                          height: 48,
+                          child: TextButton(
+                            style: linkStyle,
+                            onPressed: _saving ? null : _manage,
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('契約管理・解約（テスト）'),
+                            ),
+                          ),
+                        ),
+                      ] else ...[
+                        SizedBox(
+                          height: compact ? 48 : 54,
+                          child: FilledButton(
+                            key: const ValueKey('premium-buy'),
+                            style: FilledButton.styleFrom(
+                              disabledBackgroundColor: accent,
+                              disabledForegroundColor: ink,
+                              textStyle: theme.textTheme.labelLarge,
+                              minimumSize: Size.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: null,
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '購入する',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      SizedBox(
-                        height: 48,
-                        child: TextButton(
-                          key: const ValueKey('premium-restore'),
-                          style: linkStyle,
-                          onPressed: () => preparedFeature(context, '購入を復元'),
-                          child: const FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text('購入を復元'),
+                        SizedBox(
+                          height: 48,
+                          child: TextButton(
+                            key: const ValueKey('premium-restore'),
+                            style: linkStyle,
+                            onPressed: () => preparedFeature(context, '購入を復元'),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('購入を復元'),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                       const Divider(height: 1),
                       Row(
                         children: [

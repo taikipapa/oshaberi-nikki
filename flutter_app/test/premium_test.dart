@@ -20,10 +20,14 @@ import 'fixtures.dart';
 
 class TestSettingsStore extends MemoryStore {
   bool failSettings = false;
+  int writes = 0;
+  Completer<void>? pending;
   @override
   Future<DiaryState> updateSettings(
     Map<String, dynamic> Function(DiarySettings) change,
   ) async {
+    writes++;
+    await pending?.future;
     if (failSettings) throw StateError('disk full');
     return super.updateSettings(change);
   }
@@ -114,6 +118,65 @@ void main() {
       await dir.delete(recursive: true);
     }
   });
+  testWidgets('failed ON, repeated taps, resume and banner restart after OFF', (
+    t,
+  ) async {
+    final store = TestSettingsStore();
+    var loads = 0;
+    messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+      if (call.method == 'MobileAds#initialize') {
+        return InitializationStatus({});
+      }
+      if (call.method == 'loadBannerAd') loads++;
+      return null;
+    });
+    final ads = DiaryAds(store, ios: false);
+    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+    await t.pumpAndSettle();
+    await t.tap(find.text('設定').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('setting-premium')));
+    await t.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('premium-test-switch'));
+    store.failSettings = true;
+    await t.tap(toggle);
+    await t.pumpAndSettle();
+    expect(ads.premium, false);
+    expect(find.text('はじめる'), findsNothing);
+    expect(find.textContaining('保存できませんでした'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    store.failSettings = false;
+    store.pending = Completer<void>();
+    final before = store.writes;
+    final change = t.widget<Switch>(toggle).onChanged!;
+    change(true);
+    change(true);
+    await t.pump();
+    expect(store.writes, before + 1);
+    expect(t.widget<Switch>(toggle).onChanged, isNull);
+    expect(ads.premium, false);
+    expect(find.text('はじめる'), findsNothing);
+    store.pending!.complete();
+    await t.pumpAndSettle();
+    expect(ads.premium, true);
+    expect(find.text('はじめる'), findsOneWidget);
+    await t.tap(find.text('はじめる'));
+    await t.pumpAndSettle();
+    final initial = loads;
+    expect(initial, greaterThan(0));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pump();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(loads, initial);
+    expect(find.text('はじめる'), findsNothing);
+    await t.tap(toggle);
+    await t.pumpAndSettle();
+    expect(ads.premium, false);
+    expect(loads, initial + 1);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'switch commits before display, persists and failed OFF retains real ON state',
     (t) async {
@@ -125,26 +188,27 @@ void main() {
       await mount(t, store);
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('premium-test-switch')));
       await t.pumpAndSettle();
       expect(testPremium(store.state.settings), true);
       expect(
         t
-            .widget<SwitchListTile>(
-              find.byKey(const ValueKey('premium-test-switch')),
-            )
+            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
             .value,
         true,
       );
+      await t.tap(find.text('はじめる'));
+      await t.pumpAndSettle();
       store.failSettings = true;
       await t.tap(find.byKey(const ValueKey('premium-test-switch')));
       await t.pumpAndSettle();
       expect(testPremium(store.state.settings), true);
       expect(
         t
-            .widget<SwitchListTile>(
-              find.byKey(const ValueKey('premium-test-switch')),
-            )
+            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
             .value,
         true,
       );
@@ -158,11 +222,12 @@ void main() {
       await mount(t, store);
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
+      await t.pumpAndSettle();
       expect(
         t
-            .widget<SwitchListTile>(
-              find.byKey(const ValueKey('premium-test-switch')),
-            )
+            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
             .value,
         true,
       );
@@ -203,6 +268,9 @@ void main() {
         expect(t.takeException(), isNull);
       }
       await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('premium-test-switch')));
       await t.pumpAndSettle();
@@ -294,17 +362,11 @@ void main() {
       await mount(t, store);
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
-      for (
-        var i = 0;
-        i < 10 &&
-            find.byKey(const ValueKey('setting-theme')).evaluate().isEmpty;
-        i++
-      ) {
-        await t.tap(find.byTooltip('次のページ').last);
-        await t.pumpAndSettle();
-      }
-      await t.tap(find.byKey(const ValueKey('setting-theme')));
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
       await t.pumpAndSettle();
+      await t.tap(find.text('色を変更'));
+      await t.pumpAndSettle();
+      expect(find.byType(ThemeSelectionPage), findsOneWidget);
       await t.ensureVisible(find.byKey(const ValueKey('theme-purple')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('theme-purple')));
@@ -313,19 +375,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('theme-save')));
       await t.pumpAndSettle();
       expect(store.state.settings.uiTheme, UiThemeKind.purple);
-      for (
-        var i = 0;
-        i < 10 &&
-            find
-                .byKey(const ValueKey('premium-test-switch'))
-                .evaluate()
-                .isEmpty;
-        i++
-      ) {
-        await t.tap(find.byTooltip('前のページ').last);
-        await t.pumpAndSettle();
-      }
-      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await t.tap(find.text('契約管理・解約（テスト）'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('テストを終了'));
       await t.pumpAndSettle();
       expect(store.state.settings.fields['uiTheme'], original);
       expect(testPremium(store.state.settings), false);
