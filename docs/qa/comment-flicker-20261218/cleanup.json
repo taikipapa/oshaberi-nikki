@@ -1,0 +1,196 @@
+{
+  "taskTmp": {
+    "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/comment-flicker-20261218-01a280cf/tmp",
+    "removed": true,
+    "bytes": 0
+  },
+  "videoIntermediates": {
+    "time": "2026-12-18T03:52:13.502012+00:00",
+    "removedDuplicateFrames": [
+      {
+        "name": "frame-105.png",
+        "bytes": 1865444
+      },
+      {
+        "name": "frame-065.png",
+        "bytes": 1836944
+      },
+      {
+        "name": "frame-070.png",
+        "bytes": 1849952
+      },
+      {
+        "name": "frame-110.png",
+        "bytes": 1876574
+      },
+      {
+        "name": "frame-060.png",
+        "bytes": 1827057
+      },
+      {
+        "name": "frame-075.png",
+        "bytes": 1843665
+      },
+      {
+        "name": "frame-115.png",
+        "bytes": 1878520
+      },
+      {
+        "name": "frame-165.png",
+        "bytes": 1812534
+      },
+      {
+        "name": "frame-005.png",
+        "bytes": 1768483
+      },
+      {
+        "name": "frame-010.png",
+        "bytes": 1788864
+      },
+      {
+        "name": "frame-170.png",
+        "bytes": 1814477
+      },
+      {
+        "name": "frame-205.png",
+        "bytes": 1781769
+      },
+      {
+        "name": "frame-215.png",
+        "bytes": 1140491
+      },
+      {
+        "name": "frame-015.png",
+        "bytes": 1799370
+      },
+      {
+        "name": "frame-175.png",
+        "bytes": 1812427
+      },
+      {
+        "name": "frame-150.png",
+        "bytes": 1814077
+      },
+      {
+        "name": "frame-030.png",
+        "bytes": 1877733
+      },
+      {
+        "name": "frame-025.png",
+        "bytes": 1866854
+      },
+      {
+        "name": "frame-145.png",
+        "bytes": 1811091
+      },
+      {
+        "name": "frame-190.png",
+        "bytes": 1782934
+      },
+      {
+        "name": "frame-225.png",
+        "bytes": 1240770
+      },
+      {
+        "name": "frame-230.png",
+        "bytes": 1215200
+      },
+      {
+        "name": "frame-185.png",
+        "bytes": 1779781
+      },
+      {
+        "name": "frame-195.png",
+        "bytes": 1781570
+      },
+      {
+        "name": "frame-220.png",
+        "bytes": 1264972
+      },
+      {
+        "name": "frame-235.png",
+        "bytes": 1205764
+      },
+      {
+        "name": "frame-155.png",
+        "bytes": 1812105
+      },
+      {
+        "name": "frame-035.png",
+        "bytes": 1879586
+      },
+      {
+        "name": "frame-020.png",
+        "bytes": 1832240
+      },
+      {
+        "name": "frame-140.png",
+        "bytes": 1817742
+      },
+      {
+        "name": "frame-090.png",
+        "bytes": 1850194
+      },
+      {
+        "name": "frame-245.png",
+        "bytes": 872685
+      },
+      {
+        "name": "frame-250.png",
+        "bytes": 895367
+      },
+      {
+        "name": "frame-085.png",
+        "bytes": 1844370
+      },
+      {
+        "name": "frame-050.png",
+        "bytes": 1884206
+      },
+      {
+        "name": "frame-045.png",
+        "bytes": 1876252
+      },
+      {
+        "name": "frame-125.png",
+        "bytes": 1868010
+      },
+      {
+        "name": "frame-055.png",
+        "bytes": 1875051
+      },
+      {
+        "name": "frame-120.png",
+        "bytes": 1848386
+      },
+      {
+        "name": "frame-095.png",
+        "bytes": 1844456
+      },
+      {
+        "name": "frame-240.png",
+        "bytes": 848496
+      },
+      {
+        "name": "frame-255.png",
+        "bytes": 898766
+      }
+    ],
+    "swiftModuleCache": {
+      "path": "/Users/nishiyama/Library/Developer/OshaberiNikkiQA/comment-flicker-20261218-01a280cf/swift-cache",
+      "removed": true,
+      "bytes": 81866025
+    },
+    "retained": "source user video untouched; 12 diagnostic keyframes, all258 metrics and helper privately retained"
+  },
+  "ownedValidationProcesses": "all exec sessions exited; final process-name check found no dart/flutter_tester/xcodebuild/git/Reporter",
+  "retained": [
+    "original user movie untouched",
+    "private12 keyframes+all258 frame metrics+helper",
+    "final synthetic Widget screenshots/logs",
+    "normal SDK and Flutter test caches",
+    "Simulator user app/data",
+    "all formal Build14/15 Archive/IPA/dSYM"
+  ],
+  "newEnvironment": false
+}

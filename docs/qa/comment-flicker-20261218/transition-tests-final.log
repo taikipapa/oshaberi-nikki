@@ -1,0 +1,8 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/comment_transition_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: atomic comments across frames Size(390.0, 844.0) x1.0
+00:01 +1: atomic comments across frames Size(320.0, 568.0) x1.0
+00:01 +2: atomic comments across frames Size(390.0, 844.0) x1.6
+00:01 +3: save retry retains the visible error until the outcome
+00:01 +4: (tearDownAll)
+00:01 +4: All tests passed!

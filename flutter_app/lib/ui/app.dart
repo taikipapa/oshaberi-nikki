@@ -1581,6 +1581,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   bool _inputModalOpen = false, _bannerRestorePending = false;
   Map<String, dynamic>? _pendingInput;
   String? _comment;
+  String? _savingMessage;
   int? _reactionScore;
   int _draftEpoch = 0;
   DiaryEntry? _saveCandidate;
@@ -1790,8 +1791,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (_busy || _leaving || !{'choice', 'content', 'error'}.contains(_phase)) {
       return;
     }
+    final savingMessage = _sceneMessage;
     _cancelIdle();
     setState(() {
+      _savingMessage = savingMessage;
       _busy = true;
       _saveError = null;
       _phase = 'saving';
@@ -2140,8 +2143,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  String get _sceneMessage {
+    // Saving is not another question. Keep the complete visible message until
+    // the save resolves, including an error message during a retry.
+    if (_phase == 'saving') return _savingMessage!;
     final message = switch (_phase) {
       'score' => _prompt(
         widget.date == dateKey(DateTime.now())
@@ -2149,16 +2154,21 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             : 'askYesterdayScore',
       ),
       'choice' => _prompt('askDiaryContentChoice'),
-      'content' || 'saving' || 'error' => _prompt('askContent'),
+      'content' || 'error' => _prompt('askContent'),
       _ => _comment ?? _prompt('saveCompleteMessages'),
     };
+    return _saveError ?? _draftError ?? message;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final score = parseJapaneseScore(_score.text) ?? 50;
     final body = DiarySceneFrame(
       catalog: widget.catalog,
       character: _character,
       score: score,
       complete: _phase == 'complete',
-      message: _saveError ?? _draftError ?? message,
+      message: _sceneMessage,
       keyPrefix: 'editor',
       controls: _controls(),
     );

@@ -1,0 +1,69 @@
+{
+  "completedAt": "2026-12-18T04:35:49.815438+00:00",
+  "baselineHead": "7a5ce4424e048f522ea1820bd8b0823df8e92df3",
+  "branch": "feature/flutter-migration-20261217",
+  "sourceFile": "flutter_app/lib/ui/app.dart",
+  "sourceSha256": "81fc757f0f3d2a27972e08ff06f7131684a357b93b48f124d5b6fbfb6bdcc233",
+  "regressionFile": "flutter_app/test/comment_transition_test.dart",
+  "regressionSha256": "8b0f0f18af4a17854c8100a1c68e20d9b06079ae1f4f515b7e74c91739e8fcfc",
+  "fix": "retain complete currently displayed scene message during save/retry; switch to persisted reaction only on success",
+  "validation": {
+    "newTransitionCases": 4,
+    "relatedExistingCases": 50,
+    "totalUniqueCases": 54,
+    "pendingFramesChecked": 90,
+    "rasterSnapshots": 21,
+    "rasterComparisons": 45,
+    "configs": [
+      {
+        "width": 390,
+        "height": 844,
+        "textScale": 1.0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "textScale": 1.0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "textScale": 1.6
+      }
+    ],
+    "analyzeIssues": 0,
+    "oldSourceRedRun": false,
+    "regressionBasis": "original258-frame clip and old saving phase mapping; final source compiled and tested",
+    "font": "system Japanese font registered in test only, production fonts unchanged"
+  },
+  "unchanged": [
+    "catalog2020 and approved100 PNG",
+    "candidate IDs and session draw cache",
+    "existing comments/content/drafts/save candidate and conflict handling",
+    "3second idle and ad/voice ownership",
+    "130 bubble/portrait/footer/banner geometry",
+    "pubspec1.0.3+15 and existing TestFlight15 binary",
+    "protectedv1six hashes"
+  ],
+  "sdk": "Flutter3.50.1/Dart3.14.0, no upgrade",
+  "resourceWait": {
+    "sameSdkGuardSession": 24474,
+    "foreignOwnerPid": 8911,
+    "foreignRepo": "/Users/nishiyama/Projects/PixelArtEditor-next",
+    "acquiredCheckpointUTC": "2026-12-18T04:32:39Z",
+    "sdkAndDartGuardReleasedExit0": true,
+    "noForeignProcessStopped": true
+  },
+  "distribution": {
+    "newArchiveOrUpload": false,
+    "existingBuild15InternalAvailability": "not queried in this fix task; prior verification remains unconfirmed"
+  },
+  "limitations": [
+    "Mac Widget raster tests are not physical iPhone reproduction/repair verification",
+    "reported partial glyph loss at specific times not corroborated on reread/sequential decode",
+    "no real microphone, physical data migration or Android validation for this fix"
+  ],
+  "temporaryEnvironment": "none; existing SDK/repo used; no Simulator/server/app installation",
+  "video": "original video/keyframes remain private, frames not published",
+  "publicLogs": "trailing spaces removed from public copies only; original raw logs retained in private QA"
+}

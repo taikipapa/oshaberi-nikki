@@ -1,0 +1,37 @@
+{
+  "sourceSHA256": "92e97b59d0e203f77fbf43f8a0d69faa2c5720c45b1547e6fa5495d857e57a3b",
+  "sourceBytes": 5036497,
+  "decodedFrames": 258,
+  "decoder": "local AVAssetReader BGRA, successful end status2",
+  "dimensions": [
+    1180,
+    2556
+  ],
+  "audioInspected": false,
+  "videoToolRecheckedFullGlyphsAt": [
+    1.015,
+    1.331666667,
+    1.333333333,
+    3.345
+  ],
+  "stableNameInkRange": [
+    864,
+    869
+  ],
+  "stableNavInkRange": [
+    4043,
+    4069
+  ],
+  "confirmedFlash": {
+    "firstFrame": 133,
+    "lastFrame": 134,
+    "start": 2.2133333333333334,
+    "endExclusive": 2.2466666666666666,
+    "durationMilliseconds": 33.333,
+    "reason": "saving phase renders askContent between choice and saved reaction"
+  },
+  "glyphDisappearanceReportedAtSpecificTimes": "not corroborated by video-tool reread or local sequential decode; do not claim engine atlas defect",
+  "controlCenterStart": 3.4616666666666664,
+  "userFramesPublished": false,
+  "baselineHead": "7a5ce4424e048f522ea1820bd8b0823df8e92df3"
+}
