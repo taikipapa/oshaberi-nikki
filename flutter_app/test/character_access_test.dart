@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,10 +17,14 @@ import 'fixtures.dart';
 
 class WeekStore extends MemoryStore {
   bool failSettings = false;
+  int writes = 0;
+  Completer<void>? settingsGate;
   @override
   Future<DiaryState> updateSettings(
     Map<String, dynamic> Function(DiarySettings) change,
-  ) {
+  ) async {
+    writes++;
+    if (settingsGate != null) await settingsGate!.future;
     if (failSettings) throw StateError('disk full');
     return super.updateSettings(change);
   }
@@ -29,6 +34,7 @@ class WeekAds extends NoAds implements EarnedRewardDetails {
   WeekAds(this.rewardEarnedAtUtc);
   bool earned = false;
   int requests = 0;
+  Completer<void>? watching;
   @override
   final DateTime rewardEarnedAtUtc;
   @override
@@ -36,6 +42,7 @@ class WeekAds extends NoAds implements EarnedRewardDetails {
   @override
   Future<bool> reward() async {
     requests++;
+    if (watching != null) await watching!.future;
     return earned;
   }
 }
@@ -259,6 +266,78 @@ void main() {
       },
     );
   }
+  Finder pick(String id) => find.byKey(ValueKey('character-select-$id'));
+  (String?, Color?, Color?) appearance(WidgetTester t, Finder button) {
+    final material = t.widget<Material>(
+      find.descendant(of: button, matching: find.byType(Material)).first,
+    );
+    final label = find.descendant(of: button, matching: find.byType(Text));
+    return (
+      t.widget<Text>(label).data,
+      material.color,
+      DefaultTextStyle.of(t.element(label)).style.color,
+    );
+  }
+
+  testWidgets(
+    'selected is inert and pending selection keeps every button stable',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(400, 1000));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
+      store.writes = 0;
+      var changes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              clock: () => at,
+              onChange: () {
+                changes++;
+              },
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final first = pick('leon'), next = pick('miria');
+      final before = appearance(t, first), target = appearance(t, next);
+      expect(before.$1, '選択中');
+      expect(target.$1, '選ぶ');
+      expect(before.$2, target.$2);
+      expect(before.$3, target.$3);
+      expect(t.widget<FilledButton>(first).onPressed, isNull);
+      await t.tap(first);
+      await t.pumpAndSettle();
+      expect(store.writes, 0);
+      expect(changes, 0);
+      store.settingsGate = Completer<void>();
+      await t.pumpAndSettle();
+      await t.tap(next);
+      for (final ms in [0, 16, 80, 220]) {
+        await t.pump(Duration(milliseconds: ms));
+        expect(appearance(t, first), before);
+        expect(appearance(t, next), target);
+        expect(t.widget<FilledButton>(next).enabled, isTrue);
+        expect(find.text('確認しています…'), findsNothing);
+      }
+      await t.tap(next);
+      expect(store.writes, 1);
+      expect(changes, 0);
+      store.settingsGate!.complete();
+      await t.pumpAndSettle();
+      expect(changes, 1);
+      expect(appearance(t, first), target);
+      expect(appearance(t, next), before);
+      expect(t.widget<FilledButton>(next).onPressed, isNull);
+      expect(ads.requests, 0);
+    },
+  );
+
   testWidgets(
     'earned false never grants; failed commit retries same reward without another ad',
     (t) async {
@@ -290,11 +369,34 @@ void main() {
       expect(ads.requests, 1);
       expect(rewardExpiry(store.state.settings, 'kaito'), isNull);
       ads.earned = true;
+      ads.watching = Completer<void>();
+      final original = appearance(t, button);
+      final other = pick('haru');
+      final neighbour = appearance(t, other);
       store.failSettings = true;
       await t.tap(button);
       await t.pumpAndSettle();
       await t.tap(find.text('広告を見る'));
       await t.pumpAndSettle();
+      for (final ms in [0, 16, 150]) {
+        await t.pump(Duration(milliseconds: ms));
+        expect(appearance(t, button), original);
+        expect(appearance(t, other), neighbour);
+        expect(find.text('確認しています…'), findsNothing);
+      }
+      await t.tap(button);
+      await t.pump();
+      expect(find.byKey(const ValueKey('unlock-dialog')), findsNothing);
+      store.settingsGate = Completer<void>();
+      ads.watching!.complete();
+      await t.pump();
+      t.element(find.byType(CharacterPicker)).markNeedsBuild();
+      await t.pump(const Duration(milliseconds: 80));
+      expect(appearance(t, button), original);
+      expect(appearance(t, other), neighbour);
+      store.settingsGate!.complete();
+      await t.pumpAndSettle();
+      expect(find.text('解放の保存を再試行'), findsOneWidget);
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), isNull);
       now = at.add(const Duration(hours: 1));

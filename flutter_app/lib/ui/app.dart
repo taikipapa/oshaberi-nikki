@@ -1245,11 +1245,16 @@ class CharacterPicker extends StatefulWidget {
 }
 
 class _CharacterPickerState extends State<CharacterPicker> {
-  String? _busy;
+  bool _choosing = false;
+  final _retryRewards = <String>{};
   final _pendingRewards = <String, (DateTime, String)>{};
   Future<void> _choose(Map<String, dynamic> character) async {
-    if (_busy != null) return;
+    if (_choosing) return;
     final id = character['id'] as String;
+    if (effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
+        id) {
+      return;
+    }
     final selectedBefore =
         widget.store.state.settings.fields['selectedCharacterId'];
     final pending = _pendingRewards[id];
@@ -1258,8 +1263,9 @@ class _CharacterPickerState extends State<CharacterPicker> {
             .add(const Duration(days: 7))
             .isAfter(widget.clock().toUtc())) {
       _pendingRewards.remove(id);
+      _retryRewards.remove(id);
     }
-    setState(() => _busy = id);
+    _choosing = true;
     try {
       bool allowed() =>
           testPremium(widget.store.state.settings) ||
@@ -1315,17 +1321,35 @@ class _CharacterPickerState extends State<CharacterPicker> {
         return update;
       });
       _pendingRewards.remove(id);
+      _retryRewards.remove(id);
       if (mounted) widget.onChange();
     } catch (_) {
+      if (_pendingRewards.containsKey(id)) _retryRewards.add(id);
       if (mounted) showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
     } finally {
-      if (mounted) setState(() => _busy = null);
+      _choosing = false;
+      if (mounted) setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
+    // A selected button has no action, but keeps the same theme colours.
+    final theme = Theme.of(context);
+    final style = theme.filledButtonTheme.style;
+    final buttonStyle = ButtonStyle(
+      backgroundColor: WidgetStatePropertyAll(
+        style?.backgroundColor?.resolve({}) ?? theme.colorScheme.primary,
+      ),
+      foregroundColor: WidgetStatePropertyAll(
+        style?.foregroundColor?.resolve({}) ?? theme.colorScheme.onPrimary,
+      ),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.pressed) ? Colors.transparent : null,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.all(12),
       child: ListView.builder(
@@ -1372,14 +1396,13 @@ class _CharacterPickerState extends State<CharacterPicker> {
                   const SizedBox(height: 8),
                   FilledButton(
                     key: ValueKey('character-select-$id'),
-                    onPressed: _busy != null ? null : () => _choose(character),
+                    style: buttonStyle,
+                    onPressed: selected ? null : () => _choose(character),
                     child: Text(
-                      _busy == id
-                          ? '確認しています…'
-                          : _pendingRewards.containsKey(id)
-                          ? '解放の保存を再試行'
-                          : selected
+                      selected
                           ? '選択中'
+                          : _retryRewards.contains(id)
+                          ? '解放の保存を再試行'
                           : unlocked
                           ? '選ぶ'
                           : '広告で7日間解放',
