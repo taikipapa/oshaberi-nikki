@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/japan_holidays.dart';
+import 'package:oshaberi_nikki/domain/ui_theme.dart';
+import 'package:oshaberi_nikki/ui/theme.dart';
+import 'package:oshaberi_nikki/ui/theme_catalog.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'theme_test.dart' show ThemeStore, PreviewAds;
@@ -35,6 +39,101 @@ void main() {
   });
   Finder item(String type, String date) =>
       find.byKey(ValueKey('calendar-$type-$date'));
+  test(
+    'Cabinet Office holidays, substitutes, bridge days and special moves',
+    () {
+      for (final date in [
+        '1955-01-01',
+        '2019-04-30',
+        '2019-05-01',
+        '2021-08-09',
+        '2026-05-06',
+        '2026-09-22',
+        '2027-11-23',
+      ]) {
+        expect(isJapanHoliday(DateTime.parse(date)), isTrue, reason: date);
+      }
+      for (final date in ['2021-07-19', '2026-12-23', '2026-09-24']) {
+        expect(isJapanHoliday(DateTime.parse(date)), isFalse, reason: date);
+      }
+    },
+  );
+  test(
+    'red takes priority over blue and both contrast on all theme surfaces',
+    () {
+      for (final kind in <UiThemeKind?>[null, ...UiThemeKind.values]) {
+        final theme = DiaryTheme.forKind(kind);
+        for (final bg in [
+          theme.scaffoldBackgroundColor,
+          theme.extension<DiaryColours>()!.selected,
+        ]) {
+          final red = calendarInk(7, bg)!, blue = calendarInk(6, bg)!;
+          expect(red.r, greaterThan(red.b));
+          expect(blue.b, greaterThan(blue.r));
+          expect(calendarInk(6, bg, holiday: true), red);
+          for (final ink in [red, blue]) {
+            expect(
+              uiContrast(ink, bg),
+              greaterThanOrEqualTo(4.5),
+              reason: '$kind',
+            );
+          }
+        }
+      }
+    },
+  );
+  testWidgets(
+    'one pixel above and below day boundary opens the matching date',
+    (t) async {
+      final taps = <String>[];
+      await t.pumpWidget(
+        MaterialApp(
+          home: DiaryCalendar(
+            entries: const {},
+            clock: () => DateTime(2026, 12, 31),
+            onDate: (date) async => taps.add(date),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final a = t.getRect(item('cell', '2026-12-17'));
+      final b = t.getRect(item('cell', '2026-12-24'));
+      expect(a.bottom, closeTo(b.top, .01));
+      for (final dy in [-1.0, 1.0]) {
+        await t.tapAt(b.topCenter + Offset(0, dy));
+        await t.pumpAndSettle();
+      }
+      expect(taps, ['2026-12-17', '2026-12-24']);
+    },
+  );
+  testWidgets(
+    'Saturday holiday overrides Saturday blue even for future dates',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: DiaryCalendar(
+            entries: const {},
+            clock: () => DateTime(2024, 2, 1),
+            onDate: (_) => fail('future date'),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Color? ink(String date) =>
+          t.widget<Text>(item('date', date)).style?.color;
+      expect(ink('2024-02-10'), t.widget<Text>(find.text('土')).style!.color);
+      expect(ink('2024-02-12'), t.widget<Text>(find.text('日')).style!.color);
+      await t.tap(find.byTooltip('次の月'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('次の月'));
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('次の月'));
+      await t.pumpAndSettle();
+      expect(ink('2024-05-04'), t.widget<Text>(find.text('日')).style!.color);
+      await t.tap(item('cell', '2024-05-04'));
+      await t.pumpAndSettle();
+    },
+  );
   for (final small in [false, true]) {
     testWidgets(
       'calendar midpoint, full cell, final 100 and fixed footer small=$small',
@@ -59,7 +158,12 @@ void main() {
         final sample = store.state.entries.values.single;
         store.current = store.state.copy(
           entries: {
-            for (final date in ['2026-12-17', '2026-12-18', '2026-08-31'])
+            for (final date in [
+              '2026-12-17',
+              '2026-12-18',
+              '2026-09-22',
+              '2026-08-31',
+            ])
               date: DiaryEntry({
                 ...sample.fields,
                 'id': date,
@@ -145,7 +249,7 @@ void main() {
         await reveal('2026-12-17');
         final cell = t.getRect(item('cell', '2026-12-17'));
         final y = t.getCenter(item('date', '2026-12-17')).dy;
-        expect(y, closeTo(cell.center.dy - 9 * (small ? 1.3 : 1), .01));
+        expect(y, closeTo(cell.top + 3 + 9 * (small ? 1.3 : 1), .01));
         final score = t.getCenter(item('score', '2026-12-17')).dy;
         expect(score, closeTo(y + cell.height / 2, .01));
         expect(t.getRect(item('cell', '2026-12-19')).height, cell.height);
@@ -155,20 +259,55 @@ void main() {
             score,
             closeTo((y + t.getCenter(item('date', '2026-12-24')).dy) / 2, .01),
           );
-          final dir = Platform.environment['CALENDAR_QA'];
-          if (dir != null) {
-            final boundary = t.renderObject<RenderRepaintBoundary>(
-              find.byKey(const ValueKey('capture')),
-            );
-            await t.runAsync(() async {
-              final image = await boundary.toImage(pixelRatio: 2);
-              final bytes = await image.toByteData(
-                format: ui.ImageByteFormat.png,
+          expect(
+            t.widget<Text>(item('date', '2026-12-19')).style!.color,
+            t.widget<Text>(find.text('土').first).style!.color,
+          );
+          expect(
+            t.widget<Text>(item('date', '2026-12-20')).style!.color,
+            t.widget<Text>(find.text('日').first).style!.color,
+          );
+          Future<void> capture(String name) async {
+            final dir = Platform.environment['CALENDAR_QA'];
+            if (dir != null) {
+              final boundary = t.renderObject<RenderRepaintBoundary>(
+                find.byKey(const ValueKey('capture')),
               );
-              await File('$dir/december.png')
-                  .writeAsBytes(bytes!.buffer.asUint8List());
-              image.dispose();
-            });
+              await t.runAsync(() async {
+                final image = await boundary.toImage(pixelRatio: 2);
+                final bytes = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File('$dir/$name.png')
+                    .writeAsBytes(bytes!.buffer.asUint8List());
+                image.dispose();
+              });
+            }
+          }
+
+          final scoreInk = t
+              .widget<Text>(item('score', '2026-12-17'))
+              .style!
+              .color;
+          await capture('december');
+          for (var i = 0; i < 3; i++) {
+            await t.tap(find.byTooltip('前の月'));
+            await t.pumpAndSettle();
+          }
+          for (final day in [21, 22, 23]) {
+            expect(
+              t.widget<Text>(item('date', '2026-09-$day')).style!.color,
+              t.widget<Text>(find.text('日').first).style!.color,
+            );
+          }
+          expect(
+            t.widget<Text>(item('score', '2026-09-22')).style!.color,
+            scoreInk,
+          );
+          await capture('september');
+          for (var i = 0; i < 3; i++) {
+            await t.tap(find.byTooltip('次の月'));
+            await t.pumpAndSettle();
           }
           await t.tap(item('cell', '2026-12-24'));
           await t.pumpAndSettle();

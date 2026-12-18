@@ -47,6 +47,16 @@ Color uiForeground(Color background) =>
     ? Colors.black
     : Colors.white;
 
+Color? calendarInk(int weekday, Color surface, {bool holiday = false}) {
+  final red = holiday || weekday == DateTime.sunday;
+  if (!red && weekday != DateTime.saturday) return null;
+  final dark = uiForeground(surface) == Colors.white;
+  final base = red
+      ? (dark ? const Color(0xFFFF9090) : const Color(0xFFC02632))
+      : (dark ? const Color(0xFF86C0FF) : const Color(0xFF185CB5));
+  return _actionInk(base, [surface]);
+}
+
 Color _actionInk(Color primary, List<Color> surfaces) {
   final end = uiForeground(surfaces.first);
   for (var i = 0; i <= 100; i++) {

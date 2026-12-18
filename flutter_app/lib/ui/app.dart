@@ -9,6 +9,8 @@ import '../services/voice_input.dart';
 import '../services/premium_test.dart';
 import '../services/character_access.dart';
 import 'theme.dart';
+import 'theme_catalog.dart' show calendarInk;
+import '../domain/japan_holidays.dart';
 import 'fixed_pages.dart';
 import 'diary_navigation.dart';
 import 'input_modal.dart';
@@ -661,10 +663,12 @@ class CalendarDayLabel extends StatelessWidget {
     super.key,
     required this.date,
     required this.day,
+    required this.dateInk,
     required this.score,
     required this.future,
   });
   final String date;
+  final Color? dateInk;
   final int day;
   final int? score;
   final bool future;
@@ -688,33 +692,27 @@ class CalendarDayLabel extends StatelessWidget {
               fontSize: bold ? 15 : 13,
               height: bold ? 1.15 : null,
               fontWeight: bold ? FontWeight.w700 : FontWeight.normal,
-              color: color,
+              color: bold ? color : dateInk ?? color,
             ),
           ),
         ),
       ),
     );
-    // The old two-line block was centered in each week. Keep its first
-    // line and move its second line down by the remaining half-week gap.
-    return Stack(
-      fit: StackFit.expand,
+    // Equal half-rows put the score exactly halfway to next week's date.
+    Widget half(Widget child) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Align(alignment: Alignment.topCenter, child: child),
+      ),
+    );
+    return Column(
       children: [
-        Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              label('$day', 'date'),
-              SizedBox(height: line),
-            ],
-          ),
+        half(label('$day', 'date')),
+        half(
+          score == null
+              ? const SizedBox.shrink()
+              : label('$score点', 'score', bold: true),
         ),
-        if (score != null)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: label('$score点', 'score', bold: true),
-          ),
       ],
     );
   }
@@ -773,6 +771,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
 
   Widget _calendar(BuildContext context) {
     final today = widget.clock();
+    final surface = Theme.of(context).scaffoldBackgroundColor;
     final first = DateTime(month.year, month.month, 1).weekday % 7;
     final days = DateTime(month.year, month.month + 1, 0).day;
     final weeks = ((first + days + 6) ~/ 7);
@@ -817,9 +816,18 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                   children: [
                     Row(
                       children: [
-                        for (final day in ['日', '月', '火', '水', '木', '金', '土'])
+                        for (var index = 0; index < 7; index++)
                           Expanded(
-                            child: Text(day, textAlign: TextAlign.center),
+                            child: Text(
+                              '日月火水木金土'[index],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: calendarInk(
+                                  index == 0 ? DateTime.sunday : index,
+                                  surface,
+                                ),
+                              ),
+                            ),
                           ),
                       ],
                     ),
@@ -844,16 +852,22 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                           if (day < 1 || day > days) {
                                             return const SizedBox.shrink();
                                           }
-                                          final date = dateKey(
-                                            DateTime(
-                                              month.year,
-                                              month.month,
-                                              day,
-                                            ),
+                                          final value = DateTime(
+                                            month.year,
+                                            month.month,
+                                            day,
                                           );
+                                          final date = dateKey(value);
                                           final entry = widget.entries[date];
-                                          final future = DateTime.parse(date)
-                                              .isAfter(today);
+                                          final future = value.isAfter(today);
+                                          final dateInk = calendarInk(
+                                            value.weekday,
+                                            entry == null
+                                                ? surface
+                                                : DiaryTheme.colours(context)
+                                                      .selected,
+                                            holiday: isJapanHoliday(value),
+                                          );
                                           return Semantics(
                                             label:
                                                 '$date${entry == null ? ' 未記入' : ' ${entry.score}点'}',
@@ -881,6 +895,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
                                                       : null,
                                                 ),
                                                 child: CalendarDayLabel(
+                                                  dateInk: dateInk,
                                                   date: date,
                                                   day: day,
                                                   score: entry?.score,
