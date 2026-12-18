@@ -1,0 +1,14 @@
+{
+  "adamId": "6785041220",
+  "uploadedBuildNumber": "16",
+  "destination": "upload",
+  "task": "distribute",
+  "teamID": "C8A6C4FS4B",
+  "result": "Upload completed with warnings",
+  "warnings": [
+    "iOS 26.5 SDK, iOS 27 required from April 2027",
+    "GoogleMobileAds.framework missing dSYM",
+    "UserMessagingPlatform.framework missing dSYM"
+  ],
+  "dateUTC": "2026-12-18T23:40:43Z"
+}
