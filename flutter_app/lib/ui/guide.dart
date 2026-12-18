@@ -1,0 +1,98 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'fixed_pages.dart';
+import 'theme.dart';
+import 'theme_catalog.dart' show uiContrast, uiForeground;
+
+class GuidePage extends StatelessWidget {
+  const GuidePage({super.key});
+
+  static const _tips = [
+    (Icons.edit_note_rounded, '日記を書く', '点数を決めて「この点数で次へ」'),
+    (Icons.mic_none, '本文を残す', '音声入力か手入力で書いて「OK」'),
+    (Icons.tune, '点数だけ残す', '「日記は書かない」をタップ'),
+    (Icons.calendar_month_rounded, 'カレンダー', '左右にスワイプして月を切り替え'),
+    (Icons.edit_outlined, '日記を編集・削除', '日付をタップ。鉛筆で編集、ゴミ箱で削除'),
+    (Icons.face_rounded, 'キャラクター', '好きなキャラの「選ぶ」をタップ'),
+    (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = DiaryTheme.colours(context);
+    final ink = Theme.of(context).colorScheme.primary;
+    return Scaffold(
+      appBar: AppBar(title: const Text('使い方')),
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: LayoutBuilder(
+                builder: (context, size) {
+                  final width =
+                      (size.maxWidth - 56) /
+                      MediaQuery.textScalerOf(context).scale(1);
+                  return FixedItemPages(
+                    count: _tips.length,
+                    itemHeight: width >= 260
+                        ? 68
+                        : width >= 160
+                        ? 92
+                        : 134,
+                    itemBuilder: (context, index) {
+                      final (icon, title, tip) = _tips[index];
+                      return MergeSemantics(
+                        child: Row(
+                          key: ValueKey('guide-tip-$index'),
+                          children: [
+                            CircleAvatar(
+                              radius: 21,
+                              backgroundColor: colours.selected,
+                              foregroundColor:
+                                  uiContrast(ink, colours.selected) >= 3
+                                  ? ink
+                                  : uiForeground(colours.selected),
+                              child: Icon(icon, size: 25),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tip,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

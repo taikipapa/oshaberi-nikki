@@ -1,0 +1,52 @@
+00:00 +0: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: (setUpAll)
+00:00 +0: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:01 +1: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:01 +2: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:01 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/guide_test.dart: (tearDownAll)
+00:01 +3: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart
+00:02 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (setUpAll)
+00:02 +3: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:02 +4: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:03 +5: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:04 +6: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:04 +7: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:04 +8: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:04 +9: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:04 +10: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+00:04 +11: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(390.0, 844.0)
+00:04 +12: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(320.0, 568.0)
+00:05 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/premium_test.dart: (tearDownAll)
+00:05 +13: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart
+00:05 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (setUpAll)
+00:05 +13: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:05 +14: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:05 +15: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:05 +16: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:07 +17: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: locked colours ignore taps and unchanged confirmation preserves unknown data
+00:07 +18: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:07 +19: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:08 +20: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:08 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/theme_test.dart: (tearDownAll)
+00:08 +21: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart
+00:08 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (setUpAll)
+00:08 +21: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:08 +22: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:13 +23: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:13 +24: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:13 +25: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: theme modal blocks background until cancelled
+00:13 +26: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in mint
+00:13 +27: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: back remains muted and hittable in dark
+00:13 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/final_navigation_test.dart: (tearDownAll)
+00:13 +28: loading /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart
+00:14 +28: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:15 +29: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:15 +30: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:15 +31: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:15 +32: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:15 +33: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:15 +34: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:16 +35: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:16 +36: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:16 +37: /Users/nishiyama/Projects/oshaberi-nikki/flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:16 +38: All tests passed!

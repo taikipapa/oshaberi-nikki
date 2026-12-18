@@ -12,6 +12,7 @@ import 'theme.dart';
 import 'theme_catalog.dart' show calendarInk;
 import '../domain/japan_holidays.dart';
 import 'fixed_pages.dart';
+import 'guide.dart';
 import 'diary_navigation.dart';
 import 'input_modal.dart';
 import 'diary_scene.dart';
@@ -1531,7 +1532,8 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'guide',
         Icons.import_contacts_outlined,
         '使い方',
-        () => preparedFeature(context, '使い方'),
+        () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const GuidePage())),
       ),
       row(
         'faq',
