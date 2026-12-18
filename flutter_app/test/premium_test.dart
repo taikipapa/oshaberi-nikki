@@ -405,38 +405,25 @@ void main() {
         expect(find.text('月額300円'), findsOneWidget);
         expect(find.text('初回1か月無料'), findsOneWidget);
         expect(find.byType(PremiumMark), findsOneWidget);
-        var bought = false, restored = false;
-        for (var page = 0; page < 20; page++) {
-          for (final key in ['premium-buy', 'premium-restore']) {
-            final button = find.byKey(ValueKey(key));
-            if (button.evaluate().isNotEmpty) {
-              if (key == 'premium-restore') {
-                expect(find.text('購入を復元').hitTestable(), findsOneWidget);
-              }
-              await t.tap(button);
-              await t.pumpAndSettle();
-              expect(find.text('現在準備中です'), findsOneWidget);
-              await t.tap(find.text('閉じる'));
-              await t.pumpAndSettle();
-              if (key == 'premium-buy') {
-                bought = true;
-              } else {
-                restored = true;
-              }
-            }
-          }
-          final next = find.byWidgetPredicate(
-            (w) => w is IconButton && w.tooltip == '次のページ',
-          );
-          if (next.evaluate().isEmpty ||
-              t.widget<IconButton>(next).onPressed == null) {
-            break;
-          }
-          await t.tap(next);
-          await t.pumpAndSettle();
-        }
-        expect(bought, true);
-        expect(restored, true);
+        expect(find.byTooltip('次のページ'), findsNothing);
+        expect(find.textContaining('準備中'), findsNothing);
+        expect(find.textContaining('現在：'), findsNothing);
+        final buy = find.byKey(const ValueKey('premium-buy'));
+        expect(t.widget<FilledButton>(buy).onPressed, isNull);
+        await t.tap(buy);
+        await t.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('購入する'), findsOneWidget);
+        final restore = find.widgetWithText(TextButton, '購入を復元');
+        expect(
+          t.widget<TextButton>(restore).style!.side!.resolve({}),
+          BorderSide.none,
+        );
+        await t.tap(restore);
+        await t.pumpAndSettle();
+        expect(find.text('現在準備中です'), findsOneWidget);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
         expect(find.byType(Scrollable), findsNothing);
         expect(jsonEncode(store.state.toJson()), before);
         expect(t.takeException(), isNull);

@@ -114,14 +114,8 @@ void main() {
         if (entry == 'plan') {
           await open(t, 'premium');
           expect(find.byType(PremiumPlanPage), findsOneWidget);
-          for (
-            var i = 0;
-            i < 8 && find.text('プライバシーポリシー').evaluate().isEmpty;
-            i++
-          ) {
-            await t.tap(find.byTooltip('次のページ'));
-            await t.pumpAndSettle();
-          }
+          expect(find.byTooltip('次のページ'), findsNothing);
+          expect(find.text('プライバシーポリシー'), findsOneWidget);
         }
         Future<void> show() async {
           if (entry == 'plan') {

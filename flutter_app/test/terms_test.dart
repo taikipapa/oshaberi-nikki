@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/terms.dart';
+import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
 import 'theme_test.dart' show ThemeStore, PreviewAds;
 
@@ -80,7 +81,8 @@ void main() {
         final ad = t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
         final dir = Platform.environment['TERMS_QA'];
         Future<void> capture(String name) async {
-          if (small || dir == null) return;
+          final output = name == 'plan' ? Platform.environment['PLAN_QA'] : dir;
+          if (output == null || (small && name != 'plan')) return;
           final boundary = t.renderObject<RenderRepaintBoundary>(
             find.byKey(const ValueKey('capture')),
           );
@@ -89,7 +91,7 @@ void main() {
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
             );
-            await File('$dir/$name.png')
+            await File('$output/$name${small ? '-small' : ''}.png')
                 .writeAsBytes(bytes!.buffer.asUint8List());
             image.dispose();
           });
@@ -120,14 +122,61 @@ void main() {
         for (final plan in [false, true]) {
           if (plan) {
             await open('premium');
-            for (
-              var i = 0;
-              i < 9 && find.text('利用規約').evaluate().isEmpty;
-              i++
-            ) {
-              await t.tap(find.byTooltip('次のページ'));
-              await t.pumpAndSettle();
+            expect(find.byType(Scrollable), findsNothing);
+            expect(find.byTooltip('次のページ'), findsNothing);
+            expect(find.textContaining('準備中'), findsNothing);
+            expect(find.textContaining('課金されません'), findsNothing);
+            expect(find.textContaining('無料プラン'), findsNothing);
+            final title = find.byKey(const ValueKey('premium-title'));
+            final mark = find.byType(PremiumMark);
+            final back = find.byType(BackButton);
+            final group = find
+                .ancestor(of: mark, matching: find.byType(Row))
+                .first;
+            expect(t.getCenter(group).dx, closeTo(nav.center.dx, 1));
+            expect(t.getCenter(mark).dy, closeTo(t.getCenter(back).dy, 1));
+            expect(t.getCenter(title).dy, closeTo(t.getCenter(back).dy, 1));
+            expect(
+              t.getTopLeft(title).dx - t.getTopRight(mark).dx,
+              inInclusiveRange(0, 5),
+            );
+            for (final icon in [
+              Icons.block,
+              Icons.people_outline,
+              Icons.color_lens_outlined,
+            ]) {
+              expect(find.byIcon(icon), findsOneWidget);
             }
+            for (final label in [
+              '月額300円',
+              '初回1か月無料',
+              '広告なし',
+              '購入する',
+              '購入を復元',
+              '利用規約',
+              'プライバシーポリシー',
+            ]) {
+              expect(find.text(label), findsOneWidget);
+            }
+            expect(find.textContaining('20体'), findsOneWidget);
+            expect(find.textContaining('25種'), findsOneWidget);
+            final buy = t.getRect(find.byKey(const ValueKey('premium-buy')));
+            expect(buy.height, inInclusiveRange(48, 56));
+            expect(buy.width, greaterThan(nav.width * .75));
+            final terms = find.text('利用規約');
+            final privacy = find.text('プライバシーポリシー');
+            expect(t.getCenter(terms).dy, closeTo(t.getCenter(privacy).dy, 1));
+            expect(t.getCenter(terms).dx, lessThan(t.getCenter(privacy).dx));
+            expect(
+              t.getCenter(terms).dy,
+              greaterThan(t.getCenter(find.text('購入を復元')).dy),
+            );
+            expect(t.getRect(find.byType(NavigationBar)), nav);
+            expect(
+              t.getRect(find.byKey(const ValueKey('diary-banner-slot'))),
+              ad,
+            );
+            await capture('plan');
             await t.tap(find.text('利用規約'));
             await t.pumpAndSettle();
           } else {

@@ -5,7 +5,6 @@ import '../services/ads.dart';
 import '../services/premium_test.dart';
 import '../domain/ui_theme.dart';
 import 'theme.dart';
-import 'fixed_pages.dart';
 import 'theme_catalog.dart';
 import 'settings_support.dart';
 import 'terms.dart';
@@ -24,257 +23,266 @@ class PremiumMark extends StatelessWidget {
 }
 
 class PremiumPlanPage extends StatelessWidget {
-  const PremiumPlanPage({super.key, this.store});
-  final DiaryStore? store;
+  const PremiumPlanPage({super.key});
+
+  static const _benefits = [
+    (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
+    (Icons.people_outline, 'すべてのキャラクター', '全20体を自由に選べます', '全20体のキャラクター'),
+    (Icons.color_lens_outlined, 'カラーテーマ追加', '25種類のプレミアム配色', 'カラーテーマを25種類追加'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final testing = store != null && testPremium(store!.state.settings);
-    final items = <Widget>[
-      const PremiumBenefit(Icons.block, '広告なし', 'バナーや動画広告を表示しません'),
-      const PremiumBenefit(Icons.people_outline, 'すべてのキャラクター', '全20体を自由に選べます'),
-      const PremiumBenefit(
-        Icons.color_lens_outlined,
-        'カラーテーマ追加',
-        '25種類のプレミアム配色',
-      ),
-      FilledButton(
-        key: const ValueKey('premium-buy'),
-        onPressed: () => preparedFeature(context, '購入は準備中'),
-        child: const Text('購入は準備中'),
-      ),
-      OutlinedButton(
-        key: const ValueKey('premium-restore'),
-        onPressed: () => preparedFeature(context, '購入を復元'),
-        child: const Text('購入を復元'),
-      ),
-      TextButton(
-        onPressed: () => openTerms(context),
-        child: const Text('利用規約'),
-      ),
-      TextButton(
-        onPressed: () => confirmSite(context, DiarySite.privacy),
-        child: const Text('プライバシーポリシー'),
-      ),
-    ];
+    final theme = Theme.of(context);
+    final colours = DiaryTheme.colours(context);
+    final classic = colours == DiaryTheme.classicColours;
+    final accent = classic ? DiaryTheme.accent : theme.colorScheme.primary;
+    final ink = classic ? DiaryTheme.ink : theme.colorScheme.onPrimary;
+    final linkStyle = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      minimumSize: const Size(48, 48),
+      side: BorderSide.none,
+    );
     return Scaffold(
-      appBar: AppBar(),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxHeight < 450 ||
-              MediaQuery.textScalerOf(context).scale(1) > 1.2) {
-            return CompactPremiumContent(testing: testing, items: items);
-          }
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const PremiumMark(size: 26),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'プレミアムプラン',
-                          key: const ValueKey('premium-title'),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ),
-                      const SizedBox(width: 34),
-                    ],
+      appBar: AppBar(
+        centerTitle: true,
+        titleSpacing: 0,
+        actions: const [SizedBox(width: 56)],
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PremiumMark(size: 26),
+              SizedBox(width: 4),
+              Text(
+                'プレミアムプラン',
+                key: ValueKey('premium-title'),
+                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: LayoutBuilder(
+              builder: (context, size) {
+                final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+                final compact =
+                    size.maxHeight < 430 || size.maxHeight < 385 * scale;
+                final side = size.maxWidth < 350 ? 14.0 : 24.0;
+                final price = Text(
+                  '月額300円',
+                  style: TextStyle(
+                    fontSize: compact ? 23 : 32,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
                   ),
-                  const Divider(height: 20),
-                  Center(
-                    child: Text(
-                      testing ? '現在：プレミアムプラン（テスト用）' : '現在：無料プラン',
-                      style: const TextStyle(fontSize: 13),
+                );
+                final trial = DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colours.selected,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 10 : 16,
+                      vertical: compact ? 5 : 8,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Center(
                     child: Text(
-                      '月額300円',
+                      '初回1か月無料',
                       style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w500,
+                        fontSize: compact ? 14 : 16,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                        color:
+                            uiContrast(
+                                  theme.colorScheme.onSurface,
+                                  colours.selected,
+                                ) >=
+                                4.5
+                            ? theme.colorScheme.onSurface
+                            : uiForeground(colours.selected),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xff43391d)
-                            : const Color(0xfff5eac1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
+                );
+                Widget benefit((IconData, String, String, String) item) {
+                  final (icon, title, detail, short) = item;
+                  return Expanded(
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: compact ? 15 : 21,
+                          backgroundColor: colours.selected,
+                          foregroundColor:
+                              uiContrast(
+                                    theme.colorScheme.primary,
+                                    colours.selected,
+                                  ) >=
+                                  3
+                              ? theme.colorScheme.primary
+                              : uiForeground(colours.selected),
+                          child: Icon(icon, size: compact ? 20 : 24),
                         ),
-                        child: Text(
-                          '初回1か月無料',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xfff4d979)
-                                : const Color(0xff64500c),
+                        SizedBox(width: compact ? 10 : 14),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  compact ? short : title,
+                                  style: TextStyle(
+                                    fontSize: compact ? 15 : 17,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.3,
+                                  ),
+                                ),
+                                if (!compact) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    detail,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Divider(height: 1),
+                      Expanded(
+                        flex: compact ? 3 : 5,
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: compact
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      price,
+                                      const SizedBox(width: 12),
+                                      trial,
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      price,
+                                      const SizedBox(height: 10),
+                                      trial,
+                                    ],
+                                  ),
                           ),
                         ),
                       ),
-                    ),
+                      Expanded(
+                        flex: compact ? 8 : 9,
+                        child: Column(
+                          children: [
+                            for (final item in _benefits) benefit(item),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: compact ? 6 : 18),
+                      SizedBox(
+                        height: compact ? 48 : 54,
+                        child: FilledButton(
+                          key: const ValueKey('premium-buy'),
+                          style: FilledButton.styleFrom(
+                            disabledBackgroundColor: accent,
+                            disabledForegroundColor: ink,
+                            textStyle: theme.textTheme.labelLarge,
+                            minimumSize: Size.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: null,
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '購入する',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 48,
+                        child: TextButton(
+                          key: const ValueKey('premium-restore'),
+                          style: linkStyle,
+                          onPressed: () => preparedFeature(context, '購入を復元'),
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('購入を復元'),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: TextButton(
+                              style: linkStyle,
+                              onPressed: () => openTerms(context),
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('利用規約'),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: TextButton(
+                              style: linkStyle,
+                              onPressed: () =>
+                                  confirmSite(context, DiarySite.privacy),
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('プライバシーポリシー'),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '購入の提供は準備中です\n現在は課金されません',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: FixedItemPages(
-                      itemHeight: 72,
-                      count: items.length,
-                      itemBuilder: (_, i) => items[i],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class CompactPremiumContent extends StatelessWidget {
-  const CompactPremiumContent({
-    super.key,
-    required this.testing,
-    required this.items,
-  });
-  final bool testing;
-  final List<Widget> items;
-  @override
-  Widget build(BuildContext context) {
-    final sections = <Widget>[
-      Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text(
-            '月額300円',
-            style: TextStyle(
-              fontSize: 24,
-              height: 1.25,
-              fontWeight: FontWeight.w500,
+                );
+              },
             ),
           ),
-          const SizedBox(height: 6),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Text(
-                '初回1か月無料',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            testing ? 'テスト中：プレミアム\n購入の提供は準備中です' : '無料プラン：購入は準備中\n現在は課金されません',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, height: 1.35),
-          ),
-        ],
-      ),
-      ...items,
-    ];
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const PremiumMark(size: 26),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'プレミアムプラン',
-                    key: const ValueKey('premium-title'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(width: 34),
-              ],
-            ),
-            const Divider(height: 12, thickness: 1),
-            Expanded(
-              child: FixedItemPages(
-                single: true,
-                count: sections.length,
-                itemBuilder: (_, i) => sections[i],
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
-}
-
-class PremiumBenefit extends StatelessWidget {
-  const PremiumBenefit(this.icon, this.title, this.description, {super.key});
-  final IconData icon;
-  final String title, description;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 9),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 28,
-              child: Icon(
-                icon,
-                size: 24,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 40, top: 1),
-          child: Text(
-            description,
-            style: TextStyle(
-              fontSize: 13,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class ThemeSwatch extends StatelessWidget {

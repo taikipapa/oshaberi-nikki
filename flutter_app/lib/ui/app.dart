@@ -1507,9 +1507,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         title: const Text('プレミアムプラン'),
         subtitle: const Text('初回1か月無料・以後月額300円'),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PremiumPlanPage(store: widget.store),
-          ),
+          MaterialPageRoute<void>(builder: (_) => const PremiumPlanPage()),
         ),
       ),
       ListTile(
