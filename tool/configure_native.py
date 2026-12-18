@@ -92,12 +92,15 @@ s=s.replace('android:name=".MainActivity"','android:name="com.daitaina.oshaberin
 for action in ['android.adservices.ui.SETTINGS','android.settings.PRIVACY_SETTINGS','android.settings.SETTINGS']:
  if action not in s:
   s=s.replace('</queries>',f'<intent><action android:name="{action}"/></intent></queries>',1)
+if 'com.android.vending.BILLING' not in s:
+ s=s.replace('<application','<uses-permission android:name="com.android.vending.BILLING"/>\n    <application',1)
 manifest.write_text(s)
 gradle=android/'app/build.gradle.kts'
 s=gradle.read_text()
 s=re.sub(r'namespace = "[^"]+"','namespace = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'applicationId = "[^"]+"','applicationId = "com.daitaina.oshaberinikki"',s)
-s=s.replace('minSdk = flutter.minSdkVersion','minSdk = maxOf(23, flutter.minSdkVersion)')
+s=re.sub(r'minSdk = (?:maxOf\(23, flutter.minSdkVersion\)|flutter.minSdkVersion)', 'minSdk = maxOf(24, flutter.minSdkVersion)', s)
+s=s.replace('versionCode = flutter.versionCode', 'versionCode = 8')
 s=s.replace('signingConfig = signingConfigs.getByName("debug")', '// Release signing deliberately unconfigured: existing store key verification required.')
 gradle.write_text(s)
 kt='''package com.daitaina.oshaberinikki

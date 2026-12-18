@@ -1,0 +1,16 @@
+Android Release manifest
+com.daitaina.oshaberinikki 1.0.3 (8)
+Google Play Billing 9.1.0 permission present
+> Task :purchases_flutter:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac
+BUILD SUCCESSFUL in 9s
+Build of target: 'purchases_flutter' complete! (68.08s)
+Build of target: 'url_launcher_ios' complete! (6.82s)
+purchases-hybrid-common 21.3.0
+purchases-ios-spm 5.106.0
+swift-package-manager-google-mobile-ads 13.13.0
+swift-package-manager-google-user-messaging-platform 3.1.0
+SwiftPM warning: hybrid-common privacy manifest unhandled. Verified CA92.1 in RevenueCat_RevenueCat.bundle for the simulator build. Archive not checked.
+SwiftPM warning: deprecated setDebugLogsEnabled in purchases_flutter. Android Gradle deprecation warnings.
+AppDelegate.swift typecheck arm64-apple-ios15.0-simulator with Flutter and Google Mobile Ads: passed

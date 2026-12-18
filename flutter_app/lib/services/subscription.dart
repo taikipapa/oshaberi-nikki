@@ -1,0 +1,582 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:purchases_flutter/purchases_flutter.dart' as rc;
+import 'package:url_launcher/url_launcher.dart';
+
+const appleMonthly = 'oshaberi_premium_monthly';
+const monthlyId = 'premium_monthly';
+const playMonthly = '$monthlyId:monthly';
+const trialId = 'monthly:free-trial-1month';
+typedef Quote = ({String price, bool trial, rc.PurchaseParams params});
+typedef Access = ({
+  DateTime observed,
+  DateTime? expires,
+  bool renews,
+  bool trial,
+});
+
+// Pin the two public clients of the diary project. No secret API keys.
+const sandboxRequested = bool.fromEnvironment('OSHABERI_RC_SANDBOX');
+const productionRequested = bool.fromEnvironment('OSHABERI_SALES_ENABLED');
+const sandboxBuild = sandboxRequested && !kReleaseMode && !productionRequested;
+bool validPublicKey(String key, bool apple) =>
+    sha256.convert(utf8.encode(key)).toString() ==
+    (apple
+        ? '69bb9539d72e0b10a09604625b2d2a714f3ee91a2a0781bbbdfa18f1e74a8aa0'
+        : '772a8884ae1248bbb62c246d471eb7727735333a60b962ffb99e9e762313ec2d');
+
+Uri managementUri(bool apple) => apple
+    ? Uri.https('apps.apple.com', '/account/subscriptions')
+    : Uri.https('play.google.com', '/store/account/subscriptions', {
+        'sku': monthlyId,
+        'package': 'com.daitaina.oshaberinikki',
+      });
+
+// Only a server-verified response for this platform can change access.
+Access? verifyAccess(
+  rc.CustomerInfo info, {
+  required bool apple,
+  required DateTime now,
+  required DateTime since,
+  bool sandbox = false,
+}) {
+  final observed = DateTime.tryParse(info.requestDate)?.toUtc();
+  final rights = info.entitlements;
+  if (observed == null ||
+      observed.isBefore(since) ||
+      observed.isAfter(now.add(const Duration(minutes: 1))) ||
+      rights.verification != rc.VerificationResult.verified) {
+    return null;
+  }
+  final e = rights.all['premium'];
+  final active = rights.active['premium'];
+  final free = (observed: observed, expires: null, renews: false, trial: false);
+  if (e == null) {
+    return active == null && info.activeSubscriptions.isEmpty ? free : null;
+  }
+  if (e.identifier != 'premium' ||
+      e.verification != rc.VerificationResult.verified ||
+      e.store != (apple ? rc.Store.appStore : rc.Store.playStore) ||
+      e.isSandbox != sandbox ||
+      e.ownershipType == rc.OwnershipType.familyShared ||
+      (apple
+          ? e.productIdentifier != appleMonthly
+          : e.productIdentifier != monthlyId &&
+                e.productIdentifier != playMonthly) ||
+      (!apple && e.productPlanIdentifier != 'monthly') ||
+      (e.isActive ? active != e : active != null)) {
+    return null;
+  }
+  final sub =
+      info.subscriptionsByProductIdentifier[e.productIdentifier] ??
+      info.subscriptionsByProductIdentifier[apple ? appleMonthly : monthlyId];
+  if (sub != null &&
+      (sub.store != e.store ||
+          sub.isSandbox != e.isSandbox ||
+          sub.productPlanIdentifier != e.productPlanIdentifier ||
+          (sub.productIdentifier != e.productIdentifier &&
+              (apple || sub.productIdentifier != monthlyId)))) {
+    return null;
+  }
+  if (!e.isActive || sub?.refundedAt != null || sub?.isActive == false) {
+    return free;
+  }
+  var end = DateTime.tryParse(e.expirationDate ?? '')?.toUtc();
+  if (end == null) return null;
+  final grace = DateTime.tryParse(sub?.gracePeriodExpiresDate ?? '')?.toUtc();
+  if (grace != null && grace.isAfter(end)) end = grace;
+  if (!end.isAfter(observed) || !end.isAfter(now)) return null;
+  return (
+    observed: observed,
+    expires: end,
+    renews: e.willRenew,
+    trial: e.periodType == rc.PeriodType.trial,
+  );
+}
+
+Quote? monthlyQuote(
+  rc.Package package, {
+  required bool apple,
+  bool eligible = false,
+}) {
+  final product = package.storeProduct;
+  if (package.identifier != r'$rc_monthly' ||
+      package.packageType != rc.PackageType.monthly ||
+      package.presentedOfferingContext.offeringIdentifier != 'default' ||
+      product.identifier != (apple ? appleMonthly : playMonthly) ||
+      product.subscriptionPeriod != 'P1M' ||
+      product.productCategory != rc.ProductCategory.subscription ||
+      product.price != 300 ||
+      product.currencyCode != 'JPY' ||
+      product.priceString.trim().isEmpty) {
+    return null;
+  }
+  if (apple) {
+    final intro = product.introductoryPrice;
+    if (intro != null &&
+        (intro.price != 0 || intro.cycles != 1 || intro.period != 'P1M')) {
+      return null;
+    }
+    return (
+      price: product.priceString,
+      trial: eligible && intro != null,
+      params: rc.PurchaseParams.package(package),
+    );
+  }
+  rc.SubscriptionOption? normal, trial;
+  for (final option
+      in product.subscriptionOptions ?? <rc.SubscriptionOption>[]) {
+    if (option.id != 'monthly' && option.id != trialId) continue;
+    final base = option.id == 'monthly';
+    final phases = option.pricingPhases;
+    if (option.isBasePlan != base ||
+        option.isPrepaid ||
+        option.installmentsInfo != null ||
+        option.productId != monthlyId ||
+        option.storeProductId != playMonthly ||
+        phases.length != (base ? 1 : 2)) {
+      return null;
+    }
+    final last = phases.last;
+    if (last.price.currencyCode != 'JPY' ||
+        last.price.amountMicros != 300000000 ||
+        last.price.formatted.trim().isEmpty ||
+        last.billingPeriod?.iso8601 != 'P1M' ||
+        last.recurrenceMode != rc.RecurrenceMode.infiniteRecurring) {
+      return null;
+    }
+    if (base) {
+      if (normal != null) return null;
+      normal = option;
+    } else {
+      final first = phases.first;
+      if (trial != null ||
+          first.price.amountMicros != 0 ||
+          first.price.currencyCode != 'JPY' ||
+          first.billingPeriod?.iso8601 != 'P1M' ||
+          !((first.recurrenceMode == rc.RecurrenceMode.finiteRecurring &&
+                  first.billingCycleCount == 1) ||
+              (first.recurrenceMode == rc.RecurrenceMode.nonRecurring &&
+                  first.billingCycleCount == 0))) {
+        return null;
+      }
+      trial = option;
+    }
+  }
+  if (normal == null) return null;
+  final selected = trial ?? normal;
+  return (
+    price: selected.pricingPhases.last.price.formatted,
+    trial: trial != null,
+    params: rc.PurchaseParams.subscriptionOption(selected),
+  );
+}
+
+abstract interface class SubscriptionStore {
+  bool get apple;
+  Future<void> connect(void Function(rc.CustomerInfo) update);
+  Future<rc.CustomerInfo> read();
+  Future<Quote?> quote();
+  Future<rc.CustomerInfo> purchase(Quote quote);
+  Future<rc.CustomerInfo> restore();
+  Future<bool> manage();
+  void close();
+}
+
+class RevenueCatStore implements SubscriptionStore {
+  RevenueCatStore._(this.apple, this._key);
+  @override
+  final bool apple;
+  final String _key;
+  void Function(rc.CustomerInfo)? _listener;
+  String? _user;
+  static RevenueCatStore? configured() {
+    if (!Platform.isIOS && !Platform.isAndroid) return null;
+    if (sandboxRequested && !sandboxBuild) return null;
+    if (productionRequested &&
+        (!kReleaseMode ||
+            const bool.fromEnvironment('OSHABERI_PREMIUM_TEST'))) {
+      return null;
+    }
+    final apple = Platform.isIOS;
+    final key = apple
+        ? const String.fromEnvironment('OSHABERI_RC_IOS_PUBLIC_KEY')
+        : const String.fromEnvironment('OSHABERI_RC_ANDROID_PUBLIC_KEY');
+    return validPublicKey(key, apple) ? RevenueCatStore._(apple, key) : null;
+  }
+
+  @override
+  Future<void> connect(void Function(rc.CustomerInfo) update) async {
+    if (await rc.Purchases.isConfigured) throw StateError('configured');
+    await rc.Purchases.setLogLevel(rc.LogLevel.error);
+    await rc.Purchases.setLogHandler((_, _) {});
+    await rc.Purchases.configure(
+      rc.PurchasesConfiguration(_key)
+        ..entitlementVerificationMode =
+            rc.EntitlementVerificationMode.informational
+        ..purchasesAreCompletedBy = const rc.PurchasesAreCompletedByRevenueCat()
+        ..deviceIdentifierCollectionMode =
+            rc.DeviceIdentifierCollectionMode.manualOnly
+        ..diagnosticsEnabled = false,
+    );
+    _user = await rc.Purchases.appUserID;
+    _listener = update;
+    rc.Purchases.addCustomerInfoUpdateListener(update);
+  }
+
+  Future<void> _identity() async {
+    if (_user == null || await rc.Purchases.appUserID != _user) {
+      throw const AccountChanged();
+    }
+  }
+
+  @override
+  Future<rc.CustomerInfo> read() async {
+    await _identity();
+    await rc.Purchases.invalidateCustomerInfoCache();
+    final info = await rc.Purchases.getCustomerInfo();
+    await _identity();
+    return info;
+  }
+
+  @override
+  Future<Quote?> quote() async {
+    final offering = (await rc.Purchases.getOfferings()).all['default'];
+    final item = offering?.monthly;
+    if (item == null || offering?.identifier != 'default') return null;
+    var eligible = false;
+    if (apple && item.storeProduct.introductoryPrice != null) {
+      final status =
+          (await rc.Purchases.checkTrialOrIntroductoryPriceEligibility([
+            appleMonthly,
+          ]))[appleMonthly]?.status;
+      if (status != rc.IntroEligibilityStatus.introEligibilityStatusEligible &&
+          status !=
+              rc.IntroEligibilityStatus.introEligibilityStatusIneligible) {
+        return null;
+      }
+      eligible =
+          status == rc.IntroEligibilityStatus.introEligibilityStatusEligible;
+    }
+    return monthlyQuote(item, apple: apple, eligible: eligible);
+  }
+
+  @override
+  Future<rc.CustomerInfo> purchase(Quote quote) async {
+    await _identity();
+    final info = (await rc.Purchases.purchase(quote.params)).customerInfo;
+    await _identity();
+    return info;
+  }
+
+  @override
+  Future<rc.CustomerInfo> restore() async {
+    await _identity();
+    final info = await rc.Purchases.restorePurchases();
+    await _identity();
+    return info;
+  }
+
+  @override
+  Future<bool> manage() =>
+      launchUrl(managementUri(apple), mode: LaunchMode.externalApplication);
+  @override
+  void close() {
+    if (_listener != null) {
+      rc.Purchases.removeCustomerInfoUpdateListener(_listener!);
+    }
+  }
+}
+
+class AccountChanged implements Exception {
+  const AccountChanged();
+}
+
+enum PlanAction { refresh, buy, restore }
+
+class Subscription extends ChangeNotifier {
+  Subscription(
+    this.store, {
+    required this.sales,
+    this.sandbox = false,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+  final SubscriptionStore? store;
+  final bool sales, sandbox;
+  final DateTime Function() _clock;
+  bool get configured => store != null;
+  bool busy = false, checked = false, pending = false;
+  DateTime? _eventDate;
+  bool _ready = false, _disposed = false, _retry = false, _foreground = true;
+  DateTime? _observed, _limit;
+  final _elapsed = Stopwatch();
+  Duration? _validFor;
+  Timer? _timer;
+  Access? status;
+  Quote? quote;
+  String? problem;
+  bool get active =>
+      _limit != null &&
+      _clock().toUtc().isBefore(_limit!) &&
+      _elapsed.elapsed < _validFor!;
+  bool get canBuy =>
+      sales &&
+      checked &&
+      !busy &&
+      !pending &&
+      !active &&
+      quote != null &&
+      _foreground;
+  bool get suppressAds =>
+      active || configured && !checked && busy && status == null;
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  void _expire() {
+    _timer?.cancel();
+    _limit = null;
+    _elapsed.stop();
+    checked = false;
+    _notify();
+    if (_foreground) unawaited(refresh());
+  }
+
+  void _event(rc.CustomerInfo info) {
+    // Never trust the callback alone. Recheck identity and fetch a signed response.
+    final date = DateTime.tryParse(info.requestDate);
+    if (_disposed ||
+        !_foreground ||
+        date == null ||
+        (_observed != null && !date.isAfter(_observed!))) {
+      return;
+    }
+    if (busy) {
+      if (_eventDate == null || date.isAfter(_eventDate!)) _eventDate = date;
+      return;
+    }
+    unawaited(refresh());
+  }
+
+  void foreground(bool value) {
+    _foreground = value;
+    if (!value) {
+      _timer?.cancel();
+      return;
+    }
+    if (_limit != null && !active) {
+      _expire();
+      return;
+    }
+    if (busy) {
+      _retry = true;
+    } else {
+      unawaited(refresh());
+    }
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    if (_foreground && active) {
+      final wall = _limit!.difference(_clock().toUtc());
+      final elapsed = _validFor! - _elapsed.elapsed;
+      _timer = Timer(wall < elapsed ? wall : elapsed, _expire);
+    }
+  }
+
+  bool _apply(rc.CustomerInfo info, DateTime start) {
+    final since = _observed != null && _observed!.isAfter(start)
+        ? _observed!
+        : start;
+    final result = verifyAccess(
+      info,
+      apple: store!.apple,
+      now: _clock().toUtc(),
+      since: since,
+      sandbox: sandbox,
+    );
+    if (_disposed || result == null) return false;
+    status = result;
+    _observed = result.observed;
+    checked = true;
+    _limit = result.expires;
+    if (_limit != null) {
+      pending = false;
+      final ceiling = result.observed.add(const Duration(hours: 72));
+      if (_limit!.isAfter(ceiling)) _limit = ceiling;
+      _validFor = _limit!.difference(result.observed);
+      _elapsed
+        ..reset()
+        ..start();
+    }
+    _schedule();
+    _notify();
+    return true;
+  }
+
+  Future<void> refresh() async {
+    await _run(PlanAction.refresh);
+  }
+
+  Future<String?> buy({bool Function()? stillVisible}) =>
+      _run(PlanAction.buy, stillVisible: stillVisible);
+  Future<String?> restore() => _run(PlanAction.restore);
+  Future<bool> manage() async {
+    if (!configured || !active || busy || !_foreground) return false;
+    busy = true;
+    _notify();
+    try {
+      return await store!.manage();
+    } catch (_) {
+      return false;
+    } finally {
+      busy = false;
+      _notify();
+      if (_retry && _foreground) {
+        _retry = false;
+        unawaited(refresh());
+      }
+    }
+  }
+
+  Future<String?> _run(
+    PlanAction action, {
+    bool Function()? stillVisible,
+  }) async {
+    final api = store;
+    if (_disposed ||
+        api == null ||
+        busy ||
+        !_foreground ||
+        (action == PlanAction.buy && !canBuy)) {
+      return null;
+    }
+    busy = true;
+    problem = null;
+    final prior = quote;
+    final start = _clock().toUtc().subtract(const Duration(minutes: 2));
+    _notify();
+    try {
+      if (!_ready) {
+        await api.connect(_event).timeout(const Duration(seconds: 20));
+        _ready = true;
+      }
+      if (_disposed) return null;
+      if (action == PlanAction.restore) {
+        if (!_foreground) return null;
+        final result = await api.restore();
+        if (!_apply(result, start)) throw const FormatException();
+        return active ? '購入を復元しました' : '有効な購入が見つかりませんでした';
+      }
+      final info = await api.read().timeout(const Duration(seconds: 15));
+      if (_disposed) return null;
+      if (!_apply(info, start)) throw const FormatException();
+      if (active) {
+        quote = null;
+        return action == PlanAction.buy ? 'すでに加入しています' : null;
+      }
+      quote = await api.quote().timeout(const Duration(seconds: 15));
+      if (quote == null) {
+        problem = '月額プランを確認できません。';
+        return problem;
+      }
+      if (action != PlanAction.buy) return null;
+      if (!_foreground ||
+          stillVisible?.call() == false ||
+          _disposed ||
+          _retry ||
+          (_eventDate?.isAfter(_observed!) ?? false) ||
+          !checked ||
+          active ||
+          prior?.price != quote!.price ||
+          prior?.trial != quote!.trial) {
+        return '購入条件をもう一度ご確認ください。';
+      }
+      final purchase = await api.purchase(quote!);
+      if (!_apply(purchase, start) || !active) {
+        pending = true;
+        return '購入の反映を確認中です。再購入せず、購入を復元してください。';
+      }
+      return 'プレミアムへようこそ';
+    } on AccountChanged {
+      _timer?.cancel();
+      _limit = null;
+      status = null;
+      checked = false;
+      quote = null;
+      problem = 'アカウントが変わりました。アプリを開き直してください。';
+    } on PlatformException catch (error) {
+      final code = rc.PurchasesErrorHelper.getErrorCode(error);
+      if (code == rc.PurchasesErrorCode.purchaseCancelledError) {
+        return '購入をキャンセルしました';
+      }
+      if (code == rc.PurchasesErrorCode.paymentPendingError) {
+        pending = true;
+        return 'お支払いの承認待ちです。';
+      }
+      checked = false;
+      problem = 'ストアの状態を確認できません。購入を復元するか、再確認してください。';
+    } catch (_) {
+      checked = false;
+      problem = '通信環境とストアの状態を確認し、再確認してください。';
+    } finally {
+      busy = false;
+      _notify();
+      final event = _eventDate;
+      _eventDate = null;
+      if (event != null &&
+          _observed != null &&
+          event.isAfter(_observed!) &&
+          checked) {
+        _retry = true;
+      }
+      if (_retry && !_disposed && _foreground) {
+        _retry = false;
+        unawaited(refresh());
+      }
+    }
+    return problem;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _timer?.cancel();
+    store?.close();
+    super.dispose();
+  }
+}
+
+// Sandbox flags never enable a Release purchase. A Play test account has
+// to be confirmed separately because the Play SDK cannot certify it up front.
+bool checkoutEnabled({
+  required bool release,
+  required bool sandbox,
+  required bool production,
+  required bool apple,
+  required bool playTester,
+  required bool testSwitch,
+}) {
+  if (testSwitch || production == sandbox) return false;
+  if (release) return production;
+  return sandbox && (apple || playTester);
+}
+
+final subscription = Subscription(
+  RevenueCatStore.configured(),
+  sandbox: sandboxBuild,
+  sales: checkoutEnabled(
+    release: kReleaseMode,
+    sandbox: sandboxRequested,
+    production: productionRequested,
+    apple: Platform.isIOS,
+    playTester: const bool.fromEnvironment('OSHABERI_PLAY_LICENSE_TESTER'),
+    testSwitch: const bool.fromEnvironment('OSHABERI_PREMIUM_TEST'),
+  ),
+);

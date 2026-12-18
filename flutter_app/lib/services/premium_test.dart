@@ -3,10 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../domain/models.dart';
 import '../domain/ui_theme.dart';
 import 'character_access.dart';
+import 'subscription.dart';
 
 // Internal release builds must opt in explicitly; ordinary Store builds do not.
 const premiumTestAvailable =
-    kDebugMode || bool.fromEnvironment('OSHABERI_PREMIUM_TEST');
+    !sandboxRequested &&
+    !productionRequested &&
+    (kDebugMode || bool.fromEnvironment('OSHABERI_PREMIUM_TEST'));
 Map<String, dynamic> _testFields(DiarySettings settings) =>
     settings.fields['premiumTest'] is Map
     ? jsonMap(settings.fields['premiumTest'])
@@ -16,15 +19,22 @@ bool testPremium(
   bool available = premiumTestAvailable,
 }) => available && _testFields(settings)['enabled'] == true;
 
+bool hasPremium(DiarySettings settings) =>
+    testPremium(settings) || subscription.active;
+
 String effectiveSelected(DiarySettings settings, {DateTime? now}) =>
-    testPremium(settings)
+    hasPremium(settings)
     ? settings.fields['selectedCharacterId'] as String? ?? settings.selected
     : regularSelected(settings, now: now);
 
 UiThemeKind? effectiveTheme(DiarySettings settings) {
   final selected = settings.uiTheme;
-  if (selected?.premium != true || testPremium(settings)) return selected;
-  final previous = readUiTheme(_testFields(settings)['previousUiTheme']);
+  if (selected?.premium != true || hasPremium(settings)) return selected;
+  final previous = readUiTheme(
+    settings.fields.containsKey('freeThemeBeforeSubscription')
+        ? settings.fields['freeThemeBeforeSubscription']
+        : _testFields(settings)['previousUiTheme'],
+  );
   return previous?.premium == true ? null : previous;
 }
 

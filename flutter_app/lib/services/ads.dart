@@ -10,6 +10,7 @@ import '../data/diary_store.dart';
 import '../domain/models.dart';
 import 'ad_units.dart';
 import 'premium_test.dart';
+import 'subscription.dart';
 
 abstract interface class AdsGateway {
   Future<bool> reward();
@@ -40,7 +41,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   }
 
   final DiaryStore store;
-  bool get premium => testPremium(store.state.settings);
+  bool get premium =>
+      testPremium(store.state.settings) || subscription.suppressAds;
   @override
   DateTime? rewardEarnedAtUtc;
   @override

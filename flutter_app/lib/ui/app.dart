@@ -7,6 +7,7 @@ import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
 import '../services/premium_test.dart';
+import '../services/subscription.dart';
 import '../services/character_access.dart';
 import 'theme.dart';
 import 'theme_catalog.dart' show calendarInk;
@@ -95,14 +96,14 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!_loaded || !mounted || !_accessForeground || _refreshingAccess) return;
     _refreshingAccess = true;
     try {
-      if (!testPremium(widget.store.state.settings) &&
+      if (!hasPremium(widget.store.state.settings) &&
           selectedRewardExpired(
             widget.store.state.settings,
             now: widget.clock(),
           )) {
         await widget.store.updateSettings(
           (current) =>
-              !testPremium(current) &&
+              !hasPremium(current) &&
                   selectedRewardExpired(current, now: widget.clock())
               ? {
                   'selectedCharacterId': regularSelected(
@@ -237,7 +238,22 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    subscription.addListener(_membership);
     _open();
+  }
+
+  bool? _previousPaid, _previousAdBlock;
+  void _membership() {
+    if (!mounted || !_loaded) return;
+    final paid = subscription.active;
+    final block = subscription.suppressAds;
+    if (_previousPaid == paid && _previousAdBlock == block) return;
+    _previousPaid = paid;
+    _previousAdBlock = block;
+    if (widget.ads is DiaryAds) (widget.ads as DiaryAds).entitlementChanged();
+    widget.onSettingsChanged?.call();
+    setState(() {});
+    unawaited(_refreshAccess());
   }
 
   Future<void> _open() async {
@@ -249,6 +265,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     try {
       await widget.store.open();
       if (mounted) {
+        unawaited(subscription.refresh());
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
         _startIosAds();
@@ -275,6 +292,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
+    subscription.foreground(_accessForeground);
     if (state == AppLifecycleState.paused && widget.ads is DiaryAds) {
       (widget.ads as DiaryAds).suspendAds();
     }
@@ -566,6 +584,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _accessTimer?.cancel();
+    subscription.removeListener(_membership);
     WidgetsBinding.instance.removeObserver(this);
     widget.ads.dispose();
     _revision.dispose();
@@ -1373,7 +1392,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
     _choosing = true;
     try {
       bool allowed() =>
-          testPremium(widget.store.state.settings) ||
+          hasPremium(widget.store.state.settings) ||
           regularCharacterAvailable(
             widget.store.state.settings,
             id,
@@ -1406,7 +1425,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
       await widget.store.updateSettings((current) {
         final receipt = _pendingRewards[id];
         final Map<String, dynamic> update;
-        if (testPremium(current) ||
+        if (hasPremium(current) ||
             regularCharacterAvailable(current, id, now: widget.clock())) {
           update = {'selectedCharacterId': id};
         } else if (receipt != null) {
@@ -1466,7 +1485,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
           final selected =
               effectiveSelected(settings, now: widget.clock()) == id;
           final unlocked =
-              testPremium(settings) ||
+              hasPremium(settings) ||
               regularCharacterAvailable(settings, id, now: widget.clock());
           return Card(
             key: ValueKey('character-card-$id'),
@@ -1489,7 +1508,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(character['description'] as String),
-                  if (!testPremium(settings) &&
+                  if (!hasPremium(settings) &&
                       !settings.unlocked.contains(id) &&
                       rewardExpiry(settings, id) != null)
                     Text(
@@ -1578,7 +1597,15 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         leading: const SettingsLeadingIcon(PremiumMark()),
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('プレミアムプラン'),
-        subtitle: Text(testPremium(settings) ? '加入中（テスト）' : '初回1か月無料・以後月額300円'),
+        subtitle: Text(
+          subscription.active
+              ? '加入中'
+              : testPremium(settings)
+              ? '加入中（テスト）'
+              : subscription.configured
+              ? '月額プラン・購入の復元'
+              : '初回1か月無料・以後月額300円',
+        ),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => PremiumPlanPage(

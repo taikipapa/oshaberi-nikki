@@ -7,6 +7,7 @@
         <intent><action android:name="android.settings.PRIVACY_SETTINGS"/></intent>
         <intent><action android:name="android.settings.SETTINGS"/></intent>
     </queries>
+    <uses-permission android:name="com.android.vending.BILLING"/>
     <application
         android:label="おしゃべり日記"
         android:name="${applicationName}"
