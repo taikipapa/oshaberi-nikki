@@ -26,16 +26,29 @@ const sandboxRequested = bool.fromEnvironment('OSHABERI_RC_SANDBOX');
 const productionRequested = bool.fromEnvironment('OSHABERI_SALES_ENABLED');
 const simulationRequested = bool.fromEnvironment('OSHABERI_PREMIUM_TEST');
 const ownerTestFlight = bool.fromEnvironment('OSHABERI_INTERNAL_TESTFLIGHT');
+const storeTestRequested = bool.fromEnvironment('OSHABERI_OWNER_STORE_TEST');
+const playTesterConfirmed = bool.fromEnvironment(
+  'OSHABERI_PLAY_LICENSE_TESTER',
+);
+const ownerStoreTest =
+    storeTestRequested &&
+    sandboxRequested &&
+    !productionRequested &&
+    !ownerTestFlight &&
+    !simulationRequested;
 const simulationBuild =
+    !storeTestRequested &&
     !sandboxRequested &&
     !productionRequested &&
     (kDebugMode || (kReleaseMode && ownerTestFlight && simulationRequested));
 const sandboxBuild =
-    sandboxRequested &&
-    !kReleaseMode &&
-    !productionRequested &&
-    !simulationRequested &&
-    !ownerTestFlight;
+    ownerStoreTest ||
+    !storeTestRequested &&
+        sandboxRequested &&
+        !kReleaseMode &&
+        !productionRequested &&
+        !simulationRequested &&
+        !ownerTestFlight;
 bool validPublicKey(String key, bool apple) =>
     sha256.convert(utf8.encode(key)).toString() ==
     (apple
@@ -211,6 +224,12 @@ class RevenueCatStore implements SubscriptionStore {
   Future<void>? _connection;
   static RevenueCatStore? configured() {
     // Simulation never configures RevenueCat, even with a cached entitlement.
+    if (storeTestRequested &&
+        (!ownerStoreTest ||
+            (Platform.isAndroid && !playTesterConfirmed) ||
+            (Platform.isIOS && playTesterConfirmed))) {
+      return null;
+    }
     if (simulationBuild || ownerTestFlight || simulationRequested) return null;
     if (!Platform.isIOS && !Platform.isAndroid) return null;
     if (sandboxRequested && !sandboxBuild) return null;
@@ -308,8 +327,18 @@ class RevenueCatStore implements SubscriptionStore {
   }
 
   @override
-  Future<bool> manage() =>
-      launchUrl(managementUri(apple), mode: LaunchMode.externalApplication);
+  Future<bool> manage() async {
+    if (apple && ownerStoreTest) {
+      return await const MethodChannel('com.daitaina.oshaberi/links')
+              .invokeMethod<bool>('manageStoreSubscription') ??
+          false;
+    }
+    return launchUrl(
+      managementUri(apple),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
   @override
   void close() {
     _closed = true;
@@ -678,12 +707,18 @@ final subscription = Subscription(
     return File('${root.path}/oshaberi-$channel.pending-order');
   },
   sandbox: sandboxBuild,
-  sales: checkoutEnabled(
-    release: kReleaseMode,
-    sandbox: sandboxRequested,
-    production: productionRequested,
-    apple: Platform.isIOS,
-    playTester: const bool.fromEnvironment('OSHABERI_PLAY_LICENSE_TESTER'),
-    testSwitch: simulationRequested || ownerTestFlight,
-  ),
+  sales: storeTestRequested
+      ? ownerStoreTest &&
+            (Platform.isIOS && !playTesterConfirmed ||
+                Platform.isAndroid && playTesterConfirmed)
+      : checkoutEnabled(
+          release: kReleaseMode,
+          sandbox: sandboxRequested,
+          production: productionRequested,
+          apple: Platform.isIOS,
+          playTester: const bool.fromEnvironment(
+            'OSHABERI_PLAY_LICENSE_TESTER',
+          ),
+          testSwitch: simulationRequested || ownerTestFlight,
+        ),
 );

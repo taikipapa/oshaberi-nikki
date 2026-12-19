@@ -82,7 +82,8 @@ class PremiumPlanPage extends StatefulWidget {
 }
 
 class _PremiumPlanPageState extends State<PremiumPlanPage> {
-  bool get _simulation => premiumTestAvailable && widget.allowSimulation;
+  bool get _switchAvailable => premiumTestAvailable && widget.allowSimulation;
+  bool get _simulation => _switchAvailable && !ownerStoreTest;
   bool get _busy => _saving || (!_simulation && _billing.busy);
   late final Subscription _billing = widget.billing ?? subscription;
   @override
@@ -108,7 +109,38 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   Future<void> _transaction(bool restore) async {
-    if (_simulation || _busy || _active) return;
+    if (_simulation || _busy || _billing.active && !restore) return;
+    if (ownerStoreTest && !restore) {
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          key: const ValueKey('owner-store-confirm'),
+          title: const Text('ストアのテスト購入'),
+          content: const Text(
+            playTesterConfirmed
+                ? 'Google Play のライセンステスター本人専用です。次の決済画面でテストカードの表示を確認してください。通常の支払い方法が出たら確定せずキャンセルしてください。'
+                : '本人用TestFlightのApple Sandboxで購入を試します。通常の購入画面が出たら確定せずキャンセルしてください。',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('キャンセル'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('決済画面へ'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted ||
+          agreed != true ||
+          _busy ||
+          !_billing.canBuy ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+    }
     final message = await (restore
         ? _billing.restore()
         : _billing.buy(
@@ -159,14 +191,17 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
 
   Future<void> _storeManagement() async {
     if (_simulation) return;
-    if (!await _billing.manage() && mounted) {
+    if (await _billing.manage()) {
+      if (ownerStoreTest && mounted) await _billing.refresh();
+    } else if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('ストアの定期購入管理を開けませんでした。')));
     }
   }
 
   bool _saving = false;
-  bool get _active => _simulation && testPremium(widget.store.state.settings);
+  bool get _active =>
+      _switchAvailable && testPremium(widget.store.state.settings);
 
   Future<void> _simulatePurchase() async {
     if (!_simulation ||
@@ -209,7 +244,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   Future<void> _toggle(bool enabled) async {
-    if (!_simulation || _saving || enabled == _active) return;
+    if (!_switchAvailable || _saving || enabled == _active) return;
     final notifyShell = widget.onChange;
     setState(() => _saving = true);
     try {
@@ -227,7 +262,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
       if (mounted) setState(() => _saving = false);
     }
     notifyShell();
-    if (!mounted ||
+    if (ownerStoreTest ||
+        !mounted ||
         !enabled ||
         !_active ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -299,7 +335,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   @override
   Widget build(BuildContext context) {
     final paid = !_simulation && _billing.active;
-    final active = _active || paid;
+    final active = (_simulation && _active) || paid;
     final live = !_simulation && _billing.configured;
     final offer = _billing.quote;
     final status = _billing.status;
@@ -327,9 +363,9 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
         actions: [
           SizedBox(
             width: 56,
-            child: _simulation
+            child: _switchAvailable
                 ? Tooltip(
-                    message: 'プレミアムテスト',
+                    message: ownerStoreTest ? '特典の試用のみ・契約は変更しません' : 'プレミアムテスト',
                     child: Switch(
                       key: const ValueKey('premium-test-switch'),
                       value: _active,
@@ -518,6 +554,20 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           ],
                         ),
                       ),
+                      if (ownerStoreTest)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '特典の試用 ${_active ? "ON" : "OFF"}　ストア ${paid
+                                ? "加入中"
+                                : !_billing.checked
+                                ? "未確認"
+                                : pending
+                                ? "承認待ち"
+                                : "未加入"}',
+                            key: const ValueKey('owner-store-status'),
+                          ),
+                        ),
                       if (live && !active)
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -603,6 +653,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                     ? '販売準備中'
                                     : live && _billing.busy
                                     ? '確認中…'
+                                    : ownerStoreTest
+                                    ? 'ストアでテスト購入'
                                     : '購入する',
                                 style: TextStyle(
                                   fontSize: 18,
@@ -771,7 +823,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
           throw StateError('Theme is unavailable');
         }
         return {
-          if (!premiumTestAvailable &&
+          if (!simulationBuild &&
               subscription.active &&
               _selected?.premium == true &&
               settings.uiTheme?.premium != true)

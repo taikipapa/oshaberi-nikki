@@ -119,11 +119,16 @@ rc.CustomerInfo info({
 }
 
 class Fake implements SubscriptionStore {
-  Fake(this.apple);
+  Fake(this.apple, {this.sandbox = false});
+  final bool sandbox;
   @override
   final bool apple;
   late void Function(rc.CustomerInfo) listener;
-  late rc.CustomerInfo current = info(apple: apple, paid: false);
+  late rc.CustomerInfo current = info(
+    apple: apple,
+    paid: false,
+    sandbox: sandbox,
+  );
   int orders = 0, restores = 0, manages = 0;
   bool eligible = true, offline = false;
   rc.PurchasesErrorCode? error, restoreError;
@@ -150,7 +155,7 @@ class Fake implements SubscriptionStore {
     orders++;
     await pause?.future;
     if (error != null) throw PlatformException(code: error!.index.toString());
-    return current = info(apple: apple);
+    return current = info(apple: apple, sandbox: sandbox);
   }
 
   @override
@@ -256,7 +261,7 @@ void main() {
     expect(allowed(production: true, apple: false), true);
     expect(allowed(production: true, release: false), false);
     if (sandboxRequested) {
-      expect(premiumTestAvailable, false);
+      expect(premiumTestAvailable, ownerStoreTest);
     }
   });
   test(
@@ -274,7 +279,7 @@ void main() {
   testWidgets(
     'owner simulation overrides paid status without touching store rights',
     (t) async {
-      if (!premiumTestAvailable) return;
+      if (!simulationBuild) return;
       final api = Fake(true)..current = info(apple: true);
       final billing = Subscription(api, sales: true, clock: () => start);
       addTearDown(billing.dispose);
@@ -418,8 +423,13 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-      final api = Fake(apple);
-      final c = Subscription(api, sales: true, clock: () => start);
+      final api = Fake(apple, sandbox: ownerStoreTest);
+      final c = Subscription(
+        api,
+        sandbox: ownerStoreTest,
+        sales: true,
+        clock: () => start,
+      );
       addTearDown(c.dispose);
       await t.pumpWidget(
         MaterialApp(
@@ -429,7 +439,7 @@ void main() {
               onChange: () {},
               chooseTheme: () async {},
               billing: c,
-              allowSimulation: false,
+              allowSimulation: ownerStoreTest,
             ),
             bottomNavigationBar: const SizedBox(height: 155),
           ),
@@ -438,22 +448,54 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('月額￥300'), findsOneWidget);
       expect(find.textContaining('自動更新'), findsOneWidget);
-      await t.tap(find.text('購入する'));
+      if (ownerStoreTest) {
+        final toggle = find.byKey(const ValueKey('premium-test-switch'));
+        await t.tap(toggle);
+        await t.pumpAndSettle();
+        expect(find.textContaining('特典の試用 ON'), findsOneWidget);
+        expect(c.active, false);
+        await t.tap(find.text('ストアでテスト購入'));
+        await t.pumpAndSettle();
+        expect(
+          find.textContaining(playTesterConfirmed ? 'テストカード' : 'Apple Sandbox'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('キャンセル'));
+        await t.pumpAndSettle();
+        expect(api.orders, 0);
+        await t.tap(find.text('ストアでテスト購入'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('決済画面へ'));
+      } else {
+        await t.tap(find.text('購入する'));
+      }
       await t.pumpAndSettle();
       expect(api.orders, 1);
       expect(find.text('プレミアムへようこそ'), findsOneWidget);
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
+      if (ownerStoreTest) {
+        await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+        await t.pumpAndSettle();
+        expect(c.active, true);
+        expect(find.textContaining('特典の試用 OFF'), findsOneWidget);
+      }
       await t.tap(find.text('ストアで契約管理・解約'));
       await t.pumpAndSettle();
       expect(api.manages, 1);
-      api.current = info(apple: apple, paid: false);
+      api.current = info(apple: apple, paid: false, sandbox: ownerStoreTest);
       await c.refresh();
       await t.pumpAndSettle();
-      api.current = info(apple: apple);
+      api.current = info(apple: apple, sandbox: ownerStoreTest);
+      if (ownerStoreTest) {
+        await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+        await t.pumpAndSettle();
+      }
       await t.tap(find.text('購入を復元'));
       await t.pumpAndSettle();
       expect(find.text('購入を復元しました'), findsOneWidget);
+      expect(api.restores, 1);
+      expect(c.active, true);
       expect(api.orders, 1);
       await t.pumpWidget(const SizedBox());
     });
@@ -642,7 +684,8 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      await tap('購入する');
+      await tap(ownerStoreTest ? 'ストアでテスト購入' : '購入する');
+      if (ownerStoreTest) await tap('決済画面へ');
       await tap('閉じる');
       expect(c.pending, true);
       await c.refresh();

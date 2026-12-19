@@ -1,0 +1,64 @@
+"""Validate the internal Android AAB against the diary's signing and billing pins."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+import zipfile
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def run(*args):
+    return subprocess.check_output(args, stderr=subprocess.STDOUT)
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('bundle', type=Path)
+parser.add_argument('manifest', type=Path, help='bundletool dump manifest output')
+parser.add_argument('config', type=Path, help='Private client definitions file')
+args = parser.parse_args()
+aab = args.bundle
+manifest = ET.parse(args.manifest).getroot()
+android = '{http://schemas.android.com/apk/res/android}'
+require(manifest.get('package') == 'com.daitaina.oshaberinikki' and
+        manifest.get(android + 'versionCode') == '9' and
+        manifest.get(android + 'versionName') == '1.0.3', 'Unexpected package or version')
+require(manifest.find('application').get(android + 'debuggable', 'false') == 'false',
+        'Debuggable release')
+require(any(p.get(android + 'name') == 'com.android.vending.BILLING'
+            for p in manifest.findall('uses-permission')), 'Missing Play Billing')
+check = run('jarsigner', '-J-Duser.language=en', '-verify', str(aab))
+require(b'jar verified.' in check and b'unsigned entries' not in check, 'Unsigned content')
+cert = run('keytool', '-J-Duser.language=en', '-printcert', '-file',
+           str(Path.home()/'.config/oshaberi-nikki/upload_cert.der'))
+signer = run('keytool', '-J-Duser.language=en', '-printcert', '-jarfile', str(aab))
+pin = b'337613c62efde4299c4c85a062b1e723bc4aa8cabb2a93edc81a241927aeb5a5'
+for output in [cert, signer]:
+    hashes = re.findall(rb'SHA256: ([0-9A-F:]+)', output)
+    require(len(hashes) == 1 and hashes[0].replace(b':', b'').lower() == pin, 'Wrong signer')
+flags = json.loads(args.config.read_text())
+key = flags['OSHABERI_RC_ANDROID_PUBLIC_KEY'].encode()
+require(hashlib.sha256(key).hexdigest() ==
+        '772a8884ae1248bbb62c246d471eb7727735333a60b962ffb99e9e762313ec2d',
+        'Wrong RevenueCat client')
+with zipfile.ZipFile(aab) as z:
+    libs = [n for n in z.namelist() if n.endswith('/libapp.so')]
+    require(sorted(n.split('/')[-2] for n in libs) ==
+            ['arm64-v8a', 'armeabi-v7a', 'x86_64'], 'Unexpected ABIs')
+    for name in libs:
+        binary = z.read(name)
+        require(all(marker in binary for marker in (
+            b'premium-test-switch', b'owner-store-confirm', b'owner-store-status',
+            b'premium_monthly', key)), 'Missing store test UI or client')
+        require(b'premium-simulation-confirm' not in binary, 'Legacy simulated checkout')
+    require(sum(n.endswith('.webp') and "/assets/characters/" in n for n in z.namelist()) == 260,
+            'Missing portraits')
+print('1.0.3 (9)  com.daitaina.oshaberinikki  Play Billing  upload signature OK')
+print('3 ABIs  owner switch + store checkout + client verified  260 portraits')
+print('SHA256', hashlib.sha256(aab.read_bytes()).hexdigest())

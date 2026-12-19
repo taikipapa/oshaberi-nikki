@@ -5,7 +5,7 @@ import 'character_access.dart';
 import 'subscription.dart';
 
 // Internal release builds must opt in explicitly; ordinary Store builds do not.
-const premiumTestAvailable = simulationBuild;
+const premiumTestAvailable = simulationBuild || ownerStoreTest;
 Map<String, dynamic> _testFields(DiarySettings settings) =>
     settings.fields['premiumTest'] is Map
     ? jsonMap(settings.fields['premiumTest'])
@@ -16,7 +16,7 @@ bool testPremium(
 }) => available && _testFields(settings)['enabled'] == true;
 
 bool hasPremium(DiarySettings settings) =>
-    premiumTestAvailable ? testPremium(settings) : subscription.active;
+    testPremium(settings) || (!simulationBuild && subscription.active);
 
 String effectiveSelected(DiarySettings settings, {DateTime? now}) =>
     hasPremium(settings)
@@ -41,6 +41,13 @@ Map<String, dynamic> premiumTestUpdate(
 }) {
   final previous = _testFields(current);
   if (!premiumTestAvailable || enabled == testPremium(current)) return {};
+  if (!enabled &&
+      ownerStoreTest &&
+      (subscription.active || !subscription.canPersistFallback)) {
+    return {
+      'premiumTest': {...previous, 'enabled': false},
+    };
+  }
   if (enabled) {
     return {
       'premiumTest': {

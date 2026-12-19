@@ -1,3 +1,4 @@
+import StoreKit
 import AppTrackingTransparency
 import GoogleMobileAds
 import Flutter
@@ -96,6 +97,19 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "manageStoreSubscription" {
+        guard #available(iOS 15.0, *),
+              let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive && $0.windows.contains(where: { $0.isKeyWindow }) })
+        else { result(false); return }
+        Task { @MainActor in
+          do {
+            try await AppStore.showManageSubscriptions(in: scene)
+            result(true)
+          } catch { result(false) }
+        }
+        return
+      }
       if call.method == "appVersion" {
         let info = Bundle.main.infoDictionary
         guard let version = info?["CFBundleShortVersionString"] as? String,
