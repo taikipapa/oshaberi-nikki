@@ -1,4 +1,9 @@
 import 'dart:async';
+
+import 'package:oshaberi_nikki/domain/ui_theme.dart';
+import 'package:oshaberi_nikki/ui/theme.dart';
+import 'package:oshaberi_nikki/ui/theme_catalog.dart' show uiContrast;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -329,6 +334,106 @@ void main() {
   }
 
   testWidgets(
+    'all picker themes keep reward prominent and text legible at 320px',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(320, 568));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final store = WeekStore();
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      for (final kind in [null, ...UiThemeKind.values]) {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: DiaryTheme.forKind(kind),
+            home: Scaffold(
+              body: CharacterPicker(
+                store: store,
+                catalog: catalog,
+                ads: NoAds(),
+                onChange: () {},
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final sort = find.byKey(const ValueKey('character-sort'));
+        expect(t.getRect(sort).right, 312);
+        expect(find.text('長押しで紹介・利用期限'), findsNothing);
+        final active = appearance(t, pick('miria')),
+            available = appearance(t, pick('himari')),
+            locked = appearance(t, pick('sakura'));
+        expect(locked.$1, '広告で7日');
+        for (final item in [active, available, locked]) {
+          expect(
+            uiContrast(item.$2!, item.$3!),
+            greaterThanOrEqualTo(4.5),
+            reason: '$kind $item',
+          );
+        }
+        expect(uiContrast(active.$2!, locked.$2!), greaterThanOrEqualTo(4.5));
+        expect(uiContrast(active.$2!, available.$2!), lessThan(2));
+        expect(t.takeException(), isNull);
+      }
+    },
+  );
+  testWidgets(
+    'portrait, name and button share one action and long press only opens details',
+    (t) async {
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Finder card(String id) => find.byKey(ValueKey('character-card-$id'));
+      Finder portrait(String id) => find.descendant(
+        of: card(id),
+        matching: find.byType(CharacterPortrait),
+      );
+      Finder name(String id) =>
+          find.descendant(of: card(id), matching: find.byType(Text)).first;
+      await t.tap(portrait('miria'));
+      await t.pumpAndSettle();
+      expect(store.writes, 0);
+      for (final target in [
+        portrait('sakura'),
+        name('sakura'),
+        pick('sakura'),
+      ]) {
+        await t.tap(target);
+        await t.pumpAndSettle();
+        expect(find.text('広告を見る'), findsOneWidget);
+        await t.tap(find.text('キャンセル'));
+        await t.pumpAndSettle();
+      }
+      await t.longPress(pick('sakura'));
+      await t.pumpAndSettle();
+      expect(find.text('閉じる'), findsOneWidget);
+      expect(find.text('広告を見る'), findsNothing);
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      expect(ads.requests, 0);
+      expect(store.writes, 0);
+      await t.tap(portrait('himari'));
+      await t.pumpAndSettle();
+      expect(gridOrder(t).first, 'himari');
+      await t.tap(name('miria'));
+      await t.pumpAndSettle();
+      expect(gridOrder(t).first, 'miria');
+      expect(store.writes, 2);
+    },
+  );
+
+  testWidgets(
     'selected is inert and pending selection keeps every button stable',
     (t) async {
       await t.binding.setSurfaceSize(const Size(400, 1000));
@@ -357,8 +462,8 @@ void main() {
       final before = appearance(t, first), target = appearance(t, next);
       expect(before.$1, '選択中');
       expect(target.$1, '選ぶ');
-      expect(before.$2, target.$2);
-      expect(before.$3, target.$3);
+      expect(before.$2, isNot(target.$2));
+
       expect(t.widget<FilledButton>(first).onPressed, isNull);
       await t.tap(first);
       await t.pumpAndSettle();

@@ -499,7 +499,9 @@ void main() {
           expect(ids[1], groups[label]!.split(' ').first);
           expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
           final dir = Platform.environment['GRID_QA'];
-          if (i == 1 && dir != null) {
+          // Show all three button states in the first row on small screens.
+          final previewIndex = config.$3 == 'small' ? 2 : 1;
+          if (i == previewIndex && dir != null) {
             final images = find.descendant(
               of: list,
               matching: find.byType(Image),

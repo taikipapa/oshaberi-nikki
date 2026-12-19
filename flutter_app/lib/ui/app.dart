@@ -13,7 +13,7 @@ import '../services/premium_test.dart';
 import '../services/subscription.dart';
 import '../services/character_access.dart';
 import 'theme.dart';
-import 'theme_catalog.dart' show calendarInk;
+import 'theme_catalog.dart' show calendarInk, uiContrast, uiForeground;
 import '../domain/japan_holidays.dart';
 import '../domain/monthly_scores.dart';
 import 'fixed_pages.dart';
@@ -1887,12 +1887,23 @@ class _CharacterPickerState extends State<CharacterPicker>
     final premium = hasPremium(settings);
     final colors = DiaryTheme.colours(context);
     final theme = Theme.of(context);
-    final style = theme.filledButtonTheme.style;
     final ink = theme.colorScheme.onSurface;
-    final accent =
-        style?.backgroundColor?.resolve({}) ?? theme.colorScheme.primary;
-    final onAccent =
-        style?.foregroundColor?.resolve({}) ?? theme.colorScheme.onPrimary;
+    // Keep the reward action prominent against both light and dark cards.
+    final primary = theme.colorScheme.primary;
+    final strongInk = uiForeground(colors.card);
+    var accent = primary;
+    for (
+      var step = 1;
+      step <= 20 && uiContrast(accent, colors.card) < 4.5;
+      step++
+    ) {
+      accent = Color.lerp(primary, strongInk, step / 20)!;
+    }
+    final choice = Color.lerp(colors.card, accent, .15)!;
+    final choiceInk = uiContrast(ink, choice) >= 4.5
+        ? ink
+        : uiForeground(choice);
+    final onAccent = uiForeground(accent);
 
     Widget card(Map<String, dynamic> character, double height) {
       final id = character['id'] as String;
@@ -2044,15 +2055,23 @@ class _CharacterPickerState extends State<CharacterPicker>
                           ),
                         ),
                         backgroundColor: WidgetStatePropertyAll(
-                          unlocked || retry
-                              ? accent
-                              : Color.alphaBlend(
-                                  ink.withValues(alpha: .08),
-                                  colors.card,
-                                ),
+                          selected
+                              ? colors.card
+                              : unlocked || retry
+                              ? choice
+                              : accent,
                         ),
                         foregroundColor: WidgetStatePropertyAll(
-                          unlocked || retry ? onAccent : ink,
+                          selected
+                              ? accent
+                              : unlocked || retry
+                              ? choiceInk
+                              : onAccent,
+                        ),
+                        side: WidgetStatePropertyAll(
+                          selected
+                              ? BorderSide(color: accent)
+                              : BorderSide.none,
                         ),
                         overlayColor: const WidgetStatePropertyAll(
                           Colors.transparent,
@@ -2084,50 +2103,34 @@ class _CharacterPickerState extends State<CharacterPicker>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-          child: Row(
-            children: [
-              Flexible(
-                child: OutlinedButton.icon(
-                  key: const ValueKey('character-sort'),
-                  onPressed: () => _reorder(first: _first.next),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: ink,
-                    backgroundColor: colors.card,
-                    side: BorderSide(color: colors.border),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: const Size(0, 34),
-                  ),
-                  icon: const Icon(
-                    Icons.sort_rounded,
-                    size: 19,
-                    semanticLabel: '並び替え',
-                  ),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      _first.label,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              key: const ValueKey('character-sort'),
+              onPressed: () => _reorder(first: _first.next),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: ink,
+                backgroundColor: colors.card,
+                side: BorderSide(color: colors.border),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 34),
+              ),
+              icon: const Icon(
+                Icons.sort_rounded,
+                size: 19,
+                semanticLabel: '並び替え',
+              ),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _first.label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '長押しで紹介・利用期限',
-                      style: TextStyle(fontSize: 12, color: colors.muted),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         Expanded(
