@@ -404,11 +404,18 @@ void main() {
       await t.scrollUntilVisible(button, 250);
       await t.ensureVisible(button);
       await t.pumpAndSettle();
+      final listPosition = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final initialOffset = listPosition.pixels;
+      final initialRect = t.getRect(button);
       await t.tap(button);
       await t.pumpAndSettle();
       await t.tap(find.text('広告を見る'));
       await t.pumpAndSettle();
       expect(ads.requests, 1);
+      expect(listPosition.pixels, initialOffset);
+      expect(t.getRect(button), initialRect);
       expect(rewardExpiry(store.state.settings, 'kaito'), isNull);
       ads.earned = true;
       ads.watching = Completer<void>();
@@ -438,7 +445,7 @@ void main() {
       expect(appearance(t, other), neighbour);
       store.settingsGate!.complete();
       await t.pumpAndSettle();
-      expect(find.text('解放の保存を再試行'), findsOneWidget);
+      expect(find.text('保存再試行'), findsOneWidget);
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), isNull);
       now = at.add(const Duration(hours: 1));
@@ -447,6 +454,8 @@ void main() {
       await t.pumpAndSettle();
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), end);
+      expect(listPosition.pixels, initialOffset);
+      expect(t.getRect(button), initialRect);
       expect(store.state.settings.unlocked, permanent);
       expect(
         rewardGrants(store.state.settings)['kaito']['grantId'],

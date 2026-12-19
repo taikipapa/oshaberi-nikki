@@ -260,6 +260,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         page(
           'キャラクター',
           CharacterPicker(
+            active: _tab == 2,
             store: widget.store,
             catalog: widget.catalog,
             ads: widget.ads,
@@ -1599,12 +1600,14 @@ class CharacterUnlockDialog extends StatelessWidget {
 class CharacterPicker extends StatefulWidget {
   const CharacterPicker({
     super.key,
+    this.active = true,
     required this.store,
     required this.catalog,
     required this.ads,
     required this.onChange,
     this.clock = DateTime.now,
   });
+  final bool active;
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
@@ -1702,88 +1705,266 @@ class _CharacterPickerState extends State<CharacterPicker> {
     }
   }
 
+  // IndexedStack retains this state (including unsaved earned rewards).
+  // Only a new tab visit recreates the scrollable and takes a new order.
+  late List<Map<String, dynamic>> _order;
+
+  void _open() {
+    final selected = widget.catalog.displayId(
+      effectiveSelected(widget.store.state.settings, now: widget.clock()),
+    );
+    _order = [...widget.catalog.characters];
+    final index = _order.indexWhere((c) => c['id'] == selected);
+    if (index > 0) _order.insert(0, _order.removeAt(index));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _open();
+  }
+
+  @override
+  void didUpdateWidget(CharacterPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) _open();
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.active) return const SizedBox.shrink();
     final settings = widget.store.state.settings;
-    // A selected button has no action, but keeps the same theme colours.
+    final now = widget.clock();
+    final current = widget.catalog.displayId(
+      effectiveSelected(settings, now: now),
+    );
+    final premium = hasPremium(settings);
+    final colors = DiaryTheme.colours(context);
     final theme = Theme.of(context);
     final style = theme.filledButtonTheme.style;
-    final buttonStyle = ButtonStyle(
-      backgroundColor: WidgetStatePropertyAll(
-        style?.backgroundColor?.resolve({}) ?? theme.colorScheme.primary,
-      ),
-      foregroundColor: WidgetStatePropertyAll(
-        style?.foregroundColor?.resolve({}) ?? theme.colorScheme.onPrimary,
-      ),
-      overlayColor: WidgetStateProperty.resolveWith(
-        (states) =>
-            states.contains(WidgetState.pressed) ? Colors.transparent : null,
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: ListView.builder(
-        key: const ValueKey('character-list'),
-        itemCount: widget.catalog.characters.length,
-        itemBuilder: (context, index) {
-          final character = widget.catalog.characters[index];
-          final id = character['id'] as String;
-          final selected =
-              effectiveSelected(settings, now: widget.clock()) == id;
-          final unlocked =
-              hasPremium(settings) ||
-              regularCharacterAvailable(settings, id, now: widget.clock());
-          return Card(
-            key: ValueKey('character-card-$id'),
-            color: selected
-                ? DiaryTheme.colours(context).selected
-                : DiaryTheme.colours(context).card,
+    final ink = theme.colorScheme.onSurface;
+    final accent =
+        style?.backgroundColor?.resolve({}) ?? theme.colorScheme.primary;
+    final onAccent =
+        style?.foregroundColor?.resolve({}) ?? theme.colorScheme.onPrimary;
+
+    Widget card(Map<String, dynamic> character, double height) {
+      final id = character['id'] as String;
+      final name = character['name'] as String;
+      final description = character['description'] as String;
+      final selected = current == id;
+      final unlocked =
+          premium || regularCharacterAvailable(settings, id, now: now);
+      final retry = _retryRewards.contains(id);
+      final expiry = premium || settings.unlocked.contains(id)
+          ? null
+          : rewardExpiry(settings, id);
+      final remaining = expiry != null && unlocked
+          ? 'あと${rewardRemainingDays(settings, id, now)}日'
+          : null;
+      final deadline = expiry == null
+          ? null
+          : unlocked
+          ? '$remaining・${expiry.toLocal().toString().substring(0, 16)}まで'
+          : '利用期限が終了しました';
+      final label = selected
+          ? '選択中'
+          : retry
+          ? '保存再試行'
+          : unlocked
+          ? '選ぶ'
+          : '広告で7日';
+      final action = selected ? null : () => _choose(character);
+      void details() {
+        showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            scrollable: true,
+            title: Text(name, textAlign: TextAlign.center),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CharacterPortrait(catalog: widget.catalog, id: id, height: 180),
+                const SizedBox(height: 8),
+                Text(description, textAlign: TextAlign.center),
+                if (deadline != null)
+                  Text(deadline, textAlign: TextAlign.center),
+                if (!unlocked) Text(retry ? '解放の保存を再試行' : '広告で7日間解放'),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('閉じる'),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return Semantics(
+        key: ValueKey('character-card-$id'),
+        button: true,
+        selected: selected,
+        excludeSemantics: true,
+        label: [name, description, label, ?deadline].join('、'),
+        onTap: action,
+        onLongPress: details,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: action,
+          onLongPress: details,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? colors.selected : colors.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? accent : colors.border,
+                width: selected ? 2 : 1,
+              ),
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(3, 4, 3, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CharacterPortrait(
-                    catalog: widget.catalog,
-                    id: id,
-                    height: 180,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    character['name'] as String,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(character['description'] as String),
-                  if (!hasPremium(settings) &&
-                      !settings.unlocked.contains(id) &&
-                      rewardExpiry(settings, id) != null)
-                    Text(
-                      unlocked
-                          ? 'あと${rewardRemainingDays(settings, id, widget.clock())}日・${rewardExpiry(settings, id)!.toLocal().toString().substring(0, 16)}まで'
-                          : '利用期限が終了しました',
-                      style: const TextStyle(fontSize: 12),
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CharacterPortrait(
+                          catalog: widget.catalog,
+                          id: id,
+                          height: height,
+                        ),
+                        if (remaining != null)
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: .72),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    remaining,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    key: ValueKey('character-select-$id'),
-                    style: buttonStyle,
-                    onPressed: selected ? null : () => _choose(character),
-                    child: Text(
-                      selected
-                          ? '選択中'
-                          : _retryRewards.contains(id)
-                          ? '解放の保存を再試行'
-                          : unlocked
-                          ? '選ぶ'
-                          : '広告で7日間解放',
+                  ),
+                  SizedBox(
+                    height: 22,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 28,
+                    child: FilledButton(
+                      key: ValueKey('character-select-$id'),
+                      style: ButtonStyle(
+                        minimumSize: const WidgetStatePropertyAll(Size.zero),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 3),
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        backgroundColor: WidgetStatePropertyAll(
+                          unlocked || retry
+                              ? accent
+                              : Color.alphaBlend(
+                                  ink.withValues(alpha: .08),
+                                  colors.card,
+                                ),
+                        ),
+                        foregroundColor: WidgetStatePropertyAll(
+                          unlocked || retry ? onAccent : ink,
+                        ),
+                        overlayColor: const WidgetStatePropertyAll(
+                          Colors.transparent,
+                        ),
+                      ),
+                      onPressed: action,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            '長押しで紹介・利用期限を表示',
+            style: TextStyle(fontSize: 12, color: colors.muted),
+          ),
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final width = (box.maxWidth - 16 - 3 * 6) / 4;
+              final height = (width * 4 / 3).clamp(64.0, 180.0);
+              return GridView.builder(
+                key: const ValueKey('character-list'),
+                primary: false,
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 6,
+                  mainAxisSpacing: 8,
+                  mainAxisExtent: height + 58,
+                ),
+                itemCount: _order.length,
+                itemBuilder: (context, index) => card(_order[index], height),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

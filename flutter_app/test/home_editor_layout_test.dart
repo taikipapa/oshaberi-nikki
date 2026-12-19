@@ -1,3 +1,4 @@
+import 'package:oshaberi_nikki/services/character_access.dart';
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
 import 'dart:async';
@@ -393,6 +394,127 @@ void main() {
     },
   );
 
+  for (final config in [
+    (const Size(320, 568), 1.3, 'small'),
+    (const Size(390, 844), 1.0, 'regular'),
+  ]) {
+    testWidgets(
+      'four column grid keeps positions until next visit ${config.$3}',
+      (t) async {
+        final store = await mount(
+          t,
+          size: config.$1,
+          scale: config.$2,
+          capture: true,
+        );
+        final now = DateTime.now().toUtc();
+        for (final id in ['kotaro', 'lilith']) {
+          await store.updateSettings(
+            (s) => earnedCharacterUpdate(
+              s,
+              id,
+              now,
+              grantId: 'test-$id',
+              now: now,
+            ),
+          );
+        }
+        Finder card(String id) => find.byKey(ValueKey('character-card-$id'));
+        Finder button(String id) =>
+            find.byKey(ValueKey('character-select-$id'));
+        final list = find.byKey(const ValueKey('character-list'));
+        final scroll = find.descendant(
+          of: list,
+          matching: find.byType(Scrollable),
+        );
+        double offset() => t.state<ScrollableState>(scroll).position.pixels;
+        final footer = t.getRect(find.byType(NavigationBar));
+        final banner = t.getRect(find.byType(DiaryAdBanner));
+        Future<void> open() async {
+          await t.tap(find.text('キャラクター').last);
+          await t.pumpAndSettle();
+          expect(offset(), 0);
+        }
+
+        await open();
+        final origin = t.getTopLeft(card('lilith'));
+        final rest = catalog.characters
+            .where((c) => c['id'] != 'lilith')
+            .map((c) => c['id'] as String)
+            .toList();
+        for (var i = 0; i < 3; i++) {
+          expect(t.getTopLeft(card(rest[i])).dy, origin.dy);
+          expect(
+            t.getTopLeft(card(rest[i])).dx,
+            greaterThan(
+              i == 0 ? origin.dx : t.getTopLeft(card(rest[i - 1])).dx,
+            ),
+          );
+        }
+        expect(t.getTopLeft(card(rest[3])).dx, origin.dx);
+        expect(t.getTopLeft(card(rest[3])).dy, greaterThan(origin.dy));
+        expect(find.text('あと7日'), findsOneWidget);
+        final dir = Platform.environment['GRID_QA'];
+        if (dir != null) {
+          final images = find.descendant(
+            of: list,
+            matching: find.byType(Image),
+          );
+          await t.runAsync(() async {
+            for (final element in images.evaluate()) {
+              await precacheImage((element.widget as Image).image, element);
+            }
+          });
+          await t.pumpAndSettle();
+          for (final raw in t.widgetList<RawImage>(
+            find.descendant(of: list, matching: find.byType(RawImage)),
+          )) {
+            expect(raw.image, isNotNull);
+          }
+          final boundary = t.renderObject<RenderRepaintBoundary>(
+            find.byKey(const ValueKey('fixed-layout-screen')),
+          );
+          await t.runAsync(() async {
+            final frame = await boundary.toImage(pixelRatio: 2);
+            final bytes = await frame.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            await File('$dir/grid-${config.$3}.png')
+                .writeAsBytes(bytes!.buffer.asUint8List());
+            frame.dispose();
+          });
+        }
+        await t.longPress(card('lilith'));
+        await t.pumpAndSettle();
+        expect(find.text('いたずら好きな小悪魔'), findsOneWidget);
+        expect(find.textContaining('まで'), findsOneWidget);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+        expect(offset(), 0);
+        await t.scrollUntilVisible(button('kotaro'), 180, scrollable: scroll);
+        await t.ensureVisible(card('kotaro'));
+        await t.pumpAndSettle();
+        final before = offset();
+        expect(before, greaterThan(0));
+        final position = t.getRect(card('kotaro'));
+        await t.tap(card('kotaro'));
+        await t.pumpAndSettle();
+        expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
+        expect(t.getRect(card('kotaro')), position);
+        expect(offset(), before);
+        expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
+        expect(t.getRect(find.byType(NavigationBar)), footer);
+        expect(t.getRect(find.byType(DiaryAdBanner)), banner);
+        await t.tap(find.text('設定').last);
+        await t.pumpAndSettle();
+        await open();
+        expect(t.getTopLeft(card('kotaro')), origin);
+        expect(t.getTopLeft(card(rest.first)).dy, origin.dy);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets('render smartphone score choice and saved result for review', (
     t,
   ) async {

@@ -249,8 +249,9 @@ void main() {
       final footer = t.getRect(find.byType(NavigationBar));
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
-      for (final c in catalog.characters) {
-        final id = c['id'] as String;
+      final first = effectiveSelected(store.state.settings);
+      final ids = catalog.characters.map((c) => c['id'] as String);
+      for (final id in [first, ...ids.where((id) => id != first)]) {
         final button = find.byKey(ValueKey('character-select-$id'));
         await t.scrollUntilVisible(
           button,
