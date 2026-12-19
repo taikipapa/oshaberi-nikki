@@ -1597,6 +1597,59 @@ class CharacterUnlockDialog extends StatelessWidget {
   );
 }
 
+enum _Genre {
+  women('女性', {
+    'miria',
+    'himari',
+    'chiyobaa',
+    'tsubaki',
+    'yui',
+    'emi',
+    'serina',
+    'sakura',
+    'reina',
+    'nagisa',
+  }),
+  men('男性', {
+    'leon',
+    'genjii',
+    'aoi',
+    'jiiyamaru',
+    'takeru',
+    'kaito',
+    'haru',
+    'ryu',
+    'sora',
+    'ren',
+    'gou',
+    'takumi',
+    'musashi',
+    'okanemochi',
+  }),
+  animals('動物', {
+    'pochi',
+    'nyao',
+    'pandamaru',
+    'pyoko',
+    'kotaro',
+    'mochikichi',
+    'penta',
+    'nonta',
+    'kurumi',
+    'fukuro',
+    'pukari',
+    'hiyoko',
+  }),
+  fantasy('ファンタジー', {});
+
+  const _Genre(this.label, this.ids);
+  final String label;
+  final Set<String> ids;
+  static _Genre of(String id) =>
+      values.firstWhere((g) => g.ids.contains(id), orElse: () => fantasy);
+  _Genre get next => values[(index + 1) % values.length];
+}
+
 class CharacterPicker extends StatefulWidget {
   const CharacterPicker({
     super.key,
@@ -1706,16 +1759,41 @@ class _CharacterPickerState extends State<CharacterPicker> {
   }
 
   // IndexedStack retains this state (including unsaved earned rewards).
-  // Only a new tab visit recreates the scrollable and takes a new order.
+  // Keep the group order stable across selection, ad callbacks and rebuilds.
+  final _scroll = ScrollController(keepScrollOffset: false);
+  late _Genre _first;
   late List<Map<String, dynamic>> _order;
 
-  void _open() {
+  void _open([_Genre? first]) {
     final selected = widget.catalog.displayId(
       effectiveSelected(widget.store.state.settings, now: widget.clock()),
     );
-    _order = [...widget.catalog.characters];
-    final index = _order.indexWhere((c) => c['id'] == selected);
-    if (index > 0) _order.insert(0, _order.removeAt(index));
+    _first = first ?? _Genre.of(selected);
+    final others = _Genre.values.where((g) => g != _first).toList()..shuffle();
+    final groups = {
+      for (final g in [_first, ...others]) g: <Map<String, dynamic>>[],
+    };
+    for (final character in widget.catalog.characters) {
+      final id = character['id'] as String;
+      final group = groups[_Genre.of(id)]!;
+      if (id == selected) {
+        group.insert(0, character);
+      } else {
+        group.add(character);
+      }
+    }
+    _order = groups.values.expand((group) => group).toList();
+  }
+
+  void _sort() {
+    setState(() => _open(_first.next));
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   @override
@@ -1937,10 +2015,51 @@ class _CharacterPickerState extends State<CharacterPicker> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            '長押しで紹介・利用期限を表示',
-            style: TextStyle(fontSize: 12, color: colors.muted),
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+          child: Row(
+            children: [
+              Flexible(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('character-sort'),
+                  onPressed: _sort,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ink,
+                    backgroundColor: colors.card,
+                    side: BorderSide(color: colors.border),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 34),
+                  ),
+                  icon: const Icon(
+                    Icons.sort_rounded,
+                    size: 19,
+                    semanticLabel: '並び替え',
+                  ),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _first.label,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '長押しで紹介・利用期限',
+                      style: TextStyle(fontSize: 12, color: colors.muted),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -1950,6 +2069,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
               final height = (width * 4 / 3).clamp(64.0, 180.0);
               return GridView.builder(
                 key: const ValueKey('character-list'),
+                controller: _scroll,
                 primary: false,
                 padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

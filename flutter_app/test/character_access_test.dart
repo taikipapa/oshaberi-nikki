@@ -327,7 +327,7 @@ void main() {
       await t.binding.setSurfaceSize(const Size(400, 1000));
       addTearDown(() => t.binding.setSurfaceSize(null));
       final store = WeekStore(), ads = WeekAds(at);
-      await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
       store.writes = 0;
       var changes = 0;
       await t.pumpWidget(
@@ -346,7 +346,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final first = pick('leon'), next = pick('miria');
+      final first = pick('miria'), next = pick('himari');
       final before = appearance(t, first), target = appearance(t, next);
       expect(before.$1, '選択中');
       expect(target.$1, '選ぶ');

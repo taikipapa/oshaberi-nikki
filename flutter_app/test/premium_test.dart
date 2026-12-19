@@ -1,3 +1,5 @@
+import 'grid_order.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -249,9 +251,9 @@ void main() {
       final footer = t.getRect(find.byType(NavigationBar));
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
-      final first = effectiveSelected(store.state.settings);
-      final ids = catalog.characters.map((c) => c['id'] as String);
-      for (final id in [first, ...ids.where((id) => id != first)]) {
+      final ids = gridOrder(t);
+      expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
+      for (final id in ids) {
         final button = find.byKey(ValueKey('character-select-$id'));
         await t.scrollUntilVisible(
           button,
@@ -268,6 +270,25 @@ void main() {
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(t.takeException(), isNull);
       }
+      expect(gridOrder(t), ids);
+      // Return to the animal group to exercise the existing hiyoko fallback.
+      for (var i = 0; i < 4; i++) {
+        if (i > 0 && find.text('動物').evaluate().isNotEmpty) break;
+        await t.tap(find.byKey(const ValueKey('character-sort')));
+        await t.pumpAndSettle();
+      }
+      final hiyoko = find.byKey(const ValueKey('character-select-hiyoko'));
+      await t.scrollUntilVisible(
+        hiyoko,
+        160,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('character-list')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await t.tap(hiyoko);
+      await t.pumpAndSettle();
+      expect(effectiveSelected(store.state.settings), 'hiyoko');
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);

@@ -1,3 +1,5 @@
+import 'grid_order.dart';
+
 import 'package:oshaberi_nikki/services/character_access.dart';
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
@@ -360,8 +362,7 @@ void main() {
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('character-list')), findsOneWidget);
-      for (final character in catalog.characters) {
-        final id = character['id'] as String;
+      for (final id in gridOrder(t)) {
         await t.scrollUntilVisible(
           find.byKey(ValueKey('character-card-$id')),
           250,
@@ -438,10 +439,9 @@ void main() {
 
         await open();
         final origin = t.getTopLeft(card('lilith'));
-        final rest = catalog.characters
-            .where((c) => c['id'] != 'lilith')
-            .map((c) => c['id'] as String)
-            .toList();
+        final initial = gridOrder(t);
+        final rest = initial.skip(1).toList();
+        expect(rest.take(4), ['pontarou', 'lulu', 'shion', 'koharu']);
         for (var i = 0; i < 3; i++) {
           expect(t.getTopLeft(card(rest[i])).dy, origin.dy);
           expect(
@@ -501,15 +501,48 @@ void main() {
         await t.pumpAndSettle();
         expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
         expect(t.getRect(card('kotaro')), position);
+        expect(gridOrder(t), initial);
         expect(offset(), before);
         expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(t.getRect(find.byType(DiaryAdBanner)), banner);
+        final groups = {
+          '女性': 'miria himari chiyobaa serina sakura tsubaki yui emi reina nagisa',
+          '男性': 'leon kaito haru genjii aoi takeru jiiyamaru ryu sora ren gou takumi musashi okanemochi',
+          '動物': 'kotaro pochi nyao pandamaru pyoko mochikichi penta nonta kurumi fukuro pukari hiyoko',
+          'ファンタジー': 'pontarou lulu lilith shion koharu alice marine eve crow noah maou shiromaru dorabou miirakun yumebaku sennin',
+        };
+        final sort = find.byKey(const ValueKey('character-sort'));
+        for (var i = 0; i < 9; i++) {
+          await t.tap(sort);
+          await t.pumpAndSettle();
+          final label = groups.keys.elementAt(i % 4);
+          expect(
+            find.descendant(of: sort, matching: find.text(label)),
+            findsOneWidget,
+          );
+          expect(offset(), 0);
+          final ids = gridOrder(t);
+          expect(ids, hasLength(52));
+          expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
+          expect(ids.first, groups[label]!.split(' ').first);
+          expect(t.getTopLeft(card(ids.first)), origin);
+          for (final group in groups.values) {
+            final members = group.split(' ');
+            final start = ids.indexOf(members.first);
+            expect(ids.skip(start).take(members.length), members);
+          }
+          t.element(find.byType(CharacterPicker)).markNeedsBuild();
+          await t.pumpAndSettle();
+          expect(gridOrder(t), ids);
+          expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
+          expect(t.takeException(), isNull);
+        }
         await t.tap(find.text('設定').last);
         await t.pumpAndSettle();
         await open();
         expect(t.getTopLeft(card('kotaro')), origin);
-        expect(t.getTopLeft(card(rest.first)).dy, origin.dy);
+        expect(t.getTopLeft(card('pochi')).dy, origin.dy);
         expect(t.takeException(), isNull);
         await t.pumpWidget(const SizedBox());
       },
