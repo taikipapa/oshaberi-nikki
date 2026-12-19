@@ -62,9 +62,17 @@ class MonthlyScores {
   }
 
   String get commentOnWeek {
+    if (byDay.isEmpty) return 'まだ記録がありません';
+    if (byDay.length == 1) return '曜日の比較は次の記録から';
+    if (weekdays.where((values) => values.isNotEmpty).length == 1) {
+      return '記録があるのは${names[bestDays.single]}曜日だけ';
+    }
     final top = bestDays;
     final value = pointLabel(means[top.first]!);
-    if (top.length > 1) return '${month.month}月は平均$value点が同率トップ';
+    if (top.length > 1) {
+      final days = top.map((i) => names[i]).join();
+      return '$daysは平均$value点で同率';
+    }
     return '${month.month}月の${names[top.first]}曜日は平均$value点';
   }
 
@@ -80,13 +88,18 @@ class MonthlyScores {
   String speech(int page, String id) {
     final voice = _voices[id] ?? _voices['leon']!;
     final count = byDay.length;
-    if (count == 0) return '${month.month}月はまだ記録がないよ\n点数をつけたらまた見に来てね';
+    if (count == 0 && id == 'miria') {
+      return '${month.month}月はまだ記録がありません\n記録したら一緒に見ましょうね';
+    }
+    if (count == 0) return '${month.month}月はまだ記録がないようです\n${voice.finish}';
     final single = count == 1;
     return switch (page) {
       1 => '${month.month}月は$count日分の記録\n${voice.intro}',
+      3 when single => '$commentOnDay\n${voice.question}',
       3 => '平均は$average点${voice.ending}\n$commentOnDay',
+      5 when single => 'まだ1日分の記録です\n曜日の比較は次の記録から',
       5 => '$commentOnWeek\n${voice.question}',
-      _ => '$conclusion\n${single ? "まずは1日分の振り返りだね" : voice.finish}',
+      _ => '$conclusion\n${voice.finish}',
     };
   }
 }
@@ -102,10 +115,10 @@ const _voices =
         finish: 'また一緒に振り返ろうね',
       ),
       'miria': (
-        intro: '一緒に点数の変化を見てみよう',
-        ending: 'だったよ',
-        question: 'どんなことがあったのかな',
-        finish: '今月もたくさん書けたね',
+        intro: '一緒に振り返りましょう',
+        ending: 'でした',
+        question: '心に残ったことはありますか？',
+        finish: 'また一緒に振り返りましょうね',
       ),
       'himari': (
         intro: '先輩！一緒に見ましょう',
@@ -117,7 +130,7 @@ const _voices =
         intro: '一緒に振り返ろうかね',
         ending: 'だねえ',
         question: '何か思い出したかい？',
-        finish: 'よく書いたねえ',
+        finish: 'また一緒に見ようかね',
       ),
       'genjii': (
         intro: 'どれどれ見てみようかのう',
@@ -147,7 +160,7 @@ const _voices =
         intro: '殿！記録を見てまいりましょう',
         ending: 'でござる',
         question: '何か覚えておられますか',
-        finish: 'お見事でござる',
+        finish: 'またお供いたしますぞ',
       ),
       'pochi': (
         intro: '一緒に見るワン！',
@@ -165,7 +178,7 @@ const _voices =
         intro: 'のんびり見てみるパン',
         ending: 'だパン',
         question: '何があったパン？',
-        finish: '今日もおつかれだパン',
+        finish: 'また一緒に見るパン',
       ),
       'pontarou': (
         intro: '点数の推移を表示します',
@@ -207,7 +220,7 @@ const _voices =
         intro: 'ゆっくり振り返ってみよう',
         ending: 'だったよ',
         question: 'どんな一日だったかな',
-        finish: '今日もおつかれさま',
+        finish: 'また一緒に見ようね',
       ),
       'sakura': (
         intro: 'ほなゆっくり見てみよなぁ',

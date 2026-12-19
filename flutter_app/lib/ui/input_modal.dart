@@ -35,7 +35,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   final _scroll = ScrollController();
   Timer? _draftTimer;
   bool _operation = false, _canPop = false, _listening = false;
-  bool _draftFailed = false;
+  bool _draftFailed = false, _closingFailed = false;
   bool get _voiceMode => widget.mode == 'voice';
   @override
   void initState() {
@@ -56,11 +56,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   void _scheduleDraft() {
     if (_operation) return;
+    _closingFailed = false;
     _draftTimer?.cancel();
     _draftTimer = Timer(const Duration(milliseconds: 700), _persist);
   }
 
-  Future<void> _persist() async {
+  Future<bool> _persist() async {
     final saved = await widget.onDraft({
       'mode': widget.mode,
       'baseline': widget.baseline,
@@ -68,6 +69,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       'accepted': false,
     });
     if (mounted && _draftFailed == saved) setState(() => _draftFailed = !saved);
+    return saved;
   }
 
   void _onVoice() {
@@ -114,8 +116,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     setState(() => _operation = true);
     _draftTimer?.cancel();
     await _stop();
-    await _persist();
+    final saved = await _persist();
     if (!mounted) return;
+    if (!saved && !accepted) {
+      setState(() {
+        _operation = false;
+        _closingFailed = true;
+      });
+      return;
+    }
     _focus.unfocus();
     setState(() => _canPop = true);
     Navigator.pop(context, DiaryInputResult(_buffer.text, accepted: accepted));
@@ -191,9 +200,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                         ),
                       ),
                       if (_draftFailed)
-                        const Tooltip(
-                          message: '書きかけはまだ保存できていません。入力内容はこの画面に残っています。',
-                          child: Icon(Icons.error_outline),
+                        Flexible(
+                          child: TextButton(
+                            key: const ValueKey('draft-retry'),
+                            onPressed: _operation
+                                ? null
+                                : () => _closingFailed
+                                      ? _finish(false)
+                                      : _persist(),
+                            child: const FittedBox(child: Text('保存失敗・再試行')),
+                          ),
                         ),
                       IconButton(
                         key: const ValueKey('input-close'),

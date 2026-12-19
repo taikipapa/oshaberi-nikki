@@ -18,7 +18,7 @@ class NoAds implements AdsGateway {
   int returns = 0;
   Completer<void>? returning;
   @override
-  Future<bool> reward() async => false;
+  Future<bool> reward({bool Function()? canPresent}) async => false;
   @override
   Future<void> preloadInterstitial() async {}
   @override

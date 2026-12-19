@@ -15,9 +15,9 @@ import 'package:oshaberi_nikki/ui/theme.dart';
 import 'editor_test.dart' show MemoryStore, NoAds;
 
 const scoreCopy = 'その日をゆっくり振り返ると\n何点とお考えでしょう？';
-const choiceCopy = '今日のことも言葉にしますか？\nお話しからでも結構です';
-const inputCopy = '今日感じたことを\n一緒に振り返りましょう';
-const resultCopy = 'いつもと違ったことがあれば\nゆっくりお話しください';
+const choiceCopy = '出来事も言葉にしますか？\n声でも文字でも大丈夫です';
+const inputCopy = 'その日感じたことを\n一緒に振り返りましょう';
+const resultCopy = 'いろいろなことがあった中で\nよく頑張りましたね';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

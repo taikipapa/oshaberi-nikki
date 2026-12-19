@@ -1,3 +1,10 @@
+import 'dart:convert';
+
+import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+
+import 'editor_test.dart' show MemoryStore;
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -225,4 +232,44 @@ void main() {
     expect(fresh, isNot(old));
     expect(shows, isEmpty);
   });
+  late CharacterCatalog catalog;
+  setUpAll(() async {
+    catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    );
+  });
+  for (final back in [false, true]) {
+    testWidgets('delayed reward after navigation, return=$back', (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      t.view.physicalSize = const Size(1179, 2556);
+      t.view.devicePixelRatio = 3;
+      final store = MemoryStore();
+      ads.dispose();
+      ads = DiaryAds(store, ios: true);
+      await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+      await t.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      await tap(find.text('キャラクター').last);
+      await tap(find.byKey(const ValueKey('character-select-tsubaki')));
+      await tap(find.text('広告を見る'));
+      final id = loads['loadRewardedAd']!.single;
+      await tap(find.text('ホーム').last);
+      await tap(find.byKey(const ValueKey('home-write')));
+      expect(find.byType(Slider), findsOneWidget);
+      if (back) await tap(find.text('キャラクター').last);
+      await event(id, 'onAdLoaded');
+      await t.pump();
+      expect(disposed, contains(id));
+      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 5));
+      expect(shows, isEmpty);
+    });
+  }
 }

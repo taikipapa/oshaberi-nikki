@@ -65,6 +65,14 @@ class MainActivity: FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "appVersion") {
+                @Suppress("DEPRECATION")
+                val info = packageManager.getPackageInfo(packageName, 0)
+                @Suppress("DEPRECATION")
+                val build = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+                result.success(info.versionName?.let { "$it ($build)" })
+                return@setMethodCallHandler
+            }
             if (call.method == "openAdSettings") {
                 val actions = listOf(
                     "android.adservices.ui.SETTINGS",

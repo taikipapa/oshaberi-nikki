@@ -18,6 +18,18 @@ void main() {
   tearDown(() async {
     await directory.delete(recursive: true);
   });
+  test('only a changed draft publishes a new generation', () async {
+    final store = DiaryStore(directory, FakeLegacy(oldFixture()));
+    await store.open();
+    final draft = {'targetDate': '2026-12-19', 'content': '本文', 'score': '50'};
+    final saved = await store.saveDraft(draft);
+    expect((await store.saveDraft({...draft})).revision, saved.revision);
+    final changed = await store.saveDraft({
+      ...draft,
+      'pendingInput': {'text': '新しい本文'},
+    });
+    expect(changed.revision, saved.revision + 1);
+  });
   test('usage is atomic with entry, local to save day and independent per character', () async {
     final legacy = FakeLegacy(oldFixture());
     final store = DiaryStore(directory, legacy);

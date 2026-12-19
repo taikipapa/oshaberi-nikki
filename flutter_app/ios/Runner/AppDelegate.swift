@@ -96,6 +96,13 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "appVersion" {
+        let info = Bundle.main.infoDictionary
+        guard let version = info?["CFBundleShortVersionString"] as? String,
+              let build = info?["CFBundleVersion"] as? String else { result(nil); return }
+        result("\(version) (\(build))")
+        return
+      }
       if call.method == "openAdSettings" {
         guard let settings = URL(string: UIApplication.openSettingsURLString) else { result(false); return }
         UIApplication.shared.open(settings, options: [:]) { opened in result(opened) }

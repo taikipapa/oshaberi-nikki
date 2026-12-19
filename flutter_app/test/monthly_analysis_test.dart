@@ -117,11 +117,16 @@ void main() {
     () {
       final same = MonthlyScores(dec, entries({1: 100, 2: 100}), dec);
       expect(same.commentOnDay, '記録した日はすべて100点');
-      expect(same.commentOnWeek, '12月は平均100点が同率トップ');
+      expect(same.commentOnWeek, '火水は平均100点で同率');
       expect(
         MonthlyScores(dec, entries({1: 0}), dec).commentOnWeek,
-        '12月の火曜日は平均0点',
+        '曜日の比較は次の記録から',
       );
+      expect(
+        MonthlyScores(dec, entries({1: 55, 8: 72}), dec).commentOnWeek,
+        '記録があるのは火曜日だけ',
+      );
+      expect(same.speech(7, 'miria'), isNot(contains('たくさん')));
       expect(MonthlyScores(DateTime(2028), {}, dec).comparisonTitle, '土日');
     },
   );
@@ -141,7 +146,7 @@ void main() {
     expect(s.bestDays, [2]);
     final tied = MonthlyScores(dec, entries({1: 51, 8: 50, 5: 51}), dec);
     expect(tied.bestDays, [2, 6]);
-    expect(tied.commentOnWeek, contains('平均51点が同率'));
+    expect(tied.commentOnWeek, '火土は平均51点で同率');
     expect(averagePoints([49, 50]), 50);
     final b = MonthlyScores(
       dec,
@@ -156,6 +161,7 @@ void main() {
       records,
       entries({}),
       entries({1: 0}),
+      entries({for (int i = 1; i <= 7; i++) i: 100}),
       entries({1: 99, 2: 99, 8: 100, 9: 100}),
       entries({5: 100, 6: 99, 11: 0, 14: 0}),
       entries({for (int i = 1; i <= 31; i++) i: i % 2 * 100}),
@@ -374,7 +380,7 @@ void main() {
         await t.pumpAndSettle();
         expect(join, findsNothing);
         expect(
-          find.textContaining('まだ記録がない').evaluate().isNotEmpty ||
+          find.textContaining('まだ記録が').evaluate().isNotEmpty ||
               find
                   .byKey(const ValueKey('analysis-comment'))
                   .evaluate()
@@ -391,7 +397,7 @@ void main() {
     await mount(t, empty: true);
     await t.tap(icon);
     await t.pumpAndSettle();
-    expect(find.textContaining('まだ記録がない'), findsOneWidget);
+    expect(find.textContaining('まだ記録が'), findsOneWidget);
     await t.tapAt(const Offset(40, 100));
     await t.pumpAndSettle();
     expect(icon, findsOneWidget);

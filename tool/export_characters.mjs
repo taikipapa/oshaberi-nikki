@@ -49,7 +49,10 @@ for (const id of ids) {
     if (!Array.isArray(values) || values.length !== count) throw Error(`Candidate coverage changed: ${id}/${key}`);
     if (new Set(values).size !== values.length) throw Error(`Duplicate candidate: ${id}/${key}`);
     for (const text of values) {
-      if (typeof text !== 'string' || /[、。\r]/u.test(text)) throw Error(`Invalid punctuation: ${id}/${key}`);
+      if (typeof text !== 'string' || /[、。\r]|[？?！!][^\n]/u.test(text)) throw Error(`Invalid punctuation: ${id}/${key}`);
+      if (key === 'askDiaryContentChoice' && !text.includes('？')) throw Error('Missing question: '+text);
+      if (/Reactions$/.test(key) && (!text.includes('\n') || /聞かせ|話して|教えて|残して|書いて|書こう/.test(text))) throw Error('Invalid result: '+text);
+      if (/Reactions$|^ask(YesterdayScore|Content|DiaryContentChoice)$/.test(key) && /今日|本日|今夜|今宵/.test(text)) throw Error('Date mismatch: '+text);
       const lines = text.split('\n');
       if (lines.length > 2 || lines.some(line => !line || line.trim() !== line || [...segmenter.segment(line)].length > 18)) throw Error(`Invalid meaning lines: ${id}/${key}`);
       if (!originalIds.includes(id)) {

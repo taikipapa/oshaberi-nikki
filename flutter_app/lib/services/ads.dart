@@ -14,7 +14,7 @@ import 'premium_test.dart';
 import 'subscription.dart';
 
 abstract interface class AdsGateway {
-  Future<bool> reward();
+  Future<bool> reward({bool Function()? canPresent});
   Future<void> preloadInterstitial();
   Future<void> returnHome({bool Function()? canPresent});
   void dispose();
@@ -230,16 +230,18 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   }
 
   @override
-  Future<bool> reward() async {
+  Future<bool> reward({bool Function()? canPresent}) async {
     final epoch = _entitlementEpoch;
-    if (premium ||
+    if (canPresent?.call() == false ||
+        premium ||
         _presenting ||
         !await initialize() ||
         _presenting ||
         !_allowed ||
         _disposed ||
         premium ||
-        epoch != _entitlementEpoch) {
+        epoch != _entitlementEpoch ||
+        canPresent?.call() == false) {
       return false;
     }
     _presenting = true;
@@ -264,7 +266,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         !await _canShowNative(const Duration(milliseconds: 1500)) ||
         !_allowed ||
         foreground != _foregroundEpoch ||
-        epoch != _entitlementEpoch) {
+        epoch != _entitlementEpoch ||
+        canPresent?.call() == false) {
       ad?.dispose();
       _presenting = false;
       return false;

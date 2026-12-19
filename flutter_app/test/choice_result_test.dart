@@ -122,7 +122,7 @@ void main() {
       }
     },
   );
-  for (final score in [0, 40, 41, 79, 80, 100]) {
+  for (final score in [0, 40, 41, 69, 70, 79, 80, 89, 90, 100]) {
     testWidgets(
       'skip autosaves $score with matched result band and centered score',
       (t) async {
@@ -165,8 +165,10 @@ void main() {
             : provider;
         expect(
           (asset as AssetImage).assetName,
-          'assets/characters/miria-approved/miria_${score >= 80
+          'assets/characters/miria-approved/miria_${score >= 90
               ? 'joy'
+              : score >= 70
+              ? 'content'
               : score > 40
               ? 'normal'
               : 'concern'}.webp',
@@ -178,28 +180,27 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'other characters retain happy normal worry assets at the same thresholds',
-    (t) async {
-      for (final score in [40, 41, 80]) {
-        await mount(t, score: score, id: 'leon');
-        await result(t);
-        final portrait = t.widget<CharacterPortrait>(
-          find.byKey(const ValueKey('editor-portrait')),
-        );
-        expect(
-          portrait.expression,
-          score >= 80
-              ? 'happy'
-              : score > 40
-              ? 'normal'
-              : 'worry',
-        );
-        expect(portrait.assetPath, isNull);
-        await t.pumpWidget(const SizedBox());
-      }
-    },
-  );
+  testWidgets('all characters share the four result expressions', (t) async {
+    for (final score in [40, 41, 70, 89, 90]) {
+      await mount(t, score: score, id: 'leon');
+      await result(t);
+      final portrait = t.widget<CharacterPortrait>(
+        find.byKey(const ValueKey('editor-portrait')),
+      );
+      expect(
+        portrait.expression,
+        score >= 90
+            ? 'happy'
+            : score >= 70
+            ? 'content'
+            : score > 40
+            ? 'normal'
+            : 'worry',
+      );
+      expect(portrait.assetPath, isNull);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
   testWidgets(
     'idle starts after result, page action without pointer resets it, home and ad entry run once',
     (t) async {

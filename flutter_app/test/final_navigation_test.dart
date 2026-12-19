@@ -88,12 +88,7 @@ void main() {
         '\u4eca\u65e5\u4e00\u65e5\u3092\u70b9\u6570\u306b\u3059\u308b\u3068\u3057\u305f\u3089\n\u4f55\u70b9\u3067\u3057\u3087\u3046',
       ),
     );
-    expect(
-      m['normalScoreReactions'],
-      contains(
-        '\u4eca\u65e5\u306e\u6c17\u6301\u3061\u3092\n\u5c11\u3057\u6574\u7406\u3057\u3066\u307e\u3044\u308a\u307e\u3057\u3087\u3046',
-      ),
-    );
+    expect(m['normalScoreReactions'], contains('いろいろなことがあった中で\nよく頑張りましたね'));
   });
   testWidgets(
     'all 30 themes keep selected surface icon and full label together at small enlarged width',

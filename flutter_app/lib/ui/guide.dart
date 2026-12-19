@@ -23,6 +23,8 @@ class GuidePage extends StatelessWidget {
       platform == TargetPlatform.iOS ? '設定でマイクと音声認識の許可を確認' : '端末の設定でマイクの許可を確認',
     ),
     (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '解放日を含む7日間です。8日目の午前0時に終了します'),
+    (Icons.history, '書きかけの続きは？', '同じ日を開き本文の入力を選択'),
+    (Icons.replay, '音声をやり直すには？', '「やり直す」で入力前に戻り再録音'),
   ];
 
   static const _tips = [
@@ -33,6 +35,9 @@ class GuidePage extends StatelessWidget {
     (Icons.insights_rounded, '月別分析（プレミアム）', 'カレンダー右上から点数を振り返る'),
     (Icons.edit_outlined, '日記を編集・削除', '日付をタップ。鉛筆で編集、ゴミ箱で削除'),
     (Icons.face_rounded, 'キャラクター', '好きなキャラの「選ぶ」をタップ'),
+    (Icons.portrait, '表情を見る', 'カードの絵をタップすると表情が5種類'),
+    (Icons.sort, 'ジャンルの並び替え', '右上で先頭のジャンルを変更'),
+    (Icons.today, 'キャラの順番', '選択中が先頭。ジャンル内は使用日数順'),
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
   ];
 

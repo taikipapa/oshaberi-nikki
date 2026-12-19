@@ -10,8 +10,11 @@ import '../domain/speech_draft.dart';
 class VoiceInput extends ChangeNotifier {
   VoiceInput({MethodChannel? channel})
     : channel = channel ?? const MethodChannel('com.daitaina.oshaberi/voice') {
+    // A replacement editor can mount before the previous editor disposes.
+    _owners[this.channel.name] = this;
     this.channel.setMethodCallHandler(_event);
   }
+  static final _owners = <String, VoiceInput>{};
   final MethodChannel channel;
   final SpeechDraft draft = SpeechDraft();
   int? _draftToken;
@@ -153,7 +156,10 @@ class VoiceInput extends ChangeNotifier {
     _nativeToken = null;
     _draftToken = null;
     if (token != null) draft.finish(token);
-    channel.setMethodCallHandler(null);
+    if (identical(_owners[channel.name], this)) {
+      _owners.remove(channel.name);
+      channel.setMethodCallHandler(null);
+    }
     if (nativeToken != null) {
       unawaited(
         channel

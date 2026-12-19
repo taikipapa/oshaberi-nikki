@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' as rc;
@@ -206,6 +207,8 @@ class RevenueCatStore implements SubscriptionStore {
   final String _key;
   void Function(rc.CustomerInfo)? _listener;
   String? _user;
+  bool _configuredHere = false, _closed = false;
+  Future<void>? _connection;
   static RevenueCatStore? configured() {
     // Simulation never configures RevenueCat, even with a cached entitlement.
     if (simulationBuild || ownerTestFlight || simulationRequested) return null;
@@ -222,22 +225,33 @@ class RevenueCatStore implements SubscriptionStore {
   }
 
   @override
-  Future<void> connect(void Function(rc.CustomerInfo) update) async {
-    if (await rc.Purchases.isConfigured) throw StateError('configured');
-    await rc.Purchases.setLogLevel(rc.LogLevel.error);
-    await rc.Purchases.setLogHandler((_, _) {});
-    await rc.Purchases.configure(
-      rc.PurchasesConfiguration(_key)
-        ..entitlementVerificationMode =
-            rc.EntitlementVerificationMode.informational
-        ..purchasesAreCompletedBy = const rc.PurchasesAreCompletedByRevenueCat()
-        ..deviceIdentifierCollectionMode =
-            rc.DeviceIdentifierCollectionMode.manualOnly
-        ..diagnosticsEnabled = false,
-    );
+  Future<void> connect(void Function(rc.CustomerInfo) update) =>
+      _connection ??= _connect(update).whenComplete(() => _connection = null);
+
+  Future<void> _connect(void Function(rc.CustomerInfo) update) async {
+    if (_closed) throw StateError('closed');
+    if (_listener != null) return;
+    if (!_configuredHere) {
+      if (await rc.Purchases.isConfigured) throw StateError('configured');
+      await rc.Purchases.setLogLevel(rc.LogLevel.error);
+      await rc.Purchases.setLogHandler((_, _) {});
+      await rc.Purchases.configure(
+        rc.PurchasesConfiguration(_key)
+          ..entitlementVerificationMode =
+              rc.EntitlementVerificationMode.informational
+          ..purchasesAreCompletedBy =
+              const rc.PurchasesAreCompletedByRevenueCat()
+          ..deviceIdentifierCollectionMode =
+              rc.DeviceIdentifierCollectionMode.manualOnly
+          ..diagnosticsEnabled = false,
+      );
+      _configuredHere = true;
+    }
+    // Retry identity lookup after a partial connection, never adopt another client.
     _user = await rc.Purchases.appUserID;
-    _listener = update;
+    if (_closed) return;
     rc.Purchases.addCustomerInfoUpdateListener(update);
+    _listener = update;
   }
 
   Future<void> _identity() async {
@@ -298,6 +312,7 @@ class RevenueCatStore implements SubscriptionStore {
       launchUrl(managementUri(apple), mode: LaunchMode.externalApplication);
   @override
   void close() {
+    _closed = true;
     if (_listener != null) {
       rc.Purchases.removeCustomerInfoUpdateListener(_listener!);
     }
@@ -315,10 +330,27 @@ class Subscription extends ChangeNotifier {
     this.store, {
     required this.sales,
     this.sandbox = false,
+    this.pendingFile,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
   final SubscriptionStore? store;
   final bool sales, sandbox;
+  final Future<File> Function()? pendingFile;
+  File? _marker;
+
+  // The marker records only an unresolved checkout. It never grants access.
+  Future<void> _readPending() async {
+    if (pendingFile == null) return;
+    final file = _marker ??= await pendingFile!();
+    pending = await file.exists();
+  }
+
+  Future<void> _clearPending() async {
+    final file = _marker;
+    if (file != null && await file.exists()) await file.delete();
+    pending = false;
+  }
+
   final DateTime Function() _clock;
   bool get configured => store != null;
   bool busy = false, checked = false, pending = false;
@@ -345,7 +377,8 @@ class Subscription extends ChangeNotifier {
       _foreground;
   // Do not overwrite a subscriber's choice while entitlement is unknown.
   bool get canPersistFallback =>
-      !configured || (checked && !active && status?.expires == null);
+      !configured ||
+      (checked && !pending && !active && status?.expires == null);
   bool _restoredFree = false;
   bool get canResolvePending =>
       _restoredFree &&
@@ -357,14 +390,25 @@ class Subscription extends ChangeNotifier {
       _foreground &&
       !_disposed &&
       problem == null;
-  void confirmDeclined() {
+  Future<void> confirmDeclined() async {
     if (!canResolvePending) return;
-    pending = false;
+    busy = true;
     _notify();
+    try {
+      await _clearPending();
+    } catch (_) {
+      problem = '承認待ちを解除できません。購入を復元して再確認してください。';
+    } finally {
+      busy = false;
+      _notify();
+      if (_retry && _foreground && !_disposed) {
+        _retry = false;
+        unawaited(refresh());
+      }
+    }
   }
 
-  bool get suppressAds =>
-      active || configured && !checked && busy && status == null;
+  bool get suppressAds => active || configured && (!checked || pending);
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -438,7 +482,6 @@ class Subscription extends ChangeNotifier {
     checked = true;
     _limit = result.expires;
     if (_limit != null) {
-      pending = false;
       final ceiling = result.observed.add(const Duration(hours: 72));
       if (_limit!.isAfter(ceiling)) _limit = ceiling;
       _validFor = _limit!.difference(result.observed);
@@ -496,6 +539,7 @@ class Subscription extends ChangeNotifier {
     _notify();
     try {
       if (!_ready) {
+        await _readPending();
         await api.connect(_event).timeout(const Duration(seconds: 20));
         _ready = true;
       }
@@ -504,6 +548,7 @@ class Subscription extends ChangeNotifier {
         if (!_foreground) return null;
         final result = await api.restore();
         if (!_apply(result, start)) throw const FormatException();
+        if (active && pending) await _clearPending();
         _restoredFree = pending && status?.expires == null;
         return active ? '購入を復元しました' : '有効な購入が見つかりませんでした';
       }
@@ -511,6 +556,7 @@ class Subscription extends ChangeNotifier {
       if (_disposed) return null;
       if (!_apply(info, start)) throw const FormatException();
       if (active) {
+        if (pending) await _clearPending();
         quote = null;
         return action == PlanAction.buy ? 'すでに加入しています' : null;
       }
@@ -531,11 +577,27 @@ class Subscription extends ChangeNotifier {
           prior?.trial != quote!.trial) {
         return '購入条件をもう一度ご確認ください。';
       }
+      // Write before opening the store so an interrupted checkout survives relaunch.
+      final file = _marker;
+      if (file != null) {
+        await file.create(exclusive: true);
+        pending = true;
+        _notify();
+        if (_disposed ||
+            !_foreground ||
+            _retry ||
+            stillVisible?.call() == false ||
+            (_eventDate?.isAfter(_observed!) ?? false)) {
+          await _clearPending();
+          return '購入条件をもう一度ご確認ください。';
+        }
+      }
       final purchase = await api.purchase(quote!);
       if (!_apply(purchase, start) || !active) {
         pending = true;
         return '購入の反映を確認中です。再購入せず、購入を復元してください。';
       }
+      await _clearPending();
       return 'プレミアムへようこそ';
     } on AccountChanged {
       _timer?.cancel();
@@ -547,6 +609,13 @@ class Subscription extends ChangeNotifier {
     } on PlatformException catch (error) {
       final code = rc.PurchasesErrorHelper.getErrorCode(error);
       if (code == rc.PurchasesErrorCode.purchaseCancelledError) {
+        if (action == PlanAction.buy && pending) {
+          try {
+            await _clearPending();
+          } catch (_) {
+            return '購入状況を再確認するため購入を復元してください。';
+          }
+        }
         return '購入をキャンセルしました';
       }
       if (code == rc.PurchasesErrorCode.paymentPendingError) {
@@ -603,6 +672,11 @@ bool checkoutEnabled({
 
 final subscription = Subscription(
   RevenueCatStore.configured(),
+  pendingFile: () async {
+    final root = await getApplicationSupportDirectory();
+    final channel = sandboxBuild ? 'sandbox' : 'production';
+    return File('${root.path}/oshaberi-$channel.pending-order');
+  },
   sandbox: sandboxBuild,
   sales: checkoutEnabled(
     release: kReleaseMode,

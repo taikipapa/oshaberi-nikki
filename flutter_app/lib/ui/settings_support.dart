@@ -1,8 +1,27 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-const diaryVersion =
-    '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: '1.0.3')} (${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '18')})';
+class DiaryVersionLabel extends StatefulWidget {
+  const DiaryVersionLabel({super.key});
+  @override
+  State<DiaryVersionLabel> createState() => _DiaryVersionLabelState();
+}
+
+class _DiaryVersionLabelState extends State<DiaryVersionLabel> {
+  late final _version = _links.invokeMethod<String>('appVersion');
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: _version,
+    builder: (_, snapshot) => Text(
+      snapshot.hasData
+          ? 'バージョン ${snapshot.data}'
+          : snapshot.connectionState == ConnectionState.done
+          ? 'バージョンを取得できませんでした'
+          : 'バージョンを確認しています',
+    ),
+  );
+}
+
 const _links = MethodChannel('com.daitaina.oshaberi/links');
 
 Future<void> preparedFeature(BuildContext context, String title) =>

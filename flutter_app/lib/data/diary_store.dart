@@ -242,8 +242,17 @@ class DiaryStore {
     });
     return current.copy(settings: settings);
   });
-  Future<DiaryState> saveDraft(Map<String, dynamic> draft) =>
-      _change((current) => current.copy(draft: draft));
+  Future<DiaryState> saveDraft(Map<String, dynamic> draft) => _change((
+    current,
+  ) {
+    // Compare inside the lock, after reading the latest verified generation.
+    final prior = current.drafts[draft['targetDate']];
+    if (prior != null &&
+        canonicalJson(prior) == canonicalJson(diaryData(draft))) {
+      return current;
+    }
+    return current.copy(draft: draft);
+  });
   Future<DiaryState> clearDraft() =>
       _change((current) => current.copy(clearDraft: true));
   Future<DiaryState> markInterstitial(String date) =>

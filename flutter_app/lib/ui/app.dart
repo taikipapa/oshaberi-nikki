@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show Random;
 
 import '../domain/home_speech.dart';
 
@@ -92,7 +91,6 @@ class DiaryShell extends StatefulWidget {
 }
 
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
-  final _random = Random();
   (String, String, HomeLine)? _visit;
   final _homeCopy = <HomeLine, String>{};
   Timer? _introTimer;
@@ -121,7 +119,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         : homeFollowUp(now, state.entries);
     return _homeCopy.putIfAbsent(kind, () {
       final lines = homeLines[id]![kind]!;
-      return lines[_random.nextInt(lines.length)];
+      return widget.catalog.pick(
+        id,
+        'home-$kind',
+        lines,
+        after: _homeCopy[greeting],
+      );
     });
   }
 
@@ -139,7 +142,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     final next = DateTime(now.year, now.month, now.day, hour);
     _homeBoundary = Timer(next.difference(now), () {
       if (!mounted || !_accessForeground) return;
-      if (_editor == null && _viewEntry == null) setState(() {});
+      setState(() {});
       _scheduleHomeBoundary();
     });
   }
@@ -837,11 +840,20 @@ class SpeechBubble extends StatelessWidget {
   );
 
   Widget _message(BuildContext context) {
-    final body = FixedTextPages(
-      key: messageGroup == null ? null : ValueKey(text),
-      text: text,
-      style: sceneMessageStyle(context, compact),
-    );
+    final key = messageGroup == null ? null : ValueKey(text);
+    final style = sceneMessageStyle(context, compact);
+    final lines = text.split('\n');
+    // Keep authored breaks even on narrow devices and at larger font scales.
+    // Longer system errors retain their full, paginated presentation.
+    final body =
+        lines.length <= 2 && lines.every((line) => line.characters.length <= 18)
+        ? FittedBox(
+            key: key,
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topLeft,
+            child: Text(text, style: style, softWrap: false),
+          )
+        : FixedTextPages(key: key, text: text, style: style);
     if (messageGroup == null || MediaQuery.disableAnimationsOf(context)) {
       return body;
     }
@@ -1017,7 +1029,23 @@ class DiaryCalendar extends StatefulWidget {
 }
 
 class _DiaryCalendarState extends State<DiaryCalendar> {
-  late DateTime month = DateUtils.dateOnly(widget.clock());
+  late DateTime _current = DateUtils.dateOnly(widget.clock().toLocal());
+  late DateTime month = _current;
+
+  @override
+  void didUpdateWidget(DiaryCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final now = widget.clock().toLocal();
+    if (!DateUtils.isSameMonth(_current, now)) {
+      if (DateUtils.isSameMonth(month, _current)) {
+        month = DateTime(now.year, now.month);
+        _weekPage = 0;
+        _swipeStart = null;
+      }
+      _current = now;
+    }
+  }
+
   int _weekPage = 0;
   void _month(int delta) => setState(() {
     month = DateTime(month.year, month.month + delta);
@@ -1317,8 +1345,10 @@ class DiarySceneFrame extends StatelessWidget {
       );
       final expression = !complete
           ? 'normal'
-          : score >= 80
+          : score >= 90
           ? 'happy'
+          : score >= 70
+          ? 'content'
           : score <= 40
           ? 'worry'
           : 'normal';
@@ -1720,6 +1750,7 @@ class _CharacterPickerState extends State<CharacterPicker>
     with WidgetsBindingObserver {
   bool _choosing = false, _showingDetails = false;
   bool _waitingForReward = false;
+  int _visit = 0;
   final _retryRewards = <String>{};
   final _pendingRewards = <String, (RewardPeriod, String)>{};
   Future<void> _choose(
@@ -1739,6 +1770,8 @@ class _CharacterPickerState extends State<CharacterPicker>
       _pendingRewards.remove(id);
       _retryRewards.remove(id);
     }
+    final visit = _visit;
+    bool here() => mounted && widget.active && visit == _visit;
     _choosing = true;
     try {
       bool allowed() =>
@@ -1761,12 +1794,19 @@ class _CharacterPickerState extends State<CharacterPicker>
           _waitingForReward = true;
           final bool earnedReward;
           try {
-            earnedReward = await widget.ads.reward();
+            earnedReward = await widget.ads.reward(
+              canPresent: () =>
+                  here() &&
+                  !allowed() &&
+                  !Navigator.of(context, rootNavigator: true).canPop(),
+            );
           } finally {
             _waitingForReward = false;
           }
           if (!earnedReward) {
-            if (mounted) showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
+            if (mounted && here()) {
+              showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
+            }
             return;
           }
           final details = widget.ads is EarnedRewardDetails
@@ -1930,10 +1970,24 @@ class _CharacterPickerState extends State<CharacterPicker>
   void didUpdateWidget(CharacterPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.active) {
+      if (oldWidget.active) _visit++;
       _press.cancelTap();
       _backgrounded = _interrupted = false;
+      return;
     }
-    if (widget.active && !oldWidget.active) _open();
+    if (!oldWidget.active) {
+      _open();
+    } else if (_order.first['id'] !=
+        widget.catalog.displayId(
+          effectiveSelected(widget.store.state.settings, now: widget.clock()),
+        )) {
+      // An expiry or a plan change can replace the selection without a tap.
+      _press.cancelTap();
+      _open(previous: _Genre.of(_order.first['id'] as String));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.active && _scroll.hasClients) _scroll.jumpTo(0);
+      });
+    }
   }
 
   @override
@@ -2577,7 +2631,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('おしゃべり日記'),
-            content: const Text('バージョン $diaryVersion'),
+            content: const DiaryVersionLabel(),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),

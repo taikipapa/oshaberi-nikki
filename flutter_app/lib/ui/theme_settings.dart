@@ -140,7 +140,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
           ],
         ),
       );
-      if (mounted && declined == true) _billing.confirmDeclined();
+      if (mounted && declined == true) await _billing.confirmDeclined();
       return;
     }
     await showDialog<void>(

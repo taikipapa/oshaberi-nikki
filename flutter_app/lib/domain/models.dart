@@ -326,6 +326,38 @@ class CharacterCatalog {
   final List<Map<String, dynamic>> characters;
   final Map<String, dynamic> speech;
   final Random _random = Random();
+  // Session-only history. Never write a narrator or reaction into a diary.
+  final _recent = <(String, String), List<String>>{};
+  String pick(
+    String id,
+    String kind,
+    List<String> candidates, {
+    String? after,
+  }) {
+    // The greeting and its follow-up are different pools but share one bubble.
+    if (after != null) {
+      final lastLine = after.split('\n').last;
+      final alternatives = candidates
+          .where((t) => t.split('\n').first != lastLine)
+          .toList();
+      if (alternatives.isNotEmpty) candidates = alternatives;
+    }
+    final recent = _recent.putIfAbsent((id, kind), () => []);
+    while (recent.length >= candidates.length || recent.length > 2) {
+      recent.removeAt(0);
+    }
+    final choices = candidates.where((line) => !recent.contains(line)).toList();
+    // Reversing the same two thoughts still sounds like a repetition.
+    final previous = recent.isEmpty ? <String>[] : recent.last.split('\n');
+    final fresh = choices
+        .where((t) => !t.split('\n').any(previous.contains))
+        .toList();
+    final pool = fresh.isEmpty ? choices : fresh;
+    final line = pool[_random.nextInt(pool.length)];
+    recent.add(line);
+    return line;
+  }
+
   String displayId(String id) =>
       characters.any((e) => e['id'] == id) ? id : 'leon';
   String name(String id) =>
@@ -333,17 +365,27 @@ class CharacterCatalog {
   String phrase(String id, String kind) {
     final set = jsonMap(speech[id] ?? speech['leon']);
     final candidates = set[kind] as List;
-    return candidates[_random.nextInt(candidates.length)] as String;
+    return pick(id, kind, candidates.cast<String>());
   }
 
-  String reaction(String id, int score) => phrase(
-    id,
-    score >= 80
-        ? 'highScoreReactions'
-        : score > 40
-        ? 'normalScoreReactions'
-        : 'lowScoreReactions',
-  );
+  String reaction(String id, int score) {
+    if (id == 'miria' && score <= 40) {
+      final lines = (jsonMap(speech[id])['lowScoreReactions'] as List)
+          .cast<String>();
+      // Reserve the gentlest phrases for zero without equating it to no entry.
+      return score == 0
+          ? pick(id, 'zero', lines.sublist(4))
+          : pick(id, 'low', lines.sublist(0, 4));
+    }
+    return phrase(
+      id,
+      score >= 80
+          ? 'highScoreReactions'
+          : score > 40
+          ? 'normalScoreReactions'
+          : 'lowScoreReactions',
+    );
+  }
 }
 
 int? parseJapaneseScore(String raw) {

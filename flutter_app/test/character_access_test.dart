@@ -48,7 +48,7 @@ class WeekAds extends NoAds implements EarnedRewardDetails {
   @override
   String get rewardGrantId => 'fixed-earned-grant';
   @override
-  Future<bool> reward() async {
+  Future<bool> reward({bool Function()? canPresent}) async {
     requests++;
     if (watching != null) await watching!.future;
     return earned;

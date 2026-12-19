@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,6 +173,59 @@ class Fake implements SubscriptionStore {
 }
 
 void main() {
+  test('failed status checks suppress ads until verified free', () async {
+    final api = Fake(true)..offline = true;
+    final c = Subscription(api, sales: true, clock: () => start);
+    addTearDown(c.dispose);
+    expect(c.suppressAds, isTrue);
+    await c.refresh();
+    expect(c.suppressAds, isTrue);
+    api.offline = false;
+    await c.refresh();
+    expect(c.suppressAds, isFalse);
+    api.offline = true;
+    await c.refresh();
+    expect(c.suppressAds, isTrue);
+  });
+  test(
+    'unresolved checkout survives restart and needs verified resolution',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('oshaberi-order-test-');
+      addTearDown(() => dir.delete(recursive: true));
+      final marker = File('${dir.path}/order');
+      final api = Fake(true)..error = rc.PurchasesErrorCode.paymentPendingError;
+      Subscription session() => Subscription(
+        api,
+        sales: true,
+        clock: () => start,
+        pendingFile: () async => marker,
+      );
+      final first = session();
+      await first.refresh();
+      await first.buy();
+      expect(await marker.exists(), isTrue);
+      first.dispose();
+      final second = session();
+      addTearDown(second.dispose);
+      await second.refresh();
+      await second.buy();
+      expect(api.orders, 1);
+      expect(second.pending, isTrue);
+      await second.confirmDeclined();
+      expect(second.canBuy, isFalse);
+      await second.restore();
+      await second.confirmDeclined();
+      expect(await marker.exists(), isFalse);
+      expect(second.canBuy, isTrue);
+      api.error = rc.PurchasesErrorCode.purchaseCancelledError;
+      await second.buy();
+      expect(await marker.exists(), isFalse);
+      api.error = null;
+      await second.buy();
+      expect(second.active, isTrue);
+      expect(await marker.exists(), isFalse);
+    },
+  );
   test('shipping default, sandbox and internal switch remain isolated', () {
     bool allowed({
       bool release = true,

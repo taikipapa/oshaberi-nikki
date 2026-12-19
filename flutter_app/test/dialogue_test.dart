@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/home_speech.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/fixed_pages.dart';
 import 'package:oshaberi_nikki/ui/diary_scene.dart';
 import 'package:oshaberi_nikki/services/character_access.dart';
 
@@ -62,6 +63,10 @@ void main() {
       final speech = jsonMap(data['speech'][id]);
       if (curated.containsKey(id)) expect(speech, curated[id]);
       for (final item in jsonMap(baseline[id] ?? {}).entries) {
+        // The audit replaces dated and post-save prompts, not legacy data.
+        if (item.key.endsWith('Reactions') || item.key.startsWith('ask')) {
+          continue;
+        }
         if (item.key == 'morningGreetings') {
           for (final line in [
             ...speech[item.key],
@@ -71,10 +76,10 @@ void main() {
           }
           continue;
         }
-        expect(
-          (speech[item.key] as List).take((item.value as List).length).toList(),
-          item.value,
-        );
+        for (final (i, line) in (item.value as List).indexed) {
+          if ((line as String).contains(RegExp('！.'))) continue;
+          expect(speech[item.key][i], line);
+        }
       }
       expect(speech.length, 13);
       for (final item in speech.entries) {
@@ -83,8 +88,20 @@ void main() {
         expect(list.toSet().length, list.length, reason: '$id/${item.key}');
         for (final text in list) {
           total++;
+          if (item.key == 'askDiaryContentChoice') {
+            expect(text, contains('？'), reason: id);
+          }
           final lines = text.split('\n');
           expect(lines.length, lessThanOrEqualTo(2));
+          expect(text, isNot(matches(RegExp(r'[？?！!][^\n]'))));
+          if (item.key.endsWith('Reactions')) {
+            expect(lines.length, 2);
+            expect(text, isNot(matches(RegExp('聞かせ|話して|教えて|残して|書いて|書こう'))));
+          }
+          if (item.key.endsWith('Reactions') ||
+              item.key.startsWith('ask') && item.key != 'askTodayScore') {
+            expect(text, isNot(matches(RegExp('今日|今夜|本日|今宵'))));
+          }
           expect(text.contains(RegExp('[、。\r]')), false);
           for (final line in lines) {
             expect(line.isNotEmpty, true);
@@ -96,11 +113,103 @@ void main() {
     }
     expect(total, 5252);
     expect(
+      data['speech']['gou']['askDiaryContentChoice'],
+      contains('本文はどうする？\n自分で選べ！'),
+    );
+    expect(
+      data['speech']['maou']['askDiaryContentChoice'],
+      contains('続きを書くか？\nそなたが決めよ'),
+    );
+    final catalog = CharacterCatalog(data);
+    for (final example in {
+      100: '素敵な一日でしたね',
+      65: 'いろいろなことがあった中で',
+      30: '大変な一日でしたね',
+      0: '無理に元気を出さなくても',
+    }.entries) {
+      final seen = <String>{};
+      for (var i = 0; i < 3; i++) {
+        final line = catalog.reaction('miria', example.key);
+        expect(line.split('\n').length, 2);
+        expect(seen.add(line), isTrue);
+      }
+      final kind = example.key >= 80
+          ? 'high'
+          : example.key > 40
+          ? 'normal'
+          : 'low';
+      final lines = (data['speech']['miria']['${kind}ScoreReactions'] as List)
+          .cast<String>();
+      expect(
+        lines.any((line) => line.startsWith('${example.value}\n')),
+        isTrue,
+      );
+    }
+    expect(
       data['speech']['kaito']['askDiaryContentChoice'].first,
       '日記の中身も書いていく？\nゆっくりでいいよ',
     );
     expect(data['speech'].containsKey('hana'), true);
   });
+  test('all greeting transitions avoid repeating a self-introduction', () {
+    final catalog = CharacterCatalog(data);
+    for (final entry in homeLines.entries) {
+      final lines = entry.value;
+      for (final greeting in lines[HomeLine.morning]!) {
+        final next = catalog.pick(
+          entry.key,
+          'morning',
+          lines[HomeLine.morningChat]!,
+          after: greeting,
+        );
+        expect(
+          next.split('\n').first,
+          isNot(greeting.split('\n').last),
+          reason: entry.key,
+        );
+      }
+      for (final score in [0, 30, 65, 100]) {
+        final recent = <String>[];
+        for (var i = 0; i < 12; i++) {
+          final message = catalog.reaction(entry.key, score);
+          expect(recent, isNot(contains(message)), reason: entry.key);
+          recent.add(message);
+          if (recent.length > 2) recent.removeAt(0);
+        }
+      }
+    }
+  });
+  testWidgets(
+    'approved questions and reactions render with the authored line break',
+    (t) async {
+      for (final message in [
+        '本文はどうする？\n自分で選べ！',
+        '続きを書くか？\nそなたが決めよ',
+        '素敵な一日でしたね\n私もうれしいです',
+        'いろいろなことがあった中で\nよく頑張りましたね',
+        '大変な一日でしたね\nゆっくり休んでくださいね',
+        '無理に元気を出さなくても\n大丈夫ですよ',
+      ]) {
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MediaQuery(
+                data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+                child: SizedBox(
+                  width: 288,
+                  height: 130,
+                  child: SpeechBubble(name: '確認', text: message, compact: true),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(t.widget<Text>(find.text(message)).softWrap, false);
+        expect(find.byType(PageButtons), findsNothing);
+        expect(t.takeException(), isNull);
+      }
+    },
+  );
   test(
     'all characters have distinct, short and context-specific home lines',
     () {
@@ -113,6 +222,7 @@ void main() {
         for (final entry in speech.entries) {
           expect(entry.value.length, greaterThanOrEqualTo(2));
           for (final text in entry.value) {
+            expect(text, isNot(matches(RegExp(r'[？?！!][^\n]'))));
             expect(seen.add(text.replaceAll('\n', '')), isTrue, reason: text);
             expect(text, isNot(matches(RegExp('[、。]|昨日|きのう|保存|記録完了'))));
             if (entry.key != HomeLine.invitation) {

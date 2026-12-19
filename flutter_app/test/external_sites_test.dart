@@ -17,6 +17,22 @@ void main() {
   final calls = <MethodCall>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  testWidgets('app info reflects installed iOS and Android builds', (t) async {
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    for (final value in ['1.0.3 (8)', '1.0.3 (18)', '1.2.0 (35)']) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'appVersion');
+        return value;
+      });
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: DiaryVersionLabel(key: ValueKey(value))),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('バージョン $value'), findsOneWidget);
+    }
+  });
   test('only the published pages are wired on both platforms', () {
     const home =
         'https://daitaina-games-website.daitaina-games-website.workers.dev/apps/oshaberi-nikki/';
