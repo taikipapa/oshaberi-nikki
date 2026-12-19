@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:math' show Random;
+
+import '../domain/home_speech.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -89,7 +92,39 @@ class DiaryShell extends StatefulWidget {
 }
 
 class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
-  final Map<String, String> _greetings = {};
+  final _random = Random();
+  (String, String, HomeLine)? _visit;
+  final _homeCopy = <HomeLine, String>{};
+  Timer? _introTimer;
+
+  void _endIntro() {
+    _introTimer?.cancel();
+    _introTimer = null;
+  }
+
+  String _homeMessage(DateTime now, String id, DiaryState state) {
+    // IndexedStack also builds hidden tabs. Only a visible home starts a visit.
+    if (_tab != 0 || !_accessForeground) return '';
+    final greeting = homeGreeting(now);
+    final visit = (dateKey(now), id, greeting);
+    if (_visit != visit) {
+      _endIntro();
+      _visit = visit;
+      _homeCopy.clear();
+      _introTimer = Timer(const Duration(seconds: 1), () {
+        if (!mounted || _visit != visit) return;
+        setState(_endIntro);
+      });
+    }
+    final kind = _introTimer != null
+        ? greeting
+        : homeFollowUp(now, state.entries);
+    return _homeCopy.putIfAbsent(kind, () {
+      final lines = homeLines[id]![kind]!;
+      return lines[_random.nextInt(lines.length)];
+    });
+  }
+
   int _tab = 0;
   bool _inputOverlayActive = false, _bannerSuppressed = false;
   Timer? _accessTimer;
@@ -293,6 +328,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _navigatorKey.currentState?.popUntil((r) => r.isFirst);
       if (mounted) {
         setState(() {
+          if (tab != 0) _endIntro();
           _tab = tab;
           _viewEntry = null;
           _viewCanManage = false;
@@ -365,6 +401,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
+    if (!_accessForeground) _endIntro();
     _scheduleHomeBoundary();
     if (_accessForeground && _loaded) setState(() {});
     subscription.foreground(_accessForeground);
@@ -613,6 +650,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   Future<void> _openToday() {
+    _endIntro();
     // A tap may arrive before the midnight frame or after a clock change.
     final date = targetDate(widget.clock());
     if (widget.store.state.entries.containsKey(date)) return _detail(date);
@@ -622,16 +660,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   Widget _home() {
     final now = widget.clock().toLocal();
     final state = widget.store.state;
-    final id = effectiveSelected(state.settings, now: now);
+    final id = widget.catalog.displayId(
+      effectiveSelected(state.settings, now: now),
+    );
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
-    final kind = exists
-        ? 'alreadyWrittenComments'
-        : now.hour >= 5 && now.hour <= 10
-        ? 'morningGreetings'
-        : now.hour >= 11 && now.hour <= 16
-        ? 'afternoonComments'
-        : 'nightGreetings';
+    final message = _homeMessage(now, id, state);
     final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -670,10 +704,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                     key: const ValueKey('home-comment'),
                     compact: scene.compact,
                     name: widget.catalog.name(id),
-                    text: _greetings.putIfAbsent(
-                      '$id|$date|$kind',
-                      () => widget.catalog.phrase(id, kind),
-                    ),
+                    text: message,
+                    messageGroup: _tab == 0 && _accessForeground
+                        ? ValueKey(_visit)
+                        : null,
                   ),
                 ),
                 SizedBox(height: scene.gap),
@@ -715,6 +749,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _endIntro();
     _homeBoundary?.cancel();
     _accessTimer?.cancel();
     subscription.removeListener(_membership);
@@ -781,8 +816,10 @@ class SpeechBubble extends StatelessWidget {
     required this.name,
     required this.text,
     this.compact = false,
+    this.messageGroup,
     this.scrollable = false,
   });
+  final Key? messageGroup;
   final String name;
   final String text;
   final bool compact;
@@ -798,17 +835,36 @@ class SpeechBubble extends StatelessWidget {
     child: _contents(context),
   );
 
+  Widget _message(BuildContext context) {
+    final body = FixedTextPages(
+      key: messageGroup == null ? null : ValueKey(text),
+      text: text,
+      style: sceneMessageStyle(context, compact),
+    );
+    if (messageGroup == null || MediaQuery.disableAnimationsOf(context)) {
+      return body;
+    }
+    return AnimatedSwitcher(
+      key: messageGroup,
+      duration: const Duration(milliseconds: 180),
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final old in previous)
+            ExcludeSemantics(child: IgnorePointer(child: old)),
+          ?current,
+        ],
+      ),
+      child: body,
+    );
+  }
+
   Widget _contents(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(name, style: sceneNameStyle(context, compact)),
       const SizedBox(height: 4),
-      Expanded(
-        child: FixedTextPages(
-          text: text,
-          style: sceneMessageStyle(context, compact),
-        ),
-      ),
+      Expanded(child: _message(context)),
     ],
   );
 }

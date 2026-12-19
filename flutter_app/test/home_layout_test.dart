@@ -91,23 +91,6 @@ void main() {
     tester.view.padding = FakeViewPadding(top: 24 * dpr, bottom: 34 * dpr);
     tester.view.viewPadding = FakeViewPadding(top: 24 * dpr, bottom: 34 * dpr);
     tester.platformDispatcher.textScaleFactorTestValue = scale;
-    final catalogData = jsonMap(jsonDecode(jsonEncode(data)));
-    final speeches = jsonMap(catalogData['speech']);
-    final speech = jsonMap(speeches[id]);
-    const kinds = [
-      'morningGreetings',
-      'afternoonComments',
-      'nightGreetings',
-      'alreadyWrittenComments',
-    ];
-    final greetings = [
-      for (final kind in kinds) ...(speech[kind] as List).cast<String>(),
-    ]..sort((a, b) => b.length.compareTo(a.length));
-    for (final kind in kinds) {
-      speech[kind] = [greetings.first];
-    }
-    speeches[id] = speech;
-    catalogData['speech'] = speeches;
     final store = LayoutStore();
     final date = targetDate(DateTime.now());
     store.current = store.current.copy(
@@ -119,7 +102,7 @@ void main() {
       drafts: drafts(draftCount),
       entries: written ? {date: DiaryEntry(entryFields(date: date))} : {},
     );
-    final catalog = CharacterCatalog(catalogData);
+    final catalog = CharacterCatalog(data);
     // The engine uses Ahem for a TextStyle with no explicit font family.
     // Resolve that family for the capture only; production geometry and all
     // behavioral/layout checks still use DiaryApp and its unmodified theme.
@@ -200,6 +183,14 @@ void main() {
             find.byKey(const ValueKey('home-portrait')),
           );
           expect(portrait.height, greaterThan(24), reason: id);
+          final initialBubble = tester.getRect(find.byType(SpeechBubble));
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pumpAndSettle();
+          expect(tester.getRect(find.byType(SpeechBubble)), initialBubble);
+          expect(
+            tester.getRect(find.byKey(const ValueKey('home-portrait'))),
+            portrait,
+          );
           final write = tester.getRect(
             find.byKey(const ValueKey('home-write')),
           );

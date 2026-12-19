@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/home_speech.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/diary_scene.dart';
 import 'package:oshaberi_nikki/services/character_access.dart';
@@ -99,12 +100,40 @@ void main() {
     );
     expect(data['speech'].containsKey('hana'), true);
   });
+  test(
+    'all characters have distinct, short and context-specific home lines',
+    () {
+      final seen = <String>{};
+      expect(homeLines.keys.toSet(), {
+        for (final c in data['characters']) c['id'],
+      });
+      for (final speech in homeLines.values) {
+        expect(speech.keys.toSet(), HomeLine.values.toSet());
+        for (final entry in speech.entries) {
+          expect(entry.value.length, greaterThanOrEqualTo(2));
+          for (final text in entry.value) {
+            expect(seen.add(text.replaceAll('\n', '')), isTrue, reason: text);
+            expect(text, isNot(matches(RegExp('[、。]|昨日|きのう|保存|記録完了'))));
+            if (entry.key != HomeLine.invitation) {
+              expect(text, isNot(contains('日記')));
+            }
+            expect(text.split('\n').length, lessThanOrEqualTo(2));
+            for (final row in text.split('\n')) {
+              expect(row.characters.length, inInclusiveRange(1, 18));
+              expect(row.trim(), row);
+            }
+          }
+        }
+      }
+      expect(seen.length, 360);
+    },
+  );
   for (final config in [
     (const Size(390, 844), 1.0),
     (const Size(320, 568), 1.3),
   ]) {
     testWidgets(
-      'all 2020 actual Japanese line metrics fit two body lines ${config.$1}',
+      'all 2020 original and 360 home Japanese line metrics fit two body lines ${config.$1}',
       (t) async {
         t.view.physicalSize = config.$1;
         t.view.devicePixelRatio = 1;
@@ -153,7 +182,10 @@ void main() {
             1,
             reason: 'description ${c['id']}',
           );
-          for (final list in (data['speech'][c['id']] as Map).values) {
+          for (final list in [
+            ...(data['speech'][c['id']] as Map).values,
+            ...homeLines[c['id']]!.values,
+          ]) {
             for (final text in list) {
               painter.text = TextSpan(text: text as String, style: style);
               painter.layout(maxWidth: width);

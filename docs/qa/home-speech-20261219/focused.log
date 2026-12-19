@@ -1,0 +1,33 @@
+00:00 +0: loading flutter_app/test/dialogue_test.dart
+00:00 +0: flutter_app/test/dialogue_test.dart: (setUpAll)
+00:00 +0: flutter_app/test/dialogue_test.dart: all active candidates preserve keys counts diversity meaning lines and exact Kaito choice
+00:00 +1: flutter_app/test/dialogue_test.dart: all characters have distinct, short and context-specific home lines
+00:00 +2: flutter_app/test/dialogue_test.dart: all 2020 original and 360 home Japanese line metrics fit two body lines Size(390.0, 844.0)
+00:00 +3: flutter_app/test/dialogue_test.dart: all 2020 original and 360 home Japanese line metrics fit two body lines Size(320.0, 568.0)
+00:00 +4: flutter_app/test/dialogue_test.dart: all twenty expression aliases resolve to five approved assets and old three are absent
+00:00 +5: flutter_app/test/dialogue_test.dart: (tearDownAll)
+00:00 +5: loading flutter_app/test/home_date_test.dart
+00:01 +5: flutter_app/test/home_date_test.dart: (setUpAll)
+00:01 +5: flutter_app/test/home_date_test.dart: calendar boundaries and only the previous saved score choose the morning follow-up
+00:01 +6: flutter_app/test/home_date_test.dart: visible greeting changes once without moving the controls or replaying on rebuild
+00:02 +7: flutter_app/test/home_date_test.dart: daypart, local midnight, return from background and visible character changes
+00:02 +8: flutter_app/test/home_date_test.dart: tap during greeting opens immediately and save returns directly to comfort
+00:02 +9: flutter_app/test/home_date_test.dart: morning uses today for greeting, score, save and reread
+00:03 +10: flutter_app/test/home_date_test.dart: visible home rolls over at local midnight without a tap
+00:03 +11: flutter_app/test/home_date_test.dart: resume refreshes home and keeps an open diary pinned to its date
+00:03 +12: flutter_app/test/home_date_test.dart: tap rechecks date and record before timer fires from day 15
+00:03 +13: flutter_app/test/home_date_test.dart: tap rechecks date and record before timer fires from day 16
+00:03 +14: flutter_app/test/home_date_test.dart: midnight does not retarget an active save or calendar draft
+00:03 +15: flutter_app/test/home_date_test.dart: (tearDownAll)
+00:03 +15: loading flutter_app/test/home_layout_test.dart
+00:04 +15: flutter_app/test/home_layout_test.dart: (setUpAll)
+00:04 +15: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:06 +16: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:07 +17: flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:09 +18: flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:10 +19: flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:11 +20: flutter_app/test/home_layout_test.dart: home never scrolls or exposes draft entries and all original drafts remain
+00:11 +21: flutter_app/test/home_layout_test.dart: zero or one draft preserves start and calendar without resume actions
+00:11 +22: flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:11 +23: flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:11 +23: All tests passed!
