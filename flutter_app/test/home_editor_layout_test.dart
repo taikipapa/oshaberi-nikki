@@ -456,14 +456,26 @@ void main() {
         expect(find.text('あと7日'), findsOneWidget);
         await t.tap(find.text('あと7日'));
         await t.pumpAndSettle();
-        expect(find.textContaining('まで'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('character-details')),
+            matching: find.text('あと7日'),
+          ),
+          findsOneWidget,
+        );
         await t.tap(find.text('閉じる'));
         await t.pumpAndSettle();
         expect(gridOrder(t), initial);
         await t.longPress(card('lilith'));
         await t.pumpAndSettle();
         expect(find.text('いたずら好きな小悪魔'), findsOneWidget);
-        expect(find.textContaining('まで'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('character-details')),
+            matching: find.text('あと7日'),
+          ),
+          findsOneWidget,
+        );
         await t.tap(find.text('閉じる'));
         await t.pumpAndSettle();
         expect(offset(), 0);

@@ -52,11 +52,11 @@ ON中の全キャラ選択を旧unlocked配列へ加算しない。OFFでは正�
 
 ## 新しい報酬解放は7日間
 
-base4と旧 `unlockedCharacterIds` は従来の永久権利のまま。取得日時を捏造せず、一律に期限切れへ移行しない。`DiarySettings.unlocked`／storedへ有期・premiumのunionを混ぜない。これからSDKのearnedが確認できた報酬だけ、別の `rewardCharacterGrants {version:1, byId:{...}}` にgrantId／earned時のUTC grantedAt／ちょうど7×24時間後のexpiresAtを原子的に保存する。表示や広告を閉じただけでは付与しない。
+base4と旧 `unlockedCharacterIds` は従来の永久権利のまま。取得日時を捏造せず、一律に期限切れへ移行しない。`DiarySettings.unlocked`／storedへ有期・premiumのunionを混ぜない。これからSDKのearnedが確認できた報酬だけ、別の `rewardCharacterGrants {version:1, byId:{...}}` にgrantId／earned時のUTC grantedAt／解放日を含む7日間の終了（8日目の現地午前0時）のUTC expiresAtとcalendarV1（旧7×24時間の保存期限は維持）を原子的に保存する。表示や広告を閉じただけでは付与しない。
 
 有効条件は `nowUtc < expiresAtUtc`。同時刻から無効。期限内の操作や重複callbackで延長しない。期限切れ後の新しいearnedはその時点から新7日。保存失敗の再試行は同じearned時刻／grantId／固定期限を使い、再度の広告を要求しない。rename後に応答だけ失敗したケースも同じ保存入口でdiskの既存grantを確認し、7日を積み上げない。操作待ち中に別選択が行われた場合は後発の選択を上書きしない。未知version／不正日時はraw保持して権利には使わない。
 
-選択画面には「広告で7日間解放」、有効時の残り日数とlocal期限を表示する。確認popupは中央の「キャラ名を解放」＋下線、本文「広告を見て解放しますか？」、近接した7日説明、同幅のCancel／広告を見る（gap16、hit56）。Cancelは広告request／選択変更／grantなし。premium中はpopupも報酬広告も不要で、期限延長を書き込まない。
+選択画面には「広告で7日間解放」、有効時は残り日数のみを表示する。確認popupは中央の「キャラ名を解放」＋下線、本文「広告を見て解放しますか？」、近接した7日説明、同幅のCancel／広告を見る（gap16、hit56）。Cancelは広告request／選択変更／grantなし。premium中はpopupも報酬広告も不要で、期限延長を書き込まない。
 
 fallbackは正本metadataと `characterFallbacks` に明示し整合を検証する。genjii／aoi／jiiyamaru／takeru／kaito／haruはleon、tsubaki／yui／emi／serina／sakuraはmiria。動物等は委任に基づき、穏やかに寄り添うnyaoをmiria、pochi／pandamaru／pontarou／luluは中性的な既定leonとする。base4と旧永久権利は失効しない。
 

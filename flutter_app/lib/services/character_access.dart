@@ -32,6 +32,43 @@ Map<String, dynamic> rewardGrants(DiarySettings settings) {
       : {};
 }
 
+/// Freeze the local calendar at the earned callback, before persistence or retry.
+class RewardPeriod {
+  RewardPeriod._(this.start, this.end, this.startOffset, this.endOffset);
+  final DateTime start, end;
+  final int startOffset, endOffset;
+
+  factory RewardPeriod.earned(DateTime instant) {
+    final local = instant.toLocal();
+    final midnight = DateTime(local.year, local.month, local.day + 7);
+    final nominal = DateTime.utc(local.year, local.month, local.day + 7);
+    return RewardPeriod._(
+      instant.toUtc(),
+      midnight.toUtc(),
+      local.timeZoneOffset.inMinutes,
+      nominal.difference(midnight).inMinutes,
+    );
+  }
+
+  Map<String, dynamic> get calendar => {
+    'startOffsetMinutes': startOffset,
+    'endOffsetMinutes': endOffset,
+  };
+
+  // Reconstruct both calendar boundaries without consulting today's time zone.
+  static bool valid(Object? calendar, DateTime start, DateTime end) {
+    if (calendar is! Map) return false;
+    final from = calendar['startOffsetMinutes'],
+        to = calendar['endOffsetMinutes'];
+    if (from is! int || to is! int || from.abs() > 840 || to.abs() > 840) {
+      return false;
+    }
+    final day = start.add(Duration(minutes: from));
+    final midnight = DateTime.utc(day.year, day.month, day.day + 7);
+    return end == midnight.subtract(Duration(minutes: to));
+  }
+}
+
 DateTime? rewardExpiry(DiarySettings settings, String id) {
   final grant = rewardGrants(settings)[id];
   if (!characterFallbacks.containsKey(id) ||
@@ -48,11 +85,12 @@ DateTime? rewardExpiry(DiarySettings settings, String id) {
   }
   final start = DateTime.tryParse(grant['grantedAt'] as String);
   final end = DateTime.tryParse(grant['expiresAt'] as String);
-  if (start == null ||
-      end == null ||
-      !start.isUtc ||
-      !end.isUtc ||
-      end.difference(start) != const Duration(days: 7)) {
+  if (start == null || end == null || !start.isUtc || !end.isUtc) {
+    return null;
+  }
+  if (grant.containsKey('calendarV1')) {
+    if (!RewardPeriod.valid(grant['calendarV1'], start, end)) return null;
+  } else if (end.difference(start) != const Duration(days: 7)) {
     return null;
   }
   return end;
@@ -95,9 +133,17 @@ DateTime? nextRewardExpiry(DiarySettings settings, DateTime now) {
 }
 
 int rewardRemainingDays(DiarySettings settings, String id, DateTime now) {
-  final remaining =
-      rewardExpiry(settings, id)?.difference(now.toUtc()).inMicroseconds ?? 0;
-  return remaining <= 0 ? 0 : (remaining / Duration.microsecondsPerDay).ceil();
+  final end = rewardExpiry(settings, id);
+  if (end == null || !end.isAfter(now)) return 0;
+  final today = now.toLocal(), limit = end.toLocal();
+  // Compare date labels rather than elapsed hours across daylight-saving changes.
+  final days = DateTime.utc(
+    limit.year,
+    limit.month,
+    limit.day,
+  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+  // A legacy time-of-day expiry can still be valid on its final morning.
+  return days.clamp(1, 7);
 }
 
 /// Only call after the SDK has confirmed an earned reward. Retries reuse its
@@ -108,6 +154,7 @@ Map<String, dynamic> earnedCharacterUpdate(
   DateTime earnedAt, {
   DateTime? now,
   required String grantId,
+  RewardPeriod? period,
 }) {
   if (!characterFallbacks.containsKey(id)) {
     throw StateError('Unknown character');
@@ -118,8 +165,9 @@ Map<String, dynamic> earnedCharacterUpdate(
   if (regularCharacterAvailable(current, id, now: now)) {
     return {'selectedCharacterId': id};
   }
-  final start = earnedAt.toUtc(),
-      end = earnedAt.toUtc().add(const Duration(days: 7));
+  final window = period ?? RewardPeriod.earned(earnedAt);
+  final start = window.start, end = window.end;
+  if (start != earnedAt.toUtc()) throw StateError('Mismatched earned time');
   if (!end.isAfter((now ?? DateTime.now()).toUtc())) {
     throw StateError('Reward retry expired');
   }
@@ -128,7 +176,13 @@ Map<String, dynamic> earnedCharacterUpdate(
       (raw is! Map || raw['version'] != 1 || raw['byId'] is! Map)) {
     throw const FormatException('Unrecognized reward data retained');
   }
-  final grants = rewardGrants(current), old = rewardGrants(current)[id];
+  final grants = rewardGrants(current);
+  final old = grants[id];
+  final previousEnd = rewardExpiry(current, id);
+  if (old is Map && old['grantId'] == grantId ||
+      previousEnd != null && start.isBefore(previousEnd)) {
+    throw StateError('Reward already applied');
+  }
   return {
     'selectedCharacterId': id,
     'rewardCharacterGrants': {
@@ -141,6 +195,7 @@ Map<String, dynamic> earnedCharacterUpdate(
           'grantId': grantId,
           'grantedAt': start.toIso8601String(),
           'expiresAt': end.toIso8601String(),
+          'calendarV1': window.calendar,
         },
       },
     },

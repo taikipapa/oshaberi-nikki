@@ -22,7 +22,7 @@ class GuidePage extends StatelessWidget {
       '音声入力ができないときは？',
       platform == TargetPlatform.iOS ? '設定でマイクと音声認識の許可を確認' : '端末の設定でマイクの許可を確認',
     ),
-    (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '報酬を受け取ってから7日間です'),
+    (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '解放日を含む7日間です。8日目の午前0時に終了します'),
   ];
 
   static const _tips = [

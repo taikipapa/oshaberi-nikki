@@ -261,6 +261,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           'キャラクター',
           CharacterPicker(
             active: _tab == 2,
+            accessChanges: _revision,
             store: widget.store,
             catalog: widget.catalog,
             ads: widget.ads,
@@ -1559,7 +1560,7 @@ class CharacterUnlockDialog extends StatelessWidget {
         Text('広告を見て解放しますか？', textAlign: TextAlign.center),
         SizedBox(height: 8),
         Text(
-          '報酬を受け取ると7日間利用できます',
+          '解放日を含む7日間です\n8日目の午前0時に終了します',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13),
         ),
@@ -1655,6 +1656,7 @@ class CharacterPicker extends StatefulWidget {
   const CharacterPicker({
     super.key,
     this.active = true,
+    this.accessChanges,
     required this.store,
     required this.catalog,
     required this.ads,
@@ -1662,6 +1664,7 @@ class CharacterPicker extends StatefulWidget {
     this.clock = DateTime.now,
   });
   final bool active;
+  final Listenable? accessChanges;
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
@@ -1716,7 +1719,7 @@ class _CharacterPickerState extends State<CharacterPicker>
   bool _choosing = false, _showingDetails = false;
   bool _waitingForReward = false;
   final _retryRewards = <String>{};
-  final _pendingRewards = <String, (DateTime, String)>{};
+  final _pendingRewards = <String, (RewardPeriod, String)>{};
   Future<void> _choose(
     Map<String, dynamic> character, {
     bool adRequested = false,
@@ -1730,10 +1733,7 @@ class _CharacterPickerState extends State<CharacterPicker>
     final selectedBefore =
         widget.store.state.settings.fields['selectedCharacterId'];
     final pending = _pendingRewards[id];
-    if (pending != null &&
-        !pending.$1
-            .add(const Duration(days: 7))
-            .isAfter(widget.clock().toUtc())) {
+    if (pending != null && !pending.$1.end.isAfter(widget.clock().toUtc())) {
       _pendingRewards.remove(id);
       _retryRewards.remove(id);
     }
@@ -1773,8 +1773,9 @@ class _CharacterPickerState extends State<CharacterPicker>
           final earned = details?.rewardEarnedAtUtc;
           final grant = details?.rewardGrantId;
           final at = earned ?? widget.clock().toUtc();
+          final period = details is DiaryAds ? details.rewardPeriod : null;
           _pendingRewards[id] = (
-            at,
+            period ?? RewardPeriod.earned(at),
             grant ?? 'earned-$id-${at.microsecondsSinceEpoch}',
           );
         }
@@ -1790,7 +1791,8 @@ class _CharacterPickerState extends State<CharacterPicker>
           update = earnedCharacterUpdate(
             current,
             id,
-            receipt.$1,
+            receipt.$1.start,
+            period: receipt.$1,
             grantId: receipt.$2,
             now: widget.clock(),
           );
@@ -1969,17 +1971,18 @@ class _CharacterPickerState extends State<CharacterPicker>
       final unlocked =
           premium || regularCharacterAvailable(settings, id, now: now);
       final retry = _retryRewards.contains(id);
-      final expiry = premium || settings.unlocked.contains(id)
-          ? null
-          : rewardExpiry(settings, id);
-      final remaining = expiry != null && unlocked
-          ? 'あと${rewardRemainingDays(settings, id, now)}日'
-          : null;
-      final deadline = expiry == null
-          ? null
-          : unlocked
-          ? '$remaining・${expiry.toLocal().toString().substring(0, 16)}まで'
-          : '利用期限が終了しました';
+      String? status(DiarySettings state, DateTime time) {
+        if (hasPremium(state) ||
+            state.unlocked.contains(id) ||
+            rewardExpiry(state, id) == null) {
+          return null;
+        }
+        final days = rewardRemainingDays(state, id, time);
+        return days > 0 ? 'あと$days日' : '利用期限が終了しました';
+      }
+
+      final deadline = status(settings, now);
+      final remaining = unlocked ? deadline : null;
       final label = selected
           ? '選択中'
           : retry
@@ -1995,14 +1998,25 @@ class _CharacterPickerState extends State<CharacterPicker>
         try {
           requested = await showDialog<bool>(
             context: context,
-            builder: (ctx) => _CharacterDetails(
-              catalog: widget.catalog,
-              id: id,
-              name: name,
-              description: description,
-              deadline: deadline,
-              locked: !unlocked,
-              retry: retry,
+            // Dialog routes are outside the grid. Follow the shell's midnight,
+            // expiry and resume notifications even while the route stays open.
+            builder: (ctx) => ListenableBuilder(
+              listenable: widget.accessChanges ?? subscription,
+              builder: (context, _) {
+                final latest = widget.store.state.settings;
+                final time = widget.clock();
+                return _CharacterDetails(
+                  catalog: widget.catalog,
+                  id: id,
+                  name: name,
+                  description: description,
+                  deadline: status(latest, time),
+                  locked:
+                      !hasPremium(latest) &&
+                      !regularCharacterAvailable(latest, id, now: time),
+                  retry: retry,
+                );
+              },
             ),
           );
         } finally {
@@ -2278,7 +2292,13 @@ class _CharacterDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final large = (MediaQuery.sizeOf(context).height * .30).clamp(140.0, 260.0);
+    final height = MediaQuery.sizeOf(context).height;
+    final compact = height < 640;
+    final enlarged = MediaQuery.textScalerOf(context).scale(16) > 20;
+    final large = compact && enlarged
+        ? 120.0
+        : (height * .30).clamp(140.0, 260.0);
+    final gap = SizedBox(height: compact ? 6 : 12);
     final outline = Color.lerp(
       colors.primary,
       uiForeground(colors.surface),
@@ -2290,9 +2310,12 @@ class _CharacterDetails extends StatelessWidget {
       }
     }
 
-    return Dialog(
+    // Increasing the bottom inset by the same amount as the content growth
+    // moves the top edge up without shifting the bottom on roomy screens.
+    final extra = ((height - 540) / 8).clamp(4.0, 12.0);
+    final dialog = Dialog(
       key: const ValueKey('character-details'),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      insetPadding: EdgeInsets.fromLTRB(20, 12, 20, 12 + extra),
       backgroundColor: colors.surface,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
@@ -2308,9 +2331,9 @@ class _CharacterDetails extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 12),
+              gap,
               CharacterPortrait(catalog: catalog, id: id, height: large),
-              const SizedBox(height: 12),
+              gap,
               ExcludeSemantics(
                 child: Row(
                   children: [
@@ -2334,7 +2357,7 @@ class _CharacterDetails extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              gap,
               Text(
                 description,
                 textAlign: TextAlign.center,
@@ -2342,7 +2365,7 @@ class _CharacterDetails extends StatelessWidget {
               ),
               if (deadline != null)
                 Text(deadline!, textAlign: TextAlign.center),
-              const SizedBox(height: 18),
+              SizedBox(height: 18 + extra),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -2398,14 +2421,20 @@ class _CharacterDetails extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ] else
-                    const Spacer(flex: 3),
+                  ],
                 ],
               ),
             ],
           ),
         ),
       ),
+    );
+    if (locked) return dialog;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: () => finish(false),
+      child: dialog,
     );
   }
 }

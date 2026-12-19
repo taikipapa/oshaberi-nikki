@@ -63,7 +63,8 @@ class PresentedAds extends DiaryAds {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final at = DateTime.utc(2026, 12, 18, 1), end = DateTime.utc(2026, 12, 25, 1);
+  final at = DateTime(2026, 12, 18, 10).toUtc(),
+      end = DateTime(2026, 12, 25).toUtc();
   late CharacterCatalog catalog;
   setUpAll(
     () async => catalog = CharacterCatalog(
@@ -117,6 +118,116 @@ void main() {
       }
     },
   );
+  test(
+    'local calendar includes the earned day and freezes expiry across retries',
+    () {
+      for (final local in [
+        DateTime(2026, 12, 31, 23, 59, 59, 999, 999),
+        DateTime(2028, 2, 27, 0, 0),
+        DateTime(2026, 3, 6, 16),
+        DateTime(2026, 10, 30, 23),
+      ]) {
+        final expected = DateTime(
+          local.year,
+          local.month,
+          local.day + 7,
+        ).toUtc();
+        final period = RewardPeriod.earned(local.toUtc());
+        expect(period.end, expected);
+        final retry = DateTime(local.year, local.month, local.day + 1);
+        final state = DiarySettings(
+          earnedCharacterUpdate(
+            DiarySettings(),
+            'kaito',
+            local,
+            period: period,
+            grantId: 'one',
+            now: retry,
+          ),
+        );
+        expect(rewardExpiry(state, 'kaito'), expected);
+        expect(rewardRemainingDays(state, 'kaito', local), 7);
+        for (var i = 1; i <= 7; i++) {
+          final midnight = DateTime(local.year, local.month, local.day + i);
+          expect(
+            rewardRemainingDays(
+              state,
+              'kaito',
+              midnight.subtract(const Duration(microseconds: 1)),
+            ),
+            8 - i,
+          );
+          expect(rewardRemainingDays(state, 'kaito', midnight), 7 - i);
+        }
+        expect(
+          () => earnedCharacterUpdate(
+            state,
+            'kaito',
+            expected,
+            grantId: 'one',
+            now: expected,
+          ),
+          throwsStateError,
+        );
+        expect(
+          () => earnedCharacterUpdate(
+            DiarySettings(),
+            'kaito',
+            local,
+            period: period,
+            grantId: 'one',
+            now: expected,
+          ),
+          throwsStateError,
+        );
+      }
+    },
+  );
+  test('legacy 168 hours survive alongside calendar grants and malformed periods fail closed', () {
+    final legacyEnd = at.add(const Duration(hours: 168));
+    final old = {
+      'grantId': 'legacy',
+      'grantedAt': at.toIso8601String(),
+      'expiresAt': legacyEnd.toIso8601String(),
+    };
+    DiarySettings make(Map<String, dynamic> record) => DiarySettings({
+      'rewardCharacterGrants': {
+        'version': 1,
+        'byId': {'kaito': record},
+      },
+    });
+    final legacy = make(old);
+    expect(regularCharacterAvailable(legacy, 'kaito', now: end), isTrue);
+    expect(rewardRemainingDays(legacy, 'kaito', end), 1);
+    expect(regularCharacterAvailable(legacy, 'kaito', now: legacyEnd), isFalse);
+    final both = grant(legacy, 'nyao');
+    expect(rewardGrants(both)['kaito'], old);
+    expect(rewardExpiry(both, 'kaito'), legacyEnd);
+    expect(rewardExpiry(both, 'nyao'), end);
+    final fresh = jsonMap(rewardGrants(both)['nyao']);
+    for (final malformed in [
+      {
+        ...fresh,
+        'expiresAt': end.add(const Duration(minutes: 1)).toIso8601String(),
+      },
+      {...fresh, 'calendarV1': null},
+      {
+        ...fresh,
+        'calendarV1': {'startOffsetMinutes': 9999, 'endOffsetMinutes': 0},
+      },
+      {...old, 'expiresAt': end.toIso8601String()},
+    ]) {
+      expect(rewardExpiry(make(malformed), 'kaito'), isNull);
+    }
+    // DST change in a different zone from the viewer's current one.
+    final us = make({
+      'grantId': 'spring',
+      'grantedAt': '2026-03-07T22:15:00Z',
+      'expiresAt': '2026-03-14T04:00:00Z',
+      'calendarV1': {'startOffsetMinutes': -300, 'endOffsetMinutes': -240},
+    });
+    expect(rewardExpiry(us, 'kaito'), DateTime.utc(2026, 3, 14, 4));
+  });
   test('seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields', () {
     final original = DiarySettings({
       'selectedCharacterId': 'miria',
@@ -191,7 +302,7 @@ void main() {
         now: nextAt,
       ),
     });
-    expect(rewardExpiry(renewed, 'kaito'), nextAt.add(const Duration(days: 7)));
+    expect(rewardExpiry(renewed, 'kaito'), DateTime(2027, 1, 1).toUtc());
     expect(renewed.unlocked, s.unlocked);
     expect(
       () => earnedCharacterUpdate(s, 'kaito', at, grantId: 'old', now: end),
@@ -841,7 +952,11 @@ void main() {
       expect(rewardExpiry(store.state.settings, 'sakura'), end);
       await open('sakura');
       expect(action, findsNothing);
-      expect(find.textContaining('あと7日・'), findsOneWidget);
+      expect(
+        find.descendant(of: dialog, matching: find.text('あと7日')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('まで'), findsNothing);
       await close();
       await store.updateSettings((s) => premiumTestUpdate(s, true, now: at));
       await mount();
@@ -850,6 +965,91 @@ void main() {
       expect(find.text('広告で7日間解放'), findsNothing);
       await close();
       expect(ads.requests, 2);
+    },
+  );
+  testWidgets(
+    'available details close anywhere once without touching the card behind them',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(393, 852));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final store = WeekStore(), ads = WeekAds(at);
+      final dialog = find.byKey(const ValueKey('character-details'));
+      Finder inside(Finder target) =>
+          find.descendant(of: dialog, matching: target);
+      final portraits = inside(find.byType(CharacterPortrait));
+      final close = inside(find.text('閉じる'));
+      for (final mode in ['free', 'permanent', 'reward', 'premium']) {
+        final initial = DiarySettings({
+          'selectedCharacterId': 'miria',
+          'unlockedCharacterIds': ['serina'],
+        });
+        final id = switch (mode) {
+          'free' => 'himari',
+          'permanent' => 'serina',
+          _ => 'sakura',
+        };
+        final settings = switch (mode) {
+          'reward' => grant(initial, id),
+          'premium' => DiarySettings({
+            ...initial.stored,
+            ...premiumTestUpdate(initial, true, now: at),
+          }),
+          _ => initial,
+        };
+        store.current = store.current.copy(settings: settings);
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CharacterPicker(
+                key: ValueKey(mode),
+                store: store,
+                catalog: catalog,
+                ads: ads,
+                clock: () => at,
+                onChange: () {},
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final order = gridOrder(t);
+        final behind = t.getCenter(pick('miria'));
+        for (final area in [
+          'large',
+          'small',
+          'text',
+          'padding',
+          'outside',
+          'close',
+          if (mode == 'reward') 'days',
+        ]) {
+          await t.tap(find.byKey(ValueKey('character-info-$id')));
+          await t.pumpAndSettle();
+          expect(t.getCenter(close).dx, closeTo(196.5, .01));
+          expect(
+            inside(find.textContaining('あと')),
+            mode == 'reward' ? findsOneWidget : findsNothing,
+          );
+          expect(inside(find.text('広告を見る')), findsNothing);
+          final surface = t.getRect(inside(find.byType(SingleChildScrollView)));
+          final point = switch (area) {
+            'large' => t.getCenter(portraits.first),
+            'small' => t.getCenter(portraits.last),
+            'text' => t.getCenter(inside(find.text(catalog.name(id)))),
+            'days' => t.getCenter(inside(find.text('あと7日'))),
+            'padding' => surface.centerLeft + const Offset(6, 0),
+            'outside' => behind,
+            _ => t.getCenter(close),
+          };
+          await t.tapAt(point);
+          await t.pumpAndSettle();
+          expect(dialog, findsNothing, reason: '$mode $area');
+          expect(gridOrder(t), order);
+          expect(store.writes, 0);
+          expect(ads.requests, 0);
+          expect(find.text('キャンセル'), findsNothing);
+        }
+      }
     },
   );
   testWidgets('details fit narrow large-text displays with reachable actions', (
@@ -877,8 +1077,18 @@ void main() {
     await t.pumpAndSettle();
     await t.longPress(find.byKey(const ValueKey('character-info-sakura')));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('広告を見る'));
-    await t.pumpAndSettle();
+    expect(
+      t
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byKey(const ValueKey('character-details')),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position
+          .maxScrollExtent,
+      0,
+    );
     expect(find.text('広告を見る').hitTestable(), findsOneWidget);
     expect(find.text('閉じる').hitTestable(), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -1148,6 +1358,7 @@ void main() {
     'foreground expiry preserves active manual buffer editor owner and historical data',
     (t) async {
       var now = end.subtract(const Duration(minutes: 1));
+      final inputDay = targetDate(now);
       final store = WeekStore();
       store.current = store.current.copy(
         settings: grant(store.state.settings, 'kaito'),
@@ -1210,12 +1421,9 @@ void main() {
             .id,
         'leon',
       );
+      expect(store.state.drafts[inputDay]!.containsKey('characterId'), isFalse);
       expect(
-        store.state.drafts[targetDate(now)]!.containsKey('characterId'),
-        isFalse,
-      );
-      expect(
-        jsonMap(store.state.drafts[targetDate(now)]!['pendingInput'])['text'],
+        jsonMap(store.state.drafts[inputDay]!['pendingInput'])['text'],
         '期限を跨いだ原文',
       );
       await t.pumpWidget(const SizedBox());
@@ -1484,6 +1692,64 @@ void main() {
     },
   );
 
+  testWidgets(
+    'midnight refreshes open details and grid, resume catches up and expiry relocks',
+    (t) async {
+      var now = DateTime(2026, 12, 18, 23, 59, 55);
+      final store = WeekStore();
+      store.current = store.current.copy(
+        settings: grant(store.state.settings, 'nyao'),
+      );
+      await t.pumpWidget(
+        DiaryApp(
+          store: store,
+          catalog: catalog,
+          ads: NoAds(),
+          clock: () => now,
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('キャラクター').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('character-info-nyao')));
+      await t.pumpAndSettle();
+      final dialog = find.byKey(const ValueKey('character-details'));
+      Finder inside(String text) =>
+          find.descendant(of: dialog, matching: find.text(text));
+      expect(inside('あと7日'), findsOneWidget);
+      now = DateTime(2026, 12, 19);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(inside('あと6日'), findsOneWidget);
+      expect(find.text('あと6日', skipOffstage: false), findsNWidgets(2));
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+      }
+      now = DateTime(2026, 12, 24, 23, 59, 55);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+      }
+      await t.pumpAndSettle();
+      expect(inside('あと1日'), findsOneWidget);
+      now = end;
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(inside('利用期限が終了しました'), findsOneWidget);
+      expect(inside('広告を見る'), findsOneWidget);
+      expect(store.state.settings.fields['selectedCharacterId'], 'miria');
+      await t.tap(inside('閉じる'));
+      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'background cancels timer and resume reevaluates expired selected grant',
     (t) async {

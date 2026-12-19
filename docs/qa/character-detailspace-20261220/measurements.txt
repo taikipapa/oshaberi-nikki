@@ -1,0 +1,20 @@
+UIKit bounds={{0, 0}, {393, 852}} scale=3 nativeBounds={{0, 0}, {1179, 2556}} safeAreaInsets={59, 0, 34, 0} statusBar={{0, 0}, {393, 54}} category=UICTContentSizeCategoryL OS=26.5
+confirm view=Size(1179.0, 2556.0) dpr=3.0 insets=ViewPadding(left: 0.0, top: 177.0, right: 0.0, bottom: 102.0) loaded=21 mockRequests=0 lilith=normal
+locked view=Size(1179.0, 2556.0) dpr=3.0 insets=ViewPadding(left: 0.0, top: 177.0, right: 0.0, bottom: 102.0) loaded=26 mockRequests=0 lilith=normal,normal,joy,anger,concern,content
+unlocked view=Size(1179.0, 2556.0) dpr=3.0 insets=ViewPadding(left: 0.0, top: 177.0, right: 0.0, bottom: 102.0) loaded=26 mockRequests=1 lilith=normal,normal,normal,joy,anger,concern,content
+character-expressions-20261219 locked x 225 top 451 bottom inclusive 2179
+character-expressions-20261219 locked x 345 top 451 bottom inclusive 2179
+character-expressions-20261219 locked x 589 top 451 bottom inclusive 2179
+character-expressions-20261219 locked x 890 top 451 bottom inclusive 2179
+character-expressions-20261219 unlocked x 225 top 451 bottom inclusive 2179
+character-expressions-20261219 unlocked x 345 top 451 bottom inclusive 2179
+character-expressions-20261219 unlocked x 589 top 451 bottom inclusive 2179
+character-expressions-20261219 unlocked x 890 top 451 bottom inclusive 2179
+character-detailspace-20261220 locked x 225 top 415 bottom inclusive 2179
+character-detailspace-20261220 locked x 345 top 415 bottom inclusive 2179
+character-detailspace-20261220 locked x 589 top 415 bottom inclusive 2179
+character-detailspace-20261220 locked x 890 top 415 bottom inclusive 2179
+character-detailspace-20261220 unlocked x 225 top 415 bottom inclusive 2179
+character-detailspace-20261220 unlocked x 345 top 415 bottom inclusive 2179
+character-detailspace-20261220 unlocked x 589 top 415 bottom inclusive 2179
+character-detailspace-20261220 unlocked x 890 top 415 bottom inclusive 2179

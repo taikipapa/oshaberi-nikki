@@ -9,6 +9,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../data/diary_store.dart';
 import '../domain/models.dart';
 import 'ad_units.dart';
+import 'character_access.dart';
 import 'premium_test.dart';
 import 'subscription.dart';
 
@@ -52,8 +53,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   bool get premium => premiumTestAvailable
       ? testPremium(store.state.settings)
       : subscription.suppressAds;
+  RewardPeriod? rewardPeriod;
   @override
-  DateTime? rewardEarnedAtUtc;
+  DateTime? get rewardEarnedAtUtc => rewardPeriod?.start;
   @override
   String? rewardGrantId;
   int _rewardSerial = 0;
@@ -148,7 +150,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     _presenting = true;
     final foreground = _foregroundEpoch;
     final rewardSession = ++_rewardSession;
-    rewardEarnedAtUtc = null;
+    rewardPeriod = null;
     rewardGrantId = null;
     final loaded = Completer<RewardedAd?>();
     try {
@@ -224,7 +226,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
                   return;
                 }
                 final at = DateTime.now().toUtc();
-                rewardEarnedAtUtc = at;
+                rewardPeriod = RewardPeriod.earned(at);
                 rewardGrantId =
                     'reward-${at.microsecondsSinceEpoch}-${++_rewardSerial}';
                 complete.complete(true);
