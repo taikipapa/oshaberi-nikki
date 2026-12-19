@@ -1,0 +1,11 @@
+{
+  "mode": "owner",
+  "version": "1.0.3",
+  "build": "17",
+  "sales": false,
+  "sandbox": false,
+  "internalOnly": true,
+  "premium-test-switch": true,
+  "premium-simulation-confirm": true,
+  "aotSha256": "9b0f8bd8ed54440afa050ee1fe93153ea513b81e60d7f8aaa8645d2575a1aa1f"
+}

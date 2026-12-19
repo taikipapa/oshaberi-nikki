@@ -1,0 +1,11 @@
+{
+  "flags": {
+    "OSHABERI_INTERNAL_TESTFLIGHT": "true",
+    "OSHABERI_PREMIUM_TEST": "true",
+    "OSHABERI_RC_SANDBOX": "false",
+    "OSHABERI_SALES_ENABLED": "false"
+  },
+  "actualDefinesMatch": true,
+  "release": true,
+  "build": "17"
+}
