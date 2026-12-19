@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +18,86 @@ void main() {
   tearDown(() async {
     await directory.delete(recursive: true);
   });
+  for (final schema in [1, 2]) {
+    test(
+      'schema $schema removes diary presentation only, atomically and once',
+      () async {
+        const date = '2026-12-16';
+        final raw = oldFixture();
+        final legacy = FakeLegacy(raw)..fail = true;
+        final draft = {
+          'targetDate': date,
+          'content': '下書き',
+          'score': '０点',
+          'characterId': 'kaito',
+          'characterComment': '旧セリフ',
+          'reactionScore': 0,
+          'pendingInput': {'text': '未確定'},
+          'future': {'id': 42},
+        };
+        final prior = {
+          'schema': schema,
+          'revision': 1,
+          'entries': {date: entryFields()},
+          'settings': jsonDecode(raw['app_settings']!),
+          'legacyRaw': raw,
+          'migration': {'sourceSha256': 'unchanged'},
+          'futureState': 123,
+          if (schema == 1) 'draft': draft else 'drafts': {date: draft},
+        };
+        final payload = jsonEncode(prior);
+        final first = File('${directory.path}/state-000000000001.json');
+        final bytes = jsonEncode({
+          'payload': payload,
+          'sha256': sha256.convert(utf8.encode(payload)).toString(),
+        });
+        await first.writeAsString(bytes);
+        final broken = DiaryStore(
+          directory,
+          legacy,
+          beforePublish: () async => throw StateError('interrupt'),
+        );
+        await expectLater(broken.open(), throwsStateError);
+        expect(await first.readAsString(), bytes);
+        final store = DiaryStore(directory, legacy);
+        final next = await store.open();
+        expect(next.revision, 2);
+        expect(
+          next.entries[date]!.fields,
+          entryFields()
+            ..remove('characterId')
+            ..remove('characterComment'),
+        );
+        expect(
+          next.draft,
+          {...draft}
+            ..remove('characterId')
+            ..remove('characterComment')
+            ..remove('reactionScore'),
+        );
+        expect(next.settings.selected, 'serina');
+        expect(next.settings.unlocked, contains('future-character'));
+        expect(next.toJson()['futureState'], 123);
+        expect(next.migration!['sourceSha256'], 'unchanged');
+        final latest = await File('${directory.path}/state-000000000002.json')
+            .readAsString();
+        for (final key in [
+          'characterId',
+          'characterComment',
+          'reactionScore',
+          '旧セリフ',
+          '保存されていたコメント',
+        ]) {
+          expect(latest, isNot(contains(key)));
+        }
+        expect((await store.open()).revision, 2);
+        await store.saveDraft(draft);
+        expect(store.state.draft, next.draft);
+        expect(await first.readAsString(), bytes);
+        expect(legacy.reads, 0);
+      },
+    );
+  }
   test(
     'migration commits once; reopened edited data wins over old source',
     () async {
@@ -32,7 +116,14 @@ void main() {
       await reopened.open();
       expect(reopened.state.entries[old.date]!.content, 'Flutterで追記');
       expect(legacy.reads, 2);
-      expect(reopened.state.legacyRaw, oldFixture());
+      expect(
+        reopened.state.legacyRaw['unrelated_future_key'],
+        'raw value preserved',
+      );
+      expect(
+        reopened.state.legacyRaw['diary_2026-12-16'],
+        isNot(contains('characterComment')),
+      );
     },
   );
   test('interruption before publication has no success receipt; retry reads source', () async {
@@ -187,7 +278,7 @@ void main() {
           'baseUpdatedAt': old.updatedAt,
           'score': old.score.toString(),
           'content': old.content,
-          'characterId': old.characterId,
+          'characterId': 'miria',
           if (changed) 'pendingInput': {'text': '未確定の変更'},
         };
         await store.saveDraft(draft);

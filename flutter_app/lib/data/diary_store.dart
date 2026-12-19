@@ -127,7 +127,12 @@ class DiaryStore {
 
   Future<DiaryState> open() => _exclusive(() async {
     final current = await _latest();
-    if (current != null) return _state = current;
+    if (current != null) {
+      if (current.sourceSchema < DiaryState.schema) {
+        return _publish(current, current.revision + 1);
+      }
+      return _state = current;
+    }
     final first = await legacy.read();
     final second = await legacy.read();
     if (canonicalJson(first) != canonicalJson(second)) {
@@ -179,7 +184,6 @@ class DiaryStore {
     return draft['baseUpdatedAt'] != entry.updatedAt ||
         draft['content'] != entry.content ||
         draft['score']?.toString() != entry.score.toString() ||
-        draft['characterId'] != entry.characterId ||
         pending != null &&
             (pending is! Map || pending['text'] != entry.content);
   }
@@ -193,7 +197,10 @@ class DiaryStore {
     final draft = current.drafts[date];
     if (entry == null ||
         entry.updatedAt != expectedUpdatedAt ||
-        canonicalJson(draft) != canonicalJson(expectedDraft)) {
+        canonicalJson(draft) !=
+            canonicalJson(
+              expectedDraft == null ? null : diaryData(expectedDraft),
+            )) {
       throw StateError('Diary or draft changed before deletion');
     }
     final drafts = {...current.drafts}..remove(date);
@@ -213,7 +220,8 @@ class DiaryStore {
   }) => _change((current) {
     if (current.entries.containsKey(date) ||
         expected['baseUpdatedAt'] == null ||
-        canonicalJson(current.drafts[date]) != canonicalJson(expected)) {
+        canonicalJson(current.drafts[date]) !=
+            canonicalJson(diaryData(expected))) {
       throw StateError('Diary or draft changed during recovery');
     }
     final drafts = {...current.drafts}..remove(date);

@@ -49,7 +49,7 @@ class LegacyMigration {
     return DiaryState(
       entries: entries,
       settings: settings,
-      legacyRaw: raw,
+      legacyRaw: cleanLegacyDiaries(raw),
       lastInterstitialDate: lastAd,
       migration: {
         'version': 1,

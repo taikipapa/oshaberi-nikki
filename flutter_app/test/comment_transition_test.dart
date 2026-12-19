@@ -182,7 +182,12 @@ void main() {
       await t.pump();
       expect(bubble(t).text, resultCopy);
       expect(bubbleRect(t), originalRect);
-      expect(store.state.entries.values.single.comment, resultCopy);
+      expect(
+        store.state.entries.values.single.fields.containsKey(
+          'characterComment',
+        ),
+        isFalse,
+      );
       final after = await pixels(t, regions, capture: '$label-result');
       expect(after[1], before[1]); // unchanged name glyphs
       expect(after[2], before[2]); // unchanged navigation

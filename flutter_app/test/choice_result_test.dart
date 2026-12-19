@@ -40,6 +40,7 @@ void main() {
       settings: DiarySettings({
         ...store.state.settings.stored,
         'selectedCharacterId': id,
+        'unlockedCharacterIds': [id],
       }),
     );
     t.view.physicalSize = const Size(390, 844);
@@ -138,6 +139,8 @@ void main() {
         final saved = store.state.entries['2026-12-14']!;
         expect(saved.score, score);
         expect(saved.content, '');
+        expect(saved.fields.keys, isNot(contains('characterId')));
+        expect(saved.fields.keys, isNot(contains('characterComment')));
         final kind = score >= 80
             ? 'highScoreReactions'
             : score > 40
@@ -145,7 +148,7 @@ void main() {
             : 'lowScoreReactions';
         expect(
           (jsonMap(catalog.speech['miria'])[kind] as List).contains(
-            saved.comment,
+            t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).message,
           ),
           true,
         );

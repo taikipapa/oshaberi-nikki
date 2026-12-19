@@ -92,20 +92,32 @@ void main() {
     draft.finish(token);
     expect(draft.text, '手入力');
   });
-  test('legacy values preserve identity, comments, exact timestamps and unknown fields', () {
-    final raw = oldFixture();
-    final state = LegacyMigration.convert(raw);
-    expect(state.entries['2026-12-16']!.fields, entryFields());
-    expect(state.legacyRaw, raw);
-    expect(state.settings.selected, 'serina');
-    expect(
-      state.settings.unlocked,
-      containsAll([...baseCharacterIds, 'serina', 'future-character']),
-    );
-    expect(state.settings.stored['futureSetting'], '保持');
-    expect(state.lastInterstitialDate, '2026-12-16');
-    expect(state.migration!['entryCount'], 1);
-  });
+  test(
+    'legacy values preserve identity, exact timestamps and unknown fields',
+    () {
+      final raw = oldFixture();
+      final state = LegacyMigration.convert(raw);
+      expect(
+        state.entries['2026-12-16']!.fields,
+        entryFields()
+          ..remove('characterId')
+          ..remove('characterComment'),
+      );
+      expect(raw, oldFixture());
+      expect(
+        jsonDecode(state.legacyRaw['diary_2026-12-16']!),
+        state.entries.values.single.fields,
+      );
+      expect(state.settings.selected, 'serina');
+      expect(
+        state.settings.unlocked,
+        containsAll([...baseCharacterIds, 'serina', 'future-character']),
+      );
+      expect(state.settings.stored['futureSetting'], '保持');
+      expect(state.lastInterstitialDate, '2026-12-16');
+      expect(state.migration!['entryCount'], 1);
+    },
+  );
   test('orphan valid diary is recovered without merging matching IDs', () {
     final raw = oldFixture()
       ..['diary_2026-12-15'] = jsonEncode(entryFields(date: '2026-12-15'));
@@ -189,8 +201,13 @@ void main() {
       'draft': {'targetDate': '2026-12-15', 'content': '以前の書きかけ'},
     };
     final state = DiaryState.fromJson(old);
-    expect(state.entries.values.single.fields, entryFields());
+    expect(
+      state.entries.values.single.fields,
+      entryFields()
+        ..remove('characterId')
+        ..remove('characterComment'),
+    );
     expect(state.drafts['2026-12-15']!['content'], '以前の書きかけ');
-    expect(state.toJson()['schema'], 2);
+    expect(state.toJson()['schema'], 3);
   });
 }

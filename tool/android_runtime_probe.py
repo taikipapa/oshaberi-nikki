@@ -111,9 +111,18 @@ def wait_ready(blocked):
         time.sleep(.5)
     raise RuntimeError('App did not reach expected ready/blocked state')
 def verify(state, meta, edited=False):
-    assert state['legacyRaw']==meta['raw'] and len(state['entries'])==2
+    raw = meta['raw']
+    assert state['schema'] == 3 and len(state['entries']) == 2
+    assert state['legacyRaw'].keys() == raw.keys()
+    for key, value in raw.items():
+        if key not in {'diary_' + date for date in state['entries']}:
+            assert state['legacyRaw'][key] == value
     for date,entry in state['entries'].items():
         expected=json.loads(meta['raw']['diary_'+date])
+        for key in ('characterId', 'characterComment', 'reactionScore'):
+            expected.pop(key, None)
+            assert key not in entry
+        assert json.loads(state['legacyRaw']['diary_' + date]) == expected
         assert entry['id']==expected['id'] and entry['createdAt']==expected['createdAt'] and entry['futureField']==expected['futureField']
         if not edited or date!='2026-12-16':assert entry==expected
     assert state['settings']['selectedCharacterId']=='serina' and 'unknown-future' in state['settings']['unlockedCharacterIds']
@@ -159,5 +168,5 @@ if __name__=='__main__':
             xml=ui();assert 'おしゃべり日記' in xml and '日記データを確認できませんでした' not in xml
         finally:shell('run-as',PKG,'chmod','700','databases')
         assert source_hashes(meta['files'])==meta['files']
-        report={'verified':True,'revision':state['revision'],'entryCount':len(state['entries']),'newBody':state['entries']['2026-12-16']['content'],'drafts':list(state['drafts']),'legacyRawEqual':True,'sourceFilesUnchanged':True,'originalIdentityAndUnknownValuesPreserved':True,'restartWithUnreadableLegacySucceeded':True}
+        report={'verified':True,'revision':state['revision'],'entryCount':len(state['entries']),'newBody':state['entries']['2026-12-16']['content'],'drafts':list(state['drafts']),'legacyRawSanitized':True,'sourceFilesUnchanged':True,'originalIdentityAndUnknownValuesPreserved':True,'restartWithUnreadableLegacySucceeded':True}
         (ROOT/'android-ui-result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))

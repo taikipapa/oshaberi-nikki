@@ -59,14 +59,27 @@ String canonicalJson(Object? value) {
   return jsonEncode(sort(value));
 }
 
+// Only remove fields produced by earlier diary/editor versions. User text,
+// settings and opaque extensions (including nested keys) are independent.
+Map<String, dynamic> diaryData(Map<String, dynamic> fields) => {...fields}
+  ..remove('characterId')
+  ..remove('characterComment')
+  ..remove('reactionScore');
+
+Map<String, String> cleanLegacyDiaries(Map<String, String> raw) => {
+  for (final item in raw.entries)
+    item.key: item.key.startsWith('diary_') && validDate(item.key.substring(6))
+        ? jsonEncode(diaryData(jsonMap(jsonDecode(item.value))))
+        : item.value,
+};
+
 class DiaryEntry {
-  DiaryEntry(Map<String, dynamic> fields) : fields = Map.unmodifiable(fields) {
+  DiaryEntry(Map<String, dynamic> fields)
+    : fields = Map.unmodifiable(diaryData(fields)) {
     for (final key in [
       'id',
       'targetDate',
       'content',
-      'characterId',
-      'characterComment',
       'createdAt',
       'updatedAt',
     ]) {
@@ -87,8 +100,6 @@ class DiaryEntry {
   String get date => fields['targetDate'] as String;
   int get score => fields['score'] as int;
   String get content => fields['content'] as String;
-  String get characterId => fields['characterId'] as String;
-  String get comment => fields['characterComment'] as String;
   String get createdAt => fields['createdAt'] as String;
   String get updatedAt => fields['updatedAt'] as String;
 }
@@ -139,6 +150,8 @@ class DiarySettings {
 class DiaryState {
   DiaryState({
     this.revision = 0,
+    this.sourceSchema = schema,
+    this.extensions = const {},
     Map<String, DiaryEntry> entries = const {},
     DiarySettings? settings,
     this.migration,
@@ -150,6 +163,9 @@ class DiaryState {
        settings = settings ?? DiarySettings(),
        legacyRaw = Map.unmodifiable(legacyRaw),
        drafts = _mergeDrafts(drafts, draft);
+  static const schema = 3;
+  final int sourceSchema;
+  final Map<String, dynamic> extensions;
   final int revision;
   final Map<String, DiaryEntry> entries;
   final DiarySettings settings;
@@ -177,12 +193,13 @@ class DiaryState {
     }
     return Map.unmodifiable({
       for (final item in result.entries)
-        item.key: Map<String, dynamic>.unmodifiable(item.value),
+        item.key: Map<String, dynamic>.unmodifiable(diaryData(item.value)),
     });
   }
 
   Map<String, dynamic> toJson() => {
-    'schema': 2,
+    ...extensions,
+    'schema': schema,
     'revision': revision,
     'entries': {
       for (final item in entries.entries) item.key: item.value.fields,
@@ -194,7 +211,7 @@ class DiaryState {
     'drafts': drafts,
   };
   factory DiaryState.fromJson(Map<String, dynamic> json) {
-    if (![1, 2].contains(json['schema']) ||
+    if (![1, 2, schema].contains(json['schema']) ||
         json['revision'] is! int ||
         (json['revision'] as int) < 1) {
       throw const FormatException('Unknown storage schema');
@@ -206,15 +223,34 @@ class DiaryState {
     if (entries.entries.any((item) => item.key != item.value.date)) {
       throw const FormatException('Diary index mismatch');
     }
+    final raw = Map<String, String>.from(jsonMap(json['legacyRaw']));
     final legacyDraft = json['schema'] == 1 && json['draft'] != null
         ? jsonMap(json['draft'])
         : null;
     return DiaryState(
+      sourceSchema: json['schema'] as int,
+      extensions: Map.unmodifiable(
+        {...json}..removeWhere(
+          (key, _) => const {
+            'schema',
+            'revision',
+            'entries',
+            'settings',
+            'migration',
+            'legacyRaw',
+            'lastInterstitialDate',
+            'draft',
+            'drafts',
+          }.contains(key),
+        ),
+      ),
       revision: json['revision'] as int,
       entries: entries,
       settings: DiarySettings(jsonMap(json['settings'])),
       migration: json['migration'] == null ? null : jsonMap(json['migration']),
-      legacyRaw: Map<String, String>.from(jsonMap(json['legacyRaw'])),
+      // Schema 3 already contains a sanitized copy. Avoid reparsing the
+      // full Expo history on every draft save and generation check.
+      legacyRaw: json['schema'] == schema ? raw : cleanLegacyDiaries(raw),
       lastInterstitialDate: json['lastInterstitialDate'] as String?,
       draft: legacyDraft,
       drafts: json['drafts'] == null
@@ -234,6 +270,7 @@ class DiaryState {
     Map<String, Map<String, dynamic>>? drafts,
     bool clearDraft = false,
   }) => DiaryState(
+    extensions: extensions,
     revision: revision ?? this.revision,
     entries: entries ?? this.entries,
     settings: settings ?? this.settings,

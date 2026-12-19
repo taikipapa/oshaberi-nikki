@@ -194,7 +194,13 @@ void main() {
       expect(saved.id, old.id);
       expect(saved.createdAt, old.createdAt);
       expect(saved.fields['futureField'], old.fields['futureField']);
-      expect(saved.comment, '保持する反応');
+      expect(saved.fields.containsKey('characterComment'), isFalse);
+      final result = t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame));
+      expect(result.character, 'serina');
+      expect(
+        jsonMap(catalog.speech['serina'])['lowScoreReactions'],
+        contains(result.message),
+      );
       expect(store.expected, old.updatedAt);
       expect(find.byKey(const ValueKey('editor-back')), findsNothing);
       expect(find.text('この内容で保存する'), findsNothing);

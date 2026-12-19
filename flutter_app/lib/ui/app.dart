@@ -204,7 +204,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           resizeToAvoidBottomInset: false,
           body: SafeArea(
             bottom: false,
-            child: _editor ?? (_viewEntry == null ? _home() : _savedView()),
+            child:
+                _editor?.call() ??
+                (_viewEntry == null ? _home() : _savedView()),
           ),
         ),
         DiaryCalendar(
@@ -249,7 +251,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   DiarySceneLayout? _homeScene;
   bool _loaded = false;
   bool _opening = false;
-  DiaryEditor? _editor;
+  DiaryEditor Function()? _editor;
+  String get _selected => widget.catalog.displayId(
+    effectiveSelected(widget.store.state.settings, now: widget.clock()),
+  );
+  (String, String)? _viewReaction;
   DiaryEntry? _viewEntry;
   bool _viewCanManage = false;
   var _editorKey = GlobalKey<_DiaryEditorState>();
@@ -404,14 +410,16 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _viewEntry = null;
       _viewCanManage = false;
       _editorKey = GlobalKey<_DiaryEditorState>();
-      _editor = DiaryEditor(
+      final restored = draft ?? widget.store.state.drafts[date];
+      _editor = () => DiaryEditor(
+        character: _selected,
         key: _editorKey,
         store: widget.store,
         catalog: widget.catalog,
         ads: widget.ads,
         date: date,
         entry: entry,
-        restored: draft ?? widget.store.state.drafts[date],
+        restored: restored,
         inline: true,
         onInputModalChanged: (active) {
           if (mounted) setState(() => _inputOverlayActive = active);
@@ -447,13 +455,20 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _editor = null;
       _tab = 0;
       _viewEntry = entry;
+      _viewReaction = null;
       _viewCanManage = canManage;
     });
   }
 
   Widget _savedView() {
     final entry = _viewEntry!;
+    final id = _selected;
+    if (_viewReaction?.$1 != id) {
+      _viewReaction = (id, widget.catalog.reaction(id, entry.score));
+    }
     return SavedDiaryView(
+      character: id,
+      message: _viewReaction!.$2,
       key: ValueKey((entry.id, entry.updatedAt, _viewCanManage)),
       catalog: widget.catalog,
       entry: entry,
@@ -1346,7 +1361,10 @@ class DiaryResultPanel extends StatelessWidget {
 }
 
 class SavedDiaryView extends StatelessWidget {
+  final String character, message;
   const SavedDiaryView({
+    required this.character,
+    required this.message,
     super.key,
     required this.catalog,
     required this.entry,
@@ -1371,10 +1389,10 @@ class SavedDiaryView extends StatelessWidget {
         children: [
           DiarySceneFrame(
             catalog: catalog,
-            character: entry.characterId,
+            character: character,
             score: entry.score,
             complete: true,
-            message: entry.comment,
+            message: message,
             keyPrefix: 'saved',
             controls: DiaryResultPanel(
               score: entry.score,
@@ -1867,7 +1885,9 @@ void showError(BuildContext context, String text) {
 
 // The editor lives on one route, so confirm -> revise cannot lose its draft.
 class DiaryEditor extends StatefulWidget {
+  final String? character;
   const DiaryEditor({
+    this.character,
     super.key,
     required this.store,
     required this.catalog,
@@ -1901,18 +1921,20 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   final _content = TextEditingController();
   final _focus = FocusNode();
   late final VoiceInput _voice;
-  late final String _character;
+  String get _character =>
+      widget.character ??
+      widget.catalog.displayId(effectiveSelected(widget.store.state.settings));
   String _phase = 'score';
   bool _inputModalOpen = false, _bannerRestorePending = false;
   Map<String, dynamic>? _pendingInput;
-  String? _comment;
   String? _savingMessage;
-  int? _reactionScore;
+  String? _savingCharacter;
+  String? _savingPhase;
   int _draftEpoch = 0;
   DiaryEntry? _saveCandidate;
   final Map<String, String> _promptCache = {};
   String _prompt(String kind) => _promptCache.putIfAbsent(
-    kind,
+    '$_character:$kind',
     () => widget.catalog.phrase(_character, kind),
   );
   bool _busy = false;
@@ -1932,17 +1954,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _character =
-        widget.restored?['characterId'] as String? ??
-        widget.entry?.characterId ??
-        effectiveSelected(widget.store.state.settings);
     _score.text =
         widget.restored?['score']?.toString() ??
         widget.entry?.score.toString() ??
         '';
     _content.text =
         widget.restored?['content'] as String? ?? widget.entry?.content ?? '';
-    _comment = widget.restored?['characterComment'] as String?;
     _pendingInput = widget.restored?['pendingInput'] is Map
         ? jsonMap(widget.restored!['pendingInput'])
         : null;
@@ -1956,9 +1973,6 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         _ => 'score',
       };
     }
-    _reactionScore =
-        widget.restored?['reactionScore'] as int? ??
-        (_phase == 'score' ? null : restoredScore);
     _voice = VoiceInput()..addListener(_onVoice);
     _score.addListener(_scheduleDraft);
     _content.addListener(_scheduleDraft);
@@ -1979,18 +1993,15 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (_phase == 'complete' || _busy) return _draftWrites;
     final epoch = _draftEpoch;
     final draft = {
-      ...?widget.restored,
+      if (widget.restored != null) ...diaryData(widget.restored!),
       'targetDate': widget.date,
       'pendingInput': _pendingInput,
       'score': _score.text,
       'content': _content.text,
-      'characterId': _character,
       'baseUpdatedAt': widget.restored != null
           ? widget.restored!['baseUpdatedAt']
           : widget.entry?.updatedAt,
       'phase': _phase,
-      'characterComment': _comment,
-      'reactionScore': _reactionScore,
     };
     _draftWrites = _draftWrites.then((_) async {
       if (epoch != _draftEpoch || _phase == 'complete') return;
@@ -2149,6 +2160,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     final savingMessage = _sceneMessage;
     _cancelIdle();
     setState(() {
+      _savingCharacter = _character;
+      _savingPhase = _phase;
       _savingMessage = savingMessage;
       _busy = true;
       _saveError = null;
@@ -2161,21 +2174,13 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     await _draftWrites;
     final now = DateTime.now().toUtc().toIso8601String();
     final score = parseJapaneseScore(_score.text)!;
-    if (_comment == null || _reactionScore != score) {
-      _comment = widget.catalog.reaction(_character, score);
-      _reactionScore = score;
-    }
     final old = widget.entry;
     final entry = _saveCandidate ??= DiaryEntry({
       ...?old?.fields,
       'id': old?.id ?? 'flutter-${DateTime.now().microsecondsSinceEpoch}',
       'targetDate': widget.date,
-      'score': parseJapaneseScore(_score.text),
+      'score': score,
       'content': _content.text,
-      'characterId': _character,
-      'characterComment':
-          _comment ??
-          widget.catalog.reaction(_character, parseJapaneseScore(_score.text)!),
       'createdAt': old?.createdAt ?? now,
       'updatedAt': now,
     });
@@ -2497,8 +2502,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   String get _sceneMessage {
     // Saving is not another question. Keep the complete visible message until
     // the save resolves, including an error message during a retry.
-    if (_phase == 'saving') return _savingMessage!;
-    final message = switch (_phase) {
+    if (_phase == 'saving' && _savingCharacter == _character) {
+      return _savingMessage!;
+    }
+    final message = switch (_phase == 'saving' ? _savingPhase : _phase) {
       'score' => _prompt(
         widget.date == dateKey(DateTime.now())
             ? 'askTodayScore'
@@ -2506,7 +2513,13 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       ),
       'choice' => _prompt('askDiaryContentChoice'),
       'content' || 'error' => _prompt('askContent'),
-      _ => _comment ?? _prompt('saveCompleteMessages'),
+      _ => _promptCache.putIfAbsent(
+        '$_character:result:${_score.text}',
+        () => widget.catalog.reaction(
+          _character,
+          parseJapaneseScore(_score.text)!,
+        ),
+      ),
     };
     return _saveError ?? _draftError ?? message;
   }

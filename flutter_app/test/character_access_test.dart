@@ -532,6 +532,10 @@ void main() {
       );
       await t.tap(find.byKey(const ValueKey('input-close')));
       await t.pumpAndSettle();
+      expect(
+        t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
+        'leon',
+      );
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
       expect(
@@ -543,8 +547,10 @@ void main() {
         'leon',
       );
       expect(
-        store.state.drafts[targetDate(DateTime.now())]!['characterId'],
-        'kaito',
+        store.state.drafts[targetDate(DateTime.now())]!.containsKey(
+          'characterId',
+        ),
+        isFalse,
       );
       expect(
         jsonMap(

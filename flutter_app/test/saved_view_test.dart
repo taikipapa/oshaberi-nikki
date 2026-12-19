@@ -207,13 +207,20 @@ void main() {
       expect(view.entry.id, 'original-${targetDate(DateTime.now())}');
       expect(
         t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
-        'kaito',
+        'serina',
       );
       expect(
         t
             .widget<SpeechBubble>(find.byKey(const ValueKey('saved-comment')))
             .text,
-        view.entry.comment,
+        isIn(jsonMap(catalog.speech['serina'])['normalScoreReactions'] as List),
+      );
+      final firstReaction = view.message;
+      t.element(find.byType(DiaryShell)).markNeedsBuild();
+      await t.pump();
+      expect(
+        t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).message,
+        firstReaction,
       );
       expect(t.getRect(find.byKey(const ValueKey('saved-portrait'))), portrait);
       expect(t.getRect(find.byKey(const ValueKey('saved-comment'))), comment);
@@ -271,6 +278,20 @@ void main() {
         t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
         date,
       );
+      final scene = t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame));
+      expect(scene.character, 'serina');
+      expect(
+        jsonMap(catalog.speech['serina'])['lowScoreReactions'],
+        contains(scene.message),
+      );
+      expect(
+        t
+            .widget<CharacterPortrait>(
+              find.byKey(const ValueKey('saved-portrait')),
+            )
+            .expression,
+        'worry',
+      );
       for (final key in ['view-edit', 'view-delete']) {
         expect(t.getSize(find.byKey(ValueKey(key))), const Size(48, 48));
       }
@@ -283,18 +304,30 @@ void main() {
       await t.pumpAndSettle();
       expect(store.deletes, 0);
       expect(jsonEncode(store.state.toJson()), before);
+      store.current = store.current.copy(
+        settings: DiarySettings({
+          ...store.state.settings.stored,
+          'selectedCharacterId': 'miria',
+        }),
+      );
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
       await t.tap(find.text('書いた日記を見る'));
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('view-edit')), findsNothing);
       expect(find.byKey(const ValueKey('view-delete')), findsNothing);
+      final current = t.widget<SavedDiaryView>(find.byType(SavedDiaryView));
+      expect(current.character, 'miria');
+      expect(
+        jsonMap(catalog.speech['miria'])['normalScoreReactions'],
+        contains(current.message),
+      );
       expect(ads.returns, 0);
       await t.pumpWidget(const SizedBox());
     },
   );
   testWidgets(
-    'Calendar edit preserves identity character content and expected timestamp',
+    'Calendar edit uses current character and preserves identity content and expected timestamp',
     (t) async {
       final (store, _) = await mount(t);
       final date = dateKey(
@@ -312,7 +345,7 @@ void main() {
       expect(editor.entry, original);
       expect(
         t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
-        original.characterId,
+        'serina',
       );
       await t.tap(find.text('この点数で次へ'));
       await t.pumpAndSettle();
