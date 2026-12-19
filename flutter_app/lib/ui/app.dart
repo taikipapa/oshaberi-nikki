@@ -1773,16 +1773,17 @@ class _CharacterPickerState extends State<CharacterPicker> {
     final groups = {
       for (final g in [_first, ...others]) g: <Map<String, dynamic>>[],
     };
+    // The genre button controls slots 2 onward. Pin only at this snapshot.
+    final pinned = <Map<String, dynamic>>[];
     for (final character in widget.catalog.characters) {
       final id = character['id'] as String;
-      final group = groups[_Genre.of(id)]!;
       if (id == selected) {
-        group.insert(0, character);
+        pinned.add(character);
       } else {
-        group.add(character);
+        groups[_Genre.of(id)]!.add(character);
       }
     }
-    _order = groups.values.expand((group) => group).toList();
+    _order = [...pinned, for (final group in groups.values) ...group];
   }
 
   void _sort() {

@@ -1,0 +1,5 @@
+00:00 +0: loading flutter_app/test/premium_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: all 52 scroll-select without permanent unlock and OFF uses hiyoko fallback
+00:02 +1: (tearDownAll)
+00:02 +1: All tests passed!

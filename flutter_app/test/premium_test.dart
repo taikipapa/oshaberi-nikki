@@ -286,6 +286,10 @@ void main() {
           matching: find.byType(Scrollable),
         ),
       );
+      await t.pumpAndSettle();
+      await t.ensureVisible(hiyoko);
+      await t.pumpAndSettle();
+      expect(hiyoko.hitTestable(), findsOneWidget);
       await t.tap(hiyoko);
       await t.pumpAndSettle();
       expect(effectiveSelected(store.state.settings), 'hiyoko');

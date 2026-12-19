@@ -454,36 +454,6 @@ void main() {
         expect(t.getTopLeft(card(rest[3])).dx, origin.dx);
         expect(t.getTopLeft(card(rest[3])).dy, greaterThan(origin.dy));
         expect(find.text('あと7日'), findsOneWidget);
-        final dir = Platform.environment['GRID_QA'];
-        if (dir != null) {
-          final images = find.descendant(
-            of: list,
-            matching: find.byType(Image),
-          );
-          await t.runAsync(() async {
-            for (final element in images.evaluate()) {
-              await precacheImage((element.widget as Image).image, element);
-            }
-          });
-          await t.pumpAndSettle();
-          for (final raw in t.widgetList<RawImage>(
-            find.descendant(of: list, matching: find.byType(RawImage)),
-          )) {
-            expect(raw.image, isNotNull);
-          }
-          final boundary = t.renderObject<RenderRepaintBoundary>(
-            find.byKey(const ValueKey('fixed-layout-screen')),
-          );
-          await t.runAsync(() async {
-            final frame = await boundary.toImage(pixelRatio: 2);
-            final bytes = await frame.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
-            await File('$dir/grid-${config.$3}.png')
-                .writeAsBytes(bytes!.buffer.asUint8List());
-            frame.dispose();
-          });
-        }
         await t.longPress(card('lilith'));
         await t.pumpAndSettle();
         expect(find.text('いたずら好きな小悪魔'), findsOneWidget);
@@ -509,7 +479,7 @@ void main() {
         final groups = {
           '女性': 'miria himari chiyobaa serina sakura tsubaki yui emi reina nagisa',
           '男性': 'leon kaito haru genjii aoi takeru jiiyamaru ryu sora ren gou takumi musashi okanemochi',
-          '動物': 'kotaro pochi nyao pandamaru pyoko mochikichi penta nonta kurumi fukuro pukari hiyoko',
+          '動物': 'pochi nyao pandamaru pyoko mochikichi penta nonta kurumi fukuro pukari hiyoko',
           'ファンタジー': 'pontarou lulu lilith shion koharu alice marine eve crow noah maou shiromaru dorabou miirakun yumebaku sennin',
         };
         final sort = find.byKey(const ValueKey('character-sort'));
@@ -525,7 +495,40 @@ void main() {
           final ids = gridOrder(t);
           expect(ids, hasLength(52));
           expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
-          expect(ids.first, groups[label]!.split(' ').first);
+          expect(ids.first, 'kotaro');
+          expect(ids[1], groups[label]!.split(' ').first);
+          expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
+          final dir = Platform.environment['GRID_QA'];
+          if (i == 0 && dir != null) {
+            final images = find.descendant(
+              of: list,
+              matching: find.byType(Image),
+            );
+            await t.runAsync(() async {
+              for (final element in images.evaluate()) {
+                await precacheImage((element.widget as Image).image, element);
+              }
+            });
+            await t.pumpAndSettle();
+            for (final raw in t.widgetList<RawImage>(
+              find.descendant(of: list, matching: find.byType(RawImage)),
+            )) {
+              expect(raw.image, isNotNull);
+            }
+            final boundary = t.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('fixed-layout-screen')),
+            );
+            await t.runAsync(() async {
+              final frame = await boundary.toImage(pixelRatio: 2);
+              final bytes = await frame.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File('$dir/grid-${config.$3}.png')
+                  .writeAsBytes(bytes!.buffer.asUint8List());
+              frame.dispose();
+            });
+          }
+
           expect(t.getTopLeft(card(ids.first)), origin);
           for (final group in groups.values) {
             final members = group.split(' ');
@@ -538,11 +541,33 @@ void main() {
           expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
           expect(t.takeException(), isNull);
         }
+        // Selecting a different genre leaves the displayed order intact.
+        final beforeReselect = gridOrder(t);
+        expect(beforeReselect.take(2), ['kotaro', 'miria']);
+        await t.tap(card('miria'));
+        await t.pumpAndSettle();
+        expect(gridOrder(t), beforeReselect);
+        expect(t.getTopLeft(card('kotaro')), origin);
+        expect(t.widget<FilledButton>(button('miria')).onPressed, isNull);
+        await t.tap(sort);
+        await t.pumpAndSettle();
+        final reordered = gridOrder(t);
+        expect(reordered.take(3), ['miria', 'leon', 'kaito']);
+        expect(reordered, hasLength(52));
+        expect(reordered.toSet(), initial.toSet());
+        expect(t.getTopLeft(card('miria')), origin);
+        await t.tap(card('leon'));
+        await t.pumpAndSettle();
+        expect(gridOrder(t), reordered);
         await t.tap(find.text('設定').last);
         await t.pumpAndSettle();
         await open();
-        expect(t.getTopLeft(card('kotaro')), origin);
-        expect(t.getTopLeft(card('pochi')).dy, origin.dy);
+        expect(t.getTopLeft(card('leon')), origin);
+        expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
+        expect(
+          find.descendant(of: sort, matching: find.text('男性')),
+          findsOneWidget,
+        );
         expect(t.takeException(), isNull);
         await t.pumpWidget(const SizedBox());
       },
