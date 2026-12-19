@@ -75,6 +75,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   Future<bool>? _initializing;
   bool _initialized = false;
   bool _presenting = false;
+  // The reward may already be saved while the full-screen ad is still open.
+  bool get presentingFullScreen => _presenting;
   bool _disposed = false;
   String? _shownDate;
   InterstitialAd? _interstitial;

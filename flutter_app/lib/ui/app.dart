@@ -1670,8 +1670,10 @@ class CharacterPicker extends StatefulWidget {
   State<CharacterPicker> createState() => _CharacterPickerState();
 }
 
-class _CharacterPickerState extends State<CharacterPicker> {
+class _CharacterPickerState extends State<CharacterPicker>
+    with WidgetsBindingObserver {
   bool _choosing = false;
+  bool _waitingForReward = false;
   final _retryRewards = <String>{};
   final _pendingRewards = <String, (DateTime, String)>{};
   Future<void> _choose(Map<String, dynamic> character) async {
@@ -1708,7 +1710,14 @@ class _CharacterPickerState extends State<CharacterPicker> {
         );
         if (approved != true || !mounted) return;
         if (!allowed()) {
-          if (!await widget.ads.reward()) {
+          _waitingForReward = true;
+          final bool earnedReward;
+          try {
+            earnedReward = await widget.ads.reward();
+          } finally {
+            _waitingForReward = false;
+          }
+          if (!earnedReward) {
             if (mounted) showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
             return;
           }
@@ -1786,13 +1795,39 @@ class _CharacterPickerState extends State<CharacterPicker> {
     _order = [...pinned, for (final group in groups.values) ...group];
   }
 
-  void _sort() {
-    setState(() => _open(_first.next));
+  void _reorder([_Genre? first]) {
+    setState(() => _open(first));
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  bool _backgrounded = false;
+  bool _interrupted = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!widget.active) return;
+    if (state == AppLifecycleState.resumed) {
+      final reopen = _backgrounded && !_interrupted;
+      _backgrounded = _interrupted = false;
+      if (reopen) _reorder();
+      return;
+    }
+    // Remember the entire interruption, even when dismissal precedes resume.
+    final ads = widget.ads;
+    _interrupted =
+        _interrupted ||
+        _waitingForReward ||
+        (ads is DiaryAds && ads.presentingFullScreen) ||
+        Navigator.of(context, rootNavigator: true).canPop();
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _backgrounded = true;
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     super.dispose();
   }
@@ -1800,12 +1835,14 @@ class _CharacterPickerState extends State<CharacterPicker> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.active) _open();
   }
 
   @override
   void didUpdateWidget(CharacterPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.active) _backgrounded = _interrupted = false;
     if (widget.active && !oldWidget.active) _open();
   }
 
@@ -2022,7 +2059,7 @@ class _CharacterPickerState extends State<CharacterPicker> {
               Flexible(
                 child: OutlinedButton.icon(
                   key: const ValueKey('character-sort'),
-                  onPressed: _sort,
+                  onPressed: () => _reorder(_first.next),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ink,
                     backgroundColor: colors.card,

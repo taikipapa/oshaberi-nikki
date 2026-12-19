@@ -15,6 +15,7 @@ import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
 import 'fixtures.dart';
+import 'grid_order.dart';
 
 class WeekStore extends MemoryStore {
   bool failSettings = false;
@@ -46,6 +47,12 @@ class WeekAds extends NoAds implements EarnedRewardDetails {
     if (watching != null) await watching!.future;
     return earned;
   }
+}
+
+class PresentedAds extends DiaryAds {
+  PresentedAds(super.store);
+  @override
+  bool presentingFullScreen = true;
 }
 
 void main() {
@@ -608,6 +615,160 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets(
+    'full-screen dismissal between inactive and paused keeps the picker still',
+    (t) async {
+      final store = WeekStore();
+      final ads = PresentedAds(store);
+      addTearDown(ads.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('character-sort')));
+      await t.pumpAndSettle();
+      final order = gridOrder(t);
+      final position = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      position.jumpTo(100);
+      await t.pumpAndSettle();
+      final change = t.binding.handleAppLifecycleStateChanged;
+      change(AppLifecycleState.inactive);
+      ads.presentingFullScreen = false;
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.paused);
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.inactive);
+      change(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(position.pixels, 100);
+      expect(gridOrder(t), order);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'cold launch and actual background reset the picker, not interruptions',
+    (t) async {
+      final store = WeekStore();
+      final ads = WeekAds(at)..earned = true;
+      var now = at;
+      store.current = store.current.copy(
+        settings: grant(store.state.settings, 'nyao'),
+      );
+      final sort = find.byKey(const ValueKey('character-sort'));
+      final scroll = find.descendant(
+        of: find.byKey(const ValueKey('character-list')),
+        matching: find.byType(Scrollable),
+      );
+      ScrollPosition position() => t.state<ScrollableState>(scroll).position;
+      void state(AppLifecycleState value) =>
+          t.binding.handleAppLifecycleStateChanged(value);
+      void pause() {
+        state(AppLifecycleState.inactive);
+        state(AppLifecycleState.hidden);
+        state(AppLifecycleState.paused);
+      }
+
+      Future<void> resume() async {
+        state(AppLifecycleState.hidden);
+        state(AppLifecycleState.inactive);
+        state(AppLifecycleState.resumed);
+        await t.pumpAndSettle();
+      }
+
+      Future<void> launch() async {
+        await t.pumpWidget(
+          DiaryApp(store: store, catalog: catalog, ads: ads, clock: () => now),
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.text('キャラクター').last);
+        await t.pumpAndSettle();
+      }
+
+      void expectTop(String label, List<String> first) {
+        final ids = gridOrder(t);
+        expect(ids, hasLength(52));
+        expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
+        expect(ids.take(first.length), first);
+        expect(
+          find.descendant(of: sort, matching: find.text(label)),
+          findsOneWidget,
+        );
+        expect(position().pixels, 0);
+      }
+
+      Future<void> sortAndScroll() async {
+        await t.tap(sort);
+        await t.pumpAndSettle();
+        position().jumpTo(90);
+        await t.pumpAndSettle();
+      }
+
+      await launch();
+      expectTop('動物', ['nyao', 'pochi', 'pandamaru']);
+      await sortAndScroll();
+      expect(gridOrder(t)[1], 'pontarou');
+      await t.pumpWidget(const SizedBox());
+      await launch();
+      expectTop('動物', ['nyao', 'pochi', 'pandamaru']);
+      await sortAndScroll();
+      final manual = gridOrder(t);
+      void unchanged() {
+        expect(gridOrder(t), manual);
+        expect(position().pixels, 90);
+      }
+
+      state(AppLifecycleState.inactive);
+      state(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      unchanged();
+      await t.tap(pick('lilith'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('unlock-dialog')), findsOneWidget);
+      pause();
+      await resume();
+      await t.tap(find.byKey(const ValueKey('unlock-cancel')));
+      await t.pumpAndSettle();
+      unchanged();
+      ads.watching = Completer<void>();
+      await t.tap(pick('lilith'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('unlock-watch')));
+      await t.pumpAndSettle();
+      expect(ads.requests, 1);
+      pause();
+      ads.watching!.complete();
+      await t.pump();
+      await resume();
+      expect(store.state.settings.fields['selectedCharacterId'], 'lilith');
+      unchanged();
+      await sortAndScroll();
+      expect(gridOrder(t).take(2), ['lilith', 'miria']);
+      pause();
+      await resume();
+      expectTop('ファンタジー', ['lilith', 'pontarou', 'lulu']);
+      await sortAndScroll();
+      pause();
+      now = end;
+      await resume();
+      expectTop('女性', ['miria', 'himari', 'chiyobaa']);
+      expect(store.state.settings.fields['selectedCharacterId'], 'miria');
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'background cancels timer and resume reevaluates expired selected grant',
     (t) async {
