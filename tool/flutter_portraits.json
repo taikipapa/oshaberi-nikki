@@ -647,6 +647,1030 @@
         "bytes": 1593334,
         "producer": "producer02"
       }
+    },
+    "lilith": {
+      "normal": {
+        "path": "assets/characters/portraits/lilith_normal.png",
+        "sha256": "e72cc3d0470c401d1e61ef7744df998d9c937d6a8b390482f7cb9646cb86c459",
+        "bytes": 1518231,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/lilith_joy.png",
+        "sha256": "aaa14a260709672b6956935e86fab06b73ffcac2d40ec93d338320812fcd605d",
+        "bytes": 1513030,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/lilith_anger.png",
+        "sha256": "2e1242ef82179a79e4c7b062bfe188d6520cfc2dded668c251ee46eb1729adf6",
+        "bytes": 1508517,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/lilith_concern.png",
+        "sha256": "5452e4c928951ef91f3ff8d08ad3bd24b8b11c67c56faa68a5768ec8e8dfaded",
+        "bytes": 1514788,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/lilith_content.png",
+        "sha256": "9b5d51ccd3ef0cb118386255ba766e219add2e48826750680d7d8211cd1fbb87",
+        "bytes": 1505437,
+        "producer": "producer02"
+      }
+    },
+    "reina": {
+      "normal": {
+        "path": "assets/characters/portraits/reina_normal.png",
+        "sha256": "7f8a8afef798a1e143f2070a9ee32b6aa46939e4c5cb713f6808863559c067fe",
+        "bytes": 1670951,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/reina_joy.png",
+        "sha256": "c089710147bdf3b872afd013696420bb553a7be2ca98bc6598a66ddcd8765946",
+        "bytes": 1666947,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/reina_anger.png",
+        "sha256": "231eb27cc216182449b94532714fa3bf0eca67d8c82e50cfaddf6111b75fbed1",
+        "bytes": 1666002,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/reina_concern.png",
+        "sha256": "53ab0e457dcebcf3e368a4c8c559a569d7638d228a084f82ce10f434d71b83fc",
+        "bytes": 1660066,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/reina_content.png",
+        "sha256": "ba046eb51958ab445b2740c25947e35a572cbf4f8fdf3d7d8107380ae83d87a3",
+        "bytes": 1659130,
+        "producer": "producer02"
+      }
+    },
+    "shion": {
+      "normal": {
+        "path": "assets/characters/portraits/shion_normal.png",
+        "sha256": "08f4956d0a5c1d5bbe8a74eec2e484012195bbc9a9f18ed81bc15b5d2b0cfabc",
+        "bytes": 1794380,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/shion_joy.png",
+        "sha256": "b693c792cf5c1e528d5cdd62c0468aa62bf22e6118fc85b477f8b5c8014b99ec",
+        "bytes": 1781336,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/shion_anger.png",
+        "sha256": "673e1299503b396e6a0cf14cd1d314611822b8d0897894ade453b91f5b0b1160",
+        "bytes": 1781683,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/shion_concern.png",
+        "sha256": "8677cbcd99ec1175da029889577b15fdcd87c0dc0095b27eb61b4bf21c27614c",
+        "bytes": 1770293,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/shion_content.png",
+        "sha256": "2543d0a7f3fddde0664c470100093cbdf91161a71d46b848e9d4bbf3c7f9d23b",
+        "bytes": 1752223,
+        "producer": "producer02"
+      }
+    },
+    "nagisa": {
+      "normal": {
+        "path": "assets/characters/portraits/nagisa_normal.png",
+        "sha256": "1e732b72cb4c308c6afc4c3cb3e48a19210f3f93bb1c12c0eadc1b3570cd42f7",
+        "bytes": 1901414,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/nagisa_joy.png",
+        "sha256": "5444e9487c6ac3ba5e3914df485a78fc90b54bf020630695dd341edec96e0e8e",
+        "bytes": 1890239,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/nagisa_anger.png",
+        "sha256": "bcb8a91a7c83c90a19a038ed348b87c8de5a2eb2e744e1a28469757dcdf82d93",
+        "bytes": 1892848,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/nagisa_concern.png",
+        "sha256": "a362674d7fee6797b4c31b62c38e69a6dd765bb2cce33a2cb657b068557b53e7",
+        "bytes": 1887339,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/nagisa_content.png",
+        "sha256": "8a488b90eeb6920635b3f109152cd890bde88fca4cad542858f0afae201f3d07",
+        "bytes": 1875999,
+        "producer": "producer02"
+      }
+    },
+    "koharu": {
+      "normal": {
+        "path": "assets/characters/portraits/koharu_normal.png",
+        "sha256": "0775ac30c9dcbbec1fe11dbab7a9d85b7b837c3bf49cbe24310d50d95ba8bc7d",
+        "bytes": 1962814,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/koharu_joy.png",
+        "sha256": "b531d7292b03f8066a9381672656b53f9355cac7170eca919413874a6f2c3fd5",
+        "bytes": 1967993,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/koharu_anger.png",
+        "sha256": "fff32d99abd2df75bfc0cd693fd68fc5d3fa76f733579329d9d04a7b9b8e2665",
+        "bytes": 1963397,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/koharu_concern.png",
+        "sha256": "19d7b8661812beafe11afcf2c5c265336251f5089875c526b41ea9f2418c8b5b",
+        "bytes": 1968030,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/koharu_content.png",
+        "sha256": "0657f2ecd52233b6bddd1d491277f22427160868baab5a281b0c06facfd66d7c",
+        "bytes": 1972863,
+        "producer": "producer02"
+      }
+    },
+    "alice": {
+      "normal": {
+        "path": "assets/characters/portraits/alice_normal.png",
+        "sha256": "a1a7d4fc9576b9d02fe238c509ba1297975a679ee10bbb97cd282a683db1671c",
+        "bytes": 1628704,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/alice_joy.png",
+        "sha256": "285476083481a3ad84726622159331aca3a9e2ad90bdbced32df35d07a878f83",
+        "bytes": 1622432,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/alice_anger.png",
+        "sha256": "46660c49e3f9944cebd8a0dd7e61d0519c351018873e06def875fcf042bba020",
+        "bytes": 1620516,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/alice_concern.png",
+        "sha256": "327e543dc49d520ec729b65e718a68be81f7d1dd0c60c5fa99273c2516ac61df",
+        "bytes": 1624441,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/alice_content.png",
+        "sha256": "c67a283f65fa264f1e8eb17d3a98e9762b78e03159ca10622097947611149b16",
+        "bytes": 1606194,
+        "producer": "producer02"
+      }
+    },
+    "marine": {
+      "normal": {
+        "path": "assets/characters/portraits/marine_normal.png",
+        "sha256": "ff107d5cfd1c9c2f09d908ea6b441930af84ead330a6c9b25035dd5376ebf388",
+        "bytes": 1860792,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/marine_joy.png",
+        "sha256": "5893601fde31e231f966899d93301e4dcb8873bcc613a2cc836686a680252889",
+        "bytes": 1853268,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/marine_anger.png",
+        "sha256": "4a1f1950ba5ed1866a754c3ca02022c235274bc17abab9322ba499db1d8582d3",
+        "bytes": 1851664,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/marine_concern.png",
+        "sha256": "b1e2824efe555ecf9218c857885d7e7eea909d3726ab4f00c5d9db066e9cf1d6",
+        "bytes": 1863640,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/marine_content.png",
+        "sha256": "bd21ec377c94795172118a7f80090568383f07c1e0530127c65f82045f40317b",
+        "bytes": 1847066,
+        "producer": "producer02"
+      }
+    },
+    "eve": {
+      "normal": {
+        "path": "assets/characters/portraits/eve_normal.png",
+        "sha256": "5a0ac5c02d744d3e34817f28214510c968825ddb9d71ccbd4b594b76aaae4068",
+        "bytes": 1459507,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/eve_joy.png",
+        "sha256": "8c6695d4d79bd6c0066c618264a3ad9afc800c71b424393517c81740ed800cc8",
+        "bytes": 1458605,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/eve_anger.png",
+        "sha256": "ec1b8fe46f62f3463ca6546e9f0b632c0cb09c4f0b0d7886a0f42d1a77ed2078",
+        "bytes": 1461515,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/eve_concern.png",
+        "sha256": "c348e55c6ab7818b5e73888d24d87b151c72367f278b3503314dba9e32a0127b",
+        "bytes": 1462520,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/eve_content.png",
+        "sha256": "2fa4f9f2813d28d9b5a3cfda8e9ae51d823e86bfbdfd0208364dceeeb4dd3d13",
+        "bytes": 1449163,
+        "producer": "producer02"
+      }
+    },
+    "crow": {
+      "normal": {
+        "path": "assets/characters/portraits/crow_normal.png",
+        "sha256": "29525c11f67be453aab907cf66267433ee28addaa20b64a7510860e78fd34c3d",
+        "bytes": 1226931,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/crow_joy.png",
+        "sha256": "90e7130e741ff7c93cbd3ca56f74a8d42b7de69e3657951c288e69eba9ff94f9",
+        "bytes": 1230340,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/crow_anger.png",
+        "sha256": "bca0b5fc3ad0ad3f0a1f1fb6e7a23fa1af0e6b90a01dfab25b0f163302cdae42",
+        "bytes": 1221382,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/crow_concern.png",
+        "sha256": "270261331869052621f28ee3a5cd93575be384ddd52f15bb03102e17858d52e6",
+        "bytes": 1227682,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/crow_content.png",
+        "sha256": "bda7fecf5fa780c5affdd224a988e9697477bfda5f0e9f6de0a1b6576333a19b",
+        "bytes": 1221228,
+        "producer": "producer02"
+      }
+    },
+    "ryu": {
+      "normal": {
+        "path": "assets/characters/portraits/ryu_normal.png",
+        "sha256": "a945c648087616a0023870e564bfc575ecef9ddab6d2f2351f88473801a3c8f6",
+        "bytes": 1265441,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/ryu_joy.png",
+        "sha256": "01ecdc7c53a300b07a25d4e96d02a12742b45034b76696cad2a432907e40db47",
+        "bytes": 1266756,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/ryu_anger.png",
+        "sha256": "5f845ff187e0df76e41c56feb6972bf498fda59ba66edee5725fbd264f3bff3d",
+        "bytes": 1262993,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/ryu_concern.png",
+        "sha256": "8f9f91cf67b9bdb3de27375f8a78c24d7cfe70be4ac7a933649e6876b942d1e5",
+        "bytes": 1259863,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/ryu_content.png",
+        "sha256": "ca68715f75ef1e8194c12679ebba819619010e29152acd61b2a18df1a1c55126",
+        "bytes": 1256728,
+        "producer": "producer02"
+      }
+    },
+    "sora": {
+      "normal": {
+        "path": "assets/characters/portraits/sora_normal.png",
+        "sha256": "d8a43aad5ee642fd71fbdfb255f12b4357edca38c25472446ed264836517369a",
+        "bytes": 1504754,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/sora_joy.png",
+        "sha256": "2f192e153863830e3633db95d0efe5e1c7306c5a052c593f869ed58bd823466c",
+        "bytes": 1503601,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/sora_anger.png",
+        "sha256": "78ceb66b1d6440715b3fed33dd602e5adc73f62e5384d1358a604d622723df79",
+        "bytes": 1501418,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/sora_concern.png",
+        "sha256": "96e241855eab7ff6d0deec053c4cb6ee053e40ccd507cd2e6dfbfb7e40af4516",
+        "bytes": 1505978,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/sora_content.png",
+        "sha256": "dfbeab97483acf47a042277aeb62ae4e4f6bd676bf4b172a61fcf1cca64cbb15",
+        "bytes": 1490176,
+        "producer": "producer02"
+      }
+    },
+    "ren": {
+      "normal": {
+        "path": "assets/characters/portraits/ren_normal.png",
+        "sha256": "241de977192d986a8874c79a5d70993739d77bd4488ef90bf1790e1771f94e84",
+        "bytes": 1226318,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/ren_joy.png",
+        "sha256": "3dc9b478a29eea54f71041c01554cc198cc213e71a46d1989ada13b68a22e02e",
+        "bytes": 1228149,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/ren_anger.png",
+        "sha256": "a71152a57b49f749034b72c4e86073101d3ef3132965d67520be7209b4887117",
+        "bytes": 1225954,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/ren_concern.png",
+        "sha256": "c158c2f052c89742b9f1d0ddf89e06a178070e21969a081e0336568b1ec6f939",
+        "bytes": 1227883,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/ren_content.png",
+        "sha256": "2e3d0ac241024a6528e1033c931670103906d37eea667edd7a62e0f20e351742",
+        "bytes": 1219804,
+        "producer": "producer02"
+      }
+    },
+    "gou": {
+      "normal": {
+        "path": "assets/characters/portraits/gou_normal.png",
+        "sha256": "a40a0c9e2458bd18bb4e653ba80b3915ad07416532797908d144e6ef37c25dc4",
+        "bytes": 1319297,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/gou_joy.png",
+        "sha256": "6a35c3f5c8138df970f98688f6d1970fcd9db6fcb26f9aee0d02b2d555872619",
+        "bytes": 1325381,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/gou_anger.png",
+        "sha256": "88803535d4e544080d162d5d2c1c17b7bf455a1302c7282f4c47c0955dbef793",
+        "bytes": 1320740,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/gou_concern.png",
+        "sha256": "0a8cdf342472a0a599937371942484fcca9df92a188f64df9a359f36f213fd62",
+        "bytes": 1315733,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/gou_content.png",
+        "sha256": "e9e07ac7bb55a8a9cd2a695d3d907f69d9cb8c060abba4eeabbd537fba283ba1",
+        "bytes": 1313493,
+        "producer": "producer02"
+      }
+    },
+    "noah": {
+      "normal": {
+        "path": "assets/characters/portraits/noah_normal.png",
+        "sha256": "c4eeaf38223dc274d689376cc957e106afb3ada6252c151c2ea5b82cfd714bd2",
+        "bytes": 1629935,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/noah_joy.png",
+        "sha256": "5a9660f60c1664b79eebfdf24ab2d7451c660efecb90092ef8d72a8da8340052",
+        "bytes": 1624977,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/noah_anger.png",
+        "sha256": "bab85065354ad482c3a7fe0eb2d1bbfdcb759a04abbbdc29f0e748eb664689d0",
+        "bytes": 1628279,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/noah_concern.png",
+        "sha256": "f53d5c36313637b0583e995eb6d83462dad40bb049514f99f9552e12f08f968e",
+        "bytes": 1624384,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/noah_content.png",
+        "sha256": "f381e874fdd99fc55e92795cd3246ea849614188e7ea8cb3bd0d3b88e7ffc466",
+        "bytes": 1613733,
+        "producer": "producer02"
+      }
+    },
+    "takumi": {
+      "normal": {
+        "path": "assets/characters/portraits/takumi_normal.png",
+        "sha256": "40b03639d5d57e7d39fabc79c9041fe44d4f0e399d9bb605270c2e5f23eb7fc8",
+        "bytes": 1329666,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/takumi_joy.png",
+        "sha256": "3209f093fe7441e74bf8be56bc8ce0336aee13c6410ae8b98972489cd706a9fe",
+        "bytes": 1336878,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/takumi_anger.png",
+        "sha256": "da52e445541ad3fc11a44595479ea3e6b1ee38dec1a6847166f4b904030cf56d",
+        "bytes": 1329571,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/takumi_concern.png",
+        "sha256": "e2c72990fa158989620402b489523b4aa5eb863ee8f430c1bab4c31897ebfecc",
+        "bytes": 1330259,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/takumi_content.png",
+        "sha256": "9355f203264658b0cf56c9ec932dd34dbe92a0cf8776c4d5d2e676cbc7b23907",
+        "bytes": 1314370,
+        "producer": "producer02"
+      }
+    },
+    "musashi": {
+      "normal": {
+        "path": "assets/characters/portraits/musashi_normal.png",
+        "sha256": "aea9b0b732fb8bc16ffee55fae0956b90aef525ff3c59a6c95d5108226b115c0",
+        "bytes": 1350084,
+        "producer": "producer02"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/musashi_joy.png",
+        "sha256": "89b7468fb5da6339ef9691c10dbc5b4eb2b048b79b6430223db1528ea66ef6c0",
+        "bytes": 1352219,
+        "producer": "producer02"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/musashi_anger.png",
+        "sha256": "ef9d1bd7e91d34f5efaa6ec565433aae5e260ecddb0dd3d455a7ab0e9ee2d42f",
+        "bytes": 1349985,
+        "producer": "producer02"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/musashi_concern.png",
+        "sha256": "ed281ba2ea0c98befaee620c6a29fc7b5e692f58595ff3eae578fd706ffa40e1",
+        "bytes": 1349784,
+        "producer": "producer02"
+      },
+      "content": {
+        "path": "assets/characters/portraits/musashi_content.png",
+        "sha256": "236f54a3d66860cae45dfe8830ae036c372941768d19ba17e325bc3ae9953291",
+        "bytes": 1345336,
+        "producer": "producer02"
+      }
+    },
+    "pyoko": {
+      "normal": {
+        "path": "assets/characters/portraits/pyoko_normal.png",
+        "sha256": "30f56a5b36b64a84f9dfab5bd4716c8cc9ccd203414391f6fe26da94224f8108",
+        "bytes": 2243948,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/pyoko_joy.png",
+        "sha256": "3a94e9ac44ef848ae01c938459c60ae817b5f55c6b17cd2e5904b498b8169e81",
+        "bytes": 2257295,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/pyoko_anger.png",
+        "sha256": "e68dcf2124b5feafa1c699dec7ae5daff2df884f49f2506bb73646391bef8ba1",
+        "bytes": 2241027,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/pyoko_concern.png",
+        "sha256": "3423a90f953af1e96dd17cda39336de15ad3dbd599a6952ee20acbb125375192",
+        "bytes": 2226312,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/pyoko_content.png",
+        "sha256": "cbe8ce80e114a3541220566afa3b3fed4a45ee31f39d8a8ad49f09c60f8d9e04",
+        "bytes": 2193637,
+        "producer": "producer03"
+      }
+    },
+    "kotaro": {
+      "normal": {
+        "path": "assets/characters/portraits/kotaro_normal.png",
+        "sha256": "e323763c6a38cd26806b7f7b57233612fcacbfe6da8d3566f1d1f0df778d4eaf",
+        "bytes": 2365392,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/kotaro_joy.png",
+        "sha256": "fb1991051d5b43d6c9d8863587fb965426921b7eef831cc2068cb8298cf8d90f",
+        "bytes": 2389610,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/kotaro_anger.png",
+        "sha256": "bcea07be1388d6f0cd3589b47345b2e3f099d5601a59cb8b936d9915a87a5a30",
+        "bytes": 2375127,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/kotaro_concern.png",
+        "sha256": "0c5a6894730a996e6e24dee2798d565e7c4415ffcc8b271cfdbf576f4682790e",
+        "bytes": 2375994,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/kotaro_content.png",
+        "sha256": "f097267d90f8f2dc04c5592c9cbcaa4482df929cf197456f710b1fc5fb2bc0b6",
+        "bytes": 2329391,
+        "producer": "producer03"
+      }
+    },
+    "mochikichi": {
+      "normal": {
+        "path": "assets/characters/portraits/mochikichi_normal.png",
+        "sha256": "fa7d3508a96a50f2898257cc8e7528744183917e1a914c859898deaea1eb5ee5",
+        "bytes": 2642535,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/mochikichi_joy.png",
+        "sha256": "18d2cd02fa7b218a420c01e018316bceb4e14d02467d3962bb83b9db5a608ff0",
+        "bytes": 2666259,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/mochikichi_anger.png",
+        "sha256": "f01dc35e3f3b1f6ae97e01e5a4af01d89b2aa8cefe6f2227b5dbe886d161b396",
+        "bytes": 2651783,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/mochikichi_concern.png",
+        "sha256": "e2bf599a7f1802c34a39bd65dd904a19a37d3724d3970487a7f517e0668ee04c",
+        "bytes": 2647927,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/mochikichi_content.png",
+        "sha256": "f5c22f13c969f06cca753c2f5692b9cfc75fb2f6391d13d35a7bf7b68656a708",
+        "bytes": 2613117,
+        "producer": "producer03"
+      }
+    },
+    "penta": {
+      "normal": {
+        "path": "assets/characters/portraits/penta_normal.png",
+        "sha256": "5f6baea3567dccdd6d3f1dec8c94e316f634867f27fc041f0ba1799dea1cd635",
+        "bytes": 2317263,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/penta_joy.png",
+        "sha256": "7e943a5cff92603d119af1ae9e2a9be21b8773bb75db350074dca644bdd48723",
+        "bytes": 2349588,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/penta_anger.png",
+        "sha256": "99d364684d2bbf226a5d9cc0edd71dccdddd29032a167e69354525c2d37e1225",
+        "bytes": 2334564,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/penta_concern.png",
+        "sha256": "7f956f5daac3d0e624d5e3e448ada6148ec6cc85990db7c8c013b40a8f378a66",
+        "bytes": 2334376,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/penta_content.png",
+        "sha256": "cda5d3634448bb02ea85fb1f5e0bb1f69efecaa963453c148f884c4beb57ce35",
+        "bytes": 2281070,
+        "producer": "producer03"
+      }
+    },
+    "nonta": {
+      "normal": {
+        "path": "assets/characters/portraits/nonta_normal.png",
+        "sha256": "e87ae5808d1b40257a61d6d2dde6773d762c49a3346440411855533dc0356cc8",
+        "bytes": 2871334,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/nonta_joy.png",
+        "sha256": "2aae8694c321f51e79aebbca27ba2f654d6977392df0ae8183bacb34efe7adb4",
+        "bytes": 2878173,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/nonta_anger.png",
+        "sha256": "611ecd3074fa33678cb038c578fffd127f59f676e688d9685d5cdfa2ca0575a3",
+        "bytes": 2873415,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/nonta_concern.png",
+        "sha256": "334f59afe4c9adc5fe3c921d56355d62406a065d1f530b17e9594aab3a35cb1d",
+        "bytes": 2875668,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/nonta_content.png",
+        "sha256": "ca35603f85cc15db869002ca77e336fcc9bb95decd3a86ceb8b7b634da20457b",
+        "bytes": 2814936,
+        "producer": "producer03"
+      }
+    },
+    "kurumi": {
+      "normal": {
+        "path": "assets/characters/portraits/kurumi_normal.png",
+        "sha256": "7b62140c7871cd38ee8d22856557924885e6f477ec94fea49fa9365eb383f843",
+        "bytes": 2829476,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/kurumi_joy.png",
+        "sha256": "a293500066d826f69b62a4e2e66c49ebda6db3b5a9b3072771a326cff8f90450",
+        "bytes": 2854943,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/kurumi_anger.png",
+        "sha256": "0292bc79e32815a5208247246476686e1d122d0a595b14d9130e9cee1d3fa212",
+        "bytes": 2833022,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/kurumi_concern.png",
+        "sha256": "0a7de5838d987745b3ef55f40f5a603950ed8dd80292ed3abe38f2f74e6dbd0a",
+        "bytes": 2825976,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/kurumi_content.png",
+        "sha256": "2fbb649da84ab602a90d2932705ab8ccc0602e0c9e80ba46cc151f3fd41086ba",
+        "bytes": 2815874,
+        "producer": "producer03"
+      }
+    },
+    "fukuro": {
+      "normal": {
+        "path": "assets/characters/portraits/fukuro_normal.png",
+        "sha256": "ab4689b70d269f77c5f5b2a11f26b9634cd3eb8f241a5c3ac20125c415f4c79b",
+        "bytes": 2471716,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/fukuro_joy.png",
+        "sha256": "15479bcee2fcf8822627c5a7cb88e7022dc5b12167e3ac8a577962f0e848de7c",
+        "bytes": 2472299,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/fukuro_anger.png",
+        "sha256": "73a26811802b12a9af252d601c9c24dfe1746f14ca32724caa4bcc22d0eecbad",
+        "bytes": 2470465,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/fukuro_concern.png",
+        "sha256": "2a61fd45d920215fa93fb53cefe6eb60b1c4a4c1644d45909b59b8ef519eb6e9",
+        "bytes": 2472196,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/fukuro_content.png",
+        "sha256": "b4e2dc1a8303348bcaa0a52b784aa059db8f7b874497f7a3a3bf7766aa83c3f7",
+        "bytes": 2460372,
+        "producer": "producer03"
+      }
+    },
+    "pukari": {
+      "normal": {
+        "path": "assets/characters/portraits/pukari_normal.png",
+        "sha256": "7fae1e5bac557e854d43786f532088a4a659b38b16c20abf65db27a4042e77f1",
+        "bytes": 2010513,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/pukari_joy.png",
+        "sha256": "e0b734592d286e876d34668c3ac245968bf7438189a18422e9e419167a1cf06c",
+        "bytes": 2033670,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/pukari_anger.png",
+        "sha256": "9275257c9d1f198a24f2a720bf422eb32befe869b769b83cb754173f15b867ad",
+        "bytes": 2000090,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/pukari_concern.png",
+        "sha256": "1a6de4d7890ca40a3e77cb1e219dbaa39752bc82d1d5949434a04612fe16a019",
+        "bytes": 2023053,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/pukari_content.png",
+        "sha256": "311ac9df01a8678c2ffdfda226687fd4d246165324707633da679dab88e4e9a7",
+        "bytes": 1978604,
+        "producer": "producer03"
+      }
+    },
+    "maou": {
+      "normal": {
+        "path": "assets/characters/portraits/maou_normal.png",
+        "sha256": "925c7346d00ce172e4e100815c5650c66af0e874e08bb74238a6737d5a74b8f2",
+        "bytes": 2873754,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/maou_joy.png",
+        "sha256": "d5e616d4bcafdb22b759607dda2821503607cc98518289ecf72f1bc2dade96bd",
+        "bytes": 2884471,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/maou_anger.png",
+        "sha256": "ecea8be7b5df2e285b3559b459aeab882dd6797835d020a13c2f0fd787183b7e",
+        "bytes": 2851585,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/maou_concern.png",
+        "sha256": "a2581aede0c6422ebee42369c737d868fbcb65f6f21813723f44f7fe1e2cafd0",
+        "bytes": 2887961,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/maou_content.png",
+        "sha256": "1029958bc395a273446ee31bdabd23eaf53553cf4c875657c0bc184d370662f4",
+        "bytes": 2856810,
+        "producer": "producer03"
+      }
+    },
+    "shiromaru": {
+      "normal": {
+        "path": "assets/characters/portraits/shiromaru_normal.png",
+        "sha256": "6ffbba3fd6e6849d7a34081ee3d9848bac70252f8cefddf120b6003b4830c5e1",
+        "bytes": 1158510,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/shiromaru_joy.png",
+        "sha256": "8fb7cd5e649e7df9dc92c789d6423ae8014aef4517096aeab967d3908b1d3988",
+        "bytes": 1196113,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/shiromaru_anger.png",
+        "sha256": "8e9ffd7f2265aa21cda84aa1960888ab126dcfc97f2def3ebe4f9397e7856fcb",
+        "bytes": 1162762,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/shiromaru_concern.png",
+        "sha256": "a2adb1be8fc76afba6177d9ca0d7b0a773627bc3468481908faade8a2d1a2ad4",
+        "bytes": 1158888,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/shiromaru_content.png",
+        "sha256": "6c776b687cdf40761c50670c85243262e55e9de6dd4f32eb2c682d1c05132eae",
+        "bytes": 1101103,
+        "producer": "producer03"
+      }
+    },
+    "dorabou": {
+      "normal": {
+        "path": "assets/characters/portraits/dorabou_normal.png",
+        "sha256": "6698c90c519a9eb1ac83479b5f83426e849a5fbdfd7584a92d313735c6d0cd0b",
+        "bytes": 2472456,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/dorabou_joy.png",
+        "sha256": "ee1f9d86b5e568017441bd38607110ef2b7c31149c59e21002bfef94016fe638",
+        "bytes": 2477367,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/dorabou_anger.png",
+        "sha256": "217688e3c3b3cbc921e387ee63350f95e46333d409b28e87583d83435e24b01d",
+        "bytes": 2458824,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/dorabou_concern.png",
+        "sha256": "0dfd1bc4235b96a3c2332a9d90f06328356c12dac7fdc55b6dfe2eb2788f259b",
+        "bytes": 2480608,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/dorabou_content.png",
+        "sha256": "aaecc5e6698e2fe11e835545e0e2c038cb9db3886f87884b9e503b277f0f67af",
+        "bytes": 2422806,
+        "producer": "producer03"
+      }
+    },
+    "miirakun": {
+      "normal": {
+        "path": "assets/characters/portraits/miirakun_normal.png",
+        "sha256": "a678fbaee09ebb55c6ab33bc4e01596a66320ec358f3d53f4b7d7e81a28460c9",
+        "bytes": 2236571,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/miirakun_joy.png",
+        "sha256": "cb973096030c97c480edc8c14b4fbc7d4eddb26748de03aa51bfb0a124a26009",
+        "bytes": 2246756,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/miirakun_anger.png",
+        "sha256": "9b1ac9d049df096c8d6de82493b673e9ce23bb89a07e834967c69de56be13dbb",
+        "bytes": 2223371,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/miirakun_concern.png",
+        "sha256": "fa234222fcafd963ad763212491370b823ba66f2d8a682288a71f4cb4a3bddf7",
+        "bytes": 2229236,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/miirakun_content.png",
+        "sha256": "ec0cc30194965e176eeeef3b486ea0819386163ba1e888368eb2985fcb46bde0",
+        "bytes": 2195390,
+        "producer": "producer03"
+      }
+    },
+    "yumebaku": {
+      "normal": {
+        "path": "assets/characters/portraits/yumebaku_normal.png",
+        "sha256": "75827dbd01a1431ba5f26cfb5f11b16cb1aef926056364ddd572afadb73528b5",
+        "bytes": 2568464,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/yumebaku_joy.png",
+        "sha256": "cf02acc2ad3634d4af2e9be17aa70d74aaa5c66a83e552a5504ca5b1749847d1",
+        "bytes": 2590935,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/yumebaku_anger.png",
+        "sha256": "49072a9dcbe71572a46866a056a41febaa2f7d73dc3df0b535818db8852860f0",
+        "bytes": 2556912,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/yumebaku_concern.png",
+        "sha256": "14ac0110f6ff0aa427e84e84e435029c69cf7f0e25986b5eb8279f9be0bc8c12",
+        "bytes": 2556369,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/yumebaku_content.png",
+        "sha256": "ea62b444437a6bd77150f7eb9749916f8cd218ced5e2152743969177937d33c7",
+        "bytes": 2544182,
+        "producer": "producer03"
+      }
+    },
+    "okanemochi": {
+      "normal": {
+        "path": "assets/characters/portraits/okanemochi_normal.png",
+        "sha256": "18a86ff549d05159f1f7cab6f9d88252161658fc2798802be1b46e98a18af0c7",
+        "bytes": 2117349,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/okanemochi_joy.png",
+        "sha256": "35d9df43675f7806fcfaacc2c7d79cb20daf85961e05296655f80017e4b321d1",
+        "bytes": 2115720,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/okanemochi_anger.png",
+        "sha256": "091368f6880e8c96097b15f3bf8ecec032d32b6c8019f59de3527f3c2ba441e0",
+        "bytes": 2115677,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/okanemochi_concern.png",
+        "sha256": "732a66068eb7f5f25297c082221fa5408be4c151fc46c8df44b77ea447adf8a2",
+        "bytes": 2119421,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/okanemochi_content.png",
+        "sha256": "5789a766eafb3947d5f9a58d30fe106b4a7b7fa6ff79320d582b885e3c42397f",
+        "bytes": 2091869,
+        "producer": "producer03"
+      }
+    },
+    "sennin": {
+      "normal": {
+        "path": "assets/characters/portraits/sennin_normal.png",
+        "sha256": "2f6b16857d6dec4618c7cd011e1f49cf034ad97db8a7161742aa9d606e8c8962",
+        "bytes": 2790175,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/sennin_joy.png",
+        "sha256": "5d8b0f0e53a494482ca9f750a9e58579476a6d203212abab802a54b8382f1596",
+        "bytes": 2786825,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/sennin_anger.png",
+        "sha256": "74365a5b75add0d2c389dc0e2c8eaf5e6e96edca5d974dad237dfbff9ec68a18",
+        "bytes": 2775273,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/sennin_concern.png",
+        "sha256": "7f76a35704b3a640c289906ddae2d5e4fcf2af379c413bc666c2c03903a01def",
+        "bytes": 2781291,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/sennin_content.png",
+        "sha256": "be3b63e21228f803f5e91ecbcda73be83679f4effc41a5f91111aca143684323",
+        "bytes": 2751636,
+        "producer": "producer03"
+      }
+    },
+    "hiyoko": {
+      "normal": {
+        "path": "assets/characters/portraits/hiyoko_normal.png",
+        "sha256": "10ebfc74d5083b5b6045c32533b2b577089e84c258aabf7cae938fdacd24bbf8",
+        "bytes": 2428257,
+        "producer": "producer03"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/hiyoko_joy.png",
+        "sha256": "d79687ce35ca49f6dc6cb58ccaf26566b8ab6f326e600a8a33dc39b910eff5d1",
+        "bytes": 2449898,
+        "producer": "producer03"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/hiyoko_anger.png",
+        "sha256": "282845cda084694bb5472690e637629aba45ddb635a75fdd16dbe3f7705f4c8f",
+        "bytes": 2417446,
+        "producer": "producer03"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/hiyoko_concern.png",
+        "sha256": "a8d9c2324a2681af8e5c1a9e9186c9165681568b86d17e6676008c2aee8cec4a",
+        "bytes": 2420127,
+        "producer": "producer03"
+      },
+      "content": {
+        "path": "assets/characters/portraits/hiyoko_content.png",
+        "sha256": "84be95db0c42ec7338586be4a9d2614fbf1135a670eb7c3bc33268517d354626",
+        "bytes": 2369155,
+        "producer": "producer03"
+      }
     }
   }
 }

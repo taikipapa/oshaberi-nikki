@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/additional_cast.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
@@ -33,7 +34,7 @@ void main() {
   });
 
   test(
-    'all 100 bundled portraits match the approved original byte hashes',
+    'all bundled portraits match the approved original byte hashes',
     () async {
       final manifest = jsonMap(
         jsonDecode(File('../tool/flutter_portraits.json').readAsStringSync()),
@@ -50,13 +51,13 @@ void main() {
           count++;
         }
       }
-      expect(count, 100);
+      expect(count, availableCharacterCount * 5);
     },
   );
 
   for (final dark in [false, true]) {
     testWidgets(
-      'all 100 contain portraits render on ${dark ? 'dark' : 'light'} surfaces',
+      'all approved portraits render on ${dark ? 'dark' : 'light'} surfaces',
       (t) async {
         t.view.physicalSize = const Size(900, 1300);
         t.view.devicePixelRatio = 1;
@@ -64,7 +65,7 @@ void main() {
         addTearDown(t.view.resetDevicePixelRatio);
         final boundary = GlobalKey();
         const expressions = ['normal', 'joy', 'anger', 'concern', 'content'];
-        for (var page = 0; page < 4; page++) {
+        for (var page = 0; page * 5 < catalog.characters.length; page++) {
           final characters = catalog.characters.skip(page * 5).take(5);
           await t.pumpWidget(
             MaterialApp(

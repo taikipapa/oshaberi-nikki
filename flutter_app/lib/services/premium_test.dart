@@ -1,3 +1,4 @@
+import '../domain/additional_cast.dart';
 import '../domain/models.dart';
 import '../domain/ui_theme.dart';
 import 'character_access.dart';
@@ -63,7 +64,8 @@ Map<String, dynamic> premiumTestUpdate(
       selected is String &&
           regularCharacterAvailable(current, selected, now: now)
       ? selected
-      : selectedRewardExpired(current, now: now)
+      : additionalFallbacks.containsKey(selected) ||
+            selectedRewardExpired(current, now: now)
       ? regularSelected(current, now: now)
       : safePrevious;
   return {

@@ -239,11 +239,11 @@ void main() {
     },
   );
   testWidgets(
-    'all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection',
+    'all 52 scroll-select without permanent unlock and OFF uses hiyoko fallback',
     (t) async {
       final store = TestSettingsStore();
       final before = store.state.settings.unlocked;
-      final previousSelection = effectiveSelected(store.state.settings);
+      expect(catalog.characters.last['id'], 'hiyoko');
       await store.updateSettings((s) => premiumTestUpdate(s, true));
       await mount(t, store, size: const Size(320, 568), scale: 1.3);
       final footer = t.getRect(find.byType(NavigationBar));
@@ -274,7 +274,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('premium-test-switch')));
       await t.pumpAndSettle();
-      expect(effectiveSelected(store.state.settings), previousSelection);
+      expect(effectiveSelected(store.state.settings), 'leon');
       expect(store.state.settings.unlocked, before);
       await t.pumpWidget(const SizedBox());
     },

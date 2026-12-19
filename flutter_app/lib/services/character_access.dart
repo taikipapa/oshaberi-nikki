@@ -1,7 +1,9 @@
+import '../domain/additional_cast.dart';
 import '../domain/models.dart';
 
 /// Explicit presentation fallback, independent of personality strings or art IDs.
 const characterFallbacks = <String, String>{
+  ...additionalFallbacks,
   'leon': 'leon',
   'miria': 'miria',
   'himari': 'himari',
@@ -75,7 +77,8 @@ String regularSelected(DiarySettings settings, {DateTime? now}) {
   final id = settings.fields['selectedCharacterId'];
   if (id is! String) return 'leon';
   if (regularCharacterAvailable(settings, id, now: now)) return id;
-  if (selectedRewardExpired(settings, now: now)) {
+  if (additionalFallbacks.containsKey(id) ||
+      selectedRewardExpired(settings, now: now)) {
     return characterFallbacks[id] ?? 'leon';
   }
   return settings.selected;

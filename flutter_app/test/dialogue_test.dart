@@ -33,7 +33,8 @@ void main() {
     final curated = jsonMap(
       jsonDecode(File('../tool/flutter_speech.json').readAsStringSync()),
     );
-    expect(data['characters'].length, 20);
+    expect(data['characters'].length, 52);
+    expect(curated.length, 20);
     for (final c in data['characters']) {
       final description = c['description'] as String;
       expect(description.characters.length, lessThanOrEqualTo(12));
@@ -59,8 +60,8 @@ void main() {
     for (final c in data['characters']) {
       final id = c['id'];
       final speech = jsonMap(data['speech'][id]);
-      expect(speech, curated[id]);
-      for (final item in jsonMap(baseline[id]).entries) {
+      if (curated.containsKey(id)) expect(speech, curated[id]);
+      for (final item in jsonMap(baseline[id] ?? {}).entries) {
         if (item.key == 'morningGreetings') {
           for (final line in [
             ...speech[item.key],
@@ -93,7 +94,7 @@ void main() {
         }
       }
     }
-    expect(total, 2020);
+    expect(total, 5252);
     expect(
       data['speech']['kaito']['askDiaryContentChoice'].first,
       '日記の中身も書いていく？\nゆっくりでいいよ',
@@ -125,7 +126,7 @@ void main() {
           }
         }
       }
-      expect(seen.length, 360);
+      expect(seen.length, 936);
     },
   );
   for (final config in [
@@ -133,7 +134,7 @@ void main() {
     (const Size(320, 568), 1.3),
   ]) {
     testWidgets(
-      'all 2020 original and 360 home Japanese line metrics fit two body lines ${config.$1}',
+      'all 5252 editor and 936 home Japanese line metrics fit two body lines ${config.$1}',
       (t) async {
         t.view.physicalSize = config.$1;
         t.view.devicePixelRatio = 1;
@@ -204,7 +205,7 @@ void main() {
       },
     );
   }
-  test('all twenty expression aliases resolve to five approved assets and old three are absent', () {
+  test('all active expression aliases resolve to five approved assets and old three are absent', () {
     final catalog = CharacterCatalog(data);
     for (final pair in [
       ('normal', 'normal'),
@@ -248,7 +249,7 @@ void main() {
         expect(File('assets/characters/${id}_$old.png').existsSync(), false);
       }
     }
-    expect(paths.length, 100);
+    expect(paths.length, catalog.characters.length * 5);
     expect(
       characterPortraitAsset(catalog, 'unknown-legacy-id', 'happy'),
       'assets/characters/portraits/leon_joy.png',

@@ -4,6 +4,7 @@ import '../data/diary_store.dart';
 import '../services/ads.dart';
 import '../services/premium_test.dart';
 import '../services/subscription.dart';
+import '../domain/additional_cast.dart';
 import '../domain/ui_theme.dart';
 import 'theme.dart';
 import 'theme_catalog.dart';
@@ -286,7 +287,12 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   static const _benefits = [
     (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
-    (Icons.people_outline, 'すべてのキャラクター', '全20体を自由に選べます', '全20体のキャラクター'),
+    (
+      Icons.people_outline,
+      'すべてのキャラクター',
+      '全$availableCharacterCount体を自由に選べます',
+      '全$availableCharacterCount体のキャラクター',
+    ),
     (Icons.color_lens_outlined, 'カラーテーマ追加', '25種類のプレミアム配色', 'カラーテーマを25種類追加'),
   ];
 

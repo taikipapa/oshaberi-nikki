@@ -352,7 +352,7 @@ void main() {
     },
   );
   testWidgets(
-    'scrolling character selection reaches all 20 and fixed settings reach 30 themes',
+    'scrolling character selection reaches all characters and fixed settings reach 30 themes',
     (t) async {
       await mount(t, size: const Size(320, 568), scale: 1.3);
       final footer = t.getRect(find.byType(NavigationBar));

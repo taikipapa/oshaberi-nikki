@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/additional_cast.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/monthly_scores.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
@@ -160,9 +161,12 @@ void main() {
       entries({for (int i = 1; i <= 31; i++) i: i % 2 * 100}),
     ]) {
       final s = MonthlyScores(dec, e, DateTime(2026, 12, 31));
-      for (final c in catalog.characters) {
+      for (final id in {
+        ...catalog.characters.map((c) => c['id'] as String),
+        ...additionalAnalysis.keys,
+      }) {
         for (final page in [1, 3, 5, 7]) {
-          final message = s.speech(page, c['id'] as String);
+          final message = s.speech(page, id);
           expect(message, isNot(contains('日とも')));
           expect(message.split('\n').length, 2);
           expect(message.contains(RegExp('[、。]')), false);

@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/additional_cast.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/terms.dart';
@@ -196,7 +197,10 @@ void main() {
             ]) {
               expect(find.text(label), findsOneWidget);
             }
-            expect(find.textContaining('20体'), findsOneWidget);
+            expect(
+              find.textContaining('$availableCharacterCount体'),
+              findsOneWidget,
+            );
             expect(find.textContaining('25種'), findsOneWidget);
             final buy = t.getRect(find.byKey(const ValueKey('premium-buy')));
             expect(buy.height, inInclusiveRange(48, 56));

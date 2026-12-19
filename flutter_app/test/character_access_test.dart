@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/additional_cast.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
@@ -62,16 +63,57 @@ void main() {
     ...s.stored,
     ...earnedCharacterUpdate(s, id, at, grantId: 'grant-$id', now: at),
   });
+  test(
+    'each new reward is independent and expires to the designated character',
+    () {
+      expect(additionalFallbacks, hasLength(32));
+      expect(catalog.characters, hasLength(52));
+      final base = DiarySettings({
+        'unlockedCharacterIds': ['serina'],
+        'unknown': 42,
+      });
+      for (final entry in additionalFallbacks.entries) {
+        final id = entry.key;
+        final earned = grant(base, id);
+        expect(
+          additionalFallbacks.keys.where(
+            (k) => regularCharacterAvailable(earned, k, now: at),
+          ),
+          [id],
+        );
+        expect(
+          regularSelected(
+            earned,
+            now: end.subtract(const Duration(microseconds: 1)),
+          ),
+          id,
+        );
+        expect(regularSelected(earned, now: end), entry.value);
+        expect(earned.unlocked, contains('serina'));
+        expect(earned.fields['unknown'], 42);
+        final premium = DiarySettings({
+          ...base.stored,
+          ...premiumTestUpdate(base, true),
+          'selectedCharacterId': id,
+        });
+        expect(effectiveSelected(premium, now: end), id);
+        expect(
+          premiumTestUpdate(premium, false, now: end)['selectedCharacterId'],
+          entry.value,
+        );
+      }
+    },
+  );
   test('seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields', () {
     final original = DiarySettings({
       'selectedCharacterId': 'miria',
       'unlockedCharacterIds': ['serina'],
       'unknown': {'keep': true},
     });
-    expect(
-      characterFallbacks.keys.toSet(),
-      catalog.characters.map((c) => c['id']).toSet(),
-    );
+    expect(characterFallbacks.keys.toSet(), {
+      ...catalog.characters.map((c) => c['id']),
+      ...additionalFallbacks.keys,
+    });
     for (final id in ['leon', 'miria', 'himari', 'chiyobaa', 'serina']) {
       expect(
         regularCharacterAvailable(

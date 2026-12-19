@@ -1,3 +1,4 @@
+import 'additional_cast.dart';
 import 'japan_holidays.dart';
 import 'models.dart';
 
@@ -93,6 +94,7 @@ class MonthlyScores {
 // Keep numeric lines short enough for the same two-line speech panel as Home.
 const _voices =
     <String, ({String intro, String ending, String question, String finish})>{
+      ...additionalAnalysis,
       'leon': (
         intro: '一緒に点数を見てみよう',
         ending: 'だよ',

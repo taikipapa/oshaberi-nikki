@@ -96,7 +96,7 @@ void main() {
   }
 
   testWidgets(
-    'all 20 choices use character questions, equal two buttons and no transcript',
+    'all character choices use character questions, equal two buttons and no transcript',
     (t) async {
       for (final c in catalog.characters) {
         await mount(t, id: c['id'] as String, content: '既存の本文');

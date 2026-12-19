@@ -1,0 +1,562 @@
+[
+  {
+    "id": "pyoko",
+    "expression": "normal",
+    "file": "pyoko_normal.png",
+    "sha256": "30f56a5b36b64a84f9dfab5bd4716c8cc9ccd203414391f6fe26da94224f8108",
+    "bytes": 2243948
+  },
+  {
+    "id": "pyoko",
+    "expression": "joy",
+    "file": "pyoko_joy.png",
+    "sha256": "3a94e9ac44ef848ae01c938459c60ae817b5f55c6b17cd2e5904b498b8169e81",
+    "bytes": 2257295
+  },
+  {
+    "id": "pyoko",
+    "expression": "anger",
+    "file": "pyoko_anger.png",
+    "sha256": "e68dcf2124b5feafa1c699dec7ae5daff2df884f49f2506bb73646391bef8ba1",
+    "bytes": 2241027
+  },
+  {
+    "id": "pyoko",
+    "expression": "concern",
+    "file": "pyoko_concern.png",
+    "sha256": "3423a90f953af1e96dd17cda39336de15ad3dbd599a6952ee20acbb125375192",
+    "bytes": 2226312
+  },
+  {
+    "id": "pyoko",
+    "expression": "content",
+    "file": "pyoko_content.png",
+    "sha256": "cbe8ce80e114a3541220566afa3b3fed4a45ee31f39d8a8ad49f09c60f8d9e04",
+    "bytes": 2193637
+  },
+  {
+    "id": "kotaro",
+    "expression": "normal",
+    "file": "kotaro_normal.png",
+    "sha256": "e323763c6a38cd26806b7f7b57233612fcacbfe6da8d3566f1d1f0df778d4eaf",
+    "bytes": 2365392
+  },
+  {
+    "id": "kotaro",
+    "expression": "joy",
+    "file": "kotaro_joy.png",
+    "sha256": "fb1991051d5b43d6c9d8863587fb965426921b7eef831cc2068cb8298cf8d90f",
+    "bytes": 2389610
+  },
+  {
+    "id": "kotaro",
+    "expression": "anger",
+    "file": "kotaro_anger.png",
+    "sha256": "bcea07be1388d6f0cd3589b47345b2e3f099d5601a59cb8b936d9915a87a5a30",
+    "bytes": 2375127
+  },
+  {
+    "id": "kotaro",
+    "expression": "concern",
+    "file": "kotaro_concern.png",
+    "sha256": "0c5a6894730a996e6e24dee2798d565e7c4415ffcc8b271cfdbf576f4682790e",
+    "bytes": 2375994
+  },
+  {
+    "id": "kotaro",
+    "expression": "content",
+    "file": "kotaro_content.png",
+    "sha256": "f097267d90f8f2dc04c5592c9cbcaa4482df929cf197456f710b1fc5fb2bc0b6",
+    "bytes": 2329391
+  },
+  {
+    "id": "mochikichi",
+    "expression": "normal",
+    "file": "mochikichi_normal.png",
+    "sha256": "fa7d3508a96a50f2898257cc8e7528744183917e1a914c859898deaea1eb5ee5",
+    "bytes": 2642535
+  },
+  {
+    "id": "mochikichi",
+    "expression": "joy",
+    "file": "mochikichi_joy.png",
+    "sha256": "18d2cd02fa7b218a420c01e018316bceb4e14d02467d3962bb83b9db5a608ff0",
+    "bytes": 2666259
+  },
+  {
+    "id": "mochikichi",
+    "expression": "anger",
+    "file": "mochikichi_anger.png",
+    "sha256": "f01dc35e3f3b1f6ae97e01e5a4af01d89b2aa8cefe6f2227b5dbe886d161b396",
+    "bytes": 2651783
+  },
+  {
+    "id": "mochikichi",
+    "expression": "concern",
+    "file": "mochikichi_concern.png",
+    "sha256": "e2bf599a7f1802c34a39bd65dd904a19a37d3724d3970487a7f517e0668ee04c",
+    "bytes": 2647927
+  },
+  {
+    "id": "mochikichi",
+    "expression": "content",
+    "file": "mochikichi_content.png",
+    "sha256": "f5c22f13c969f06cca753c2f5692b9cfc75fb2f6391d13d35a7bf7b68656a708",
+    "bytes": 2613117
+  },
+  {
+    "id": "penta",
+    "expression": "normal",
+    "file": "penta_normal.png",
+    "sha256": "5f6baea3567dccdd6d3f1dec8c94e316f634867f27fc041f0ba1799dea1cd635",
+    "bytes": 2317263
+  },
+  {
+    "id": "penta",
+    "expression": "joy",
+    "file": "penta_joy.png",
+    "sha256": "7e943a5cff92603d119af1ae9e2a9be21b8773bb75db350074dca644bdd48723",
+    "bytes": 2349588
+  },
+  {
+    "id": "penta",
+    "expression": "anger",
+    "file": "penta_anger.png",
+    "sha256": "99d364684d2bbf226a5d9cc0edd71dccdddd29032a167e69354525c2d37e1225",
+    "bytes": 2334564
+  },
+  {
+    "id": "penta",
+    "expression": "concern",
+    "file": "penta_concern.png",
+    "sha256": "7f956f5daac3d0e624d5e3e448ada6148ec6cc85990db7c8c013b40a8f378a66",
+    "bytes": 2334376
+  },
+  {
+    "id": "penta",
+    "expression": "content",
+    "file": "penta_content.png",
+    "sha256": "cda5d3634448bb02ea85fb1f5e0bb1f69efecaa963453c148f884c4beb57ce35",
+    "bytes": 2281070
+  },
+  {
+    "id": "nonta",
+    "expression": "normal",
+    "file": "nonta_normal.png",
+    "sha256": "e87ae5808d1b40257a61d6d2dde6773d762c49a3346440411855533dc0356cc8",
+    "bytes": 2871334
+  },
+  {
+    "id": "nonta",
+    "expression": "joy",
+    "file": "nonta_joy.png",
+    "sha256": "2aae8694c321f51e79aebbca27ba2f654d6977392df0ae8183bacb34efe7adb4",
+    "bytes": 2878173
+  },
+  {
+    "id": "nonta",
+    "expression": "anger",
+    "file": "nonta_anger.png",
+    "sha256": "611ecd3074fa33678cb038c578fffd127f59f676e688d9685d5cdfa2ca0575a3",
+    "bytes": 2873415
+  },
+  {
+    "id": "nonta",
+    "expression": "concern",
+    "file": "nonta_concern.png",
+    "sha256": "334f59afe4c9adc5fe3c921d56355d62406a065d1f530b17e9594aab3a35cb1d",
+    "bytes": 2875668
+  },
+  {
+    "id": "nonta",
+    "expression": "content",
+    "file": "nonta_content.png",
+    "sha256": "ca35603f85cc15db869002ca77e336fcc9bb95decd3a86ceb8b7b634da20457b",
+    "bytes": 2814936
+  },
+  {
+    "id": "kurumi",
+    "expression": "normal",
+    "file": "kurumi_normal.png",
+    "sha256": "7b62140c7871cd38ee8d22856557924885e6f477ec94fea49fa9365eb383f843",
+    "bytes": 2829476
+  },
+  {
+    "id": "kurumi",
+    "expression": "joy",
+    "file": "kurumi_joy.png",
+    "sha256": "a293500066d826f69b62a4e2e66c49ebda6db3b5a9b3072771a326cff8f90450",
+    "bytes": 2854943
+  },
+  {
+    "id": "kurumi",
+    "expression": "anger",
+    "file": "kurumi_anger.png",
+    "sha256": "0292bc79e32815a5208247246476686e1d122d0a595b14d9130e9cee1d3fa212",
+    "bytes": 2833022
+  },
+  {
+    "id": "kurumi",
+    "expression": "concern",
+    "file": "kurumi_concern.png",
+    "sha256": "0a7de5838d987745b3ef55f40f5a603950ed8dd80292ed3abe38f2f74e6dbd0a",
+    "bytes": 2825976
+  },
+  {
+    "id": "kurumi",
+    "expression": "content",
+    "file": "kurumi_content.png",
+    "sha256": "2fbb649da84ab602a90d2932705ab8ccc0602e0c9e80ba46cc151f3fd41086ba",
+    "bytes": 2815874
+  },
+  {
+    "id": "fukuro",
+    "expression": "normal",
+    "file": "fukuro_normal.png",
+    "sha256": "ab4689b70d269f77c5f5b2a11f26b9634cd3eb8f241a5c3ac20125c415f4c79b",
+    "bytes": 2471716
+  },
+  {
+    "id": "fukuro",
+    "expression": "joy",
+    "file": "fukuro_joy.png",
+    "sha256": "15479bcee2fcf8822627c5a7cb88e7022dc5b12167e3ac8a577962f0e848de7c",
+    "bytes": 2472299
+  },
+  {
+    "id": "fukuro",
+    "expression": "anger",
+    "file": "fukuro_anger.png",
+    "sha256": "73a26811802b12a9af252d601c9c24dfe1746f14ca32724caa4bcc22d0eecbad",
+    "bytes": 2470465
+  },
+  {
+    "id": "fukuro",
+    "expression": "concern",
+    "file": "fukuro_concern.png",
+    "sha256": "2a61fd45d920215fa93fb53cefe6eb60b1c4a4c1644d45909b59b8ef519eb6e9",
+    "bytes": 2472196
+  },
+  {
+    "id": "fukuro",
+    "expression": "content",
+    "file": "fukuro_content.png",
+    "sha256": "b4e2dc1a8303348bcaa0a52b784aa059db8f7b874497f7a3a3bf7766aa83c3f7",
+    "bytes": 2460372
+  },
+  {
+    "id": "pukari",
+    "expression": "normal",
+    "file": "pukari_normal.png",
+    "sha256": "7fae1e5bac557e854d43786f532088a4a659b38b16c20abf65db27a4042e77f1",
+    "bytes": 2010513
+  },
+  {
+    "id": "pukari",
+    "expression": "joy",
+    "file": "pukari_joy.png",
+    "sha256": "e0b734592d286e876d34668c3ac245968bf7438189a18422e9e419167a1cf06c",
+    "bytes": 2033670
+  },
+  {
+    "id": "pukari",
+    "expression": "anger",
+    "file": "pukari_anger.png",
+    "sha256": "9275257c9d1f198a24f2a720bf422eb32befe869b769b83cb754173f15b867ad",
+    "bytes": 2000090
+  },
+  {
+    "id": "pukari",
+    "expression": "concern",
+    "file": "pukari_concern.png",
+    "sha256": "1a6de4d7890ca40a3e77cb1e219dbaa39752bc82d1d5949434a04612fe16a019",
+    "bytes": 2023053
+  },
+  {
+    "id": "pukari",
+    "expression": "content",
+    "file": "pukari_content.png",
+    "sha256": "311ac9df01a8678c2ffdfda226687fd4d246165324707633da679dab88e4e9a7",
+    "bytes": 1978604
+  },
+  {
+    "id": "maou",
+    "expression": "normal",
+    "file": "maou_normal.png",
+    "sha256": "925c7346d00ce172e4e100815c5650c66af0e874e08bb74238a6737d5a74b8f2",
+    "bytes": 2873754
+  },
+  {
+    "id": "maou",
+    "expression": "joy",
+    "file": "maou_joy.png",
+    "sha256": "d5e616d4bcafdb22b759607dda2821503607cc98518289ecf72f1bc2dade96bd",
+    "bytes": 2884471
+  },
+  {
+    "id": "maou",
+    "expression": "anger",
+    "file": "maou_anger.png",
+    "sha256": "ecea8be7b5df2e285b3559b459aeab882dd6797835d020a13c2f0fd787183b7e",
+    "bytes": 2851585
+  },
+  {
+    "id": "maou",
+    "expression": "concern",
+    "file": "maou_concern.png",
+    "sha256": "a2581aede0c6422ebee42369c737d868fbcb65f6f21813723f44f7fe1e2cafd0",
+    "bytes": 2887961
+  },
+  {
+    "id": "maou",
+    "expression": "content",
+    "file": "maou_content.png",
+    "sha256": "1029958bc395a273446ee31bdabd23eaf53553cf4c875657c0bc184d370662f4",
+    "bytes": 2856810
+  },
+  {
+    "id": "shiromaru",
+    "expression": "normal",
+    "file": "shiromaru_normal.png",
+    "sha256": "6ffbba3fd6e6849d7a34081ee3d9848bac70252f8cefddf120b6003b4830c5e1",
+    "bytes": 1158510
+  },
+  {
+    "id": "shiromaru",
+    "expression": "joy",
+    "file": "shiromaru_joy.png",
+    "sha256": "8fb7cd5e649e7df9dc92c789d6423ae8014aef4517096aeab967d3908b1d3988",
+    "bytes": 1196113
+  },
+  {
+    "id": "shiromaru",
+    "expression": "anger",
+    "file": "shiromaru_anger.png",
+    "sha256": "8e9ffd7f2265aa21cda84aa1960888ab126dcfc97f2def3ebe4f9397e7856fcb",
+    "bytes": 1162762
+  },
+  {
+    "id": "shiromaru",
+    "expression": "concern",
+    "file": "shiromaru_concern.png",
+    "sha256": "a2adb1be8fc76afba6177d9ca0d7b0a773627bc3468481908faade8a2d1a2ad4",
+    "bytes": 1158888
+  },
+  {
+    "id": "shiromaru",
+    "expression": "content",
+    "file": "shiromaru_content.png",
+    "sha256": "6c776b687cdf40761c50670c85243262e55e9de6dd4f32eb2c682d1c05132eae",
+    "bytes": 1101103
+  },
+  {
+    "id": "dorabou",
+    "expression": "normal",
+    "file": "dorabou_normal.png",
+    "sha256": "6698c90c519a9eb1ac83479b5f83426e849a5fbdfd7584a92d313735c6d0cd0b",
+    "bytes": 2472456
+  },
+  {
+    "id": "dorabou",
+    "expression": "joy",
+    "file": "dorabou_joy.png",
+    "sha256": "ee1f9d86b5e568017441bd38607110ef2b7c31149c59e21002bfef94016fe638",
+    "bytes": 2477367
+  },
+  {
+    "id": "dorabou",
+    "expression": "anger",
+    "file": "dorabou_anger.png",
+    "sha256": "217688e3c3b3cbc921e387ee63350f95e46333d409b28e87583d83435e24b01d",
+    "bytes": 2458824
+  },
+  {
+    "id": "dorabou",
+    "expression": "concern",
+    "file": "dorabou_concern.png",
+    "sha256": "0dfd1bc4235b96a3c2332a9d90f06328356c12dac7fdc55b6dfe2eb2788f259b",
+    "bytes": 2480608
+  },
+  {
+    "id": "dorabou",
+    "expression": "content",
+    "file": "dorabou_content.png",
+    "sha256": "aaecc5e6698e2fe11e835545e0e2c038cb9db3886f87884b9e503b277f0f67af",
+    "bytes": 2422806
+  },
+  {
+    "id": "miirakun",
+    "expression": "normal",
+    "file": "miirakun_normal.png",
+    "sha256": "a678fbaee09ebb55c6ab33bc4e01596a66320ec358f3d53f4b7d7e81a28460c9",
+    "bytes": 2236571
+  },
+  {
+    "id": "miirakun",
+    "expression": "joy",
+    "file": "miirakun_joy.png",
+    "sha256": "cb973096030c97c480edc8c14b4fbc7d4eddb26748de03aa51bfb0a124a26009",
+    "bytes": 2246756
+  },
+  {
+    "id": "miirakun",
+    "expression": "anger",
+    "file": "miirakun_anger.png",
+    "sha256": "9b1ac9d049df096c8d6de82493b673e9ce23bb89a07e834967c69de56be13dbb",
+    "bytes": 2223371
+  },
+  {
+    "id": "miirakun",
+    "expression": "concern",
+    "file": "miirakun_concern.png",
+    "sha256": "fa234222fcafd963ad763212491370b823ba66f2d8a682288a71f4cb4a3bddf7",
+    "bytes": 2229236
+  },
+  {
+    "id": "miirakun",
+    "expression": "content",
+    "file": "miirakun_content.png",
+    "sha256": "ec0cc30194965e176eeeef3b486ea0819386163ba1e888368eb2985fcb46bde0",
+    "bytes": 2195390
+  },
+  {
+    "id": "yumebaku",
+    "expression": "normal",
+    "file": "yumebaku_normal.png",
+    "sha256": "75827dbd01a1431ba5f26cfb5f11b16cb1aef926056364ddd572afadb73528b5",
+    "bytes": 2568464
+  },
+  {
+    "id": "yumebaku",
+    "expression": "joy",
+    "file": "yumebaku_joy.png",
+    "sha256": "cf02acc2ad3634d4af2e9be17aa70d74aaa5c66a83e552a5504ca5b1749847d1",
+    "bytes": 2590935
+  },
+  {
+    "id": "yumebaku",
+    "expression": "anger",
+    "file": "yumebaku_anger.png",
+    "sha256": "49072a9dcbe71572a46866a056a41febaa2f7d73dc3df0b535818db8852860f0",
+    "bytes": 2556912
+  },
+  {
+    "id": "yumebaku",
+    "expression": "concern",
+    "file": "yumebaku_concern.png",
+    "sha256": "14ac0110f6ff0aa427e84e84e435029c69cf7f0e25986b5eb8279f9be0bc8c12",
+    "bytes": 2556369
+  },
+  {
+    "id": "yumebaku",
+    "expression": "content",
+    "file": "yumebaku_content.png",
+    "sha256": "ea62b444437a6bd77150f7eb9749916f8cd218ced5e2152743969177937d33c7",
+    "bytes": 2544182
+  },
+  {
+    "id": "okanemochi",
+    "expression": "normal",
+    "file": "okanemochi_normal.png",
+    "sha256": "18a86ff549d05159f1f7cab6f9d88252161658fc2798802be1b46e98a18af0c7",
+    "bytes": 2117349
+  },
+  {
+    "id": "okanemochi",
+    "expression": "joy",
+    "file": "okanemochi_joy.png",
+    "sha256": "35d9df43675f7806fcfaacc2c7d79cb20daf85961e05296655f80017e4b321d1",
+    "bytes": 2115720
+  },
+  {
+    "id": "okanemochi",
+    "expression": "anger",
+    "file": "okanemochi_anger.png",
+    "sha256": "091368f6880e8c96097b15f3bf8ecec032d32b6c8019f59de3527f3c2ba441e0",
+    "bytes": 2115677
+  },
+  {
+    "id": "okanemochi",
+    "expression": "concern",
+    "file": "okanemochi_concern.png",
+    "sha256": "732a66068eb7f5f25297c082221fa5408be4c151fc46c8df44b77ea447adf8a2",
+    "bytes": 2119421
+  },
+  {
+    "id": "okanemochi",
+    "expression": "content",
+    "file": "okanemochi_content.png",
+    "sha256": "5789a766eafb3947d5f9a58d30fe106b4a7b7fa6ff79320d582b885e3c42397f",
+    "bytes": 2091869
+  },
+  {
+    "id": "sennin",
+    "expression": "normal",
+    "file": "sennin_normal.png",
+    "sha256": "2f6b16857d6dec4618c7cd011e1f49cf034ad97db8a7161742aa9d606e8c8962",
+    "bytes": 2790175
+  },
+  {
+    "id": "sennin",
+    "expression": "joy",
+    "file": "sennin_joy.png",
+    "sha256": "5d8b0f0e53a494482ca9f750a9e58579476a6d203212abab802a54b8382f1596",
+    "bytes": 2786825
+  },
+  {
+    "id": "sennin",
+    "expression": "anger",
+    "file": "sennin_anger.png",
+    "sha256": "74365a5b75add0d2c389dc0e2c8eaf5e6e96edca5d974dad237dfbff9ec68a18",
+    "bytes": 2775273
+  },
+  {
+    "id": "sennin",
+    "expression": "concern",
+    "file": "sennin_concern.png",
+    "sha256": "7f76a35704b3a640c289906ddae2d5e4fcf2af379c413bc666c2c03903a01def",
+    "bytes": 2781291
+  },
+  {
+    "id": "sennin",
+    "expression": "content",
+    "file": "sennin_content.png",
+    "sha256": "be3b63e21228f803f5e91ecbcda73be83679f4effc41a5f91111aca143684323",
+    "bytes": 2751636
+  },
+  {
+    "id": "hiyoko",
+    "expression": "normal",
+    "file": "hiyoko_normal.png",
+    "sha256": "10ebfc74d5083b5b6045c32533b2b577089e84c258aabf7cae938fdacd24bbf8",
+    "bytes": 2428257
+  },
+  {
+    "id": "hiyoko",
+    "expression": "joy",
+    "file": "hiyoko_joy.png",
+    "sha256": "d79687ce35ca49f6dc6cb58ccaf26566b8ab6f326e600a8a33dc39b910eff5d1",
+    "bytes": 2449898
+  },
+  {
+    "id": "hiyoko",
+    "expression": "anger",
+    "file": "hiyoko_anger.png",
+    "sha256": "282845cda084694bb5472690e637629aba45ddb635a75fdd16dbe3f7705f4c8f",
+    "bytes": 2417446
+  },
+  {
+    "id": "hiyoko",
+    "expression": "concern",
+    "file": "hiyoko_concern.png",
+    "sha256": "a8d9c2324a2681af8e5c1a9e9186c9165681568b86d17e6676008c2aee8cec4a",
+    "bytes": 2420127
+  },
+  {
+    "id": "hiyoko",
+    "expression": "content",
+    "file": "hiyoko_content.png",
+    "sha256": "84be95db0c42ec7338586be4a9d2614fbf1135a670eb7c3bc33268517d354626",
+    "bytes": 2369155
+  }
+]

@@ -1,16 +1,8 @@
+import 'additional_cast.dart';
+import 'home_line.dart';
 import 'models.dart';
 
-enum HomeLine {
-  morning,
-  noon,
-  night,
-  gentle,
-  bright,
-  morningChat,
-  breakTime,
-  invitation,
-  comfort,
-}
+export 'home_line.dart';
 
 HomeLine homeGreeting(DateTime local) => switch (local.hour) {
   >= 5 && < 11 => HomeLine.morning,
@@ -41,6 +33,7 @@ HomeLine homeFollowUp(DateTime local, Map<String, DiaryEntry> entries) {
 
 // Separate from the existing prompts used by the editor and saved results.
 const homeLines = <String, Map<HomeLine, List<String>>>{
+  ...additionalHome,
   'leon': {
     HomeLine.morning: ['おはよう！いい朝にしよう', 'おはよう！僕だよ'],
     HomeLine.noon: ['こんにちは！元気かい？', 'こんにちは！会えたね'],
