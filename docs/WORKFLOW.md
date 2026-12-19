@@ -1,5 +1,8 @@
 # おしゃべり日記の開発運用
 
+## 本人用内部TestFlight 1.0.3 (19)（2026-12-20）
+本人指示 oshaberi-store-test-20261220-tf。18のApple受付を確認し、iOSだけ19へ。本人限定のTeam (Expo)向けに新しいストア購入テスト構成を使う。右上スイッチは特典試用、購入・復元・管理はApple Sandbox。旧疑似設定・Play指定なし、通常販売OFF。実際のRelease設定、Archive、内部専用IPAと送信対象に store 検証を行う。送信は1回、受付と内部提供を区別する。一般公開・実購入なし。
+
 ## 本人用ストア購入テスト（2026-12-20）
 
 今回の本人依頼 oshaberi-store-test-20261220 はストア経由のテスト購入・復元・管理が対象。旧疑似版の owner-testflight.json と分け、本人用に OSHABERI_OWNER_STORE_TEST と OSHABERI_RC_SANDBOX を指定し、通常販売を無効にする。右上のスイッチは特典の試用だけを変更し、ストアの権利と操作は維持する。従来の「本人用は疑似購入のみ」は旧版に限る。
