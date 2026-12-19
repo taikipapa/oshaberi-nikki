@@ -1,0 +1,12 @@
+{
+  "mode": "store",
+  "version": "1.0.3",
+  "build": "19",
+  "sales": false,
+  "sandbox": true,
+  "premium-test-switch": true,
+  "premium-simulation-confirm": false,
+  "owner-store-confirm": true,
+  "owner-store-status": true,
+  "aotSha256": "0141025627600c359a5b1c51d30c489ffb192ed4bd929593628bee48f4ceae5b"
+}

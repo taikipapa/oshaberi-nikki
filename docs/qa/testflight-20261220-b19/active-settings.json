@@ -1,0 +1,10 @@
+{
+  "flags": {
+    "OSHABERI_RC_SANDBOX": "true",
+    "OSHABERI_SALES_ENABLED": "false",
+    "OSHABERI_OWNER_STORE_TEST": "true"
+  },
+  "actualDefinesMatch": true,
+  "release": true,
+  "build": "19"
+}
