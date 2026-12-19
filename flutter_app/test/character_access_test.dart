@@ -450,7 +450,11 @@ void main() {
       await first.up();
       await other.up();
       await unlock.up();
-      await verifyDetails('miria');
+      await t.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.text('キャンセル'), findsNothing);
+      expect(store.writes, 0);
+      expect(ads.requests, 0);
       await t.tap(pick('miria'));
       await t.pumpAndSettle();
       expect(dialog, findsNothing);
@@ -577,6 +581,146 @@ void main() {
       expect(store.writes, 0);
       expect(ads.requests, 0);
     },
+  );
+  testWidgets(
+    'release distinguishes jitter from drags, holds, edges and momentum',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(393, 852));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final position = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final before = gridOrder(t);
+      final body = find.byKey(const ValueKey('character-info-sakura'));
+      final dialog = find.byKey(const ValueKey('character-details'));
+      void quiet() {
+        expect(dialog, findsNothing);
+        expect(find.text('キャンセル'), findsNothing);
+        expect(store.writes, 0);
+        expect(ads.requests, 0);
+        expect(gridOrder(t), before);
+      }
+
+      Future<void> reset() async {
+        position.jumpTo(0);
+        await t.pumpAndSettle();
+        quiet();
+      }
+
+      for (final target in [body, pick('sakura'), pick('himari')]) {
+        for (final delta in [
+          const Offset(0, -8),
+          const Offset(8.1, 0),
+          const Offset(5, 7),
+        ]) {
+          final g = await t.startGesture(t.getCenter(target));
+          await g.moveBy(delta);
+          await g.moveBy(-delta);
+          await g.up();
+          await t.pumpAndSettle();
+          quiet();
+        }
+        final slow = await t.startGesture(t.getCenter(target));
+        for (var i = 0; i < 10; i++) {
+          await slow.moveBy(const Offset(0, -1));
+          await t.pump(const Duration(milliseconds: 100));
+          quiet();
+        }
+        await slow.up();
+        await t.pumpAndSettle();
+        quiet();
+        final held = await t.startGesture(t.getCenter(target));
+        await t.pump(const Duration(milliseconds: 850));
+        quiet();
+        await held.moveBy(const Offset(0, -32));
+        await t.pump(const Duration(milliseconds: 40));
+        await held.moveBy(const Offset(0, -60));
+        await t.pump();
+        expect(position.pixels, greaterThan(0));
+        await held.up();
+        await t.pumpAndSettle();
+        await reset();
+        await t.drag(target, const Offset(0, 75));
+        await t.pumpAndSettle();
+        quiet();
+        final cancelled = await t.startGesture(t.getCenter(target));
+        await cancelled.cancel();
+        await t.pumpAndSettle();
+        quiet();
+      }
+      position.jumpTo(position.maxScrollExtent);
+      await t.pumpAndSettle();
+      await t.drag(pick(before.last), const Offset(0, -80));
+      await t.pumpAndSettle();
+      quiet();
+      await reset();
+      final info = find.byKey(const ValueKey('character-info-reina'));
+      for (final target in [info, pick('reina')]) {
+        await t.fling(body, const Offset(0, -160), 1500);
+        await t.pump(const Duration(milliseconds: 32));
+        expect(position.isScrollingNotifier.value, isTrue);
+        // Aim at the moving card, not the place it occupied before the fling.
+        final stop = t.getCenter(target);
+        expect(t.getRect(find.byType(GridView)).contains(stop), isTrue);
+        await t.tapAt(stop);
+        await t.pumpAndSettle();
+        quiet();
+        expect(position.isScrollingNotifier.value, isFalse);
+        await t.tap(target);
+        await t.pumpAndSettle();
+        expect(target == info ? dialog : find.text('キャンセル'), findsOneWidget);
+        await t.tap(find.text(target == info ? '閉じる' : 'キャンセル'));
+        await t.pumpAndSettle();
+        await reset();
+      }
+      for (final hold in [0, 850]) {
+        final g = await t.startGesture(t.getCenter(body));
+        await g.moveBy(const Offset(0, 7.9));
+        await t.pump(Duration(milliseconds: hold));
+        quiet();
+        await g.up();
+        await t.pumpAndSettle();
+        expect(dialog, findsOneWidget);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+        quiet();
+      }
+      final unlock = await t.startGesture(t.getCenter(pick('sakura')));
+      await unlock.moveBy(const Offset(3, 4));
+      await unlock.up();
+      await t.pumpAndSettle();
+      expect(find.text('キャンセル'), findsOneWidget);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      quiet();
+      final select = await t.startGesture(t.getCenter(pick('himari')));
+      await select.moveBy(const Offset(-3, 2));
+      await select.up();
+      await t.pumpAndSettle();
+      expect(store.writes, 1);
+      expect(gridOrder(t).first, 'himari');
+      expect(ads.requests, 0);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
   );
   testWidgets(
     'details show five portraits and unlock directly with one receipt',

@@ -1671,6 +1671,46 @@ class CharacterPicker extends StatefulWidget {
   State<CharacterPicker> createState() => _CharacterPickerState();
 }
 
+// Observe pointer travel without competing with GridView's drag recognizer.
+// Both short and held touches use Flutter's tap recognizer on release.
+class _GridPress {
+  static const _limit = 8.0;
+  final _contacts = <int>{};
+  Offset _start = Offset.zero;
+  bool blocked = false;
+
+  void down(PointerDownEvent event, bool scrolling) {
+    // The card sees the down before Scrollable can hold a ballistic scroll.
+    // The grid also observes touches in its gaps and outside visible cards.
+    if (!_contacts.add(event.pointer)) return;
+    if (_contacts.length == 1) _start = event.position;
+    blocked = scrolling || _contacts.length != 1;
+  }
+
+  void move(PointerEvent event) {
+    if (_contacts.contains(event.pointer) &&
+        (event.position - _start).distanceSquared >= _limit * _limit) {
+      blocked = true;
+    }
+  }
+
+  void cancelTap() {
+    if (_contacts.isNotEmpty) blocked = true;
+  }
+
+  void end(PointerEvent event) {
+    move(event);
+    if (!_contacts.remove(event.pointer)) return;
+    if (_contacts.isEmpty && blocked) {
+      // Tap callbacks run during this up event. Keep keyboard activation
+      // independent of the preceding touch once dispatch has finished.
+      scheduleMicrotask(() {
+        if (_contacts.isEmpty) blocked = false;
+      });
+    }
+  }
+}
+
 class _CharacterPickerState extends State<CharacterPicker>
     with WidgetsBindingObserver {
   bool _choosing = false, _showingDetails = false;
@@ -1788,7 +1828,12 @@ class _CharacterPickerState extends State<CharacterPicker>
 
   // IndexedStack retains this state (including unsaved earned rewards).
   // Only a committed selection changes the order during an unlock flow.
+  final _press = _GridPress();
   final _scroll = ScrollController(keepScrollOffset: false);
+  void _down(PointerDownEvent event) => _press.down(
+    event,
+    _scroll.hasClients && _scroll.position.isScrollingNotifier.value,
+  );
   late _Genre _first;
   late List<Map<String, dynamic>> _order;
 
@@ -1847,6 +1892,7 @@ class _CharacterPickerState extends State<CharacterPicker>
       if (reopen) _reorder();
       return;
     }
+    _press.cancelTap();
     // Remember the entire interruption, even when dismissal precedes resume.
     final ads = widget.ads;
     _interrupted =
@@ -1863,6 +1909,7 @@ class _CharacterPickerState extends State<CharacterPicker>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _scroll.removeListener(_press.cancelTap);
     _scroll.dispose();
     super.dispose();
   }
@@ -1871,13 +1918,17 @@ class _CharacterPickerState extends State<CharacterPicker>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _scroll.addListener(_press.cancelTap);
     if (widget.active) _open();
   }
 
   @override
   void didUpdateWidget(CharacterPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.active) _backgrounded = _interrupted = false;
+    if (!widget.active) {
+      _press.cancelTap();
+      _backgrounded = _interrupted = false;
+    }
     if (widget.active && !oldWidget.active) _open();
   }
 
@@ -1963,8 +2014,7 @@ class _CharacterPickerState extends State<CharacterPicker>
         }
       }
 
-      return DecoratedBox(
-        key: ValueKey('character-card-$id'),
+      final surface = DecoratedBox(
         decoration: BoxDecoration(
           color: selected ? colors.selected : colors.card,
           borderRadius: BorderRadius.circular(12),
@@ -1981,8 +2031,9 @@ class _CharacterPickerState extends State<CharacterPicker>
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
-              onTap: details,
-              onLongPress: details,
+              onTap: () {
+                if (!_press.blocked) details();
+              },
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 32),
                 child: Semantics(
@@ -2111,7 +2162,11 @@ class _CharacterPickerState extends State<CharacterPicker>
                         Colors.transparent,
                       ),
                     ),
-                    onPressed: action,
+                    onPressed: action == null
+                        ? null
+                        : () {
+                            if (!_press.blocked) action();
+                          },
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -2129,6 +2184,11 @@ class _CharacterPickerState extends State<CharacterPicker>
             ),
           ],
         ),
+      );
+      return Listener(
+        key: ValueKey('character-card-$id'),
+        onPointerDown: _down,
+        child: surface,
       );
     }
 
@@ -2171,19 +2231,25 @@ class _CharacterPickerState extends State<CharacterPicker>
             builder: (context, box) {
               final width = (box.maxWidth - 16 - 3 * 6) / 4;
               final height = (width * 4 / 3).clamp(64.0, 180.0);
-              return GridView.builder(
-                key: const ValueKey('character-list'),
-                controller: _scroll,
-                primary: false,
-                padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 6,
-                  mainAxisSpacing: 8,
-                  mainAxisExtent: height + 58,
+              return Listener(
+                onPointerDown: _down,
+                onPointerMove: _press.move,
+                onPointerUp: _press.end,
+                onPointerCancel: _press.end,
+                child: GridView.builder(
+                  key: const ValueKey('character-list'),
+                  controller: _scroll,
+                  primary: false,
+                  padding: const EdgeInsets.fromLTRB(8, 2, 8, 12),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 8,
+                    mainAxisExtent: height + 58,
+                  ),
+                  itemCount: _order.length,
+                  itemBuilder: (context, index) => card(_order[index], height),
                 ),
-                itemCount: _order.length,
-                itemBuilder: (context, index) => card(_order[index], height),
               );
             },
           ),
