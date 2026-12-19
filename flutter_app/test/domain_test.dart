@@ -11,11 +11,12 @@ void main() {
   test('time boundaries preserve local date, month/year/leap changes', () {
     for (final pair in [
       (DateTime(2027, 1, 1, 4, 59), '2027-01-01'),
-      (DateTime(2027, 1, 1, 5), '2026-12-31'),
-      (DateTime(2027, 1, 1, 10, 59), '2026-12-31'),
+      (DateTime(2027, 1, 1, 5), '2027-01-01'),
+      (DateTime(2027, 1, 1, 10, 59), '2027-01-01'),
       (DateTime(2027, 1, 1, 11), '2027-01-01'),
-      (DateTime(2028, 3, 1, 8), '2028-02-29'),
-      (DateTime(2026, 3, 1, 8), '2026-02-28'),
+      (DateTime(2028, 2, 29, 8), '2028-02-29'),
+      (DateTime(2028, 3, 1, 8), '2028-03-01'),
+      (DateTime(2026, 3, 1, 8), '2026-03-01'),
     ]) {
       expect(targetDate(pair.$1), pair.$2);
     }

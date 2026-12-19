@@ -93,6 +93,22 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   int _tab = 0;
   bool _inputOverlayActive = false, _bannerSuppressed = false;
   Timer? _accessTimer;
+  Timer? _homeBoundary;
+
+  // Local calendar boundaries also handle a short or long day around DST.
+  void _scheduleHomeBoundary() {
+    _homeBoundary?.cancel();
+    if (!_accessForeground || !_loaded) return;
+    final now = widget.clock().toLocal();
+    final hour = [5, 11, 17, 24].firstWhere((h) => h > now.hour);
+    final next = DateTime(now.year, now.month, now.day, hour);
+    _homeBoundary = Timer(next.difference(now), () {
+      if (!mounted || !_accessForeground) return;
+      if (_editor == null && _viewEntry == null) setState(() {});
+      _scheduleHomeBoundary();
+    });
+  }
+
   bool _refreshingAccess = false, _accessForeground = true;
   Future<void> _refreshAccess() async {
     _accessTimer?.cancel();
@@ -324,6 +340,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         unawaited(subscription.refresh());
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
+        _scheduleHomeBoundary();
         _startIosAds();
         unawaited(_refreshAccess());
       }
@@ -348,6 +365,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
+    _scheduleHomeBoundary();
+    if (_accessForeground && _loaded) setState(() {});
     subscription.foreground(_accessForeground);
     if (!_accessForeground && widget.ads is DiaryAds) {
       (widget.ads as DiaryAds).suspendAds();
@@ -411,8 +430,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _viewCanManage = false;
       _editorKey = GlobalKey<_DiaryEditorState>();
       final restored = draft ?? widget.store.state.drafts[date];
+      final todayAtStart = targetDate(widget.clock());
       _editor = () => DiaryEditor(
         character: _selected,
+        todayAtStart: todayAtStart,
         key: _editorKey,
         store: widget.store,
         catalog: widget.catalog,
@@ -440,7 +461,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   Future<void> _detail(String date, {bool canManage = false}) async {
-    if (_switching || DateTime.parse(date).isAfter(widget.clock())) return;
+    if (_switching || date.compareTo(targetDate(widget.clock())) > 0) return;
     final entry = widget.store.state.entries[date];
     if (entry == null) {
       await _edit(date);
@@ -591,10 +612,17 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _openToday() {
+    // A tap may arrive before the midnight frame or after a clock change.
+    final date = targetDate(widget.clock());
+    if (widget.store.state.entries.containsKey(date)) return _detail(date);
+    return _edit(date, scene: _captureHomeScene());
+  }
+
   Widget _home() {
-    final now = DateTime.now();
+    final now = widget.clock().toLocal();
     final state = widget.store.state;
-    final id = effectiveSelected(state.settings, now: widget.clock());
+    final id = effectiveSelected(state.settings, now: now);
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
     final kind = exists
@@ -663,9 +691,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                               compact: scene.compact,
                             ),
                           ),
-                          onPressed: exists
-                              ? () => _detail(date)
-                              : () => _edit(date, scene: _captureHomeScene()),
+                          onPressed: _openToday,
                           child: Text(action, textAlign: TextAlign.center),
                         ),
                       ),
@@ -689,6 +715,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _homeBoundary?.cancel();
     _accessTimer?.cancel();
     subscription.removeListener(_membership);
     WidgetsBinding.instance.removeObserver(this);
@@ -1886,7 +1913,9 @@ void showError(BuildContext context, String text) {
 // The editor lives on one route, so confirm -> revise cannot lose its draft.
 class DiaryEditor extends StatefulWidget {
   final String? character;
+  final String? todayAtStart;
   const DiaryEditor({
+    this.todayAtStart,
     this.character,
     super.key,
     required this.store,
@@ -2507,7 +2536,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
     final message = switch (_phase == 'saving' ? _savingPhase : _phase) {
       'score' => _prompt(
-        widget.date == dateKey(DateTime.now())
+        widget.date == (widget.todayAtStart ?? targetDate(DateTime.now()))
             ? 'askTodayScore'
             : 'askYesterdayScore',
       ),

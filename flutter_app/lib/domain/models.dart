@@ -6,11 +6,7 @@ import 'ui_theme.dart';
 const baseCharacterIds = ['leon', 'miria', 'himari', 'chiyobaa'];
 String dateKey(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-String targetDate(DateTime now) => dateKey(
-  now.hour >= 5 && now.hour <= 10
-      ? DateTime(now.year, now.month, now.day - 1)
-      : now,
-);
+String targetDate(DateTime now) => dateKey(now.toLocal());
 bool validDate(String value) {
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
   final parsed = DateTime.tryParse(value);

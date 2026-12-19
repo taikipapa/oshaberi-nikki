@@ -547,15 +547,11 @@ void main() {
         'leon',
       );
       expect(
-        store.state.drafts[targetDate(DateTime.now())]!.containsKey(
-          'characterId',
-        ),
+        store.state.drafts[targetDate(now)]!.containsKey('characterId'),
         isFalse,
       );
       expect(
-        jsonMap(
-          store.state.drafts[targetDate(DateTime.now())]!['pendingInput'],
-        )['text'],
+        jsonMap(store.state.drafts[targetDate(now)]!['pendingInput'])['text'],
         '期限を跨いだ原文',
       );
       await t.pumpWidget(const SizedBox());

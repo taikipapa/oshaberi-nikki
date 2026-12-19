@@ -60,6 +60,15 @@ void main() {
       final speech = jsonMap(data['speech'][id]);
       expect(speech, curated[id]);
       for (final item in jsonMap(baseline[id]).entries) {
+        if (item.key == 'morningGreetings') {
+          for (final line in [
+            ...speech[item.key],
+            ...speech['askTodayScore'],
+          ]) {
+            expect(line, isNot(matches(RegExp('昨日|きのう|昨夜|ゆうべ'))));
+          }
+          continue;
+        }
         expect(
           (speech[item.key] as List).take((item.value as List).length).toList(),
           item.value,
