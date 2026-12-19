@@ -1,0 +1,6 @@
+00:00 +0: loading flutter_app/test/monthly_analysis_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: analysis offer preserves month and requires explicit opt-in small=false
+00:01 +1: analysis offer preserves month and requires explicit opt-in small=true
+00:01 +2: (tearDownAll)
+00:01 +2: All tests passed!

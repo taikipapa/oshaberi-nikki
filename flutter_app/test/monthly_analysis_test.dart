@@ -324,6 +324,63 @@ void main() {
       },
     );
   }
+  for (final small in [false, true]) {
+    testWidgets(
+      'analysis offer preserves month and requires explicit opt-in small=$small',
+      (t) async {
+        final store = await mount(t, premium: false, small: small);
+        final before = jsonEncode(store.state.toJson());
+        await t.tap(find.byTooltip('前の月'));
+        await t.pumpAndSettle();
+        final month = find.text('2026年11月');
+        final join = find.text('プレミアムプランに加入する');
+        final toggle = find.byKey(const ValueKey('premium-test-switch'));
+        for (final action in ['close', 'back', 'enable']) {
+          expect(month, findsOneWidget);
+          await t.tap(icon);
+          await t.pumpAndSettle();
+          expect(find.text('プレミアムプランの特典です'), findsOneWidget);
+          expect(join.hitTestable(), findsOneWidget);
+          expect(find.text('閉じる').hitTestable(), findsOneWidget);
+          if (action == 'close') {
+            await capture(t, 8, small);
+            await t.tap(find.text('閉じる'));
+          } else {
+            await t.tap(join);
+            await t.pumpAndSettle();
+            expect(t.widget<Switch>(toggle).value, isFalse);
+            expect(jsonEncode(store.state.toJson()), before);
+            if (action == 'enable') {
+              await t.tap(toggle);
+              await t.pumpAndSettle();
+              await t.tap(find.text('はじめる'));
+              await t.pumpAndSettle();
+            }
+            if (action == 'enable') {
+              await t.tap(find.byType(BackButton));
+            } else {
+              await t.binding.handlePopRoute();
+            }
+          }
+          await t.pumpAndSettle();
+          expect(month, findsOneWidget);
+          expect(t.takeException(), isNull);
+        }
+        await t.tap(icon);
+        await t.pumpAndSettle();
+        expect(join, findsNothing);
+        expect(
+          find.textContaining('まだ記録がない').evaluate().isNotEmpty ||
+              find
+                  .byKey(const ValueKey('analysis-comment'))
+                  .evaluate()
+                  .isNotEmpty,
+          isTrue,
+        );
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets('empty returns on first tap and free cannot read the analysis', (
     t,
   ) async {
