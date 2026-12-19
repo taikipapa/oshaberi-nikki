@@ -205,11 +205,18 @@ void main() {
       'OS settings require one explicit approval ios=$ios',
       (t) async {
         await mount(t);
-        const prompt = '端末の設定に移動します。よろしいですか？';
+        final prompt = ios ? '端末の設定に移動します。\nよろしいですか？' : '端末の設定に移動します。よろしいですか？';
         for (final stop in ['cancel', 'outside', 'back', 'open']) {
           await open(t, 'ad-privacy');
           expect(find.text(prompt), findsOneWidget);
-          expect(find.textContaining(ios ? 'トラッキング' : '検索'), findsOneWidget);
+          expect(
+            ios ? find.text('トラッキング') : find.textContaining('検索'),
+            findsOneWidget,
+          );
+          expect(
+            find.byIcon(Icons.arrow_downward),
+            ios ? findsOneWidget : findsNothing,
+          );
           expect(calls, isEmpty);
           final cancel = find.widgetWithText(TextButton, 'キャンセル');
           final go = find.widgetWithText(TextButton, '移動');

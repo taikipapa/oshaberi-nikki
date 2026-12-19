@@ -1,0 +1,17 @@
+00:00 +0: loading flutter_app/test/external_sites_test.dart
+00:00 +0: flutter_app/test/external_sites_test.dart: only the published pages are wired on both platforms
+00:00 +1: flutter_app/test/external_sites_test.dart: ad settings use public OS entry points and preserve Android fallback order
+00:00 +2: flutter_app/test/external_sites_test.dart: homepage requires confirmation, cancel, outside and back never launch
+00:00 +3: flutter_app/test/external_sites_test.dart: privacy requires confirmation, cancel, outside and back never launch
+00:00 +4: flutter_app/test/external_sites_test.dart: plan requires confirmation, cancel, outside and back never launch
+00:01 +5: flutter_app/test/external_sites_test.dart: contact requires confirmation, cancel, outside and back never launch
+00:01 +6: flutter_app/test/external_sites_test.dart: web lock spans pending launch and failure including contact
+00:01 +7: flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=false (variant: TargetPlatform.android)
+00:01 +8: flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=true (variant: TargetPlatform.iOS)
+00:01 +9: loading flutter_app/test/terms_test.dart
+00:02 +9: flutter_app/test/terms_test.dart: (setUpAll)
+00:02 +9: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=false (variant: TargetPlatform.iOS)
+00:03 +10: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.iOS)
+00:05 +11: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.android)
+00:07 +12: flutter_app/test/terms_test.dart: (tearDownAll)
+00:07 +12: All tests passed!

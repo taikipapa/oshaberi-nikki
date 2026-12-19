@@ -71,17 +71,52 @@ Future<void> confirmAdSettings(BuildContext context) {
       : '広告の項目がない場合は、端末の設定で「広告」を検索してください。機種により表示が異なります。';
   return _confirmExit(
     context,
-    message: '端末の設定に移動します。よろしいですか？',
-    hint: hint,
+    message: ios ? '端末の設定に移動します。\nよろしいですか？' : '端末の設定に移動します。よろしいですか？',
+    hint: ios ? null : hint,
+    guidance: ios ? const _TrackingGuide() : null,
     launch: () => _links.invokeMethod<bool>('openAdSettings'),
     failure: '端末の設定を開けませんでした。\n$hint',
   );
+}
+
+class _TrackingGuide extends StatelessWidget {
+  const _TrackingGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final itemStyle = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    Widget centered(String text, TextStyle? style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, textAlign: TextAlign.center, style: style),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        centered('トラッキングの項目がない場合は\n以下の順にご確認ください。', theme.textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        centered('プライバシーとセキュリティ', itemStyle),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Icon(
+            Icons.arrow_downward,
+            color: theme.colorScheme.primary,
+            size: 24,
+          ),
+        ),
+        centered('トラッキング', itemStyle),
+      ],
+    );
+  }
 }
 
 Future<void> _confirmExit(
   BuildContext context, {
   required String message,
   String? hint,
+  Widget? guidance,
   required Future<bool?> Function() launch,
   required String failure,
 }) async {
@@ -118,7 +153,28 @@ Future<void> _confirmExit(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(message, textAlign: TextAlign.center),
+                  if (guidance == null)
+                    Text(message, textAlign: TextAlign.center)
+                  else
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                message,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(dialog).textTheme.titleMedium,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            guidance,
+                          ],
+                        ),
+                      ),
+                    ),
                   if (hint != null) ...[
                     const SizedBox(height: 12),
                     Text(hint, style: Theme.of(dialog).textTheme.bodySmall),

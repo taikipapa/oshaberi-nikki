@@ -81,10 +81,17 @@ void main() {
         final ad = t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
         final dir = Platform.environment['TERMS_QA'];
         Future<void> capture(String name) async {
-          final output = name.startsWith('plan')
+          final output = name == 'ios-ad-settings'
+              ? Platform.environment['AD_SETTINGS_QA']
+              : name.startsWith('plan')
               ? Platform.environment['PLAN_QA']
               : dir;
-          if (output == null || (small && !name.startsWith('plan'))) return;
+          if (output == null ||
+              (small &&
+                  !name.startsWith('plan') &&
+                  name != 'ios-ad-settings')) {
+            return;
+          }
           final boundary = t.renderObject<RenderRepaintBoundary>(
             find.byKey(const ValueKey('capture')),
           );
@@ -118,6 +125,35 @@ void main() {
         await t.tap(find.text('キャンセル'));
         await t.pumpAndSettle();
         await open('ad-privacy');
+        if (Theme.of(t.element(find.byType(Dialog))).platform ==
+            TargetPlatform.iOS) {
+          final rows = [
+            find.text('端末の設定に移動します。\nよろしいですか？'),
+            find.text('トラッキングの項目がない場合は\n以下の順にご確認ください。'),
+            find.text('プライバシーとセキュリティ'),
+            find.byIcon(Icons.arrow_downward),
+            find.text('トラッキング'),
+          ];
+          final dialog = t.getRect(find.byType(Dialog));
+          var bottom = dialog.top;
+          for (final row in rows) {
+            final rect = t.getRect(row);
+            expect(rect.center.dx, closeTo(dialog.center.dx, 1));
+            expect(rect.top, greaterThan(bottom));
+            expect(rect.bottom, lessThan(t.getTopLeft(find.text('移動')).dy));
+            bottom = rect.bottom;
+          }
+          expect(
+            t.getTopLeft(rows[1]).dy - t.getBottomLeft(rows[0]).dy,
+            greaterThanOrEqualTo(22),
+          );
+          expect(
+            t.getSize(find.widgetWithText(TextButton, 'キャンセル')).width,
+            t.getSize(find.widgetWithText(TextButton, '移動')).width,
+          );
+          expect(t.takeException(), isNull);
+          await capture('ios-ad-settings');
+        }
         await capture('settings');
         await t.tap(find.text('キャンセル'));
         await t.pumpAndSettle();
@@ -262,9 +298,10 @@ void main() {
         expect(find.text('購入する'), findsOneWidget);
         await t.pumpWidget(const SizedBox());
       },
-      variant: TargetPlatformVariant.only(
-        small ? TargetPlatform.android : TargetPlatform.iOS,
-      ),
+      variant: TargetPlatformVariant({
+        TargetPlatform.iOS,
+        if (small) TargetPlatform.android,
+      }),
     );
   }
 }
