@@ -290,8 +290,93 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final small in [false, true]) {
+    testWidgets(
+      'theme offer retains draft and offset until explicit selection small=$small',
+      (t) async {
+        final store = ThemeStore();
+        await mount(
+          t,
+          store,
+          size: small ? const Size(320, 568) : const Size(390, 844),
+          scale: small ? 1.6 : 1,
+        );
+        await openThemes(t);
+        await select(t, 'blue');
+        final old = jsonEncode(store.state.toJson());
+        final preview = rootBackground(t);
+        final tile = find.byKey(const ValueKey('theme-navy'));
+        await Scrollable.ensureVisible(t.element(tile), alignment: .5);
+        await t.pumpAndSettle();
+        final rect = t.getRect(tile);
+        final panel = t.state(find.byType(ThemeSelectionPage));
+        for (final action in ['close', 'back', 'join']) {
+          await t.tap(tile);
+          await t.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text('カラーテーマ'),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text('プレミアムプランの特典です'), findsOneWidget);
+          expect(rootBackground(t), preview);
+          expect(jsonEncode(store.state.toJson()), old);
+          if (action == 'close') {
+            final dir = Platform.environment['THEME_OFFER_QA'];
+            if (dir != null) {
+              final boundary = t.renderObject<RenderRepaintBoundary>(
+                find.byKey(const ValueKey('theme-test-screen')),
+              );
+              await t.runAsync(() async {
+                final image = await boundary.toImage(pixelRatio: 2);
+                final bytes = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File('$dir/${small ? "small" : "standard"}.png')
+                    .writeAsBytes(bytes!.buffer.asUint8List());
+                image.dispose();
+              });
+            }
+            await t.tap(find.text('閉じる'));
+          } else {
+            await t.tap(find.text('プレミアムプランに加入する'));
+            await t.pumpAndSettle();
+            final toggle = find.byKey(const ValueKey('premium-test-switch'));
+            expect(t.widget<Switch>(toggle).value, isFalse);
+            expect(jsonEncode(store.state.toJson()), old);
+            if (action == 'back') {
+              await t.binding.handlePopRoute();
+            } else {
+              await t.tap(toggle);
+              await t.pumpAndSettle();
+              await t.tap(find.text('はじめる'));
+              await t.pumpAndSettle();
+              await t.tap(find.byType(BackButton));
+            }
+          }
+          await t.pumpAndSettle();
+          expect(t.state(find.byType(ThemeSelectionPage)), same(panel));
+          expect(t.getRect(tile), rect);
+          expect(rootBackground(t), preview);
+          expect(store.state.settings.uiTheme, isNull);
+          expect(t.takeException(), isNull);
+        }
+        await t.tap(tile);
+        await t.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(rootBackground(t), isNot(preview));
+        await t.tap(find.text('決定'));
+        await t.pumpAndSettle();
+        expect(store.state.settings.uiTheme, UiThemeKind.navy);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets(
-    'locked colours ignore taps and unchanged confirmation preserves unknown data',
+    'locked colours offer the plan without preview and unchanged confirmation preserves unknown data',
     (tester) async {
       final store = ThemeStore();
       const raw = {'version': 99, 'kind': 'future'};
@@ -313,6 +398,9 @@ void main() {
           findsOneWidget,
         );
         await select(tester, k.name);
+        expect(find.text('プレミアムプランの特典です'), findsOneWidget);
+        await tester.tap(find.text('閉じる'));
+        await tester.pumpAndSettle();
         expect(rootBackground(tester), DiaryTheme.background);
         expect(find.textContaining('プレビュー'), findsNothing);
         expect(find.textContaining('選択中'), findsNothing);

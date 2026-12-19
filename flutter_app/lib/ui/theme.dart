@@ -68,20 +68,18 @@ abstract final class DiaryTheme {
               bodyMedium: t.textTheme.bodyMedium?.copyWith(height: 1.6),
             ),
             filledButtonTheme: FilledButtonThemeData(
-              style: (t.filledButtonTheme.style ?? const ButtonStyle()).merge(
-                FilledButton.styleFrom(
-                  backgroundColor: s.primary,
-                  foregroundColor: s.onPrimary,
-                  minimumSize: const Size(48, 52),
-                  textStyle: t.textTheme.labelLarge?.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
+              style: FilledButton.styleFrom(
+                backgroundColor: s.primary,
+                foregroundColor: s.onPrimary,
+                minimumSize: const Size(48, 52),
+                textStyle: t.textTheme.labelLarge?.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
-              ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ).merge(t.filledButtonTheme.style),
             ),
             inputDecorationTheme: InputDecorationTheme(
               filled: true,

@@ -206,49 +206,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     try {
       final state = widget.store.state;
       if (!hasPremium(state.settings)) {
-        final join = await showDialog<bool>(
-          context: context,
-          builder: (dialog) => AlertDialog(
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 24,
-            ),
-            scrollable: true,
-            icon: const PremiumMark(size: 36),
-            title: const Text('データ分析'),
-            contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
-                  child: Text('プレミアムプランの特典です', textAlign: TextAlign.center),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    textStyle: Theme.of(dialog).textTheme.labelLarge,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(dialog, true),
-                  child: const Text(
-                    'プレミアムプランに加入する',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog, false),
-                  child: const Text('閉じる'),
-                ),
-              ],
-            ),
-          ),
-        );
+        final join = await showPremiumOffer(context, 'データ分析');
         if (join == true && mounted && _tab == 1) {
           await _settingsKey.currentState?._openPlan();
         }
@@ -1859,6 +1817,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
       context: context,
       pageBuilder: (_, animation, secondary) => ThemeSelectionPage(
         store: widget.store,
+        onChange: widget.onChange,
         onPreview: (kind) => app?._preview(kind),
       ),
     );

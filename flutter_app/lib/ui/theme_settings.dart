@@ -10,6 +10,45 @@ import 'theme_catalog.dart';
 import 'settings_support.dart';
 import 'terms.dart';
 
+Future<bool?> showPremiumOffer(BuildContext context, String title) =>
+    showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        scrollable: true,
+        icon: const PremiumMark(size: 36),
+        title: Text(title),
+        contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Text('プレミアムプランの特典です', textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                textStyle: Theme.of(dialog).textTheme.labelLarge,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+              ),
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('プレミアムプランに加入する', textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('閉じる'),
+            ),
+          ],
+        ),
+      ),
+    );
+
 class PremiumMark extends StatelessWidget {
   const PremiumMark({super.key, this.size = 24});
   final double size;
@@ -669,8 +708,10 @@ class ThemeSelectionPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onPreview,
+    required this.onChange,
   });
   final DiaryStore store;
+  final VoidCallback onChange;
   final ValueChanged<UiThemeKind?> onPreview;
   @override
   State<ThemeSelectionPage> createState() => _ThemeSelectionPageState();
@@ -743,6 +784,34 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
     }
   }
 
+  bool _showingOffer = false;
+
+  Future<void> _offer() async {
+    if (_showingOffer || _saving) return;
+    _showingOffer = true;
+    try {
+      final join = await showPremiumOffer(context, 'カラーテーマ');
+      if (!mounted || join != true) return;
+      // Keep the original panel mounted, including its draft and scroll offset.
+      if (!hasPremium(widget.store.state.settings)) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (plan) => PremiumPlanPage(
+              store: widget.store,
+              onChange: widget.onChange,
+              chooseTheme: () async => Navigator.of(plan).pop(),
+            ),
+          ),
+        );
+      }
+      if (!mounted) return;
+      _accessChanged();
+      widget.onPreview(_selected);
+    } finally {
+      _showingOffer = false;
+    }
+  }
+
   Widget _option(UiThemeKind? kind, Color accent) {
     final locked =
         kind?.premium == true && !hasPremium(widget.store.state.settings);
@@ -751,11 +820,14 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       key: ValueKey('theme-${kind?.name ?? 'classic'}'),
       selected: selected,
       button: true,
-      enabled: !locked && !_saving,
+      enabled: !_saving,
+      hint: locked ? 'プレミアムプランの特典です' : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: locked || _saving
+        onTap: _saving
             ? null
+            : locked
+            ? _offer
             : () {
                 setState(() {
                   _selected = kind;

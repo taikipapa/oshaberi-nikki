@@ -1,0 +1,330 @@
+00:00 +0: loading flutter_app/test/store_test.dart
+00:00 +0: flutter_app/test/store_test.dart: schema 1 removes diary presentation only, atomically and once
+00:00 +1: flutter_app/test/store_test.dart: schema 2 removes diary presentation only, atomically and once
+00:00 +2: flutter_app/test/store_test.dart: migration commits once; reopened edited data wins over old source
+00:00 +3: flutter_app/test/store_test.dart: interruption before publication has no success receipt; retry reads source
+00:00 +4: flutter_app/test/store_test.dart: failed save preserves previous generation and a later operation recovers
+00:00 +5: flutter_app/test/store_test.dart: concurrent settings changes merge newest disk state
+00:00 +6: flutter_app/test/store_test.dart: stale edit and deletion cannot overwrite a newer diary
+00:00 +7: flutter_app/test/store_test.dart: corrupt latest generation blocks instead of silently restoring old data
+00:00 +8: flutter_app/test/store_test.dart: draft survives restart and is cleared atomically with successful diary save
+00:00 +9: flutter_app/test/store_test.dart: generation pruning retains original migration receipt and last two
+00:00 +10: flutter_app/test/store_test.dart: drafts on other dates survive editing and saving one date
+00:00 +11: flutter_app/test/store_test.dart: delete and re-enter a date preserving edited draft=false
+00:00 +12: flutter_app/test/store_test.dart: delete and re-enter a date preserving edited draft=true
+00:00 +13: flutter_app/test/store_test.dart: orphan recovery and discard reject concurrent replacement
+00:00 +14: flutter_app/test/store_test.dart: post-rename acknowledgement never clears a newer draft
+00:00 +15: flutter_app/test/store_test.dart: a committed request retries without a second revision after post-rename failure
+00:00 +16: loading flutter_app/test/saved_view_test.dart
+00:00 +16: flutter_app/test/saved_view_test.dart: (setUpAll)
+00:00 +16: flutter_app/test/saved_view_test.dart: orphan needs confirmation before recovery=true
+00:01 +17: flutter_app/test/saved_view_test.dart: orphan needs confirmation before recovery=false
+00:02 +18: flutter_app/test/saved_view_test.dart: pencil back delete and re-entry do not restore the deleted diary
+00:02 +19: flutter_app/test/saved_view_test.dart: Home reads exact entry using common result without management, write or idle return
+00:03 +20: flutter_app/test/saved_view_test.dart: Calendar grants icons only for its selected entry and cancel preserves data
+00:03 +21: flutter_app/test/saved_view_test.dart: Calendar edit uses current character and preserves identity content and expected timestamp
+00:03 +22: flutter_app/test/saved_view_test.dart: Calendar deletion conflict keeps original and passes selected date token
+00:03 +23: flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(390.0, 844.0)
+00:03 +24: flutter_app/test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(320.0, 568.0)
+00:03 +25: flutter_app/test/saved_view_test.dart: (tearDownAll)
+00:03 +25: loading flutter_app/test/terms_test.dart
+00:04 +25: flutter_app/test/terms_test.dart: (setUpAll)
+00:04 +25: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=false (variant: TargetPlatform.iOS)
+00:05 +26: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.iOS)
+00:07 +27: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.android)
+00:08 +28: flutter_app/test/terms_test.dart: (tearDownAll)
+00:08 +28: loading flutter_app/test/final_navigation_test.dart
+00:09 +28: flutter_app/test/final_navigation_test.dart: (setUpAll)
+00:09 +28: flutter_app/test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:09 +29: flutter_app/test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:13 +30: flutter_app/test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:13 +31: flutter_app/test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:14 +32: flutter_app/test/final_navigation_test.dart: theme modal blocks background until cancelled
+00:14 +33: flutter_app/test/final_navigation_test.dart: back remains muted and hittable in mint
+00:14 +34: flutter_app/test/final_navigation_test.dart: back remains muted and hittable in dark
+00:14 +35: flutter_app/test/final_navigation_test.dart: (tearDownAll)
+00:14 +35: loading flutter_app/test/fixed_pages_test.dart
+00:14 +35: flutter_app/test/fixed_pages_test.dart: pagination preserves every grapheme, newline and trailing space
+00:14 +36: flutter_app/test/fixed_pages_test.dart: long text remains fixed and every page is reachable without scroll
+00:15 +37: loading flutter_app/test/voice_test.dart
+00:15 +37: flutter_app/test/voice_test.dart: late final during stop is retained; old tokens cannot edit next session
+00:15 +38: flutter_app/test/voice_test.dart: denied permissions preserve baseline and release busy state
+00:15 +39: flutter_app/test/voice_test.dart: permission result after stop cannot start or overwrite another session
+00:15 +40: flutter_app/test/voice_test.dart: partial-only natural ending remains visible with explicit review message
+00:15 +41: flutter_app/test/voice_test.dart: empty OS final cannot discard an already visible partial
+00:15 +42: loading flutter_app/test/home_layout_test.dart
+00:16 +42: flutter_app/test/home_layout_test.dart: (setUpAll)
+00:16 +42: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:18 +43: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:19 +44: flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:21 +45: flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:22 +46: flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:23 +47: flutter_app/test/home_layout_test.dart: home never scrolls or exposes draft entries and all original drafts remain
+00:23 +48: flutter_app/test/home_layout_test.dart: zero or one draft preserves start and calendar without resume actions
+00:23 +49: flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:23 +50: flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:23 +50: loading flutter_app/test/theme_test.dart
+00:23 +50: flutter_app/test/theme_test.dart: (setUpAll)
+00:24 +50: flutter_app/test/theme_test.dart: all 29 ids labels premium flags dark flags and palette colours match the source
+00:24 +51: flutter_app/test/theme_test.dart: unknown theme data never blocks diary loading and is preserved until explicit selection
+00:24 +52: flutter_app/test/theme_test.dart: persist and reopen theme through real atomic store while keeping legacy diary drafts and unknown fields
+00:24 +53: flutter_app/test/theme_test.dart: preview cancel save and failure leave root and data coherent
+00:25 +54: flutter_app/test/theme_test.dart: theme offer retains draft and offset until explicit selection small=false
+00:26 +55: flutter_app/test/theme_test.dart: theme offer retains draft and offset until explicit selection small=true
+00:27 +56: flutter_app/test/theme_test.dart: locked colours offer the plan without preview and unchanged confirmation preserves unknown data
+00:27 +57: flutter_app/test/theme_test.dart: root theme change retains an active editor route and its input
+00:27 +58: flutter_app/test/theme_test.dart: all free themes retain non-scroll home and ad navigation spacing on small enlarged viewport
+00:28 +59: flutter_app/test/theme_test.dart: capture theme chooser and dark home from Flutter widgets
+00:28 +60: flutter_app/test/theme_test.dart: (tearDownAll)
+00:28 +60: loading flutter_app/test/comment_transition_test.dart
+00:28 +60: flutter_app/test/comment_transition_test.dart: (setUpAll)
+00:28 +60: flutter_app/test/comment_transition_test.dart: atomic comments across frames Size(390.0, 844.0) x1.0
+00:29 +61: flutter_app/test/comment_transition_test.dart: atomic comments across frames Size(320.0, 568.0) x1.0
+00:30 +62: flutter_app/test/comment_transition_test.dart: atomic comments across frames Size(390.0, 844.0) x1.6
+00:30 +63: flutter_app/test/comment_transition_test.dart: save retry retains the visible error until the outcome
+00:30 +64: flutter_app/test/comment_transition_test.dart: (tearDownAll)
+00:30 +64: loading flutter_app/test/choice_result_test.dart
+00:30 +64: flutter_app/test/choice_result_test.dart: (setUpAll)
+00:30 +64: flutter_app/test/choice_result_test.dart: all 20 choices use character questions, equal two buttons and no transcript
+00:32 +65: flutter_app/test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:32 +66: flutter_app/test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:32 +67: flutter_app/test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:32 +68: flutter_app/test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:32 +69: flutter_app/test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:32 +70: flutter_app/test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:32 +71: flutter_app/test/choice_result_test.dart: other characters retain happy normal worry assets at the same thresholds
+00:32 +72: flutter_app/test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:32 +73: flutter_app/test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:32 +74: flutter_app/test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:32 +75: flutter_app/test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:32 +76: flutter_app/test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:33 +77: flutter_app/test/choice_result_test.dart: (tearDownAll)
+00:33 +77: loading flutter_app/test/banner_test.dart
+00:33 +77: flutter_app/test/banner_test.dart: iOS banner stays detached during ATT and after a restricted resume
+00:33 +78: flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:34 +79: flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:34 +80: flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:34 +81: flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:34 +82: flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:34 +83: flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:34 +84: flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:35 +85: flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:35 +86: flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:35 +87: flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:35 +88: loading flutter_app/test/input_modal_test.dart
+00:36 +88: flutter_app/test/input_modal_test.dart: (setUpAll)
+00:36 +88: flutter_app/test/input_modal_test.dart: skip asks before discarding pending manual text and cancel retains it
+00:37 +89: flutter_app/test/input_modal_test.dart: manual keyboard keeps fixed background and buttons visible; close preserves independent pending text
+00:37 +90: flutter_app/test/input_modal_test.dart: small keyboard popup exposes OK and redo with a long native editing field
+00:37 +91: flutter_app/test/input_modal_test.dart: voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once
+00:38 +92: flutter_app/test/input_modal_test.dart: permission pending close and background never lose pending text or restart recording
+00:38 +93: flutter_app/test/input_modal_test.dart: banner detaches during modal and reattaches once without a new request
+00:38 +94: flutter_app/test/input_modal_test.dart: premium enabled during modal never reattaches the old banner
+00:38 +95: flutter_app/test/input_modal_test.dart: manual OK failure preserves the full candidate for retry
+00:38 +96: flutter_app/test/input_modal_test.dart: permission denial stays readable and close remains reachable on small display
+00:38 +97: flutter_app/test/input_modal_test.dart: review two mock voice partial frames through the real modal
+00:39 +98: flutter_app/test/input_modal_test.dart: (tearDownAll)
+00:39 +98: loading flutter_app/test/att_test.dart
+00:39 +98: flutter_app/test/att_test.dart: ATT authorized gates all three formats
+00:39 +99: flutter_app/test/att_test.dart: ATT denied gates all three formats
+00:39 +100: flutter_app/test/att_test.dart: ATT restricted gates all three formats
+00:39 +101: flutter_app/test/att_test.dart: ATT notDetermined gates all three formats
+00:39 +102: flutter_app/test/att_test.dart: ATT unknown gates all three formats
+00:39 +103: flutter_app/test/att_test.dart: ATT failure gates all three formats
+00:39 +104: flutter_app/test/att_test.dart: background invalidates pending answer and resume rechecks even after initialization
+00:39 +105: loading flutter_app/test/portrait_assets_test.dart
+00:40 +105: flutter_app/test/portrait_assets_test.dart: (setUpAll)
+00:40 +105: flutter_app/test/portrait_assets_test.dart: all 100 bundled portraits match the approved original byte hashes
+00:42 +106: flutter_app/test/portrait_assets_test.dart: all 100 contain portraits render on light surfaces
+00:43 +107: flutter_app/test/portrait_assets_test.dart: all 100 contain portraits render on dark surfaces
+00:43 +108: flutter_app/test/portrait_assets_test.dart: (tearDownAll)
+00:43 +108: loading flutter_app/test/ad_units_test.dart
+00:44 +108: flutter_app/test/ad_units_test.dart: release formats match the existing Expo units for both platforms
+00:44 +109: flutter_app/test/ad_units_test.dart: debug and profile select only platform-specific official sample units
+00:44 +110: loading flutter_app/test/domain_test.dart
+00:44 +110: flutter_app/test/domain_test.dart: time boundaries preserve local date, month/year/leap changes
+00:44 +111: flutter_app/test/domain_test.dart: Japanese score 七十五点
+00:44 +112: flutter_app/test/domain_test.dart: Japanese score ７５点
+00:44 +113: flutter_app/test/domain_test.dart: Japanese score にじゅういち
+00:44 +114: flutter_app/test/domain_test.dart: Japanese score 百
+00:44 +115: flutter_app/test/domain_test.dart: Japanese score 0
+00:44 +116: flutter_app/test/domain_test.dart: Japanese score 100点
+00:44 +117: flutter_app/test/domain_test.dart: Japanese score 四十
+00:44 +118: flutter_app/test/domain_test.dart: reject whole invalid score 101
+00:44 +119: flutter_app/test/domain_test.dart: reject whole invalid score -1
+00:44 +120: flutter_app/test/domain_test.dart: reject whole invalid score 75.5
+00:44 +121: flutter_app/test/domain_test.dart: reject whole invalid score 7.5
+00:44 +122: flutter_app/test/domain_test.dart: reject whole invalid score 0.5
+00:44 +123: flutter_app/test/domain_test.dart: reject whole invalid score ７．５
+00:44 +124: flutter_app/test/domain_test.dart: reject whole invalid score 0x4B
+00:44 +125: flutter_app/test/domain_test.dart: reject whole invalid score +75
+00:44 +126: flutter_app/test/domain_test.dart: reject whole invalid score 75abc
+00:44 +127: flutter_app/test/domain_test.dart: reject whole invalid score 75点か80点
+00:44 +128: flutter_app/test/domain_test.dart: reject whole invalid score
+00:44 +129: flutter_app/test/domain_test.dart: reject whole invalid score 1000
+00:44 +130: flutter_app/test/domain_test.dart: reject whole invalid score 八十十一
+00:44 +131: flutter_app/test/domain_test.dart: partial correction replaces and final adoption is once per session
+00:44 +132: flutter_app/test/domain_test.dart: manual selection and no-result stop preserve source
+00:44 +133: flutter_app/test/domain_test.dart: legacy values preserve identity, exact timestamps and unknown fields
+00:44 +134: flutter_app/test/domain_test.dart: orphan valid diary is recovered without merging matching IDs
+00:44 +135: flutter_app/test/domain_test.dart: absent index permits all valid diary keys
+00:44 +136: flutter_app/test/domain_test.dart: unknown or locked stored selection remains intact
+00:44 +137: flutter_app/test/domain_test.dart: legacy invalid diary_all_ids ["2026-12-17"]
+00:44 +138: flutter_app/test/domain_test.dart: legacy invalid diary_all_ids broken
+00:44 +139: flutter_app/test/domain_test.dart: legacy invalid app_settings []
+00:44 +140: flutter_app/test/domain_test.dart: legacy invalid interstitial_last_date 2026-02-30
+00:44 +141: flutter_app/test/domain_test.dart: legacy invalid diary_2026-02-30 {}
+00:44 +142: flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:44 +143: flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:44 +144: flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:44 +145: flutter_app/test/domain_test.dart: legacy invalid diary_2026-12-16 {"id":"legacy-fixed-
+00:44 +146: flutter_app/test/domain_test.dart: impossible or incomplete legacy timestamps fail without normalization
+00:44 +147: flutter_app/test/domain_test.dart: schema 1 single draft upgrades without changing diary data
+00:44 +148: loading flutter_app/test/guide_test.dart
+00:45 +148: flutter_app/test/guide_test.dart: (setUpAll)
+00:45 +148: flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:46 +149: flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:46 +150: flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:46 +151: flutter_app/test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:47 +152: flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:47 +153: flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:47 +154: flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:47 +155: flutter_app/test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:47 +156: flutter_app/test/guide_test.dart: (tearDownAll)
+00:47 +156: loading flutter_app/test/home_date_test.dart
+00:48 +156: flutter_app/test/home_date_test.dart: (setUpAll)
+00:48 +156: flutter_app/test/home_date_test.dart: calendar boundaries and only the previous saved score choose the morning follow-up
+00:48 +157: flutter_app/test/home_date_test.dart: visible greeting changes once without moving the controls or replaying on rebuild
+00:49 +158: flutter_app/test/home_date_test.dart: daypart, local midnight, return from background and visible character changes
+00:49 +159: flutter_app/test/home_date_test.dart: tap during greeting opens immediately and save returns directly to comfort
+00:49 +160: flutter_app/test/home_date_test.dart: morning uses today for greeting, score, save and reread
+00:49 +161: flutter_app/test/home_date_test.dart: visible home rolls over at local midnight without a tap
+00:50 +162: flutter_app/test/home_date_test.dart: resume refreshes home and keeps an open diary pinned to its date
+00:50 +163: flutter_app/test/home_date_test.dart: tap rechecks date and record before timer fires from day 15
+00:50 +164: flutter_app/test/home_date_test.dart: tap rechecks date and record before timer fires from day 16
+00:50 +165: flutter_app/test/home_date_test.dart: midnight does not retarget an active save or calendar draft
+00:50 +166: flutter_app/test/home_date_test.dart: (tearDownAll)
+00:50 +166: loading flutter_app/test/monthly_analysis_test.dart
+00:51 +166: flutter_app/test/monthly_analysis_test.dart: (setUpAll)
+00:51 +166: flutter_app/test/monthly_analysis_test.dart: calendar preview data match mean, range, weekdays and weighted comparison
+00:51 +167: flutter_app/test/monthly_analysis_test.dart: zero, gaps, weekend holiday, substitute and bridge days are not double counted
+00:51 +168: flutter_app/test/monthly_analysis_test.dart: monthly averages cover ties, single days and years without holiday data
+00:51 +169: flutter_app/test/monthly_analysis_test.dart: round groups before comparing, drawing and choosing tied weekdays
+00:51 +170: flutter_app/test/monthly_analysis_test.dart: all character lines fit two lines of 18 without punctuation
+00:51 +171: flutter_app/test/monthly_analysis_test.dart: all seven taps, original month and fixed footer small=false
+00:52 +172: flutter_app/test/monthly_analysis_test.dart: all seven taps, original month and fixed footer small=true
+00:52 +173: flutter_app/test/monthly_analysis_test.dart: analysis offer preserves month and requires explicit opt-in small=false
+00:52 +174: flutter_app/test/monthly_analysis_test.dart: analysis offer preserves month and requires explicit opt-in small=true
+00:53 +175: flutter_app/test/monthly_analysis_test.dart: empty returns on first tap and free cannot read the analysis
+00:53 +176: flutter_app/test/monthly_analysis_test.dart: (tearDownAll)
+00:53 +176: loading flutter_app/test/ads_test.dart
+00:54 +176: flutter_app/test/ads_test.dart: background blocks Android rewards even after returning during load
+00:54 +177: flutter_app/test/ads_test.dart: cached iOS ad cannot show during ATT recheck or after restriction
+00:54 +178: flutter_app/test/ads_test.dart: missing dismissal releases ownership and preserves earned=false
+00:54 +179: flutter_app/test/ads_test.dart: missing dismissal releases ownership and preserves earned=true
+00:54 +180: flutter_app/test/ads_test.dart: real reward callback earned=false stamps once before dismissal
+00:54 +181: flutter_app/test/ads_test.dart: real reward callback earned=true stamps once before dismissal
+00:54 +182: flutter_app/test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:54 +183: flutter_app/test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:54 +184: flutter_app/test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:54 +185: flutter_app/test/ads_test.dart: failed native initialization can be retried
+00:54 +186: flutter_app/test/ads_test.dart: shared SDK initialization may take longer than 12 seconds
+00:54 +187: flutter_app/test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:54 +188: flutter_app/test/ads_test.dart: interstitial native load exception does not block returning home
+00:54 +189: loading flutter_app/test/external_sites_test.dart
+00:54 +189: flutter_app/test/external_sites_test.dart: only the published pages are wired on both platforms
+00:54 +190: flutter_app/test/external_sites_test.dart: ad settings use public OS entry points and preserve Android fallback order
+00:54 +191: flutter_app/test/external_sites_test.dart: homepage requires confirmation, cancel, outside and back never launch
+00:55 +192: flutter_app/test/external_sites_test.dart: privacy requires confirmation, cancel, outside and back never launch
+00:55 +193: flutter_app/test/external_sites_test.dart: plan requires confirmation, cancel, outside and back never launch
+00:55 +194: flutter_app/test/external_sites_test.dart: contact requires confirmation, cancel, outside and back never launch
+00:55 +195: flutter_app/test/external_sites_test.dart: web lock spans pending launch and failure including contact
+00:55 +196: flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=false (variant: TargetPlatform.android)
+00:56 +197: flutter_app/test/external_sites_test.dart: OS settings require one explicit approval ios=true (variant: TargetPlatform.iOS)
+00:56 +198: loading flutter_app/test/calendar_cells_test.dart
+00:56 +198: flutter_app/test/calendar_cells_test.dart: (setUpAll)
+00:56 +198: flutter_app/test/calendar_cells_test.dart: Cabinet Office holidays, substitutes, bridge days and special moves
+00:56 +199: flutter_app/test/calendar_cells_test.dart: red takes priority over blue and both contrast on all theme surfaces
+00:56 +200: flutter_app/test/calendar_cells_test.dart: holiday names distinguish legal categories
+00:56 +201: flutter_app/test/calendar_cells_test.dart: six-week May keeps enlarged holiday between date and 100 points
+00:57 +202: flutter_app/test/calendar_cells_test.dart: long holiday name accessible without opening the entry
+00:57 +203: flutter_app/test/calendar_cells_test.dart: one pixel above and below day boundary opens the matching date
+00:57 +204: flutter_app/test/calendar_cells_test.dart: Saturday holiday overrides Saturday blue even for future dates
+00:57 +205: flutter_app/test/calendar_cells_test.dart: calendar midpoint, full cell, final 100 and fixed footer small=false
+00:58 +206: flutter_app/test/calendar_cells_test.dart: calendar midpoint, full cell, final 100 and fixed footer small=true
+00:59 +207: flutter_app/test/calendar_cells_test.dart: (tearDownAll)
+00:59 +207: loading flutter_app/test/home_editor_layout_test.dart
+00:59 +207: flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:59 +207: flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+01:00 +208: flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+01:01 +209: flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+01:01 +210: flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+01:01 +211: flutter_app/test/home_editor_layout_test.dart: scrolling character selection reaches all 20 and fixed settings reach 30 themes
+01:02 +212: flutter_app/test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+01:02 +213: flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+01:02 +213: loading flutter_app/test/premium_test.dart
+01:02 +213: flutter_app/test/premium_test.dart: (setUpAll)
+01:02 +213: flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+01:02 +214: flutter_app/test/premium_test.dart: failed ON, repeated taps, resume and banner restart after OFF
+01:04 +215: flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+01:04 +216: flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+01:05 +217: flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+01:05 +218: flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+01:05 +219: flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+01:05 +220: flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+01:05 +221: flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+01:05 +222: flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(390.0, 844.0)
+01:06 +223: flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(320.0, 568.0)
+01:06 +224: flutter_app/test/premium_test.dart: (tearDownAll)
+01:06 +224: loading flutter_app/test/subscription_test.dart
+01:06 +224: flutter_app/test/subscription_test.dart: shipping default, sandbox and internal switch remain isolated
+01:06 +225: flutter_app/test/subscription_test.dart: expired premium colours fall back without rewriting the preference
+01:06 +226: flutter_app/test/subscription_test.dart: owner simulation overrides paid status without touching store rights
+01:07 +227: flutter_app/test/subscription_test.dart: second precision, bounded server clock differences, renewal and stale responses
+01:07 +228: flutter_app/test/subscription_test.dart: foreground subscription timer removes access and refreshes without interaction
+01:07 +229: flutter_app/test/subscription_test.dart: sandbox keys and receipt environment stay separate
+01:07 +230: flutter_app/test/subscription_test.dart: leaving a page before checkout prevents an external order
+01:07 +231: flutter_app/test/subscription_test.dart: small live checkout, restore and management apple=true
+01:07 +232: flutter_app/test/subscription_test.dart: small live checkout, restore and management apple=false
+01:07 +233: flutter_app/test/subscription_test.dart: missing or foreign key type cannot enable a store
+01:07 +234: flutter_app/test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=true
+01:07 +235: flutter_app/test/subscription_test.dart: only signed matching store and current monthly entitlement apple=true
+01:07 +236: flutter_app/test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=true
+01:07 +237: flutter_app/test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=false
+01:07 +238: flutter_app/test/subscription_test.dart: only signed matching store and current monthly entitlement apple=false
+01:07 +239: flutter_app/test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=false
+01:07 +240: flutter_app/test/subscription_test.dart: sales closed still restores, expiry and delayed stale events cannot grant
+01:07 +241: flutter_app/test/subscription_test.dart: unresolved startup and network failure preserve selected character
+01:07 +242: flutter_app/test/subscription_test.dart: cancelled restore cannot use an earlier free response to clear pending
+01:07 +243: flutter_app/test/subscription_test.dart: payment pending needs verified restore and explicit rejection before retry
+01:07 +244: flutter_app/test/subscription_test.dart: cancel does not grant, pending blocks another purchase until signed update
+01:07 +245: loading flutter_app/test/dialogue_test.dart
+01:08 +245: flutter_app/test/dialogue_test.dart: (setUpAll)
+01:08 +245: flutter_app/test/dialogue_test.dart: all active candidates preserve keys counts diversity meaning lines and exact Kaito choice
+01:08 +246: flutter_app/test/dialogue_test.dart: all characters have distinct, short and context-specific home lines
+01:08 +247: flutter_app/test/dialogue_test.dart: all 2020 original and 360 home Japanese line metrics fit two body lines Size(390.0, 844.0)
+01:08 +248: flutter_app/test/dialogue_test.dart: all 2020 original and 360 home Japanese line metrics fit two body lines Size(320.0, 568.0)
+01:09 +249: flutter_app/test/dialogue_test.dart: all twenty expression aliases resolve to five approved assets and old three are absent
+01:09 +250: flutter_app/test/dialogue_test.dart: (tearDownAll)
+01:09 +250: loading flutter_app/test/editor_test.dart
+01:09 +250: flutter_app/test/editor_test.dart: (setUpAll)
+01:09 +250: flutter_app/test/editor_test.dart: new score is provisional until accepted; zero and boundaries are valid
+01:10 +251: flutter_app/test/editor_test.dart: explicit next accepts displayed 50 without altering legacy method settings
+01:10 +252: flutter_app/test/editor_test.dart: legacy confirm draft keeps zero text identity and same save candidate on failure
+01:10 +253: flutter_app/test/editor_test.dart: (tearDownAll)
+01:10 +253: loading flutter_app/test/character_access_test.dart
+01:10 +253: flutter_app/test/character_access_test.dart: (setUpAll)
+01:10 +253: flutter_app/test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+01:10 +254: flutter_app/test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+01:10 +255: flutter_app/test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+01:10 +256: flutter_app/test/character_access_test.dart: premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection
+01:10 +257: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+01:11 +258: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+01:11 +259: flutter_app/test/character_access_test.dart: selected is inert and pending selection keeps every button stable
+01:11 +260: flutter_app/test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+01:11 +261: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+01:12 +262: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+01:12 +263: flutter_app/test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+01:12 +264: flutter_app/test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+01:13 +265: flutter_app/test/character_access_test.dart: (tearDownAll)
+01:13 +265: All tests passed!
