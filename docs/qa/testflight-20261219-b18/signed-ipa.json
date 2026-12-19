@@ -1,0 +1,38 @@
+{
+  "bytes": 77203377,
+  "sha256": "e73c0acb68f30fdcc47bd46492f057bdf15e069fbe214c0fc1b017fe04534376",
+  "fixedSHA": "3121367afefb263692945ecac64f87c7819fb7a1",
+  "bundle": "com.daitaina.oshaberi-nikki",
+  "version": "1.0.3",
+  "build": "18",
+  "internalOnly": true,
+  "releaseArm64": true,
+  "getTaskAllow": false,
+  "verifiedAppStoreProfileCorrect": true,
+  "existingCertificateMatched": true,
+  "profileSha256": "6a6c229f4ab024b9aa2153651ce290e70be43a1da7c1150c13563e1c7f02769b",
+  "certificateSha256": "aff7fc250256acb9391ea5b7fe2072f73472b688dd7d11e833a25d18eec2d943",
+  "uuids": {
+    "Runner": "C8F7CB0B-B487-3E16-B00F-5F22E0D61B6D",
+    "Frameworks/objective_c.framework/objective_c": "BED4FC99-00AA-3001-A938-C9B7C43E7A64",
+    "Frameworks/Flutter.framework/Flutter": "4C4C441E-5555-3144-A1CD-E35D1786310F",
+    "Frameworks/App.framework/App": "1821BD75-6A1F-465B-B868-61D293A63355",
+    "Frameworks/GoogleMobileAds.framework/GoogleMobileAds": "E39EAF6B-6A96-34C4-9463-1D8515A62AB4",
+    "Frameworks/UserMessagingPlatform.framework/UserMessagingPlatform": "F6FF8228-F617-304F-98C3-BA2B65573264"
+  },
+  "aotTextSectionSha256": "cb9c2f2ba12db3dd29fa70e10c81331280938a06e9eeaf163c8dcb6fc85afed8",
+  "speechCandidates": 5252,
+  "productionAds": true,
+  "premiumSwitchPresent": true,
+  "simulationConfirmPresent": true,
+  "fixtureFilesAbsent": true,
+  "standardCryptoInFlutterEngine": false,
+  "staticSDKStubExceptions": [
+    "GoogleMobileAds",
+    "UserMessagingPlatform"
+  ],
+  "portraits": 260,
+  "characters": 52,
+  "webpBytes": 44754310,
+  "portraitPNGs": 0
+}

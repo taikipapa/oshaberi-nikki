@@ -1,0 +1,12 @@
+{
+  "adamId": "6785041220",
+  "uploadedBuildNumber": "18",
+  "destination": "upload",
+  "task": "distribute",
+  "teamID": "C8A6C4FS4B",
+  "result": "Uploaded with warnings",
+  "dateUTC": "2026-12-19T08:00:45Z",
+  "warnings": [
+    "SDK version issue. This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution."
+  ]
+}
