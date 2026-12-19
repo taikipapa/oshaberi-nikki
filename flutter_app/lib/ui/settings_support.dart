@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const diaryVersion =
-    '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: '1.0.3')} (${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '16')})';
+    '${String.fromEnvironment('FLUTTER_BUILD_NAME', defaultValue: '1.0.3')} (${String.fromEnvironment('FLUTTER_BUILD_NUMBER', defaultValue: '17')})';
 const _links = MethodChannel('com.daitaina.oshaberi/links');
 
 Future<void> preparedFeature(BuildContext context, String title) =>
