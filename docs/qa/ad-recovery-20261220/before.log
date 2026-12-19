@@ -1,0 +1,136 @@
+00:00 +0: loading flutter_app/test/ad_recovery_test.dart
+00:00 +0: stalled native loadRewardedAd does not strand the next attempt
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <true>
+  Actual: <false>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://flutter_app/test/ad_recovery_test.dart:114:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://flutter_app/test/ad_recovery_test.dart line 114
+The test description was:
+  stalled native loadRewardedAd does not strand the next attempt
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: stalled native loadRewardedAd does not strand the next attempt [E]
+  Test failed. See exception logs above.
+  The test description was: stalled native loadRewardedAd does not strand the next attempt
+
+00:00 +0 -1: stalled native loadInterstitialAd does not strand the next attempt
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <true>
+  Actual: <false>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://flutter_app/test/ad_recovery_test.dart:114:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://flutter_app/test/ad_recovery_test.dart line 114
+The test description was:
+  stalled native loadInterstitialAd does not strand the next attempt
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -2: stalled native loadInterstitialAd does not strand the next attempt [E]
+  Test failed. See exception logs above.
+  The test description was: stalled native loadInterstitialAd does not strand the next attempt
+
+00:00 +0 -2: inactive retains fresh interstitial until matching ATT recheck and new return
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: not contains <2>
+  Actual: [2]
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://flutter_app/test/ad_recovery_test.dart:138:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://flutter_app/test/ad_recovery_test.dart line 138
+The test description was:
+  inactive retains fresh interstitial until matching ATT recheck and new return
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -3: inactive retains fresh interstitial until matching ATT recheck and new return [E]
+  Test failed. See exception logs above.
+  The test description was: inactive retains fresh interstitial until matching ATT recheck and new return
+
+00:00 +0 -3: missing banner completion recovers once, stalled bridge=false
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: an object with length of <2>
+  Actual: [3]
+   Which: has length of <1>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://flutter_app/test/ad_recovery_test.dart:170:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://flutter_app/test/ad_recovery_test.dart line 170
+The test description was:
+  missing banner completion recovers once, stalled bridge=false
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -4: missing banner completion recovers once, stalled bridge=false [E]
+  Test failed. See exception logs above.
+  The test description was: missing banner completion recovers once, stalled bridge=false
+
+00:00 +0 -4: missing banner completion recovers once, stalled bridge=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: an object with length of <2>
+  Actual: [4]
+   Which: has length of <1>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file://flutter_app/test/ad_recovery_test.dart:170:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file://flutter_app/test/ad_recovery_test.dart line 170
+The test description was:
+  missing banner completion recovers once, stalled bridge=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -5: missing banner completion recovers once, stalled bridge=true [E]
+  Test failed. See exception logs above.
+  The test description was: missing banner completion recovers once, stalled bridge=true
+
+00:00 +0 -5: Some tests failed.
+
+Failing tests:
+  flutter_app/test/ad_recovery_test.dart: inactive retains fresh interstitial until matching ATT recheck and new return
+  flutter_app/test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=false
+  flutter_app/test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=true
+  flutter_app/test/ad_recovery_test.dart: stalled native loadInterstitialAd does not strand the next attempt
+  flutter_app/test/ad_recovery_test.dart: stalled native loadRewardedAd does not strand the next attempt

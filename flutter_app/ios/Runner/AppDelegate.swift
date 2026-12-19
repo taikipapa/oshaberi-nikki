@@ -70,6 +70,26 @@ import UIKit
     let tracking = FlutterMethodChannel(name: "com.daitaina.oshaberi/tracking", binaryMessenger: messenger)
     trackingChannel = tracking
     tracking.setMethodCallHandler { [weak self] call, result in
+      if call.method == "presentationStatus" {
+        guard UIApplication.shared.applicationState == .active,
+              let root = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .filter({ $0.activationState == .foregroundActive })
+                .flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController,
+              root.viewIfLoaded?.window != nil, root.presentedViewController == nil,
+              !root.isBeingDismissed, !root.isBeingPresented else {
+          result("busy")
+          return
+        }
+        switch ATTrackingManager.trackingAuthorizationStatus {
+        case .authorized: result("authorized")
+        case .denied: result("denied")
+        case .restricted: result("restricted")
+        case .notDetermined: result("notDetermined")
+        @unknown default: result("unknown")
+        }
+        return
+      }
       guard call.method == "resolve", let self = self else { result(FlutterMethodNotImplemented); return }
       self.resolveTracking(result)
     }

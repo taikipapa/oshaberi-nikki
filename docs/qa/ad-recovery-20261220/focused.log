@@ -1,0 +1,22 @@
+00:00 +0: loading flutter_app/test/ad_recovery_test.dart
+00:00 +0: flutter_app/test/ad_recovery_test.dart: stalled native loadRewardedAd does not strand the next attempt
+00:00 +1: flutter_app/test/ad_recovery_test.dart: stalled native loadInterstitialAd does not strand the next attempt
+00:00 +2: flutter_app/test/ad_recovery_test.dart: inactive retains fresh interstitial until matching ATT recheck and new return
+00:00 +3: flutter_app/test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=false
+00:00 +4: flutter_app/test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=true
+00:00 +5: flutter_app/test/ad_recovery_test.dart: busy presenter defers, changed ATT discards cached ad
+00:00 +6: flutter_app/test/ad_recovery_test.dart: late load waits for another saved return and shows only once
+00:00 +7: flutter_app/test/ad_recovery_test.dart: 55 minute stock is replaced before showing
+00:00 +8: loading flutter_app/test/banner_test.dart
+00:00 +8: flutter_app/test/banner_test.dart: iOS banner stays detached during ATT and after a restricted resume
+00:01 +9: flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:01 +10: flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:01 +11: flutter_app/test/banner_test.dart: automatic failure recovery is finite and disposed state cannot retry
+00:02 +12: flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:02 +13: flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:02 +14: flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:02 +15: flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:02 +16: flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:02 +17: flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:02 +18: flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:03 +19: All tests passed!

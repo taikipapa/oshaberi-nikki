@@ -371,7 +371,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
         _scheduleHomeBoundary();
-        _startIosAds();
+        _prepareAds();
         unawaited(_refreshAccess());
       }
     } catch (_) {
@@ -385,10 +385,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
   }
 
-  void _startIosAds() {
+  void _prepareAds() {
     final ads = widget.ads;
-    if (_loaded && ads is DiaryAds && ads.ios) {
-      unawaited(ads.initialize());
+    if (_loaded && ads is DiaryAds) {
+      if (ads.ios) unawaited(ads.initialize());
+      if (_editor != null) unawaited(ads.preloadInterstitial());
     }
   }
 
@@ -403,7 +404,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       (widget.ads as DiaryAds).suspendAds();
     }
     if (_accessForeground) {
-      _startIosAds();
+      _prepareAds();
       unawaited(_refreshAccess());
     } else {
       _accessTimer?.cancel();
@@ -490,6 +491,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         },
       );
     });
+    if (widget.ads is DiaryAds) unawaited(widget.ads.preloadInterstitial());
   }
 
   Future<void> _detail(String date, {bool canManage = false}) async {

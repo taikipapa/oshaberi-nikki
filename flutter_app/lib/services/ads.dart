@@ -27,7 +27,9 @@ abstract interface class EarnedRewardDetails {
 
 /// Release uses this app's existing AdMob units; other builds use samples.
 class DiaryAds implements AdsGateway, EarnedRewardDetails {
-  DiaryAds(this.store, {bool? ios}) : ios = ios ?? Platform.isIOS;
+  DiaryAds(this.store, {bool? ios, this.clock = DateTime.now})
+    : ios = ios ?? Platform.isIOS;
+  final DateTime Function() clock;
   final bool ios;
   static const tracking = MethodChannel('com.daitaina.oshaberi/tracking');
   bool get _active =>
@@ -36,17 +38,109 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   final _trackingAllowed = ValueNotifier<bool>(false);
   bool get _allowed =>
       _active && !_disposed && !premium && (!ios || _trackingAllowed.value);
-  void _blockTracking() {
-    _trackingAllowed.value = false;
+  String? _trackingStatus;
+  DateTime? _loadedAt;
+  final _pendingLoads = <void Function()>{};
+
+  void _discardInterstitial() {
     _interstitial?.dispose();
     _interstitial = null;
+    _loadedAt = null;
+  }
+
+  void _retireLoads() {
+    _preloading = null;
+    for (final cancel in _pendingLoads.toList()) {
+      cancel();
+    }
+  }
+
+  void _blockTracking() {
+    _trackingAllowed.value = false;
+    _trackingStatus = null;
+    _discardInterstitial();
   }
 
   int _foregroundEpoch = 0;
   void suspendAds() {
     _foregroundEpoch++;
-    _blockTracking();
+    // Quarantine ready stock. Reuse requires an unchanged ATT answer on resume.
+    _trackingAllowed.value = false;
     _initializing = null;
+    _retireLoads();
+  }
+
+  bool get _fresh {
+    final at = _loadedAt;
+    if (at == null) return false;
+    final age = clock().difference(at);
+    return !age.isNegative && age < const Duration(minutes: 55);
+  }
+
+  bool get _due {
+    final day = dateKey(clock().toLocal());
+    return _shownDate != day && store.state.lastInterstitialDate != day;
+  }
+
+  // Bound the entire bridge call, including a missing native method response.
+  // Only this request owns its result. A timeout never revives a late ad.
+  Future<T?> _loadFullScreen<T extends Ad>(
+    Future<void> Function(void Function(T), void Function()) requestAd,
+  ) async {
+    final result = Completer<T?>();
+    T? accepted;
+    void cancel() {
+      if (!result.isCompleted) result.complete(null);
+    }
+
+    void loaded(T ad) {
+      if (result.isCompleted) {
+        if (!identical(ad, accepted)) unawaited(ad.dispose());
+        return;
+      }
+      accepted = ad;
+      result.complete(ad);
+    }
+
+    _pendingLoads.add(cancel);
+    final timer = Timer(const Duration(seconds: 15), cancel);
+    try {
+      unawaited(
+        Future<void>.sync(() => requestAd(loaded, cancel))
+            .catchError((Object _) => cancel()),
+      );
+      return await result.future;
+    } finally {
+      timer.cancel();
+      _pendingLoads.remove(cancel);
+    }
+  }
+
+  // Never display over a native sheet/previous ad left open after a watchdog.
+  Future<bool> _canShowNative(Duration budget) async {
+    if (!_allowed || budget <= Duration.zero) return false;
+    if (!ios) return true;
+    final foreground = _foregroundEpoch;
+    final epoch = _entitlementEpoch;
+    try {
+      final status = await tracking
+          .invokeMethod<String>('presentationStatus')
+          .timeout(budget);
+      if (_disposed ||
+          foreground != _foregroundEpoch ||
+          epoch != _entitlementEpoch ||
+          !_allowed) {
+        return false;
+      }
+      if (status == 'busy') return false;
+      if (status != _trackingStatus) {
+        _blockTracking();
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   final DiaryStore store;
@@ -64,10 +158,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   int get entitlementEpoch => _entitlementEpoch;
   void entitlementChanged() {
     _entitlementEpoch++;
-    if (premium) {
-      _interstitial?.dispose();
-      _interstitial = null;
-    }
+    _retireLoads();
+    _initializing = null;
+    if (premium) _discardInterstitial();
   }
 
   static String get bannerId => AdUnits.current.banner;
@@ -110,6 +203,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
               epoch != _entitlementEpoch) {
             return false;
           }
+          if (_trackingStatus != answer) _discardInterstitial();
+          _trackingStatus = answer;
           _trackingAllowed.value = true;
           if (_initialized) return true;
         }
@@ -152,44 +247,23 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     final rewardSession = ++_rewardSession;
     rewardPeriod = null;
     rewardGrantId = null;
-    final loaded = Completer<RewardedAd?>();
-    try {
-      await RewardedAd.load(
+    final ad = await _loadFullScreen<RewardedAd>(
+      (loaded, failed) => RewardedAd.load(
         adUnitId: rewardId,
         request: request,
         rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: (ad) {
-            if (loaded.isCompleted ||
-                _disposed ||
-                premium ||
-                epoch != _entitlementEpoch) {
-              ad.dispose();
-              if (!loaded.isCompleted) loaded.complete(null);
-            } else {
-              loaded.complete(ad);
-            }
-          },
-          onAdFailedToLoad: (_) {
-            if (!loaded.isCompleted) loaded.complete(null);
-          },
+          onAdLoaded: loaded,
+          onAdFailedToLoad: (_) => failed(),
         ),
-      );
-    } catch (_) {
-      _presenting = false;
-      return false;
-    }
-    final ad = await loaded.future.timeout(
-      const Duration(seconds: 15),
-      onTimeout: () {
-        loaded.complete(null);
-        return null;
-      },
+      ),
     );
     if (ad == null ||
         !_allowed ||
         foreground != _foregroundEpoch ||
-        _disposed ||
-        premium ||
+        epoch != _entitlementEpoch ||
+        !await _canShowNative(const Duration(milliseconds: 1500)) ||
+        !_allowed ||
+        foreground != _foregroundEpoch ||
         epoch != _entitlementEpoch) {
       ad?.dispose();
       _presenting = false;
@@ -242,112 +316,104 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
 
   @override
   Future<void> preloadInterstitial() {
-    if (_preloading != null) return _preloading!;
+    final pending = _preloading;
+    if (pending != null) return pending;
     final future = _preload();
     _preloading = future;
-    return future.whenComplete(() => _preloading = null);
+    return future.whenComplete(() {
+      if (identical(_preloading, future)) _preloading = null;
+    });
   }
 
   Future<void> _preload() async {
-    final epoch = _entitlementEpoch;
-    if (premium ||
-        _disposed ||
-        _interstitial != null ||
-        _shownDate == dateKey(DateTime.now()) ||
-        store.state.lastInterstitialDate == dateKey(DateTime.now()) ||
-        !await initialize() ||
-        !_allowed ||
-        _disposed ||
-        premium ||
-        epoch != _entitlementEpoch) {
-      return;
-    }
-    final foreground = _foregroundEpoch;
-    final complete = Completer<void>();
-    try {
-      await InterstitialAd.load(
+    if (_disposed || premium || !_active || !_due) return;
+    if (_interstitial != null && _fresh) return;
+    _discardInterstitial();
+    final epoch = _entitlementEpoch, foreground = _foregroundEpoch;
+    bool current() =>
+        _allowed &&
+        foreground == _foregroundEpoch &&
+        epoch == _entitlementEpoch &&
+        _due;
+    if (!await initialize() || !current()) return;
+    final ad = await _loadFullScreen<InterstitialAd>(
+      (loaded, failed) => InterstitialAd.load(
         adUnitId: interstitialId,
         request: request,
         adLoadCallback: InterstitialAdLoadCallback(
-          onAdLoaded: (ad) {
-            if (_disposed ||
-                foreground != _foregroundEpoch ||
-                !_allowed ||
-                premium ||
-                epoch != _entitlementEpoch ||
-                complete.isCompleted) {
-              ad.dispose();
-              if (!complete.isCompleted) complete.complete();
-            } else {
-              _interstitial = ad;
-              complete.complete();
-            }
-          },
-          onAdFailedToLoad: (_) {
-            if (!complete.isCompleted) {
-              complete.complete();
-            }
-          },
+          onAdLoaded: loaded,
+          onAdFailedToLoad: (_) => failed(),
         ),
-      );
-    } catch (_) {
-      if (!complete.isCompleted) {
-        complete.complete();
-      }
-    }
-    await complete.future.timeout(
-      const Duration(seconds: 15),
-      onTimeout: () {
-        complete.complete();
-      },
+      ),
     );
+    if (ad == null) return;
+    if (!current() || _interstitial != null) {
+      unawaited(ad.dispose());
+      return;
+    }
+    _interstitial = ad;
+    _loadedAt = clock();
   }
 
   @override
   Future<void> returnHome({bool Function()? canPresent}) async {
-    final epoch = _entitlementEpoch;
-    if (premium || !_active || canPresent?.call() == false) return;
-    if (ios && _interstitial != null && !_allowed) return;
-    if (_disposed ||
-        _presenting ||
-        _shownDate == dateKey(DateTime.now()) ||
-        store.state.lastInterstitialDate == dateKey(DateTime.now())) {
-      return;
-    }
+    final foreground = _foregroundEpoch, epoch = _entitlementEpoch;
+    bool ownsReturn() =>
+        !_disposed &&
+        _active &&
+        !premium &&
+        !_presenting &&
+        foreground == _foregroundEpoch &&
+        epoch == _entitlementEpoch &&
+        _due &&
+        (canPresent?.call() ?? true);
+    if (!ownsReturn() || (ios && _interstitial != null && !_allowed)) return;
+    const budget = Duration(milliseconds: 1500);
+    final elapsed = Stopwatch()..start();
     try {
-      await preloadInterstitial().timeout(const Duration(milliseconds: 1500));
+      await preloadInterstitial().timeout(budget);
     } catch (_) {
       return;
     }
-    if (!_allowed ||
-        epoch != _entitlementEpoch ||
-        canPresent?.call() == false ||
-        _disposed ||
-        _presenting ||
-        _shownDate == dateKey(DateTime.now()) ||
-        store.state.lastInterstitialDate == dateKey(DateTime.now())) {
+    final ad = _interstitial;
+    if (ad == null ||
+        !_allowed ||
+        !ownsReturn() ||
+        !_fresh ||
+        !await _canShowNative(budget - elapsed.elapsed) ||
+        !_allowed ||
+        !ownsReturn() ||
+        !_fresh ||
+        !identical(ad, _interstitial)) {
       return;
     }
-    final ad = _interstitial;
-    if (ad == null) return;
     _interstitial = null;
+    _loadedAt = null;
     _presenting = true;
     final complete = Completer<void>();
     void close() {
       if (complete.isCompleted) return;
       complete.complete();
       _presenting = false;
-      ad.dispose();
+      unawaited(ad.dispose());
+    }
+
+    var confirmed = false;
+    void shown() {
+      if (complete.isCompleted || confirmed) return;
+      confirmed = true;
+      final date = dateKey(clock().toLocal());
+      _shownDate = date;
+      unawaited(store.markInterstitial(date).catchError((_) => store.state));
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdShowedFullScreenContent: (_) {
-        if (complete.isCompleted) return;
-        final date = dateKey(DateTime.now());
-        _shownDate = date;
-        unawaited(store.markInterstitial(date).catchError((_) => store.state));
+      onAdShowedFullScreenContent: (_) => shown(),
+      onAdImpression: (_) => shown(),
+      onAdDismissedFullScreenContent: (_) {
+        shown();
+        close();
       },
-      onAdDismissedFullScreenContent: (_) => close(),
       onAdFailedToShowFullScreenContent: (_, _) => close(),
     );
     try {
@@ -364,8 +430,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   @override
   void dispose() {
     _disposed = true;
-    _interstitial?.dispose();
-    _interstitial = null;
+    _retireLoads();
+    _discardInterstitial();
   }
 }
 
@@ -402,6 +468,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     with WidgetsBindingObserver {
   BannerAd? _ad;
   bool _loaded = false;
+  Timer? _loadWatchdog;
+  int _attempt = 0;
   bool _loading = false;
   bool _foreground = true;
   Timer? _retry;
@@ -419,6 +487,9 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   }
 
   void _removeAd() {
+    _loadWatchdog?.cancel();
+    _attempt++;
+    _loading = false;
     final ad = _ad;
     final attached = _loaded;
     _ad = null;
@@ -484,10 +555,13 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
       return;
     }
     _loading = true;
+    final attempt = ++_attempt;
     final ads = widget.ads;
     final epoch = ads.entitlementEpoch;
     try {
-      if (!await ads.initialize() ||
+      final ready = await ads.initialize();
+      if (!mounted || attempt != _attempt) return;
+      if (!ready ||
           !mounted ||
           !ads._allowed ||
           !identical(ads, widget.ads) ||
@@ -517,6 +591,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
             _retry?.cancel();
             _retry = null;
             _retries = 0;
+            _loadWatchdog?.cancel();
             setState(() => _loaded = true);
           },
           onAdFailedToLoad: (ad, _) {
@@ -527,17 +602,16 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
         ),
       );
       _ad = ad;
-      try {
-        await ad.load();
-      } catch (_) {
-        if (mounted && identical(_ad, ad)) {
-          setState(_removeAd);
-          _scheduleRetry();
-        }
+      void failed() {
+        if (!mounted || _loaded || !identical(_ad, ad)) return;
+        setState(_removeAd);
+        _scheduleRetry();
       }
+
+      _loadWatchdog = Timer(const Duration(seconds: 30), failed);
+      unawaited(Future<void>.sync(ad.load).catchError((Object _) => failed()));
     } finally {
-      _loading = false;
-      if (mounted && !identical(ads, widget.ads)) _recover();
+      if (attempt == _attempt) _loading = false;
     }
   }
 
