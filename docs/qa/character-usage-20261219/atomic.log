@@ -1,0 +1,46 @@
+00:00 +0: loading flutter_app/test/character_access_test.dart
+00:00 +0: flutter_app/test/character_access_test.dart: (setUpAll)
+00:00 +0: flutter_app/test/character_access_test.dart: each new reward is independent and expires to the designated character
+00:00 +1: flutter_app/test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:00 +2: flutter_app/test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:00 +3: flutter_app/test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:00 +4: flutter_app/test/character_access_test.dart: premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection
+00:00 +5: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+00:00 +6: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+00:00 +7: flutter_app/test/character_access_test.dart: selected is inert and pending selection keeps every button stable
+00:00 +8: flutter_app/test/character_access_test.dart: manual sort and offset survive selected tap and failed ordinary save
+00:00 +9: flutter_app/test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+00:01 +10: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+00:01 +11: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+00:01 +12: flutter_app/test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+00:02 +13: flutter_app/test/character_access_test.dart: full-screen dismissal between inactive and paused keeps the picker still
+00:02 +14: flutter_app/test/character_access_test.dart: usage ranks all genres with stable ties and pinned selection
+00:02 +15: flutter_app/test/character_access_test.dart: save at reward expiry credits only the available fallback
+00:02 +16: flutter_app/test/character_access_test.dart: cold launch and actual background reset the picker, not interruptions
+00:03 +17: flutter_app/test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+00:03 +18: flutter_app/test/character_access_test.dart: (tearDownAll)
+00:03 +18: loading flutter_app/test/editor_test.dart
+00:03 +18: flutter_app/test/editor_test.dart: (setUpAll)
+00:03 +18: flutter_app/test/editor_test.dart: new score is provisional until accepted; zero and boundaries are valid
+00:04 +19: flutter_app/test/editor_test.dart: explicit next accepts displayed 50 without altering legacy method settings
+00:04 +20: flutter_app/test/editor_test.dart: legacy confirm draft keeps zero text identity and same save candidate on failure
+00:04 +21: flutter_app/test/editor_test.dart: (tearDownAll)
+00:04 +21: loading flutter_app/test/store_test.dart
+00:04 +21: flutter_app/test/store_test.dart: usage is atomic with entry, local to save day and independent per character
+00:04 +22: flutter_app/test/store_test.dart: schema 1 removes diary presentation only, atomically and once
+00:04 +23: flutter_app/test/store_test.dart: schema 2 removes diary presentation only, atomically and once
+00:04 +24: flutter_app/test/store_test.dart: migration commits once; reopened edited data wins over old source
+00:04 +25: flutter_app/test/store_test.dart: interruption before publication has no success receipt; retry reads source
+00:05 +26: flutter_app/test/store_test.dart: failed save preserves previous generation and a later operation recovers
+00:05 +27: flutter_app/test/store_test.dart: concurrent settings changes merge newest disk state
+00:05 +28: flutter_app/test/store_test.dart: stale edit and deletion cannot overwrite a newer diary
+00:05 +29: flutter_app/test/store_test.dart: corrupt latest generation blocks instead of silently restoring old data
+00:05 +30: flutter_app/test/store_test.dart: draft survives restart and is cleared atomically with successful diary save
+00:05 +31: flutter_app/test/store_test.dart: generation pruning retains original migration receipt and last two
+00:05 +32: flutter_app/test/store_test.dart: drafts on other dates survive editing and saving one date
+00:05 +33: flutter_app/test/store_test.dart: delete and re-enter a date preserving edited draft=false
+00:05 +34: flutter_app/test/store_test.dart: delete and re-enter a date preserving edited draft=true
+00:05 +35: flutter_app/test/store_test.dart: orphan recovery and discard reject concurrent replacement
+00:05 +36: flutter_app/test/store_test.dart: post-rename acknowledgement never clears a newer draft
+00:05 +37: flutter_app/test/store_test.dart: a committed request retries without a second revision after post-rename failure
+00:05 +38: All tests passed!

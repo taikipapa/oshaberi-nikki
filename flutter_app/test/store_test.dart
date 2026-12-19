@@ -18,6 +18,95 @@ void main() {
   tearDown(() async {
     await directory.delete(recursive: true);
   });
+  test('usage is atomic with entry, local to save day and independent per character', () async {
+    final legacy = FakeLegacy(oldFixture());
+    final store = DiaryStore(directory, legacy);
+    final original = await store.open();
+    expect(original.settings.usageDays('serina'), 0);
+    final evening = DateTime(2026, 12, 20, 23, 59);
+    final tomorrow = DateTime(2026, 12, 21);
+    final old = original.entries.values.single;
+    final edited = DiaryEntry({
+      ...old.fields,
+      'content': '',
+      'updatedAt': evening.toUtc().toIso8601String(),
+    });
+    DiarySettings credit(DiarySettings s) =>
+        s.recordUsage('serina', evening.toUtc());
+    await store.saveDraft({
+      'targetDate': old.date,
+      'score': '55',
+      'content': 'draft',
+    });
+    final failed = DiaryStore(
+      directory,
+      legacy,
+      beforePublish: () async => throw StateError('disk full'),
+    );
+    await expectLater(
+      failed.save(
+        edited,
+        expectedUpdatedAt: old.updatedAt,
+        recordUsage: credit,
+      ),
+      throwsStateError,
+    );
+    final unchanged = await store.open();
+    expect(unchanged.settings.usageDays('serina'), 0);
+    expect(unchanged.entries[old.date]!.content, old.content);
+    expect(unchanged.drafts[old.date], isNot(contains('characterUsageV1')));
+    final lost = DiaryStore(
+      directory,
+      legacy,
+      afterRename: () async => throw StateError('lost ack'),
+    );
+    await expectLater(
+      lost.save(edited, expectedUpdatedAt: old.updatedAt, recordUsage: credit),
+      throwsStateError,
+    );
+    final reopened = DiaryStore(directory, legacy);
+    final saved = await reopened.open();
+    expect(saved.revision, unchanged.revision + 1);
+    expect(saved.settings.usageDays('serina'), 1);
+    expect(
+      saved.settings.fields['characterUsageV1']['serina']['lastDay'],
+      '2026-12-20',
+    );
+    expect(saved.entries[old.date]!.content, '');
+    expect(
+      saved.entries[old.date]!.fields.keys,
+      isNot(contains('characterId')),
+    );
+    expect(saved.drafts.containsKey(old.date), false);
+    final retry = await reopened.save(
+      edited,
+      expectedUpdatedAt: old.updatedAt,
+      recordUsage: (_) => throw StateError('already published'),
+    );
+    expect(retry.revision, saved.revision);
+    await reopened.save(diary('2026-11-01'), recordUsage: credit);
+    expect(reopened.state.settings.usageDays('serina'), 1);
+    await reopened.save(
+      diary('2026-11-02'),
+      recordUsage: (s) => s.recordUsage('miria', evening),
+    );
+    expect(reopened.state.settings.usageDays('miria'), 1);
+    await reopened.save(
+      diary('2026-11-03'),
+      recordUsage: (s) => s.recordUsage('serina', tomorrow),
+    );
+    final result = await DiaryStore(directory, legacy).open();
+    expect(result.settings.usageDays('serina'), 2);
+    expect(result.settings.usageDays('miria'), 1);
+    expect(result.settings.unlocked, original.settings.unlocked);
+    expect(result.settings.fields['futureSetting'], '保持');
+    expect(result.legacyRaw, original.legacyRaw);
+    expect(
+      result.settings.recordUsage('serina', evening).usageDays('serina'),
+      2,
+    );
+  });
+
   for (final schema in [1, 2]) {
     test(
       'schema $schema removes diary presentation only, atomically and once',

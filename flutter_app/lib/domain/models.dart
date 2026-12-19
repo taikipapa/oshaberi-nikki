@@ -134,6 +134,43 @@ class DiarySettings {
   String get selected => unlocked.contains(fields['selectedCharacterId'])
       ? fields['selectedCharacterId'] as String
       : 'leon';
+  // Independent of entries and drafts. Never reconstruct usage from legacy IDs.
+  static const _usageKey = 'characterUsageV1';
+
+  int usageDays(String id) {
+    final usage = fields[_usageKey];
+    if (usage is! Map) return 0;
+    final item = usage[id];
+    if (item is! Map) return 0;
+    final days = item['days'], last = item['lastDay'];
+    return days is int && days > 0 && last is String && validDate(last)
+        ? days
+        : 0;
+  }
+
+  DiarySettings recordUsage(String id, DateTime instant) {
+    final usage = fields[_usageKey] ?? const <String, dynamic>{};
+    if (usage is! Map) return this;
+    final days = usageDays(id);
+    final day = targetDate(instant);
+    // Preserve unrecognized records and never credit a clock rollback twice.
+    if (usage.containsKey(id) &&
+        (days == 0 || day.compareTo(usage[id]['lastDay'] as String) <= 0)) {
+      return this;
+    }
+    return DiarySettings({
+      ...fields,
+      _usageKey: {
+        ...usage,
+        id: {
+          if (usage[id] is Map) ...(usage[id] as Map),
+          'days': days + 1,
+          'lastDay': day,
+        },
+      },
+    });
+  }
+
   Map<String, dynamic> get stored => {
     ...fields,
     'scoreInputMethod': scoreInput,

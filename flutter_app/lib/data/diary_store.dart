@@ -156,28 +156,32 @@ class DiaryStore {
         return _publish(updated, current.revision + 1);
       });
 
-  Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) =>
-      _change((current) {
-        final old = current.entries[entry.date];
-        if (old?.updatedAt != expectedUpdatedAt) {
-          // A prior attempt may have committed before its readback failed.
-          // Only the byte-equivalent request is an idempotent acknowledgement.
-          if (old != null &&
-              canonicalJson(old.fields) == canonicalJson(entry.fields)) {
-            // A later draft belongs to a different editing session.
-            return current;
-          }
-          throw StateError('Diary changed; reload before saving');
-        }
-        if (old != null &&
-            (entry.id != old.id || entry.createdAt != old.createdAt)) {
-          throw StateError('Diary identity changed');
-        }
-        return current.copy(
-          entries: {...current.entries, entry.date: entry},
-          drafts: {...current.drafts}..remove(entry.date),
-        );
-      });
+  Future<DiaryState> save(
+    DiaryEntry entry, {
+    String? expectedUpdatedAt,
+    DiarySettings Function(DiarySettings)? recordUsage,
+  }) => _change((current) {
+    final old = current.entries[entry.date];
+    if (old?.updatedAt != expectedUpdatedAt) {
+      // A prior attempt may have committed before its readback failed.
+      // Only the byte-equivalent request is an idempotent acknowledgement.
+      if (old != null &&
+          canonicalJson(old.fields) == canonicalJson(entry.fields)) {
+        // A later draft belongs to a different editing session.
+        return current;
+      }
+      throw StateError('Diary changed; reload before saving');
+    }
+    if (old != null &&
+        (entry.id != old.id || entry.createdAt != old.createdAt)) {
+      throw StateError('Diary identity changed');
+    }
+    return current.copy(
+      settings: recordUsage?.call(current.settings),
+      entries: {...current.entries, entry.date: entry},
+      drafts: {...current.drafts}..remove(entry.date),
+    );
+  });
   static bool modifiedDraft(DiaryEntry entry, Map<String, dynamic>? draft) {
     if (draft == null) return false;
     final pending = draft['pendingInput'];

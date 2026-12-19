@@ -462,6 +462,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       final restored = draft ?? widget.store.state.drafts[date];
       final todayAtStart = targetDate(widget.clock());
       _editor = () => DiaryEditor(
+        clock: widget.clock,
         character: _selected,
         todayAtStart: todayAtStart,
         key: _editorKey,
@@ -1807,6 +1808,20 @@ class _CharacterPickerState extends State<CharacterPicker>
         groups[_Genre.of(id)]!.add(character);
       }
     }
+    final settings = widget.store.state.settings;
+    final catalog = widget.catalog.characters;
+    final rank = {for (final (index, c) in catalog.indexed) c['id']: index};
+    final days = {
+      for (final c in catalog) c['id']: settings.usageDays(c['id'] as String),
+    };
+    for (final group in groups.values) {
+      group.sort((a, b) {
+        final byUsage = days[b['id']]!.compareTo(days[a['id']]!);
+        return byUsage != 0
+            ? byUsage
+            : rank[a['id']]!.compareTo(rank[b['id']]!);
+      });
+    }
     _order = [...pinned, for (final group in groups.values) ...group];
   }
 
@@ -2323,7 +2338,9 @@ void showError(BuildContext context, String text) {
 class DiaryEditor extends StatefulWidget {
   final String? character;
   final String? todayAtStart;
+  final DateTime Function() clock;
   const DiaryEditor({
+    this.clock = DateTime.now,
     this.todayAtStart,
     this.character,
     super.key,
@@ -2361,7 +2378,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   late final VoiceInput _voice;
   String get _character =>
       widget.character ??
-      widget.catalog.displayId(effectiveSelected(widget.store.state.settings));
+      widget.catalog.displayId(
+        effectiveSelected(widget.store.state.settings, now: widget.clock()),
+      );
   String _phase = 'score';
   bool _inputModalOpen = false, _bannerRestorePending = false;
   Map<String, dynamic>? _pendingInput;
@@ -2627,7 +2646,18 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       final expected = widget.restored == null
           ? old?.updatedAt
           : widget.restored!['baseUpdatedAt'] as String?;
-      await widget.store.save(entry, expectedUpdatedAt: expected);
+      await widget.store.save(
+        entry,
+        expectedUpdatedAt: expected,
+        recordUsage: (settings) {
+          // Resolve access inside the same serialized update as the entry.
+          final instant = widget.clock();
+          final id = widget.catalog.displayId(
+            effectiveSelected(settings, now: instant),
+          );
+          return settings.recordUsage(id, instant);
+        },
+      );
       if (mounted) {
         setState(() {
           _phase = 'complete';

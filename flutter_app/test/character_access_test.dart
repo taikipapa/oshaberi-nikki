@@ -708,6 +708,114 @@ void main() {
     },
   );
 
+  testWidgets('usage ranks all genres with stable ties and pinned selection', (
+    t,
+  ) async {
+    final store = WeekStore();
+    var s = DiarySettings({
+      ...store.state.settings.stored,
+      'selectedCharacterId': 'miria',
+    });
+    for (final id in [
+      'yui',
+      'serina',
+      'sakura',
+      'genjii',
+      'haru',
+      'pandamaru',
+      'lulu',
+    ]) {
+      s = s.recordUsage(id, at);
+    }
+    s = s.recordUsage('sakura', at.add(const Duration(days: 1)));
+    store.current = store.current.copy(settings: s);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CharacterPicker(
+            store: store,
+            catalog: catalog,
+            ads: NoAds(),
+            onChange: () {},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    void check(String selected) {
+      final order = gridOrder(t);
+      expect(order.first, selected);
+      expect(order.toSet(), hasLength(52));
+      for (final group in [
+        ['sakura', 'serina', 'yui', if (selected != 'miria') 'miria', 'himari'],
+        ['haru', 'genjii', if (selected != 'leon') 'leon', 'kaito'],
+        ['pandamaru', 'pochi', 'nyao'],
+        ['lulu', 'pontarou', 'lilith'],
+      ]) {
+        expect(
+          order.skip(order.indexOf(group.first)).take(group.length),
+          group,
+        );
+      }
+    }
+
+    check('miria');
+    await t.tap(find.byKey(const ValueKey('character-sort')));
+    await t.pumpAndSettle();
+    check('miria');
+    expect(gridOrder(t)[1], 'haru');
+    await t.tap(pick('leon'));
+    await t.pumpAndSettle();
+    check('leon');
+    expect(store.state.settings.usageDays('leon'), 0);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pumpAndSettle();
+    check('leon');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('save at reward expiry credits only the available fallback', (
+    t,
+  ) async {
+    final store = WeekStore();
+    final original = grant(store.state.settings, 'nyao');
+    store.current = store.current.copy(settings: original);
+    expect(effectiveSelected(original, now: at), 'nyao');
+    var now = at;
+    await t.pumpWidget(
+      MaterialApp(
+        home: DiaryEditor(
+          store: store,
+          catalog: catalog,
+          ads: NoAds(),
+          clock: () => now,
+          date: '2026-12-14',
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    now = end;
+    await t.tap(find.text('日記は書かない'));
+    await t.pumpAndSettle();
+    final saved = store.state.settings;
+    expect(saved.usageDays('miria'), 1);
+    expect(saved.usageDays('nyao'), 0);
+    expect(rewardExpiry(saved, 'nyao'), end);
+    expect(saved.unlocked, original.unlocked);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'cold launch and actual background reset the picker, not interruptions',
     (t) async {

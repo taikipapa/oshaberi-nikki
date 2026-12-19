@@ -59,12 +59,17 @@ class MemoryStore extends DiaryStore {
     }),
   );
   @override
-  Future<DiaryState> save(DiaryEntry entry, {String? expectedUpdatedAt}) async {
+  Future<DiaryState> save(
+    DiaryEntry entry, {
+    String? expectedUpdatedAt,
+    DiarySettings Function(DiarySettings)? recordUsage,
+  }) async {
     attempts.add(entry);
     expected = expectedUpdatedAt;
     await saving?.future;
     if (fail) throw StateError('disk full');
     return current = current.copy(
+      settings: recordUsage?.call(current.settings),
       entries: {...current.entries, entry.date: entry},
       drafts: {...current.drafts}..remove(entry.date),
     );
@@ -157,6 +162,10 @@ void main() {
       await click(t, 'この点数で次へ');
       expect(store.state.drafts['2026-12-14']!['score'], '50');
       expect(store.state.settings.stored['scoreInputMethod'], method);
+      expect(store.state.settings.usageDays('serina'), 0);
+      await click(t, '日記は書かない');
+      expect(store.state.settings.usageDays('serina'), 1);
+      expect(store.state.entries['2026-12-14']!.content, '');
       await t.pumpWidget(const SizedBox());
     },
   );
@@ -183,10 +192,13 @@ void main() {
       store.fail = true;
       await click(t, '日記は書かない');
       expect(find.text('もう一度保存する'), findsOneWidget);
+      expect(store.state.settings.usageDays('serina'), 0);
       await t.pump(const Duration(seconds: 4));
       expect(store.state.entries[old.date]!.content, old.content);
       store.fail = false;
       await click(t, 'もう一度保存する');
+      expect(store.state.settings.usageDays('serina'), 1);
+      expect(store.state.settings.usageDays('miria'), 0);
       final saved = store.state.entries[old.date]!;
       expect(identical(store.attempts[0], store.attempts[1]), true);
       expect(saved.content, draft['content']);
