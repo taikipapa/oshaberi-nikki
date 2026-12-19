@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
 import 'package:oshaberi_nikki/ui/theme.dart';
@@ -376,7 +377,7 @@ void main() {
     },
   );
   testWidgets(
-    'portrait, name and button share one action and long press only opens details',
+    'only the button acts; portrait, name and margins open one detail dialog',
     (t) async {
       final store = WeekStore(), ads = WeekAds(at);
       await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
@@ -401,39 +402,182 @@ void main() {
       );
       Finder name(String id) =>
           find.descendant(of: card(id), matching: find.byType(Text)).first;
-      await t.tap(portrait('miria'));
-      await t.pumpAndSettle();
-      expect(store.writes, 0);
-      for (final target in [
-        portrait('sakura'),
-        name('sakura'),
-        pick('sakura'),
-      ]) {
-        await t.tap(target);
+      final before = gridOrder(t);
+      final dialog = find.byKey(const ValueKey('character-details'));
+      Future<void> verifyDetails(String id) async {
         await t.pumpAndSettle();
-        expect(find.text('広告を見る'), findsOneWidget);
-        await t.tap(find.text('キャンセル'));
+        expect(dialog, findsOneWidget);
+        final images = find.descendant(
+          of: dialog,
+          matching: find.byType(CharacterPortrait),
+        );
+        expect(images, findsNWidgets(5));
+        expect(
+          t.widgetList<CharacterPortrait>(images).every((p) => p.id == id),
+          isTrue,
+        );
+        expect(find.text('キャンセル'), findsNothing);
+        await t.tap(find.text('閉じる'));
         await t.pumpAndSettle();
+        expect(dialog, findsNothing);
+        expect(gridOrder(t), before);
+        expect(store.writes, 0);
+        expect(ads.requests, 0);
       }
-      await t.longPress(pick('sakura'));
+
+      for (final id in ['miria', 'himari', 'sakura']) {
+        await t.tap(portrait(id));
+        await verifyDetails(id);
+        await t.tap(name(id));
+        await verifyDetails(id);
+        final r = t.getRect(pick(id));
+        for (final pos in [
+          r.centerLeft - const Offset(1, 0),
+          r.bottomCenter + const Offset(0, 1),
+          r.topCenter - const Offset(0, 1),
+          t.getTopLeft(card(id)) + const Offset(2, 2),
+        ]) {
+          await t.tapAt(pos);
+          await verifyDetails(id);
+        }
+        await t.longPress(portrait(id));
+        await verifyDetails(id);
+      }
+      // A second pointer can arrive before the first modal barrier is built.
+      final first = await t.startGesture(t.getCenter(portrait('miria')));
+      final other = await t.startGesture(t.getCenter(portrait('himari')));
+      final unlock = await t.startGesture(t.getCenter(pick('sakura')));
+      await first.up();
+      await other.up();
+      await unlock.up();
+      await verifyDetails('miria');
+      await t.tap(pick('miria'));
       await t.pumpAndSettle();
-      expect(find.text('閉じる'), findsOneWidget);
-      expect(find.text('広告を見る'), findsOneWidget);
-      expect(find.text('広告で7日間解放'), findsOneWidget);
-      await t.tap(find.text('閉じる'));
-      await t.pumpAndSettle();
-      expect(ads.requests, 0);
+      expect(dialog, findsNothing);
       expect(store.writes, 0);
-      await t.tap(portrait('himari'));
+      await t.tap(pick('sakura'));
+      await t.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(find.text('広告を見る'), findsOneWidget);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      expect(store.writes, 0);
+      expect(ads.requests, 0);
+      await t.tap(pick('himari'));
       await t.pumpAndSettle();
       expect(gridOrder(t).first, 'himari');
-      await t.tap(name('miria'));
+      await t.tap(pick('miria'));
       await t.pumpAndSettle();
       expect(gridOrder(t).first, 'miria');
       expect(store.writes, 2);
     },
   );
 
+  testWidgets(
+    'screen readers have distinct detail and action nodes, selected action is inert',
+    (t) async {
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Finder node(String kind, String id) =>
+          find.byKey(ValueKey('character-$kind-$id'));
+      Future<void> activate(String kind, String id) async {
+        final n = t.getSemantics(node(kind, id));
+        n.owner!.performAction(n.id, ui.SemanticsAction.tap);
+        await t.pumpAndSettle();
+      }
+
+      for (final id in ['miria', 'himari', 'sakura']) {
+        final info = node('info', id), action = node('action', id);
+        final a = t.getSemantics(info), b = t.getSemantics(action);
+        expect(a.id, isNot(b.id));
+        expect(a.getSemanticsData().label, contains('詳細'));
+        expect(
+          b.getSemanticsData().label,
+          contains({'miria': '選択中', 'himari': '選ぶ', 'sakura': '広告で7日'}[id]!),
+        );
+        expect(a.getSemanticsData().hasAction(ui.SemanticsAction.tap), isTrue);
+        expect(
+          b.getSemanticsData().hasAction(ui.SemanticsAction.tap),
+          id != 'miria',
+        );
+        expect(t.getRect(info).overlaps(t.getRect(action)), isFalse);
+      }
+      await activate('info', 'miria');
+      expect(find.text('閉じる'), findsOneWidget);
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      await activate('action', 'sakura');
+      expect(find.text('キャンセル'), findsOneWidget);
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      await activate('action', 'himari');
+      expect(store.writes, 1);
+      expect(gridOrder(t).first, 'himari');
+      expect(ads.requests, 0);
+    },
+  );
+  testWidgets(
+    'scroll gestures never open details or trigger the button and reading retains offset',
+    (t) async {
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final position = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      final before = gridOrder(t);
+      for (final target in [
+        pick('sakura'),
+        find.byKey(const ValueKey('character-info-sakura')),
+      ]) {
+        position.jumpTo(0);
+        await t.pumpAndSettle();
+        await t.drag(target, const Offset(0, -95));
+        await t.pumpAndSettle();
+        expect(position.pixels, greaterThan(0));
+        expect(find.text('閉じる'), findsNothing);
+        expect(find.text('キャンセル'), findsNothing);
+      }
+      position.jumpTo(140);
+      await t.pumpAndSettle();
+      final offset = position.pixels;
+      await t.tap(find.byKey(const ValueKey('character-info-sakura')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      expect(position.pixels, offset);
+      expect(gridOrder(t), before);
+      expect(store.writes, 0);
+      expect(ads.requests, 0);
+    },
+  );
   testWidgets(
     'details show five portraits and unlock directly with one receipt',
     (t) async {
@@ -464,7 +608,7 @@ void main() {
       final dialog = find.byKey(const ValueKey('character-details'));
       final action = find.byKey(const ValueKey('details-action'));
       Future<void> open(String id) async {
-        await t.longPress(pick(id));
+        await t.tap(find.byKey(ValueKey('character-info-$id')));
         await t.pumpAndSettle();
         final portraits = find.descendant(
           of: dialog,
@@ -587,7 +731,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.longPress(pick('sakura'));
+    await t.longPress(find.byKey(const ValueKey('character-info-sakura')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('広告を見る'));
     await t.pumpAndSettle();

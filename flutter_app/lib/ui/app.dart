@@ -1673,7 +1673,7 @@ class CharacterPicker extends StatefulWidget {
 
 class _CharacterPickerState extends State<CharacterPicker>
     with WidgetsBindingObserver {
-  bool _choosing = false;
+  bool _choosing = false, _showingDetails = false;
   bool _waitingForReward = false;
   final _retryRewards = <String>{};
   final _pendingRewards = <String, (DateTime, String)>{};
@@ -1681,7 +1681,7 @@ class _CharacterPickerState extends State<CharacterPicker>
     Map<String, dynamic> character, {
     bool adRequested = false,
   }) async {
-    if (_choosing) return;
+    if (_choosing || _showingDetails) return;
     final id = character['id'] as String;
     if (effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
         id) {
@@ -1938,161 +1938,196 @@ class _CharacterPickerState extends State<CharacterPicker>
           : '広告で7日';
       final action = selected ? null : () => _choose(character);
       Future<void> details() async {
-        if (_choosing) return;
-        final requested = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => _CharacterDetails(
-            catalog: widget.catalog,
-            id: id,
-            name: name,
-            description: description,
-            deadline: deadline,
-            locked: !unlocked,
-            retry: retry,
-          ),
-        );
+        if (_choosing || _showingDetails) return;
+        _showingDetails = true;
+        final bool? requested;
+        try {
+          requested = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => _CharacterDetails(
+              catalog: widget.catalog,
+              id: id,
+              name: name,
+              description: description,
+              deadline: deadline,
+              locked: !unlocked,
+              retry: retry,
+            ),
+          );
+        } finally {
+          _showingDetails = false;
+        }
         if (requested == true && mounted && widget.active) {
           // A retry can only reuse its receipt. It never opts into a new ad.
           await _choose(character, adRequested: !retry);
         }
       }
 
-      return Semantics(
+      return DecoratedBox(
         key: ValueKey('character-card-$id'),
-        button: true,
-        selected: selected,
-        excludeSemantics: true,
-        label: [name, description, label, ?deadline].join('、'),
-        onTap: action,
-        onLongPress: details,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: action,
-          onLongPress: details,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: selected ? colors.selected : colors.card,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? accent : colors.border,
-                width: selected ? 2 : 1,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(3, 4, 3, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
+        decoration: BoxDecoration(
+          color: selected ? colors.selected : colors.card,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? accent : colors.border,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // The opaque button above this layer owns its complete rectangle,
+            // including when disabled. Only the surrounding margins pass through.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: details,
+              onLongPress: details,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 32),
+                child: Semantics(
+                  key: ValueKey('character-info-$id'),
+                  container: true,
+                  button: true,
+                  selected: selected,
+                  excludeSemantics: true,
+                  label: [name, '詳細', description, ?deadline].join('、'),
+                  onTap: details,
+                  onLongPress: details,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(3, 4, 3, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CharacterPortrait(
-                          catalog: widget.catalog,
-                          id: id,
-                          height: height,
-                        ),
-                        if (remaining != null)
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: .72),
-                                borderRadius: BorderRadius.circular(8),
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CharacterPortrait(
+                                catalog: widget.catalog,
+                                id: id,
+                                height: height,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1,
-                                ),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    remaining,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      height: 1.2,
+                              if (remaining != null)
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: .72,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          remaining,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          height: 22,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              name,
+                              style: TextStyle(
+                                color: ink,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                height: 1.15,
                               ),
                             ),
                           ),
+                        ),
                       ],
                     ),
                   ),
-                  SizedBox(
-                    height: 22,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 3,
+              right: 3,
+              bottom: 4,
+              height: 28,
+              child: Semantics(
+                key: ValueKey('character-action-$id'),
+                container: true,
+                button: true,
+                enabled: !selected,
+                selected: selected,
+                excludeSemantics: true,
+                label: '$name、$label',
+                onTap: action,
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  child: FilledButton(
+                    key: ValueKey('character-select-$id'),
+                    style: ButtonStyle(
+                      minimumSize: const WidgetStatePropertyAll(Size.zero),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 3),
+                      ),
+                      shape: WidgetStatePropertyAll(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      backgroundColor: WidgetStatePropertyAll(
+                        selected
+                            ? colors.card
+                            : unlocked || retry
+                            ? choice
+                            : accent,
+                      ),
+                      foregroundColor: WidgetStatePropertyAll(
+                        selected
+                            ? accent
+                            : unlocked || retry
+                            ? choiceInk
+                            : onAccent,
+                      ),
+                      side: WidgetStatePropertyAll(
+                        selected ? BorderSide(color: accent) : BorderSide.none,
+                      ),
+                      overlayColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                    ),
+                    onPressed: action,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        name,
-                        style: TextStyle(
-                          color: ink,
-                          fontSize: 14,
+                        label,
+                        style: const TextStyle(
+                          fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          height: 1.15,
+                          height: 1.2,
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 28,
-                    child: FilledButton(
-                      key: ValueKey('character-select-$id'),
-                      style: ButtonStyle(
-                        minimumSize: const WidgetStatePropertyAll(Size.zero),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(horizontal: 3),
-                        ),
-                        shape: WidgetStatePropertyAll(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        backgroundColor: WidgetStatePropertyAll(
-                          selected
-                              ? colors.card
-                              : unlocked || retry
-                              ? choice
-                              : accent,
-                        ),
-                        foregroundColor: WidgetStatePropertyAll(
-                          selected
-                              ? accent
-                              : unlocked || retry
-                              ? choiceInk
-                              : onAccent,
-                        ),
-                        side: WidgetStatePropertyAll(
-                          selected
-                              ? BorderSide(color: accent)
-                              : BorderSide.none,
-                        ),
-                        overlayColor: const WidgetStatePropertyAll(
-                          Colors.transparent,
-                        ),
-                      ),
-                      onPressed: action,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       );
     }

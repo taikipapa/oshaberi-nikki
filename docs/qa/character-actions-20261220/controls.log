@@ -1,0 +1,39 @@
+00:00 +0: loading flutter_app/test/character_access_test.dart
+00:00 +0: flutter_app/test/character_access_test.dart: (setUpAll)
+00:00 +0: flutter_app/test/character_access_test.dart: each new reward is independent and expires to the designated character
+00:00 +1: flutter_app/test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:00 +2: flutter_app/test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:00 +3: flutter_app/test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:00 +4: flutter_app/test/character_access_test.dart: premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection
+00:00 +5: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+00:00 +6: flutter_app/test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+00:00 +7: flutter_app/test/character_access_test.dart: all picker themes keep reward prominent and text legible at 320px
+00:03 +8: flutter_app/test/character_access_test.dart: only the button acts; portrait, name and margins open one detail dialog
+00:04 +9: flutter_app/test/character_access_test.dart: screen readers have distinct detail and action nodes, selected action is inert
+00:04 +10: flutter_app/test/character_access_test.dart: scroll gestures never open details or trigger the button and reading retains offset
+00:04 +11: flutter_app/test/character_access_test.dart: details show five portraits and unlock directly with one receipt
+00:04 +12: flutter_app/test/character_access_test.dart: details fit narrow large-text displays with reachable actions
+00:04 +13: flutter_app/test/character_access_test.dart: selected is inert and pending selection keeps every button stable
+00:05 +14: flutter_app/test/character_access_test.dart: manual sort and offset survive selected tap and failed ordinary save
+00:05 +15: flutter_app/test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+00:05 +16: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+00:05 +17: flutter_app/test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+00:05 +18: flutter_app/test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+00:06 +19: flutter_app/test/character_access_test.dart: full-screen dismissal between inactive and paused keeps the picker still
+00:06 +20: flutter_app/test/character_access_test.dart: usage ranks all genres with stable ties and pinned selection
+00:06 +21: flutter_app/test/character_access_test.dart: save at reward expiry credits only the available fallback
+00:06 +22: flutter_app/test/character_access_test.dart: cold launch and actual background reset the picker, not interruptions
+00:07 +23: flutter_app/test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+00:07 +24: flutter_app/test/character_access_test.dart: (tearDownAll)
+00:07 +24: loading flutter_app/test/home_editor_layout_test.dart
+00:08 +24: flutter_app/test/home_editor_layout_test.dart: (setUpAll)
+00:08 +24: flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:09 +25: flutter_app/test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:09 +26: flutter_app/test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+00:13 +27: flutter_app/test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:14 +28: flutter_app/test/home_editor_layout_test.dart: scrolling character selection reaches all characters and fixed settings reach 30 themes
+00:19 +29: flutter_app/test/home_editor_layout_test.dart: four column grid pins a saved selection and promotes the previous genre small
+00:29 +30: flutter_app/test/home_editor_layout_test.dart: four column grid pins a saved selection and promotes the previous genre regular
+00:37 +31: flutter_app/test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+00:37 +32: flutter_app/test/home_editor_layout_test.dart: (tearDownAll)
+00:37 +32: All tests passed!

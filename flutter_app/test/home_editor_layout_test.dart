@@ -454,6 +454,12 @@ void main() {
         expect(t.getTopLeft(card(rest[3])).dx, origin.dx);
         expect(t.getTopLeft(card(rest[3])).dy, greaterThan(origin.dy));
         expect(find.text('あと7日'), findsOneWidget);
+        await t.tap(find.text('あと7日'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('まで'), findsOneWidget);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+        expect(gridOrder(t), initial);
         await t.longPress(card('lilith'));
         await t.pumpAndSettle();
         expect(find.text('いたずら好きな小悪魔'), findsOneWidget);
@@ -467,7 +473,7 @@ void main() {
         final before = offset();
         expect(before, greaterThan(0));
 
-        await t.tap(card('kotaro'));
+        await t.tap(button('kotaro'));
         await t.pumpAndSettle();
         expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
         expect(t.getTopLeft(card('kotaro')), origin);
@@ -546,7 +552,7 @@ void main() {
         // Manual women-first sorting must not replace the previous animal genre.
         final beforeReselect = gridOrder(t);
         expect(beforeReselect.take(2), ['kotaro', 'miria']);
-        await t.tap(card('miria'));
+        await t.tap(button('miria'));
         await t.pumpAndSettle();
         expect(gridOrder(t).take(3), ['miria', 'himari', 'chiyobaa']);
         expect(gridOrder(t).skip(10).take(3), ['pochi', 'nyao', 'pandamaru']);
@@ -559,7 +565,7 @@ void main() {
         expect(reordered, hasLength(52));
         expect(reordered.toSet(), initial.toSet());
         expect(t.getTopLeft(card('miria')), origin);
-        await t.tap(card('leon'));
+        await t.tap(button('leon'));
         await t.pumpAndSettle();
         expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
         expect(gridOrder(t).skip(14).take(3), ['miria', 'himari', 'chiyobaa']);
