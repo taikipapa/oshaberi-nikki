@@ -1,0 +1,42 @@
+00:00 +0: loading flutter_app/test/terms_test.dart
+00:00 +0: flutter_app/test/terms_test.dart: (setUpAll)
+00:00 +0: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=false (variant: TargetPlatform.iOS)
+00:01 +1: flutter_app/test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.android)
+00:03 +2: flutter_app/test/terms_test.dart: (tearDownAll)
+00:03 +2: loading flutter_app/test/premium_test.dart
+00:04 +2: flutter_app/test/premium_test.dart: (setUpAll)
+00:04 +2: flutter_app/test/premium_test.dart: atomic test preference survives reopen and restores original unknown data without grants
+00:04 +3: flutter_app/test/premium_test.dart: failed ON, repeated taps, resume and banner restart after OFF
+00:05 +4: flutter_app/test/premium_test.dart: switch commits before display, persists and failed OFF retains real ON state
+00:05 +5: flutter_app/test/premium_test.dart: all twenty scroll-select temporarily without reward or permanent unlock and OFF restores selection
+00:06 +6: flutter_app/test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:06 +7: flutter_app/test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:06 +8: flutter_app/test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:06 +9: flutter_app/test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:06 +10: flutter_app/test/premium_test.dart: ON can save a premium theme and OFF restores unknown original theme intact
+00:07 +11: flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(390.0, 844.0)
+00:07 +12: flutter_app/test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(320.0, 568.0)
+00:07 +13: flutter_app/test/premium_test.dart: (tearDownAll)
+00:07 +13: loading flutter_app/test/subscription_test.dart
+00:07 +13: flutter_app/test/subscription_test.dart: shipping default, sandbox and internal switch remain isolated
+00:07 +14: flutter_app/test/subscription_test.dart: expired premium colours fall back without rewriting the preference
+00:07 +15: flutter_app/test/subscription_test.dart: owner simulation overrides paid status without touching store rights
+00:08 +16: flutter_app/test/subscription_test.dart: second precision, bounded server clock differences, renewal and stale responses
+00:08 +17: flutter_app/test/subscription_test.dart: foreground subscription timer removes access and refreshes without interaction
+00:08 +18: flutter_app/test/subscription_test.dart: sandbox keys and receipt environment stay separate
+00:08 +19: flutter_app/test/subscription_test.dart: leaving a page before checkout prevents an external order
+00:08 +20: flutter_app/test/subscription_test.dart: small live checkout, restore and management apple=true
+00:08 +21: flutter_app/test/subscription_test.dart: small live checkout, restore and management apple=false
+00:08 +22: flutter_app/test/subscription_test.dart: missing or foreign key type cannot enable a store
+00:08 +23: flutter_app/test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=true
+00:08 +24: flutter_app/test/subscription_test.dart: only signed matching store and current monthly entitlement apple=true
+00:08 +25: flutter_app/test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=true
+00:08 +26: flutter_app/test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=false
+00:08 +27: flutter_app/test/subscription_test.dart: only signed matching store and current monthly entitlement apple=false
+00:08 +28: flutter_app/test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=false
+00:08 +29: flutter_app/test/subscription_test.dart: sales closed still restores, expiry and delayed stale events cannot grant
+00:08 +30: flutter_app/test/subscription_test.dart: unresolved startup and network failure preserve selected character
+00:08 +31: flutter_app/test/subscription_test.dart: cancelled restore cannot use an earlier free response to clear pending
+00:08 +32: flutter_app/test/subscription_test.dart: payment pending needs verified restore and explicit rejection before retry
+00:08 +33: flutter_app/test/subscription_test.dart: cancel does not grant, pending blocks another purchase until signed update
+00:08 +34: All tests passed!

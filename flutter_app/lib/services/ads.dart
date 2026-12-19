@@ -49,8 +49,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   }
 
   final DiaryStore store;
-  bool get premium =>
-      testPremium(store.state.settings) || subscription.suppressAds;
+  bool get premium => premiumTestAvailable
+      ? testPremium(store.state.settings)
+      : subscription.suppressAds;
   @override
   DateTime? rewardEarnedAtUtc;
   @override

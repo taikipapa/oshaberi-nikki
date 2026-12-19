@@ -1,15 +1,10 @@
-import 'package:flutter/foundation.dart';
-
 import '../domain/models.dart';
 import '../domain/ui_theme.dart';
 import 'character_access.dart';
 import 'subscription.dart';
 
 // Internal release builds must opt in explicitly; ordinary Store builds do not.
-const premiumTestAvailable =
-    !sandboxRequested &&
-    !productionRequested &&
-    (kDebugMode || bool.fromEnvironment('OSHABERI_PREMIUM_TEST'));
+const premiumTestAvailable = simulationBuild;
 Map<String, dynamic> _testFields(DiarySettings settings) =>
     settings.fields['premiumTest'] is Map
     ? jsonMap(settings.fields['premiumTest'])
@@ -20,7 +15,7 @@ bool testPremium(
 }) => available && _testFields(settings)['enabled'] == true;
 
 bool hasPremium(DiarySettings settings) =>
-    testPremium(settings) || subscription.active;
+    premiumTestAvailable ? testPremium(settings) : subscription.active;
 
 String effectiveSelected(DiarySettings settings, {DateTime? now}) =>
     hasPremium(settings)

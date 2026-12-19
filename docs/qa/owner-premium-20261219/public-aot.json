@@ -1,0 +1,10 @@
+{
+  "mode": "public",
+  "version": "1.0.3",
+  "build": "16",
+  "sales": false,
+  "sandbox": false,
+  "premium-test-switch": false,
+  "premium-simulation-confirm": false,
+  "aotSha256": "7b09488bf72e27487d754ce80ad1e49b8fad1aa44ef09893cea50bc7a7c06e64"
+}

@@ -1792,7 +1792,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('プレミアムプラン'),
         subtitle: Text(
-          subscription.active
+          !premiumTestAvailable && subscription.active
               ? '加入中'
               : testPremium(settings)
               ? '加入中（テスト）'

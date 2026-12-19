@@ -23,7 +23,18 @@ typedef Access = ({
 // Pin the two public clients of the diary project. No secret API keys.
 const sandboxRequested = bool.fromEnvironment('OSHABERI_RC_SANDBOX');
 const productionRequested = bool.fromEnvironment('OSHABERI_SALES_ENABLED');
-const sandboxBuild = sandboxRequested && !kReleaseMode && !productionRequested;
+const simulationRequested = bool.fromEnvironment('OSHABERI_PREMIUM_TEST');
+const ownerTestFlight = bool.fromEnvironment('OSHABERI_INTERNAL_TESTFLIGHT');
+const simulationBuild =
+    !sandboxRequested &&
+    !productionRequested &&
+    (kDebugMode || (kReleaseMode && ownerTestFlight && simulationRequested));
+const sandboxBuild =
+    sandboxRequested &&
+    !kReleaseMode &&
+    !productionRequested &&
+    !simulationRequested &&
+    !ownerTestFlight;
 bool validPublicKey(String key, bool apple) =>
     sha256.convert(utf8.encode(key)).toString() ==
     (apple
@@ -196,11 +207,11 @@ class RevenueCatStore implements SubscriptionStore {
   void Function(rc.CustomerInfo)? _listener;
   String? _user;
   static RevenueCatStore? configured() {
+    // Simulation never configures RevenueCat, even with a cached entitlement.
+    if (simulationBuild || ownerTestFlight || simulationRequested) return null;
     if (!Platform.isIOS && !Platform.isAndroid) return null;
     if (sandboxRequested && !sandboxBuild) return null;
-    if (productionRequested &&
-        (!kReleaseMode ||
-            const bool.fromEnvironment('OSHABERI_PREMIUM_TEST'))) {
+    if (productionRequested && !kReleaseMode) {
       return null;
     }
     final apple = Platform.isIOS;
@@ -599,6 +610,6 @@ final subscription = Subscription(
     production: productionRequested,
     apple: Platform.isIOS,
     playTester: const bool.fromEnvironment('OSHABERI_PLAY_LICENSE_TESTER'),
-    testSwitch: const bool.fromEnvironment('OSHABERI_PREMIUM_TEST'),
+    testSwitch: simulationRequested || ownerTestFlight,
   ),
 );

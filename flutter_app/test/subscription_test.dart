@@ -217,6 +217,53 @@ void main() {
     },
   );
 
+  testWidgets(
+    'owner simulation overrides paid status without touching store rights',
+    (t) async {
+      if (!premiumTestAvailable) return;
+      final api = Fake(true)..current = info(apple: true);
+      final billing = Subscription(api, sales: true, clock: () => start);
+      addTearDown(billing.dispose);
+      await billing.refresh();
+      expect(billing.active, isTrue);
+      final store = ThemeStore();
+      final unlocked = store.state.settings.unlocked;
+      final toggle = find.byKey(const ValueKey('premium-test-switch'));
+      await t.pumpWidget(
+        MaterialApp(
+          home: PremiumPlanPage(
+            store: store,
+            onChange: () {},
+            chooseTheme: () async {},
+            billing: billing,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.widget<Switch>(toggle).value, false);
+      expect(find.text('購入する'), findsOneWidget);
+      expect(find.text('ストアで契約管理・解約'), findsNothing);
+      await t.tap(toggle);
+      await t.pumpAndSettle();
+      await t.tap(find.text('はじめる'));
+      await t.pumpAndSettle();
+      expect(hasPremium(store.state.settings), true);
+      expect(find.text('加入中（テスト）'), findsOneWidget);
+      await t.tap(toggle);
+      await t.pumpAndSettle();
+      expect(hasPremium(store.state.settings), false);
+      expect(find.text('購入する'), findsOneWidget);
+      await t.tap(find.text('購入する'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('テストを開始'));
+      await t.pumpAndSettle();
+      expect(t.widget<Switch>(toggle).value, true);
+      expect(billing.active, isTrue);
+      expect(store.state.settings.unlocked, unlocked);
+      expect([api.orders, api.restores, api.manages], [0, 0, 0]);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   test('second precision, bounded server clock differences, renewal and stale responses', () async {
     final api = Fake(true);
     var now = start.add(const Duration(milliseconds: 999));
@@ -328,6 +375,7 @@ void main() {
               onChange: () {},
               chooseTheme: () async {},
               billing: c,
+              allowSimulation: false,
             ),
             bottomNavigationBar: const SizedBox(height: 155),
           ),
@@ -530,6 +578,7 @@ void main() {
             onChange: () {},
             chooseTheme: () async {},
             billing: c,
+            allowSimulation: false,
           ),
         ),
       );

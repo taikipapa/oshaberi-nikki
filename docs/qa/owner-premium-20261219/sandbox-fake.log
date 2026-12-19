@@ -1,0 +1,23 @@
+00:00 +0: loading flutter_app/test/subscription_test.dart
+00:00 +0: shipping default, sandbox and internal switch remain isolated
+00:00 +1: expired premium colours fall back without rewriting the preference
+00:00 +2: owner simulation overrides paid status without touching store rights
+00:00 +3: second precision, bounded server clock differences, renewal and stale responses
+00:00 +4: foreground subscription timer removes access and refreshes without interaction
+00:00 +5: sandbox keys and receipt environment stay separate
+00:00 +6: leaving a page before checkout prevents an external order
+00:00 +7: small live checkout, restore and management apple=true
+00:00 +8: small live checkout, restore and management apple=false
+00:00 +9: missing or foreign key type cannot enable a store
+00:00 +10: monthly quote, wrong product, wrong price, eligibility apple=true
+00:00 +11: only signed matching store and current monthly entitlement apple=true
+00:00 +12: purchase rechecks terms, serializes, restore and manage apple=true
+00:00 +13: monthly quote, wrong product, wrong price, eligibility apple=false
+00:00 +14: only signed matching store and current monthly entitlement apple=false
+00:00 +15: purchase rechecks terms, serializes, restore and manage apple=false
+00:00 +16: sales closed still restores, expiry and delayed stale events cannot grant
+00:00 +17: unresolved startup and network failure preserve selected character
+00:00 +18: cancelled restore cannot use an earlier free response to clear pending
+00:00 +19: payment pending needs verified restore and explicit rejection before retry
+00:00 +20: cancel does not grant, pending blocks another purchase until signed update
+00:00 +21: All tests passed!

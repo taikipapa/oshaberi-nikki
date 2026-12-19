@@ -11,7 +11,7 @@
 ## ビルドの使い分け
 
 - 通常のビルドにはキーを同梱せず、販売フラグも既定false。未設定・他作品の公開キー・不正な組合せで購入しない。将来の通常販売には別途本人の承認、本作用のOS別公開キー、Releaseの OSHABERI_SALES_ENABLED 指定が必要。この回は販売を開始しない。
-- ローカルの加入テストは開発版または明示内部 OSHABERI_PREMIUM_TEST のみ。実ストア試験や販売指定と混ぜない。設定のON/OFFをストアの購入証明に使わない。
+- ローカルの加入テストは開発版または下記の本人用内部設定のみ。実ストア試験や販売指定と混ぜない。設定のON/OFFをストアの購入証明に使わない。
 - 内部試験の定義はGit外の /Users/nishiyama/Library/Developer/OshaberiNikkiQA/billing-20261219-01a280cf/sandbox.json に保存。所有者のみ読書きでき、両OSの公開クライアントキー、OSHABERI_RC_SANDBOX=true、OSHABERI_SALES_ENABLED=false を含む。次回はDebugまたはProfileに --dart-define-from-file でこのファイルを渡す。ReleaseではSandbox指定を拒否する。OSごとに本作の公開キーと指紋を照合する。秘密APIキー・ストア署名鍵は含めない。
 - iOSはApple Sandboxアカウントを使用する。Androidの購入はGoogle Playの商品と対象ライセンステスターを確認した場合だけ OSHABERI_PLAY_LICENSE_TESTER を追加指定する。これはビルド側の確認で、GoogleアカウントがライセンステスターかをSDKから保証するものではない。定義ファイルだけではAndroidの注文を開始しない。実際のテスト決済表示を確認するまで決済を確定しない。
 - 署名や配布を伴わない設定テストは flutter_app で下記を実行する。実機・実ストアへの接続は行わない。
@@ -19,6 +19,31 @@
 ```sh
 flutter test --dart-define-from-file=/Users/nishiyama/Library/Developer/OshaberiNikkiQA/billing-20261219-01a280cf/sandbox.json test/subscription_test.dart
 ```
+
+## 本人用内部TestFlight
+
+本人からその回の配布指示を受けた場合に限る。Flutterアプリ直下を作業場所とし、既存のguard・対象アプリと採番の照合・通常の署名手順を維持する。下のコマンド自体はArchive作成や送信を行わない。
+
+1. [専用設定](../flutter_app/config/owner-testflight.json)を使用する。OSHABERI_INTERNAL_TESTFLIGHT と OSHABERI_PREMIUM_TEST は両方true、販売とSandboxは両方false。ストアキーは指定しない。実際の申込状態を読み書きしない。シミュレーションがOFFでもアプリ内から実購入には進まない。
+2. 承認済みの版番号をソースと照合した上で、通常のRelease設定生成に専用設定を渡す。別の設定生成で上書きしない。既存手順にビルド名や番号の引数があれば同じ承認済みの値を使う。
+
+```sh
+flutter build ios --release --config-only --no-codesign --no-pub --dart-define-from-file=config/owner-testflight.json
+flutter test --no-pub --concurrency=1 --dart-define-from-file=config/owner-testflight.json test/terms_test.dart test/premium_test.dart test/subscription_test.dart
+```
+
+3. Xcodeで実際に使用するGenerated.xcconfigのDART_DEFINESとReleaseのビルド設定が一致することを確認する。Archive後は通常の署名・UUID・広告・ATT・候補数等の検査も続ける。ビルド16用のスイッチ不在判定を流用しない。以下の各変数は今回の実ファイルを指定する。検証はビルド番号とアプリID、内部専用フラグ、arm64の2つの画面識別子を照合する。Archiveでは内部限定フラグの確定前なので、必ず署名済みIPAでも照合する。
+
+```sh
+python3 -B tool/verify_premium_release.py owner --archive "$ARCHIVE"
+python3 -B tool/verify_premium_release.py owner --ipa "$EXPORTED_IPA"
+python3 -B tool/verify_premium_release.py owner --ipa "$UPLOAD_IPA"
+```
+
+4. OrganizerではTestFlight internal testing onlyとシンボルをON、自動採番をOFFにする。送信前にレビュー段階の実IPAを確認し、不合格なら送信しない。既存本人グループだけに提供する。テスト案内には課金なしの確認と右上スイッチで戻せることを明記する。本人端末の操作は行わない。
+5. 生成設定を専用指定なしの元のRelease設定に戻し、テスト指定がないことを確認する。現行の販売停止中の通常版では上記検証のモードを `public` にして両方の画面識別子がないことを確認する。通常版では保存済みのテストONも無効。将来の販売開始には別途本人の指示が必要。
+
+[現行の表示と検証記録](qa/owner-premium-20261219/README.md)
 
 ## 利用中の処理
 

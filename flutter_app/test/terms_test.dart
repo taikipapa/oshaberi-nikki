@@ -228,8 +228,16 @@ void main() {
             t.getTopRight(find.byKey(const ValueKey('premium-title'))).dx,
           ),
         );
-        await t.tap(toggle);
+        await t.tap(find.byKey(const ValueKey('premium-buy')));
         await t.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('premium-simulation-confirm')),
+          findsOneWidget,
+        );
+        await capture('plan-confirm');
+        await t.tap(find.text('テストを開始'));
+        await t.pumpAndSettle();
+        expect(t.widget<Switch>(toggle).value, true);
         expect(find.textContaining('実際の課金はありません'), findsOneWidget);
         await capture('plan-welcome');
         await t.tap(find.text('はじめる'));

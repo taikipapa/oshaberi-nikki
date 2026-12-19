@@ -1,0 +1,7 @@
+{
+  "Build16": "Unexpected AOT marker: premium-test-switch",
+  "ownerAsPublic": "Unexpected AOT marker: premium-test-switch",
+  "missingFlags": "Unexpected simulation, store or Sandbox defines",
+  "OSHABERI_RC_SANDBOX": "Unexpected simulation, store or Sandbox defines",
+  "OSHABERI_SALES_ENABLED": "Unexpected simulation, store or Sandbox defines"
+}

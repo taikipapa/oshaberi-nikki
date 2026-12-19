@@ -461,8 +461,11 @@ void main() {
         expect(find.textContaining('準備中'), findsNothing);
         expect(find.textContaining('現在：'), findsNothing);
         final buy = find.byKey(const ValueKey('premium-buy'));
-        expect(t.widget<FilledButton>(buy).onPressed, isNull);
+        expect(t.widget<FilledButton>(buy).onPressed, isNotNull);
         await t.tap(buy);
+        await t.pumpAndSettle();
+        expect(find.textContaining('実際の課金や契約はありません'), findsOneWidget);
+        await t.tap(find.text('キャンセル'));
         await t.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.text('購入する'), findsOneWidget);
