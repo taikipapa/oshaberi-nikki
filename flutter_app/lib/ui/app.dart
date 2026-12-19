@@ -770,7 +770,7 @@ String characterPortraitAsset(
     _ => 'normal',
   };
   final directory = display == 'miria' ? 'miria-approved' : 'portraits';
-  return 'assets/characters/$directory/${display}_$approved.png';
+  return 'assets/characters/$directory/${display}_$approved.webp';
 }
 
 class CharacterPortrait extends StatelessWidget {

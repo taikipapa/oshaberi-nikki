@@ -65,10 +65,12 @@ for (const id of ids) {
 if (candidates !== 5252 || speech.kaito.askDiaryContentChoice[0] !== '日記の中身も書いていく？\nゆっくりでいいよ') throw Error('Approved copy contract changed');
 const target = new URL('../flutter_app/assets/characters.json', import.meta.url);
 const output = JSON.stringify({characters, speech}, null, 2) + '\n';
-// Approved portraits are checked-in inputs, not regenerated from Expo's old three.
+// Both the archival PNGs and generated WebP files are pinned by hash.
+const masters = JSON.parse(fs.readFileSync(new URL('../artwork/portraits/manifest.json', import.meta.url)));
+if (JSON.stringify(Object.keys(masters.characters).sort()) !== JSON.stringify(ids)) throw Error('Original portrait coverage changed');
 // Verify all artwork before writing the generated catalog.
 const expressions = ['normal', 'joy', 'anger', 'concern', 'content'];
-if (portraits.version !== 1 || JSON.stringify(Object.keys(portraits.characters).sort()) !== JSON.stringify(ids)) throw Error('Approved portrait coverage changed');
+if (portraits.version !== 2 || portraits.encoder !== "WebPEncodeRGBA" || portraits.quality !== 80 || JSON.stringify(Object.keys(portraits.characters).sort()) !== JSON.stringify(ids)) throw Error('Approved portrait coverage changed');
 const approvedPaths = new Set();
 for (const id of ids) {
   const entries = portraits.characters[id];
@@ -76,21 +78,24 @@ for (const id of ids) {
   for (const expression of expressions) {
     const entry = entries[expression];
     const directory = id === 'miria' ? 'miria-approved' : 'portraits';
-    const expectedPath = `assets/characters/${directory}/${id}_${expression}.png`;
+    const expectedPath = `assets/characters/${directory}/${id}_${expression}.webp`;
     if (entry.path !== expectedPath) throw Error(`Unexpected portrait path: ${id}/${expression}`);
     const bytes = fs.readFileSync(new URL(`../flutter_app/${entry.path}`, import.meta.url));
     if (bytes.length !== entry.bytes || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw Error(`Approved artwork changed: ${entry.path}`);
     approvedPaths.add(entry.path.slice('assets/characters/'.length));
+    const master = masters.characters[id][expression];
+    const png = fs.readFileSync(new URL(`../artwork/portraits/${id}_${expression}.png`, import.meta.url));
+    if (png.length !== master.bytes || createHash('sha256').update(png).digest('hex') !== master.sha256) throw Error('Original changed: '+master.path);
     if (id === 'miria') {
       const original = expression === 'normal' ? '../prototypes/miria-normal-transparent-v1/miria-normal-transparent.png' : `../prototypes/miria-four-expressions-v1/miria-${expression}.png`;
-      if (!bytes.equals(fs.readFileSync(new URL(original, import.meta.url)))) throw Error(`Original Miria changed: ${expression}`);
+      if (!png.equals(fs.readFileSync(new URL(original, import.meta.url)))) throw Error(`Original Miria changed: ${expression}`);
     }
   }
   for (const old of ['normal','happy','worry']) {
     if (fs.existsSync(new URL(`../flutter_app/assets/characters/${id}_${old}.png`, import.meta.url))) throw Error(`Obsolete Flutter image returned: ${id}/${old}`);
   }
 }
-const actualPaths = fs.readdirSync(new URL('../flutter_app/assets/characters/', import.meta.url), {recursive:true}).filter(p => p.endsWith('.png'));
+const actualPaths = fs.readdirSync(new URL('../flutter_app/assets/characters/', import.meta.url), {recursive:true}).filter(p => /\.(webp|png|jpe?g)$/i.test(p));
 if (actualPaths.length !== ids.length * 5 || actualPaths.some(p => !approvedPaths.has(p))) throw Error('Unexpected packaged portrait set');
 // Keep the app's access, home and analysis lookups synchronized with the catalog.
 const generated = new URL('../flutter_app/lib/domain/additional_cast.dart', import.meta.url);

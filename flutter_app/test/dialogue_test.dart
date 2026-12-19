@@ -217,7 +217,7 @@ void main() {
       ('content', 'content'),
     ]) {
       final asset = characterPortraitAsset(catalog, 'miria', pair.$1);
-      expect(asset, 'assets/characters/miria-approved/miria_${pair.$2}.png');
+      expect(asset, 'assets/characters/miria-approved/miria_${pair.$2}.webp');
       expect(File(asset).existsSync(), true);
     }
     for (final expression in ['normal', 'happy', 'worry']) {
@@ -241,7 +241,7 @@ void main() {
       ]) {
         final asset = characterPortraitAsset(catalog, id, pair.$1);
         final directory = id == 'miria' ? 'miria-approved' : 'portraits';
-        expect(asset, 'assets/characters/$directory/${id}_${pair.$2}.png');
+        expect(asset, 'assets/characters/$directory/${id}_${pair.$2}.webp');
         paths.add(asset);
         expect(File(asset).existsSync(), true);
       }
@@ -252,7 +252,7 @@ void main() {
     expect(paths.length, catalog.characters.length * 5);
     expect(
       characterPortraitAsset(catalog, 'unknown-legacy-id', 'happy'),
-      'assets/characters/portraits/leon_joy.png',
+      'assets/characters/portraits/leon_joy.webp',
     );
   });
 }

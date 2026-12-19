@@ -34,16 +34,23 @@ void main() {
   });
 
   test(
-    'all bundled portraits match the approved original byte hashes',
+    'all bundled portraits match WebP hashes and exclude original PNGs',
     () async {
       final manifest = jsonMap(
         jsonDecode(File('../tool/flutter_portraits.json').readAsStringSync()),
       );
       final approved = jsonMap(manifest['characters']);
+      final assets = (await AssetManifest.loadFromAssetBundle(rootBundle))
+          .listAssets()
+          .where((path) => path.startsWith('assets/characters/'))
+          .toSet();
+      expect(assets, hasLength(availableCharacterCount * 5));
+      expect(assets.every((path) => path.endsWith('.webp')), isTrue);
       var count = 0;
       for (final character in approved.entries) {
         for (final value in jsonMap(character.value).values) {
           final entry = jsonMap(value);
+          expect(assets.remove(entry['path']), isTrue);
           final bytes = (await rootBundle.load(entry['path'] as String)).buffer
               .asUint8List();
           expect(bytes.length, entry['bytes']);
@@ -51,6 +58,7 @@ void main() {
           count++;
         }
       }
+      expect(assets, isEmpty);
       expect(count, availableCharacterCount * 5);
     },
   );

@@ -169,7 +169,7 @@ void main() {
               ? 'joy'
               : score > 40
               ? 'normal'
-              : 'concern'}.png',
+              : 'concern'}.webp',
         );
         expect(t.getCenter(find.byKey(const ValueKey('result-score'))).dx, 195);
         expect(find.byKey(const ValueKey('editor-back')), findsNothing);

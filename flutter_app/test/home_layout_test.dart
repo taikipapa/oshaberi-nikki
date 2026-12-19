@@ -299,7 +299,7 @@ void main() {
               find.byKey(const ValueKey('home-portrait')),
             )
             .assetPath,
-        'assets/characters/miria-approved/miria_normal.png',
+        'assets/characters/miria-approved/miria_normal.webp',
       );
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(const ValueKey('home-test-screen')),
