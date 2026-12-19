@@ -418,7 +418,8 @@ void main() {
       await t.longPress(pick('sakura'));
       await t.pumpAndSettle();
       expect(find.text('閉じる'), findsOneWidget);
-      expect(find.text('広告を見る'), findsNothing);
+      expect(find.text('広告を見る'), findsOneWidget);
+      expect(find.text('広告で7日間解放'), findsOneWidget);
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
       expect(ads.requests, 0);
@@ -433,6 +434,167 @@ void main() {
     },
   );
 
+  testWidgets(
+    'details show five portraits and unlock directly with one receipt',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(393, 852));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final store = WeekStore(), ads = WeekAds(at);
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      Future<void> mount() async {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: DiaryTheme.light,
+            home: Scaffold(
+              body: CharacterPicker(
+                store: store,
+                catalog: catalog,
+                ads: ads,
+                clock: () => at,
+                onChange: () {},
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+
+      await mount();
+      final dialog = find.byKey(const ValueKey('character-details'));
+      final action = find.byKey(const ValueKey('details-action'));
+      Future<void> open(String id) async {
+        await t.longPress(pick(id));
+        await t.pumpAndSettle();
+        final portraits = find.descendant(
+          of: dialog,
+          matching: find.byType(CharacterPortrait),
+        );
+        expect(
+          t.widgetList<CharacterPortrait>(portraits).map((p) => p.expression),
+          ['normal', 'joy', 'anger', 'concern', 'content'],
+        );
+        expect(
+          t.widgetList<CharacterPortrait>(portraits).every((p) => p.id == id),
+          isTrue,
+        );
+        expect(
+          t.getSize(portraits.first).height,
+          greaterThan(t.getSize(portraits.last).height),
+        );
+        for (var i = 1; i <= 4; i++) {
+          expect(
+            t.getTopLeft(portraits.at(i)).dy,
+            t.getTopLeft(portraits.last).dy,
+          );
+          if (i > 1) {
+            expect(
+              t.getCenter(portraits.at(i)).dx,
+              greaterThan(t.getCenter(portraits.at(i - 1)).dx),
+            );
+          }
+        }
+      }
+
+      Future<void> close() async {
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+      }
+
+      await open('himari');
+      expect(action, findsNothing);
+      await close();
+      await open('sakura');
+      expect(
+        t.getCenter(find.text('閉じる')).dx,
+        lessThan(t.getCenter(action).dx),
+      );
+      expect(
+        t.getBottomLeft(find.text('広告で7日間解放')).dy,
+        lessThan(t.getTopLeft(action).dy),
+      );
+      await t.tap(action);
+      await t.pumpAndSettle();
+      expect(ads.requests, 1);
+      expect(store.writes, 0);
+      expect(dialog, findsNothing);
+      expect(find.text('キャンセル'), findsNothing);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      ads.earned = true;
+      ads.watching = Completer<void>();
+      store.failSettings = true;
+      await open('sakura');
+      await t.tap(action);
+      await t.tap(action, warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(ads.requests, 2);
+      await t.tap(pick('sakura'));
+      await t.pumpAndSettle();
+      expect(ads.requests, 2);
+      ads.watching!.complete();
+      await t.pumpAndSettle();
+      expect(store.writes, 1);
+      expect(rewardExpiry(store.state.settings, 'sakura'), isNull);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      await open('sakura');
+      expect(find.text('広告を見る'), findsNothing);
+      expect(
+        find.descendant(of: action, matching: find.text('保存再試行')),
+        findsOneWidget,
+      );
+      store.failSettings = false;
+      await t.tap(action);
+      await t.pumpAndSettle();
+      expect(ads.requests, 2);
+      expect(store.writes, 2);
+      expect(gridOrder(t).first, 'sakura');
+      expect(rewardExpiry(store.state.settings, 'sakura'), end);
+      await open('sakura');
+      expect(action, findsNothing);
+      expect(find.textContaining('あと7日・'), findsOneWidget);
+      await close();
+      await store.updateSettings((s) => premiumTestUpdate(s, true, now: at));
+      await mount();
+      await open('tsubaki');
+      expect(action, findsNothing);
+      expect(find.text('広告で7日間解放'), findsNothing);
+      await close();
+      expect(ads.requests, 2);
+    },
+  );
+  testWidgets('details fit narrow large-text displays with reachable actions', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = WeekStore();
+    await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+    await t.pumpWidget(
+      MaterialApp(
+        theme: DiaryTheme.forKind(UiThemeKind.dark),
+        home: Scaffold(
+          body: CharacterPicker(
+            store: store,
+            catalog: catalog,
+            ads: WeekAds(at),
+            onChange: () {},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.longPress(pick('sakura'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('広告を見る'));
+    await t.pumpAndSettle();
+    expect(find.text('広告を見る').hitTestable(), findsOneWidget);
+    expect(find.text('閉じる').hitTestable(), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
   testWidgets(
     'selected is inert and pending selection keeps every button stable',
     (t) async {

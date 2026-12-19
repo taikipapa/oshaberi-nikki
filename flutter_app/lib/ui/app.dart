@@ -1677,7 +1677,10 @@ class _CharacterPickerState extends State<CharacterPicker>
   bool _waitingForReward = false;
   final _retryRewards = <String>{};
   final _pendingRewards = <String, (DateTime, String)>{};
-  Future<void> _choose(Map<String, dynamic> character) async {
+  Future<void> _choose(
+    Map<String, dynamic> character, {
+    bool adRequested = false,
+  }) async {
     if (_choosing) return;
     final id = character['id'] as String;
     if (effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
@@ -1704,12 +1707,14 @@ class _CharacterPickerState extends State<CharacterPicker>
             now: widget.clock(),
           );
       if (!allowed() && !_pendingRewards.containsKey(id)) {
-        final approved = await showDialog<bool>(
-          context: context,
-          builder: (context) =>
-              CharacterUnlockDialog(name: widget.catalog.name(id)),
-        );
-        if (approved != true || !mounted) return;
+        if (!adRequested) {
+          final approved = await showDialog<bool>(
+            context: context,
+            builder: (context) =>
+                CharacterUnlockDialog(name: widget.catalog.name(id)),
+          );
+          if (approved != true || !mounted) return;
+        }
         if (!allowed()) {
           _waitingForReward = true;
           final bool earnedReward;
@@ -1932,31 +1937,24 @@ class _CharacterPickerState extends State<CharacterPicker>
           ? '選ぶ'
           : '広告で7日';
       final action = selected ? null : () => _choose(character);
-      void details() {
-        showDialog<void>(
+      Future<void> details() async {
+        if (_choosing) return;
+        final requested = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            scrollable: true,
-            title: Text(name, textAlign: TextAlign.center),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CharacterPortrait(catalog: widget.catalog, id: id, height: 180),
-                const SizedBox(height: 8),
-                Text(description, textAlign: TextAlign.center),
-                if (deadline != null)
-                  Text(deadline, textAlign: TextAlign.center),
-                if (!unlocked) Text(retry ? '解放の保存を再試行' : '広告で7日間解放'),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('閉じる'),
-              ),
-            ],
+          builder: (ctx) => _CharacterDetails(
+            catalog: widget.catalog,
+            id: id,
+            name: name,
+            description: description,
+            deadline: deadline,
+            locked: !unlocked,
+            retry: retry,
           ),
         );
+        if (requested == true && mounted && widget.active) {
+          // A retry can only reuse its receipt. It never opts into a new ad.
+          await _choose(character, adRequested: !retry);
+        }
       }
 
       return Semantics(
@@ -2156,6 +2154,157 @@ class _CharacterPickerState extends State<CharacterPicker>
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CharacterDetails extends StatelessWidget {
+  const _CharacterDetails({
+    required this.catalog,
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.deadline,
+    required this.locked,
+    required this.retry,
+  });
+  final CharacterCatalog catalog;
+  final String id, name, description;
+  final String? deadline;
+  final bool locked, retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final large = (MediaQuery.sizeOf(context).height * .30).clamp(140.0, 260.0);
+    final outline = Color.lerp(
+      colors.primary,
+      uiForeground(colors.surface),
+      .35,
+    )!;
+    void finish(bool request) {
+      if (ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.pop(context, request);
+      }
+    }
+
+    return Dialog(
+      key: const ValueKey('character-details'),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      backgroundColor: colors.surface,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              CharacterPortrait(catalog: catalog, id: id, height: large),
+              const SizedBox(height: 12),
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (final expression in const [
+                      'joy',
+                      'anger',
+                      'concern',
+                      'content',
+                    ])
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 3 / 4,
+                          child: CharacterPortrait(
+                            catalog: catalog,
+                            id: id,
+                            expression: expression,
+                            height: 110,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge,
+              ),
+              if (deadline != null)
+                Text(deadline!, textAlign: TextAlign.center),
+              const SizedBox(height: 18),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      ),
+                      onPressed: () => finish(false),
+                      child: const Text('閉じる'),
+                    ),
+                  ),
+                  if (locked) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!retry) ...[
+                            Text(
+                              '広告で7日間解放',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.25,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                          ],
+                          FilledButton(
+                            key: const ValueKey('details-action'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: uiForeground(colors.primary),
+                              side: BorderSide(color: outline, width: 1.5),
+                              minimumSize: const Size(0, 50),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () => finish(true),
+                            child: Text(
+                              retry ? '保存再試行' : '広告を見る',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else
+                    const Spacer(flex: 3),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
