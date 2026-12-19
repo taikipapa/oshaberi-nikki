@@ -382,8 +382,57 @@ void main() {
       expect(changes, 1);
       expect(appearance(t, first), target);
       expect(appearance(t, next), before);
+      expect(gridOrder(t).take(3), ['himari', 'miria', 'chiyobaa']);
+      expect(
+        gridOrder(t).toSet(),
+        catalog.characters.map((c) => c['id']).toSet(),
+      );
       expect(t.widget<FilledButton>(next).onPressed, isNull);
       expect(ads.requests, 0);
+    },
+  );
+
+  testWidgets(
+    'manual sort and offset survive selected tap and failed ordinary save',
+    (t) async {
+      final store = WeekStore();
+      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+      store.writes = 0;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: NoAds(),
+              onChange: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('character-sort')));
+      await t.pumpAndSettle();
+      final position = t
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      position.jumpTo(80);
+      await t.pumpAndSettle();
+      final manual = gridOrder(t);
+      expect(manual.take(2), ['miria', 'leon']);
+      await t.tap(pick('miria'));
+      await t.pumpAndSettle();
+      expect(store.writes, 0);
+      expect(position.pixels, 80);
+      expect(gridOrder(t), manual);
+      store.failSettings = true;
+      await t.tap(pick('leon'));
+      await t.pumpAndSettle();
+      expect(store.writes, 1);
+      expect(effectiveSelected(store.state.settings), 'miria');
+      expect(position.pixels, 80);
+      expect(gridOrder(t), manual);
+      await t.pumpWidget(const SizedBox());
     },
   );
 
@@ -452,6 +501,8 @@ void main() {
       expect(appearance(t, other), neighbour);
       store.settingsGate!.complete();
       await t.pumpAndSettle();
+      expect(listPosition.pixels, initialOffset);
+      expect(t.getRect(button), initialRect);
       expect(find.text('保存再試行'), findsOneWidget);
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), isNull);
@@ -461,8 +512,8 @@ void main() {
       await t.pumpAndSettle();
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), end);
-      expect(listPosition.pixels, initialOffset);
-      expect(t.getRect(button), initialRect);
+      expect(listPosition.pixels, 0);
+      expect(gridOrder(t).first, 'kaito');
       expect(store.state.settings.unlocked, permanent);
       expect(
         rewardGrants(store.state.settings)['kaito']['grantId'],
@@ -752,7 +803,8 @@ void main() {
       await t.pump();
       await resume();
       expect(store.state.settings.fields['selectedCharacterId'], 'lilith');
-      unchanged();
+      expectTop('ファンタジー', ['lilith', 'pontarou', 'lulu']);
+      expect(gridOrder(t).skip(16).take(3), ['pochi', 'nyao', 'pandamaru']);
       await sortAndScroll();
       expect(gridOrder(t).take(2), ['lilith', 'miria']);
       pause();

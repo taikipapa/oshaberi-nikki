@@ -263,14 +263,21 @@ void main() {
             matching: find.byType(Scrollable),
           ),
         );
+        await t.pumpAndSettle();
+        await t.ensureVisible(button);
+        await t.pumpAndSettle();
         await t.tap(button);
         await t.pumpAndSettle();
         expect(effectiveSelected(store.state.settings), id);
+        final order = gridOrder(t);
+        expect(order.first, id);
+        expect(order, hasLength(52));
+        expect(order.toSet(), ids.toSet());
         expect(store.state.settings.unlocked, before);
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(t.takeException(), isNull);
       }
-      expect(gridOrder(t), ids);
+
       // Return to the animal group to exercise the existing hiyoko fallback.
       for (var i = 0; i < 4; i++) {
         if (i > 0 && find.text('動物').evaluate().isNotEmpty) break;

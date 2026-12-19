@@ -400,7 +400,7 @@ void main() {
     (const Size(390, 844), 1.0, 'regular'),
   ]) {
     testWidgets(
-      'four column grid keeps positions until next visit ${config.$3}',
+      'four column grid pins a saved selection and promotes the previous genre ${config.$3}',
       (t) async {
         final store = await mount(
           t,
@@ -466,13 +466,13 @@ void main() {
         await t.pumpAndSettle();
         final before = offset();
         expect(before, greaterThan(0));
-        final position = t.getRect(card('kotaro'));
+
         await t.tap(card('kotaro'));
         await t.pumpAndSettle();
         expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
-        expect(t.getRect(card('kotaro')), position);
-        expect(gridOrder(t), initial);
-        expect(offset(), before);
+        expect(t.getTopLeft(card('kotaro')), origin);
+        expect(gridOrder(t).skip(12).take(3), ['pontarou', 'lulu', 'lilith']);
+        expect(offset(), 0);
         expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(t.getRect(find.byType(DiaryAdBanner)), banner);
@@ -483,10 +483,10 @@ void main() {
           'ファンタジー': 'pontarou lulu lilith shion koharu alice marine eve crow noah maou shiromaru dorabou miirakun yumebaku sennin',
         };
         final sort = find.byKey(const ValueKey('character-sort'));
-        for (var i = 0; i < 9; i++) {
+        for (var i = 0; i < 10; i++) {
           await t.tap(sort);
           await t.pumpAndSettle();
-          final label = groups.keys.elementAt(i % 4);
+          final label = groups.keys.elementAt((i + 3) % 4);
           expect(
             find.descendant(of: sort, matching: find.text(label)),
             findsOneWidget,
@@ -499,7 +499,7 @@ void main() {
           expect(ids[1], groups[label]!.split(' ').first);
           expect(t.widget<FilledButton>(button('kotaro')).onPressed, isNull);
           final dir = Platform.environment['GRID_QA'];
-          if (i == 0 && dir != null) {
+          if (i == 1 && dir != null) {
             final images = find.descendant(
               of: list,
               matching: find.byType(Image),
@@ -541,13 +541,14 @@ void main() {
           expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
           expect(t.takeException(), isNull);
         }
-        // Selecting a different genre leaves the displayed order intact.
+        // Manual women-first sorting must not replace the previous animal genre.
         final beforeReselect = gridOrder(t);
         expect(beforeReselect.take(2), ['kotaro', 'miria']);
         await t.tap(card('miria'));
         await t.pumpAndSettle();
-        expect(gridOrder(t), beforeReselect);
-        expect(t.getTopLeft(card('kotaro')), origin);
+        expect(gridOrder(t).take(3), ['miria', 'himari', 'chiyobaa']);
+        expect(gridOrder(t).skip(10).take(3), ['pochi', 'nyao', 'pandamaru']);
+        expect(t.getTopLeft(card('miria')), origin);
         expect(t.widget<FilledButton>(button('miria')).onPressed, isNull);
         await t.tap(sort);
         await t.pumpAndSettle();
@@ -558,7 +559,9 @@ void main() {
         expect(t.getTopLeft(card('miria')), origin);
         await t.tap(card('leon'));
         await t.pumpAndSettle();
-        expect(gridOrder(t), reordered);
+        expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
+        expect(gridOrder(t).skip(14).take(3), ['miria', 'himari', 'chiyobaa']);
+        expect(t.getTopLeft(card('leon')), origin);
         await t.tap(find.text('設定').last);
         await t.pumpAndSettle();
         await open();

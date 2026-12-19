@@ -1733,7 +1733,11 @@ class _CharacterPickerState extends State<CharacterPicker>
           );
         }
       }
+      _Genre? previous;
       await widget.store.updateSettings((current) {
+        final oldId = widget.catalog.displayId(
+          effectiveSelected(current, now: widget.clock()),
+        );
         final receipt = _pendingRewards[id];
         final Map<String, dynamic> update;
         if (receipt != null) {
@@ -1752,12 +1756,21 @@ class _CharacterPickerState extends State<CharacterPicker>
         }
         if (current.fields['selectedCharacterId'] != selectedBefore) {
           update.remove('selectedCharacterId');
+        } else if (oldId != id && update['selectedCharacterId'] == id) {
+          previous = _Genre.of(oldId);
         }
         return update;
       });
       _pendingRewards.remove(id);
       _retryRewards.remove(id);
-      if (mounted) widget.onChange();
+      if (!mounted) return;
+      if (widget.active &&
+          previous != null &&
+          effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
+              id) {
+        _reorder(previous: previous);
+      }
+      widget.onChange();
     } catch (_) {
       if (_pendingRewards.containsKey(id)) _retryRewards.add(id);
       if (mounted) showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
@@ -1768,17 +1781,19 @@ class _CharacterPickerState extends State<CharacterPicker>
   }
 
   // IndexedStack retains this state (including unsaved earned rewards).
-  // Keep the group order stable across selection, ad callbacks and rebuilds.
+  // Only a committed selection changes the order during an unlock flow.
   final _scroll = ScrollController(keepScrollOffset: false);
   late _Genre _first;
   late List<Map<String, dynamic>> _order;
 
-  void _open([_Genre? first]) {
+  void _open({_Genre? first, _Genre? previous}) {
     final selected = widget.catalog.displayId(
       effectiveSelected(widget.store.state.settings, now: widget.clock()),
     );
     _first = first ?? _Genre.of(selected);
     final others = _Genre.values.where((g) => g != _first).toList()..shuffle();
+    // The old character's group is independent of any manual sort.
+    if (previous != null && others.remove(previous)) others.insert(0, previous);
     final groups = {
       for (final g in [_first, ...others]) g: <Map<String, dynamic>>[],
     };
@@ -1795,8 +1810,8 @@ class _CharacterPickerState extends State<CharacterPicker>
     _order = [...pinned, for (final group in groups.values) ...group];
   }
 
-  void _reorder([_Genre? first]) {
-    setState(() => _open(first));
+  void _reorder({_Genre? first, _Genre? previous}) {
+    setState(() => _open(first: first, previous: previous));
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -2059,7 +2074,7 @@ class _CharacterPickerState extends State<CharacterPicker>
               Flexible(
                 child: OutlinedButton.icon(
                   key: const ValueKey('character-sort'),
-                  onPressed: () => _reorder(_first.next),
+                  onPressed: () => _reorder(first: _first.next),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ink,
                     backgroundColor: colors.card,
