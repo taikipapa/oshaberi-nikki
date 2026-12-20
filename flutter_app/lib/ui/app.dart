@@ -1726,10 +1726,7 @@ class DiaryResultPanel extends StatelessWidget {
             border: Border.all(color: DiaryTheme.colours(context).border),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: FixedTextPages(
-            text: content.isEmpty ? '本文はありません' : content,
-            onInteraction: onInteraction,
-          ),
+          child: FixedTextPages(text: content, onInteraction: onInteraction),
         ),
       ),
     ],

@@ -77,6 +77,7 @@ void main() {
     WidgetTester t, {
     Size size = const Size(390, 844),
     double scale = 1,
+    bool firstScoreOnly = false,
   }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
@@ -104,6 +105,7 @@ void main() {
               DateTime(DateTime.now().year, DateTime.now().month, pair.$1),
             ),
             pair.$2,
+            content: firstScoreOnly && pair.$1 == 1 ? '' : '保存した本文',
           ),
       },
       drafts: {
@@ -265,7 +267,7 @@ void main() {
   testWidgets(
     'Calendar grants icons only for its selected entry and cancel preserves data',
     (t) async {
-      final (store, ads) = await mount(t);
+      final (store, ads) = await mount(t, firstScoreOnly: true);
       final before = jsonEncode(store.state.toJson());
       await t.tap(find.text('カレンダー').last);
       await t.pumpAndSettle();
@@ -278,6 +280,17 @@ void main() {
         t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
         date,
       );
+      final frame = find.byKey(const ValueKey('result-content-frame'));
+      expect(t.getSize(frame).height, greaterThan(0));
+      expect(
+        t
+            .widget<Text>(
+              find.descendant(of: frame, matching: find.byType(Text)),
+            )
+            .data,
+        '',
+      );
+      expect(find.text('0点'), findsOneWidget);
       final scene = t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame));
       expect(scene.character, 'serina');
       expect(

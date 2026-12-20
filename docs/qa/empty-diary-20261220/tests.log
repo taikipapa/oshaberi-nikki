@@ -1,0 +1,68 @@
+00:00 +0: loading test/choice_result_test.dart
+00:00 +0: test/choice_result_test.dart: (setUpAll)
+00:00 +0: test/choice_result_test.dart: all character choices use character questions, equal two buttons and no transcript
+00:01 +1: test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:01 +2: test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:01 +3: test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:01 +4: test/choice_result_test.dart: skip autosaves 69 with matched result band and centered score
+00:01 +5: test/choice_result_test.dart: skip autosaves 70 with matched result band and centered score
+00:01 +6: test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:01 +7: test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:01 +8: test/choice_result_test.dart: skip autosaves 89 with matched result band and centered score
+00:02 +9: test/choice_result_test.dart: skip autosaves 90 with matched result band and centered score
+00:02 +10: test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:02 +11: test/choice_result_test.dart: all characters share the four result expressions
+00:02 +12: test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:02 +13: test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:02 +14: test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:02 +15: test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:02 +16: test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:02 +17: test/choice_result_test.dart: (tearDownAll)
+00:02 +17: loading test/saved_view_test.dart
+00:03 +17: test/saved_view_test.dart: (setUpAll)
+00:03 +17: test/saved_view_test.dart: orphan needs confirmation before recovery=true
+00:04 +18: test/saved_view_test.dart: orphan needs confirmation before recovery=false
+00:04 +19: test/saved_view_test.dart: pencil back delete and re-entry do not restore the deleted diary
+00:05 +20: test/saved_view_test.dart: Home reads exact entry using common result without management, write or idle return
+00:05 +21: test/saved_view_test.dart: Calendar grants icons only for its selected entry and cancel preserves data
+00:05 +22: test/saved_view_test.dart: Calendar edit uses current character and preserves identity content and expected timestamp
+00:05 +23: test/saved_view_test.dart: Calendar deletion conflict keeps original and passes selected date token
+00:05 +24: test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(390.0, 844.0)
+00:06 +25: test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(320.0, 568.0)
+00:06 +26: test/saved_view_test.dart: (tearDownAll)
+00:06 +26: loading test/home_editor_layout_test.dart
+00:06 +26: test/home_editor_layout_test.dart: (setUpAll)
+00:06 +26: test/home_editor_layout_test.dart: inline fixed scene Size(390.0, 844.0) scale 1.0 and all controls visible
+00:07 +27: test/home_editor_layout_test.dart: inline fixed scene Size(320.0, 568.0) scale 1.3 and all controls visible
+00:08 +28: test/home_editor_layout_test.dart: voice partial stops and persists before tab switch, late final cannot change another date
+00:08 +29: test/home_editor_layout_test.dart: draft failure keeps inline content and tab until retry succeeds
+00:08 +30: test/home_editor_layout_test.dart: scrolling character selection reaches all characters and fixed settings reach 30 themes
+00:09 +31: test/home_editor_layout_test.dart: four column grid pins a saved selection and promotes the previous genre small
+00:10 +32: test/home_editor_layout_test.dart: four column grid pins a saved selection and promotes the previous genre regular
+00:11 +33: test/home_editor_layout_test.dart: render smartphone score choice and saved result for review
+00:11 +34: test/home_editor_layout_test.dart: (tearDownAll)
+00:11 +34: loading test/diary_prompts_test.dart
+00:11 +34: test/diary_prompts_test.dart: (setUpAll)
+00:11 +34: test/diary_prompts_test.dart: all 52 voices are two short lines without diary fields
+00:12 +35: test/diary_prompts_test.dart: only local day flag and fixed copy leave Dart, deletion and midnight reset skip
+00:12 +36: test/diary_prompts_test.dart: seven distinct dates, no score filter, cooldown exactly 90 days and no retry on edits
+00:12 +37: test/diary_prompts_test.dart: character change reschedules the current voice without prompting
+00:12 +38: test/diary_prompts_test.dart: failed save does not request a review or suppress today
+00:13 +39: test/diary_prompts_test.dart: saved home prioritizes native review over daily ad: six
+00:13 +40: test/diary_prompts_test.dart: saved home prioritizes native review over daily ad: seven
+00:13 +41: test/diary_prompts_test.dart: saved home prioritizes native review over daily ad: cooldown
+00:13 +42: test/diary_prompts_test.dart: saved home prioritizes native review over daily ad: unavailable
+00:13 +43: test/diary_prompts_test.dart: notification preference defaults off, asks only on opt in and handles denial
+00:13 +44: test/diary_prompts_test.dart: cold and warm notification tap return home and preserve modal text including failed draft retry
+00:14 +45: test/diary_prompts_test.dart: (tearDownAll)
+00:14 +45: loading test/final_navigation_test.dart
+00:14 +45: test/final_navigation_test.dart: (setUpAll)
+00:14 +45: test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:14 +46: test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:19 +47: test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:19 +48: test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:20 +49: test/final_navigation_test.dart: theme modal blocks background until cancelled
+00:20 +50: test/final_navigation_test.dart: back remains muted and hittable in mint
+00:20 +51: test/final_navigation_test.dart: back remains muted and hittable in dark
+00:20 +52: test/final_navigation_test.dart: (tearDownAll)
+00:20 +52: All tests passed!

@@ -139,6 +139,16 @@ void main() {
         final saved = store.state.entries['2026-12-14']!;
         expect(saved.score, score);
         expect(saved.content, '');
+        final frame = find.byKey(const ValueKey('result-content-frame'));
+        expect(t.getSize(frame).height, greaterThan(0));
+        expect(
+          t
+              .widget<Text>(
+                find.descendant(of: frame, matching: find.byType(Text)),
+              )
+              .data,
+          '',
+        );
         expect(saved.fields.keys, isNot(contains('characterId')));
         expect(saved.fields.keys, isNot(contains('characterComment')));
         final kind = score >= 80
