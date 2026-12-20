@@ -99,8 +99,9 @@ class MainActivity: FlutterActivity() {
         MethodChannel(messenger, "com.daitaina.oshaberi/legacy_storage").setMethodCallHandler { call, result ->
             if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
             reader.execute {
-                try { val value = LegacyStorage(applicationContext).read(); Handler(Looper.getMainLooper()).post { result.success(value) } }
-                catch (_: Exception) { Handler(Looper.getMainLooper()).post { result.error("legacy_read_blocked", "Old data could not be read safely", null) } }
+                val storage = LegacyStorage(applicationContext)
+                try { val value = storage.read(); Handler(Looper.getMainLooper()).post { result.success(value) } }
+                catch (_: Exception) { Handler(Looper.getMainLooper()).post { result.error(storage.stage, "Old data could not be read safely", null) } }
             }
         }
         val channel = MethodChannel(messenger, "com.daitaina.oshaberi/voice")

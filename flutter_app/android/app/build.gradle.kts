@@ -27,7 +27,7 @@ android {
         minSdk = maxOf(24, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         // Google Play numbering is independent of the iOS build number.
-        versionCode = 11
+        versionCode = 12
         versionName = flutter.versionName
     }
 

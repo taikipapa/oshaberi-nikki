@@ -51,7 +51,7 @@ s=gradle.read_text()
 s=re.sub(r'namespace = "[^"]+"','namespace = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'applicationId = "[^"]+"','applicationId = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'minSdk = (?:maxOf\(23, flutter.minSdkVersion\)|flutter.minSdkVersion)', 'minSdk = maxOf(24, flutter.minSdkVersion)', s)
-s=s.replace('versionCode = flutter.versionCode', 'versionCode = 9')
+s=s.replace('versionCode = flutter.versionCode', 'versionCode = 12')
 gradle.write_text(s)
 kt='''package com.daitaina.oshaberinikki
 
@@ -154,8 +154,9 @@ class MainActivity: FlutterActivity() {
         MethodChannel(messenger, "com.daitaina.oshaberi/legacy_storage").setMethodCallHandler { call, result ->
             if (call.method != "readLegacy") { result.notImplemented(); return@setMethodCallHandler }
             reader.execute {
-                try { val value = LegacyStorage(applicationContext).read(); Handler(Looper.getMainLooper()).post { result.success(value) } }
-                catch (_: Exception) { Handler(Looper.getMainLooper()).post { result.error("legacy_read_blocked", "Old data could not be read safely", null) } }
+                val storage = LegacyStorage(applicationContext)
+                try { val value = storage.read(); Handler(Looper.getMainLooper()).post { result.success(value) } }
+                catch (_: Exception) { Handler(Looper.getMainLooper()).post { result.error(storage.stage, "Old data could not be read safely", null) } }
             }
         }
         val channel = MethodChannel(messenger, "com.daitaina.oshaberi/voice")

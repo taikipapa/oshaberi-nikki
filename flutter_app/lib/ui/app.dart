@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io' show Platform;
+import 'package:flutter/services.dart' show PlatformException;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 
@@ -572,11 +574,16 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         _prepareAds();
         unawaited(_refreshAccess());
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
-        setState(
-          () => _error = '日記データを確認できませんでした。\n元のデータは変更していません。\nもう一度お試しください。',
-        );
+        final code = error is PlatformException &&
+                RegExp(r'^A1[0-7]$').hasMatch(error.code)
+            ? error.code
+            : widget.store.openStage;
+        setState(() {
+          _error = '日記データを確認できませんでした。\n元のデータは変更していません。\nもう一度お試しください。';
+          if (Platform.isAndroid) _error = '$_error\n確認コード $code';
+        });
       }
     } finally {
       if (mounted) setState(() => _opening = false);

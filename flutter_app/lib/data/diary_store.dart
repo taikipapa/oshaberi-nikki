@@ -28,6 +28,8 @@ class DiaryStore {
   DiaryState? _state;
   bool settingsRecovered = false;
   bool firstLaunch = false;
+  // Fixed diagnostic codes only. Never display exception text or diary keys.
+  String openStage = 'D10';
 
   DiaryState get state => _state ?? (throw StateError('Store not opened'));
 
@@ -177,6 +179,7 @@ class DiaryStore {
   }
 
   Future<DiaryState> open() => _exclusive(() async {
+    openStage = 'D10';
     if (!await directory.exists()) {
       final parent = directory.parent;
       await parent.create(recursive: true);
@@ -184,7 +187,14 @@ class DiaryStore {
       final staged = DiaryStore(stage, legacy, beforePublish: beforePublish);
       var published = false;
       try {
-        final initial = await staged.open();
+        late final DiaryState initial;
+        try {
+          initial = await staged.open();
+        } catch (_) {
+          openStage = staged.openStage;
+          rethrow;
+        }
+        openStage = 'D14';
         if (await FileSystemEntity.type(directory.path, followLinks: false) !=
             FileSystemEntityType.notFound) {
           throw StateError('Store appeared during initialization');
@@ -207,24 +217,29 @@ class DiaryStore {
         }
       }
     }
+    openStage = 'D11';
     final current = await _latest();
     if (current != null) {
       if (current.sourceSchema < DiaryState.schema) {
+        openStage = 'D14';
         return _publish(current, current.revision + 1);
       }
       return _state = current;
     }
+    openStage = 'D12';
     final first = await legacy.read();
     final second = await legacy.read();
     if (canonicalJson(first) != canonicalJson(second)) {
       throw StateError('Old store changed during migration');
     }
+    openStage = 'D13';
     final migrated = LegacyMigration.convert(
       first,
       onInvalidSettings: () {
         settingsRecovered = true;
       },
     );
+    openStage = 'D14';
     final saved = await _publish(migrated, 1);
     firstLaunch = true;
     return saved;
