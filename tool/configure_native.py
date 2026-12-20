@@ -37,6 +37,8 @@ s=manifest.read_text().replace('android:label="oshaberi_nikki"','android:label="
 s=s if 'android.permission.USE_BIOMETRIC' in s else s.replace('<application','<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application',1)
 s=s if 'android.permission.RECORD_AUDIO' in s else s.replace('<application','<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application',1)
 s=s if 'com.google.android.gms.ads.APPLICATION_ID' in s else s.replace('<activity','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n        <activity',1)
+if 'com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT' not in s:
+ s=s.replace('<activity','<meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true"/>\n        <activity',1)
 s=s.replace('android:name=".MainActivity"','android:name="com.daitaina.oshaberinikki.MainActivity" android:screenOrientation="portrait"')
 for action in ['android.adservices.ui.SETTINGS','android.settings.PRIVACY_SETTINGS','android.settings.SETTINGS']:
  if action not in s:
@@ -71,6 +73,13 @@ class MainActivity: FlutterActivity() {
         backup = BackupBridge(this, messenger)
         prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "adConfiguration") {
+                val metadata = packageManager.getApplicationInfo(packageName,
+                    android.content.pm.PackageManager.GET_META_DATA).metaData
+                result.success(if (metadata?.getBoolean("com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT") == true)
+                    metadata.getString("com.google.android.gms.ads.APPLICATION_ID") else null)
+                return@setMethodCallHandler
+            }
             if (call.method == "accessUptime") {
                 result.success(android.os.SystemClock.elapsedRealtime())
                 return@setMethodCallHandler

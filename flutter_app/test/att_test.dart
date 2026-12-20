@@ -71,8 +71,10 @@ void main() {
       await returning;
       expect(await reward, false);
       if (status == 'authorized' || status == 'denied') {
-        expect(calls.where((c) => c != '_init').take(2), [
+        expect(calls.where((c) => c != '_init').take(4), [
           'resolve',
+          'MobileAds#updateRequestConfiguration',
+          'MobileAds#disableMediationInitialization',
           'MobileAds#initialize',
         ]);
         expect(
@@ -108,7 +110,14 @@ void main() {
       expect(await ads.initialize(), true);
       answer = Completer<String>()..complete('restricted');
       expect(await ads.reward(), false);
-      expect(calls, ['resolve', 'resolve', 'MobileAds#initialize', 'resolve']);
+      expect(calls, [
+        'resolve',
+        'resolve',
+        'MobileAds#updateRequestConfiguration',
+        'MobileAds#disableMediationInitialization',
+        'MobileAds#initialize',
+        'resolve',
+      ]);
     },
   );
 }

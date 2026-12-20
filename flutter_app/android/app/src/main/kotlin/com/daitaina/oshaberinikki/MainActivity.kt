@@ -18,6 +18,13 @@ class MainActivity: FlutterActivity() {
         backup = BackupBridge(this, messenger)
         prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "adConfiguration") {
+                val metadata = packageManager.getApplicationInfo(packageName,
+                    android.content.pm.PackageManager.GET_META_DATA).metaData
+                result.success(if (metadata?.getBoolean("com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT") == true)
+                    metadata.getString("com.google.android.gms.ads.APPLICATION_ID") else null)
+                return@setMethodCallHandler
+            }
             if (call.method == "accessUptime") {
                 result.success(android.os.SystemClock.elapsedRealtime())
                 return@setMethodCallHandler

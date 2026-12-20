@@ -203,6 +203,43 @@ void main() {
       expect(store.state.settings.uiTheme, UiThemeKind.purple);
     },
   );
+
+  test(
+    'unconfigured sales and unconfigured ordinary releases cannot request ads',
+    () {
+      for (final sales in [true, false]) {
+        final session = Subscription(null, sales: sales);
+        expect(session.freeForAds, false);
+        expect(session.suppressAds, true);
+        session.dispose();
+      }
+    },
+  );
+  testWidgets(
+    'free verification blocks ads during recheck, retries on foreground only',
+    (t) async {
+      final api = Fake(true);
+      final c = Subscription(api, sales: true, clock: () => start);
+      await c.refresh();
+      expect(c.freeForAds, isTrue);
+      api.offline = true;
+      final check = c.refresh();
+      expect(c.suppressAds, true);
+      await check;
+      expect(c.suppressAds, true);
+      await t.pump(const Duration(seconds: 30));
+      api.offline = false;
+      await t.pump(const Duration(seconds: 59));
+      expect(c.suppressAds, true);
+      c.foreground(false);
+      await t.pump(const Duration(minutes: 5));
+      expect(c.suppressAds, true);
+      c.foreground(true);
+      await t.pump();
+      expect(c.freeForAds, true);
+      c.dispose();
+    },
+  );
   test('failed status checks suppress ads until verified free', () async {
     final api = Fake(true)..offline = true;
     final c = Subscription(api, sales: true, clock: () => start);

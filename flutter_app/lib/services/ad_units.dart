@@ -11,6 +11,14 @@ class AdUnits {
   final String interstitial;
   final String reward;
 
+  static String appId({required bool ios, required bool release}) => release
+      ? (ios
+            ? 'ca-app-pub-2833241675946579~6946681711'
+            : 'ca-app-pub-2833241675946579~8381649947')
+      : (ios
+            ? 'ca-app-pub-3940256099942544~1458002511'
+            : 'ca-app-pub-3940256099942544~3347511713');
+
   static final current = select(release: kReleaseMode, ios: Platform.isIOS);
 
   static AdUnits select({required bool release, required bool ios}) {

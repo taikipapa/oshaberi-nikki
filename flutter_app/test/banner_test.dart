@@ -213,7 +213,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
   testWidgets(
-    'automatic failure recovery is finite and disposed state cannot retry',
+    'banner retries beyond three failures and disposal cancels recovery',
     (t) async {
       reset(t);
       await mount(t, 390);
@@ -223,14 +223,32 @@ void main() {
         await t.pump();
         await t.pump(const Duration(seconds: 30));
       }
-      expect(loads.length, 4);
-      await t.pump(const Duration(minutes: 2));
-      expect(loads.length, 4);
+      expect(loads.length, 5);
+      await event(loads.last, 'onAdFailedToLoad');
+      await t.pump();
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(minutes: 1));
-      expect(loads.length, 4);
+      expect(loads.length, 5);
     },
   );
+
+  testWidgets('banner renews at 55 minutes and recovers after watchdog', (
+    t,
+  ) async {
+    reset(t);
+    await mount(t, 390);
+    await event(loads.single, 'onAdLoaded');
+    await t.pump();
+    await t.pump(const Duration(minutes: 55));
+    expect(loads, hasLength(2));
+    await t.pump(const Duration(seconds: 30));
+    await t.pump(const Duration(seconds: 30));
+    expect(loads, hasLength(3));
+    await event(loads.last, 'onAdLoaded');
+    await t.pumpAndSettle();
+    expect(find.byType(AdWidget), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'background waits without requesting then recovers one banner on resume',
     (t) async {

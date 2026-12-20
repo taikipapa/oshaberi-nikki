@@ -355,6 +355,7 @@ class Subscription extends ChangeNotifier {
     this.store, {
     required this.sales,
     this.sandbox = false,
+    this.sampleAds = false,
     this.appleEnvironment,
     this.sandboxExpiration,
     this.history,
@@ -367,6 +368,7 @@ class Subscription extends ChangeNotifier {
   final SubscriptionStore? store;
   final bool sales;
   final bool sandbox;
+  final bool sampleAds;
   bool? _appleSandbox;
   bool get usesSandbox => _appleSandbox ?? sandbox;
   final Future<String?> Function()? appleEnvironment;
@@ -532,7 +534,32 @@ class Subscription extends ChangeNotifier {
     }
   }
 
-  bool get suppressAds => active || configured && (!checked || pending);
+  // Missing store credentials must never authorize production ad traffic.
+  bool get freeForAds =>
+      !_disposed &&
+      !busy &&
+      !pending &&
+      !active &&
+      !_retry &&
+      _eventDate == null &&
+      (configured
+          ? _ready &&
+                checked &&
+                status != null &&
+                status!.expires == null &&
+                !offline
+          : sampleAds && !kReleaseMode);
+  // Only an already verified free session can quarantine an interstitial.
+  // A pending order, failed query or paid result invalidates it immediately.
+  bool get verifyingFree =>
+      busy &&
+      checked &&
+      !pending &&
+      !active &&
+      status != null &&
+      status!.expires == null &&
+      !offline;
+  bool get suppressAds => !freeForAds;
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -562,7 +589,30 @@ class Subscription extends ChangeNotifier {
     unawaited(refresh());
   }
 
+  Timer? _verificationRetry;
+  int _failures = 0;
+  void _scheduleVerification() {
+    if (_disposed ||
+        !_foreground ||
+        checked ||
+        pending ||
+        !configured ||
+        _verificationRetry != null) {
+      return;
+    }
+    final seconds = (30 << _failures.clamp(0, 4)).clamp(30, 300);
+    _failures++;
+    _verificationRetry = Timer(Duration(seconds: seconds), () {
+      _verificationRetry = null;
+      if (!_disposed && _foreground && !checked && !busy && !pending) {
+        unawaited(refresh());
+      }
+    });
+  }
+
   void foreground(bool value) {
+    _verificationRetry?.cancel();
+    _verificationRetry = null;
     _foreground = value;
     if (!value) {
       _timer?.cancel();
@@ -635,6 +685,7 @@ class Subscription extends ChangeNotifier {
     status = result;
     _observed = result.observed;
     checked = true;
+    _failures = 0;
     _limit = result.expires;
     if (_limit != null) {
       // Revalidate long-lived access after 72h. A shorter store expiry always wins.
@@ -654,8 +705,11 @@ class Subscription extends ChangeNotifier {
   Future<void> _queryFailed() async {
     checked = false;
     offline = false;
+    _notify();
     try {
-      offline = await offlineProbe?.call() ?? false;
+      offline =
+          await offlineProbe?.call().timeout(const Duration(seconds: 5)) ??
+          false;
     } catch (_) {}
     problem = offline ? 'オフラインです。接続後に再確認してください。' : '通信環境とストアの状態を確認し、再確認してください。';
   }
@@ -697,6 +751,8 @@ class Subscription extends ChangeNotifier {
         (action == PlanAction.buy && !canBuy)) {
       return null;
     }
+    _verificationRetry?.cancel();
+    _verificationRetry = null;
     busy = true;
     problem = null;
     _restoredFree = false;
@@ -803,17 +859,19 @@ class Subscription extends ChangeNotifier {
       }
       checked = false;
       await _queryFailed();
+      _scheduleVerification();
     } catch (_) {
       checked = false;
       await _queryFailed();
+      _scheduleVerification();
     } finally {
       busy = false;
-      _notify();
       final event = _eventDate;
       _eventDate = null;
       if (event != null && _observed != null && event.isAfter(_observed!)) {
         _retry = true;
       }
+      _notify();
       if (_retry && !_disposed && _foreground) {
         _retry = false;
         unawaited(refresh());
@@ -825,6 +883,7 @@ class Subscription extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _verificationRetry?.cancel();
     _timer?.cancel();
     store?.close();
     super.dispose();
@@ -867,6 +926,7 @@ final _appleDistribution =
     !storeTestRequested;
 Subscription _currentSubscription = Subscription(
   RevenueCatStore.configured(),
+  sampleAds: !kReleaseMode,
   history: const DeviceAccessHistory(),
   offlineProbe: noNetworkInterface,
   uptime: DeviceAccessHistory.uptime,

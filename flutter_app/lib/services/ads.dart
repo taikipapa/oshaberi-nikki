@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -11,6 +12,8 @@ import '../domain/models.dart';
 import 'ad_units.dart';
 import 'character_access.dart';
 import 'subscription.dart';
+
+part 'ad_stock.dart';
 
 abstract interface class AdsGateway {
   Future<bool> reward({bool Function()? canPresent});
@@ -38,42 +41,167 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   bool get _allowed =>
       _active && !_disposed && !premium && (!ios || _trackingAllowed.value);
   String? _trackingStatus;
-  DateTime? _loadedAt;
   final _pendingLoads = <void Function()>{};
+  bool _managed = false;
+  bool get _eligible => !_disposed && _active && !premium;
+  bool get _running => _managed && _eligible;
+  final _history = <String>[];
+  void _log(String format, String event) {
+    if (_disposed) return;
+    if (_history.length >= 32) _history.removeAt(0);
+    _history.add('$format　$event');
+  }
 
-  void _discardInterstitial() {
-    _interstitial?.dispose();
-    _interstitial = null;
-    _loadedAt = null;
+  String get diagnostics {
+    final access = subscription.pending
+        ? '注文保留'
+        : subscription.active
+        ? '加入中'
+        : subscription.busy
+        ? '購読を再確認中'
+        : !subscription.configured && premium
+        ? 'ストア未接続'
+        : premium
+        ? '購読未確認'
+        : '広告対象';
+    return [
+      '購読　$access',
+      if (ios) 'ATT　${_trackingAllowed.value ? '確定' : '未確認・制限中'}',
+      'SDK　${_initialized ? '初期化済み' : '未初期化'}',
+      ..._history.reversed,
+    ].join('\n');
+  }
+
+  void _error(String format, AdError e) {
+    final domain = switch (e.domain) {
+      'com.google.admob' => 'iOS',
+      'com.google.android.gms.ads' => 'Android',
+      _ => 'その他',
+    };
+    _log(format, 'SDKエラー $domain #${e.code}');
+  }
+
+  late final _inter = _Stock<InterstitialAd>(
+    this,
+    '全画面',
+    (loaded, failed) => InterstitialAd.load(
+      adUnitId: interstitialId,
+      request: request,
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: loaded,
+        onAdFailedToLoad: failed,
+      ),
+    ),
+  );
+  late final _reward = _Stock<RewardedAd>(
+    this,
+    '報酬',
+    (loaded, failed) => RewardedAd.load(
+      adUnitId: rewardId,
+      request: request,
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: loaded,
+        onAdFailedToLoad: failed,
+      ),
+    ),
+  );
+  void _discardStock() {
+    _inter.discard();
+    _reward.discard();
   }
 
   void _retireLoads() {
-    _preloading = null;
+    _inter.stop();
+    _reward.stop();
     for (final cancel in _pendingLoads.toList()) {
       cancel();
     }
   }
 
+  void start() {
+    _managed = true;
+    if (!_eligible) {
+      _log('共通', premium ? '購読条件で停止' : '背景で停止');
+      return;
+    }
+    if (ios && !_allowed) {
+      unawaited(
+        initialize().then((ready) {
+          if (ready) _refill();
+        }),
+      );
+    }
+    _refill();
+  }
+
+  void _refill() {
+    if (!_running || _presenting) return;
+    unawaited(_inter.prepare());
+    unawaited(_reward.prepare());
+  }
+
+  Future<bool> _ready() async {
+    if (!(_allowed && _initialized) && !await initialize()) return false;
+    return _validatePrivacy();
+  }
+
+  Future<bool> _validatePrivacy() async {
+    if (!_allowed) return false;
+    if (!ios || !Platform.isIOS) return true;
+    final epoch = _foregroundEpoch, entitlement = _entitlementEpoch;
+    String? status;
+    try {
+      status = await tracking
+          .invokeMethod<String>('validate')
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {}
+    if (!_allowed ||
+        epoch != _foregroundEpoch ||
+        entitlement != _entitlementEpoch) {
+      return false;
+    }
+    if (status == _trackingStatus) return true;
+    _log('共通', '限定広告設定の再確認が必要');
+    _blockTracking();
+    return false;
+  }
+
+  Future<bool> _nativeConfiguration() async {
+    if (!Platform.isIOS && !Platform.isAndroid) return true;
+    const channel = MethodChannel('com.daitaina.oshaberi/links');
+    try {
+      final id = await channel
+          .invokeMethod<String>('adConfiguration')
+          .timeout(const Duration(seconds: 3));
+      return id == AdUnits.appId(ios: ios, release: kReleaseMode);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Timer? _trackingRetry;
   void _blockTracking() {
+    if (_running && _trackingRetry == null) {
+      _trackingRetry = Timer(const Duration(seconds: 30), () {
+        _trackingRetry = null;
+        if (_running && !_allowed) start();
+      });
+    }
     _trackingAllowed.value = false;
     _trackingStatus = null;
-    _discardInterstitial();
+    _discardStock();
   }
 
   int _foregroundEpoch = 0;
   void suspendAds() {
+    _trackingRetry?.cancel();
+    _trackingRetry = null;
     _foregroundEpoch++;
-    // Quarantine ready stock. Reuse requires an unchanged ATT answer on resume.
+    _reward.discard();
+    // Quarantine ready interstitial stock. Reuse requires an unchanged ATT answer on resume.
     _trackingAllowed.value = false;
     _initializing = null;
     _retireLoads();
-  }
-
-  bool get _fresh {
-    final at = _loadedAt;
-    if (at == null) return false;
-    final age = clock().difference(at);
-    return !age.isNegative && age < const Duration(minutes: 55);
   }
 
   bool get _due {
@@ -84,7 +212,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   // Bound the entire bridge call, including a missing native method response.
   // Only this request owns its result. A timeout never revives a late ad.
   Future<T?> _loadFullScreen<T extends Ad>(
-    Future<void> Function(void Function(T), void Function()) requestAd,
+    String name,
+    Future<void> Function(void Function(T), void Function(LoadAdError))
+    requestAd,
   ) async {
     final result = Completer<T?>();
     T? accepted;
@@ -102,11 +232,21 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     }
 
     _pendingLoads.add(cancel);
-    final timer = Timer(const Duration(seconds: 15), cancel);
+    final timer = Timer(const Duration(seconds: 30), () {
+      _log(name, 'SDK応答なし');
+      cancel();
+    });
     try {
       unawaited(
-        Future<void>.sync(() => requestAd(loaded, cancel))
-            .catchError((Object _) => cancel()),
+        Future<void>.sync(
+          () => requestAd(loaded, (e) {
+            if (!result.isCompleted) _error(name, e);
+            cancel();
+          }),
+        ).catchError((Object _) {
+          if (!result.isCompleted) _log(name, '要求失敗');
+          cancel();
+        }),
       );
       return await result.future;
     } finally {
@@ -131,13 +271,18 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
           !_allowed) {
         return false;
       }
-      if (status == 'busy') return false;
+      if (status == 'busy') {
+        _log('共通', '表示先が使用中');
+        return false;
+      }
       if (status != _trackingStatus) {
+        _log('共通', 'ATT状態変更で停止');
         _blockTracking();
         return false;
       }
       return true;
     } catch (_) {
+      _log('共通', '表示直前の確認失敗');
       return false;
     }
   }
@@ -157,16 +302,27 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     _entitlementEpoch++;
     _retireLoads();
     _initializing = null;
-    if (premium) _discardInterstitial();
+    if (premium) {
+      _reward.discard();
+      if (!subscription.verifyingFree) _inter.discard();
+      _trackingAllowed.value = false;
+    }
+    if (_managed) start();
   }
 
   static String get bannerId => AdUnits.current.banner;
   static String get rewardId => AdUnits.current.reward;
   static String get interstitialId => AdUnits.current.interstitial;
-  static const request = AdRequest(nonPersonalizedAds: true);
+  static const request = AdRequest(
+    nonPersonalizedAds: true,
+    httpTimeoutMillis: 10000,
+  );
   Future<bool>? _initializing;
   bool _initialized = false;
-  bool _presenting = false;
+  final _presentation = ValueNotifier<bool>(false);
+  bool _claimingReward = false;
+  bool get _presenting => _claimingReward || _presentation.value;
+  set _presenting(bool value) => _presentation.value = value;
   // The reward may already be saved while the full-screen ad is still open.
   final _sinceAd = Stopwatch();
   bool get reviewBlocked =>
@@ -175,10 +331,42 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   bool get presentingFullScreen => _presenting;
   bool _disposed = false;
   String? _shownDate;
-  InterstitialAd? _interstitial;
-  Future<void>? _preloading;
+  Timer? _sdkCooldown;
+  Future<void>? _sdk;
+  Future<void> _ensureSdk() async {
+    if (_initialized) return;
+    final pending = _sdk;
+    if (pending != null) return pending;
+    _log('共通', 'SDK初期化開始');
+    final future = () async {
+      await MobileAds.instance
+          .updateRequestConfiguration(
+            RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+          )
+          .timeout(const Duration(seconds: 5));
+      if (!_allowed) return;
+      if (ios) {
+        await MobileAds.instance.disableMediationInitialization().timeout(
+          const Duration(seconds: 5),
+        );
+        if (!_allowed) return;
+      }
+      await MobileAds.instance.initialize().timeout(
+        const Duration(seconds: 35),
+      );
+      _initialized = true;
+      _log('共通', 'SDK初期化完了');
+    }();
+    _sdk = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_sdk, future)) _sdk = null;
+    }
+  }
+
   Future<bool> initialize() async {
-    if (_disposed || premium) return false;
+    if (_disposed || premium || _sdkCooldown != null) return false;
     if (!_active) return false;
     if (_initialized && !ios) return true;
     final current = _initializing;
@@ -187,13 +375,27 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     final foreground = _foregroundEpoch;
     final future = () async {
       try {
+        if (ios) _trackingAllowed.value = false;
+        if (!await _nativeConfiguration()) {
+          _log('共通', 'アプリ広告設定不一致・未取得');
+          return false;
+        }
+        if (!_eligible ||
+            foreground != _foregroundEpoch ||
+            epoch != _entitlementEpoch) {
+          return false;
+        }
         if (ios) {
-          _trackingAllowed.value = false;
           final answer = await tracking
               .invokeMethod<String>('resolve')
               .timeout(const Duration(minutes: 2));
-          if (foreground != _foregroundEpoch || _disposed) return false;
+          if (foreground != _foregroundEpoch ||
+              _disposed ||
+              epoch != _entitlementEpoch) {
+            return false;
+          }
           if (answer != 'authorized' && answer != 'denied') {
+            _log('共通', answer == 'restricted' ? 'ATT制限' : 'ATT未確定');
             _blockTracking();
             return false;
           }
@@ -204,21 +406,27 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
               epoch != _entitlementEpoch) {
             return false;
           }
-          if (_trackingStatus != answer) _discardInterstitial();
+          if (_trackingStatus != answer) _discardStock();
+          _trackingRetry?.cancel();
+          _trackingRetry = null;
           _trackingStatus = answer;
           _trackingAllowed.value = true;
           if (_initialized) return true;
         }
-        await MobileAds.instance.initialize().timeout(
-          // The SDK's initialization callback can take up to 30 seconds.
-          // Keep a bounded bridge margin rather than abandoning it at 12s.
-          const Duration(seconds: 35),
-        );
-        _initialized = true;
+        await _ensureSdk();
+        if (!_initialized) return false;
         return _allowed &&
             foreground == _foregroundEpoch &&
             epoch == _entitlementEpoch;
       } catch (_) {
+        if (_running &&
+            foreground == _foregroundEpoch &&
+            epoch == _entitlementEpoch) {
+          _sdkCooldown = Timer(const Duration(seconds: 30), () {
+            _sdkCooldown = null;
+          });
+        }
+        _log('共通', ios && !_trackingAllowed.value ? 'ATT応答失敗' : 'SDK初期化失敗');
         return false;
       }
     }();
@@ -232,34 +440,26 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
 
   @override
   Future<bool> reward({bool Function()? canPresent}) async {
-    final epoch = _entitlementEpoch;
-    if (canPresent?.call() == false ||
-        premium ||
-        _presenting ||
-        !await initialize() ||
-        _presenting ||
-        !_allowed ||
-        _disposed ||
-        premium ||
-        epoch != _entitlementEpoch ||
-        canPresent?.call() == false) {
+    final epoch = _entitlementEpoch, foreground = _foregroundEpoch;
+    if (!_eligible || _presenting || canPresent?.call() == false) return false;
+    // An explicit tap may only spend stock already prepared for this visit.
+    // An in-flight preload has no right to present when it eventually finishes.
+    if (_managed && !_reward.fresh) {
+      _log('報酬', '在庫なし・表示見送り');
+      unawaited(_reward.prepare());
       return false;
     }
-    _presenting = true;
-    final foreground = _foregroundEpoch;
+    _claimingReward = true;
     final rewardSession = ++_rewardSession;
     rewardPeriod = null;
     rewardGrantId = null;
-    final ad = await _loadFullScreen<RewardedAd>(
-      (loaded, failed) => RewardedAd.load(
-        adUnitId: rewardId,
-        request: request,
-        rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: loaded,
-          onAdFailedToLoad: (_) => failed(),
-        ),
-      ),
-    );
+    await _reward.prepare(recheckTracking: ios);
+    final ad =
+        _reward.fresh &&
+            epoch == _entitlementEpoch &&
+            foreground == _foregroundEpoch
+        ? _reward.take()
+        : null;
     if (ad == null ||
         !_allowed ||
         foreground != _foregroundEpoch ||
@@ -270,9 +470,13 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         epoch != _entitlementEpoch ||
         canPresent?.call() == false) {
       ad?.dispose();
-      _presenting = false;
+      _claimingReward = false;
+      _refill();
       return false;
     }
+    _claimingReward = false;
+    _presenting = true;
+    _log('報酬', '表示要求');
     final complete = Completer<bool>();
     // Persist an earned reward immediately. Presentation ownership lasts
     // until dismissal, failure or the watchdog, independently of that receipt.
@@ -286,15 +490,23 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       _sinceAd
         ..reset()
         ..start();
-      if (rewardSession == _rewardSession) _presenting = false;
+      if (rewardSession == _rewardSession) {
+        _presenting = false;
+        _refill();
+      }
       if (!complete.isCompleted) complete.complete(false);
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (_) => close(),
-      onAdFailedToShowFullScreenContent: (_, _) => close(),
+      onAdFailedToShowFullScreenContent: (_, e) {
+        if (closed) return;
+        _error('報酬', e);
+        _reward.failed();
+        close();
+      },
     );
-    watchdog = Timer(const Duration(minutes: 3), close);
+    watchdog = Timer(const Duration(minutes: 5), close);
     try {
       unawaited(
         ad
@@ -307,60 +519,33 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
                   return;
                 }
                 final at = DateTime.now().toUtc();
+                _log('報酬', '獲得確認');
                 rewardPeriod = RewardPeriod.earned(at);
                 rewardGrantId =
                     'reward-${at.microsecondsSinceEpoch}-${++_rewardSerial}';
                 complete.complete(true);
               },
             )
-            .catchError((Object _) => close()),
+            .catchError((Object _) {
+              if (!closed) {
+                _log('報酬', '表示失敗');
+                _reward.failed();
+                close();
+              }
+            }),
       );
     } catch (_) {
-      close();
+      if (!closed) {
+        _log('報酬', '表示失敗');
+        _reward.failed();
+        close();
+      }
     }
     return complete.future;
   }
 
   @override
-  Future<void> preloadInterstitial() {
-    final pending = _preloading;
-    if (pending != null) return pending;
-    final future = _preload();
-    _preloading = future;
-    return future.whenComplete(() {
-      if (identical(_preloading, future)) _preloading = null;
-    });
-  }
-
-  Future<void> _preload() async {
-    if (_disposed || premium || !_active || !_due) return;
-    if (_interstitial != null && _fresh) return;
-    _discardInterstitial();
-    final epoch = _entitlementEpoch, foreground = _foregroundEpoch;
-    bool current() =>
-        _allowed &&
-        foreground == _foregroundEpoch &&
-        epoch == _entitlementEpoch &&
-        _due;
-    if (!await initialize() || !current()) return;
-    final ad = await _loadFullScreen<InterstitialAd>(
-      (loaded, failed) => InterstitialAd.load(
-        adUnitId: interstitialId,
-        request: request,
-        adLoadCallback: InterstitialAdLoadCallback(
-          onAdLoaded: loaded,
-          onAdFailedToLoad: (_) => failed(),
-        ),
-      ),
-    );
-    if (ad == null) return;
-    if (!current() || _interstitial != null) {
-      unawaited(ad.dispose());
-      return;
-    }
-    _interstitial = ad;
-    _loadedAt = clock();
-  }
+  Future<void> preloadInterstitial() => _inter.prepare();
 
   @override
   Future<void> returnHome({bool Function()? canPresent}) async {
@@ -374,7 +559,12 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         epoch == _entitlementEpoch &&
         _due &&
         (canPresent?.call() ?? true);
-    if (!ownsReturn() || (ios && _interstitial != null && !_allowed)) return;
+    if (!ownsReturn() || (ios && _inter._ad != null && !_allowed)) return;
+    if (_managed && !_inter.fresh) {
+      _log('全画面', '在庫なし・表示見送り');
+      unawaited(preloadInterstitial());
+      return;
+    }
     const budget = Duration(milliseconds: 1500);
     final elapsed = Stopwatch()..start();
     try {
@@ -382,20 +572,20 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     } catch (_) {
       return;
     }
-    final ad = _interstitial;
+    final ad = _inter._ad;
     if (ad == null ||
         !_allowed ||
         !ownsReturn() ||
-        !_fresh ||
+        !_inter.fresh ||
         !await _canShowNative(budget - elapsed.elapsed) ||
         !_allowed ||
         !ownsReturn() ||
-        !_fresh ||
-        !identical(ad, _interstitial)) {
+        !_inter.fresh ||
+        !identical(ad, _inter._ad)) {
       return;
     }
-    _interstitial = null;
-    _loadedAt = null;
+    _inter.take();
+    _log('全画面', '表示要求');
     _presenting = true;
     final complete = Completer<void>();
     void close() {
@@ -406,6 +596,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         ..start();
       _presenting = false;
       unawaited(ad.dispose());
+      _refill();
     }
 
     var confirmed = false;
@@ -413,6 +604,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       if (complete.isCompleted || confirmed) return;
       confirmed = true;
       final date = dateKey(clock().toLocal());
+      _log('全画面', '表示確認');
       _shownDate = date;
       unawaited(store.markInterstitial(date).catchError((_) => store.state));
     }
@@ -424,12 +616,25 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         shown();
         close();
       },
-      onAdFailedToShowFullScreenContent: (_, _) => close(),
+      onAdFailedToShowFullScreenContent: (_, e) {
+        if (complete.isCompleted) return;
+        _error('全画面', e);
+        _inter.failed();
+        close();
+      },
     );
     try {
-      unawaited(ad.show().catchError((Object _) => close()));
+      unawaited(
+        Future<void>.sync(ad.show).catchError((Object _) {
+          if (!complete.isCompleted) {
+            _log('全画面', '表示失敗');
+            _inter.failed();
+            close();
+          }
+        }),
+      );
       await complete.future.timeout(
-        const Duration(minutes: 3),
+        const Duration(minutes: 2),
         onTimeout: close,
       );
     } finally {
@@ -440,8 +645,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   @override
   void dispose() {
     _disposed = true;
+    _trackingRetry?.cancel();
+    _sdkCooldown?.cancel();
     _retireLoads();
-    _discardInterstitial();
+    _discardStock();
   }
 }
 
@@ -461,7 +668,13 @@ class DiaryAdBanner extends StatelessWidget {
       height: reservedHeight,
       child: ads.premium || constraints.maxWidth < minimumWidth
           ? null
-          : _DiaryBannerContent(ads: ads, visible: visible),
+          : ValueListenableBuilder<bool>(
+              valueListenable: ads._presentation,
+              builder: (_, presenting, child) => _DiaryBannerContent(
+                ads: ads,
+                visible: visible && !presenting,
+              ),
+            ),
     ),
   );
 }
@@ -483,9 +696,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   bool _loading = false;
   bool _foreground = true;
   Timer? _retry;
-  int _retries = 0;
-  static const _retryDelay = Duration(seconds: 30);
-  static const _maxRetries = 3;
+  Timer? _expiry;
+  int? _epoch;
 
   @override
   void initState() {
@@ -498,6 +710,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
 
   void _removeAd() {
     _loadWatchdog?.cancel();
+    _expiry?.cancel();
     _attempt++;
     _loading = false;
     final ad = _ad;
@@ -517,7 +730,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
 
   void _recover() {
     if (_loading || _ad != null) return;
-    _retries = 0;
+
     if (_retry == null) unawaited(_load());
   }
 
@@ -525,10 +738,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     if (!mounted || _retry != null || _ad != null || widget.ads.premium) return;
     // Recovery only after a failed/missing ad, never a refresh of a loaded ad.
     // Retain the cooldown while hidden; its callback cannot request offscreen.
-    _retry = Timer(_retryDelay, () {
+    _retry = Timer(const Duration(seconds: 30), () {
       _retry = null;
-      if (_retries >= _maxRetries) return;
-      _retries++;
       unawaited(_load());
     });
   }
@@ -536,7 +747,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   @override
   void didUpdateWidget(_DiaryBannerContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.ads, widget.ads)) {
+    if (!identical(oldWidget.ads, widget.ads) ||
+        _epoch != widget.ads.entitlementEpoch) {
       _retry?.cancel();
       _retry = null;
       _removeAd();
@@ -550,7 +762,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
     setState(() => _foreground = state == AppLifecycleState.resumed);
-    if (!_foreground && widget.ads.ios) {
+    if (!_foreground && (widget.ads.ios || !_loaded)) {
       _removeAd();
     }
     if (_foreground) _recover();
@@ -568,8 +780,9 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     final attempt = ++_attempt;
     final ads = widget.ads;
     final epoch = ads.entitlementEpoch;
+    _epoch = epoch;
     try {
-      final ready = await ads.initialize();
+      final ready = await ads._ready();
       if (!mounted || attempt != _attempt) return;
       if (!ready ||
           !mounted ||
@@ -581,17 +794,21 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
         _scheduleRetry();
         return;
       }
+      ads._log('バナー', 'SDKに要求');
       final ad = BannerAd(
         adUnitId: DiaryAds.bannerId,
         size: AdSize.banner,
         request: DiaryAds.request,
         listener: BannerAdListener(
-          onAdLoaded: (ad) {
+          onAdLoaded: (ad) async {
+            if (!mounted || !identical(_ad, ad)) return;
+            final valid = await ads._validatePrivacy();
             if (!mounted || !identical(_ad, ad)) {
               unawaited(ad.dispose());
               return;
             }
-            if (!ads._allowed ||
+            if (!valid ||
+                !ads._allowed ||
                 !identical(ads, widget.ads) ||
                 epoch != ads.entitlementEpoch) {
               setState(_removeAd);
@@ -600,25 +817,34 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
             }
             _retry?.cancel();
             _retry = null;
-            _retries = 0;
+
             _loadWatchdog?.cancel();
+            ads._log('バナー', '準備完了');
+            _expiry?.cancel();
+            _expiry = Timer(_ttl, () {
+              if (!mounted || !identical(_ad, ad)) return;
+              setState(_removeAd);
+              _recover();
+            });
             setState(() => _loaded = true);
           },
-          onAdFailedToLoad: (ad, _) {
+          onAdFailedToLoad: (ad, error) {
             if (!mounted || !identical(_ad, ad)) return;
+            ads._error('バナー', error);
             setState(_removeAd);
             _scheduleRetry();
           },
         ),
       );
       _ad = ad;
-      void failed() {
+      void failed([bool timeout = false]) {
         if (!mounted || _loaded || !identical(_ad, ad)) return;
+        ads._log('バナー', timeout ? 'SDK応答なし' : '要求失敗');
         setState(_removeAd);
         _scheduleRetry();
       }
 
-      _loadWatchdog = Timer(const Duration(seconds: 30), failed);
+      _loadWatchdog = Timer(const Duration(seconds: 30), () => failed(true));
       unawaited(Future<void>.sync(ad.load).catchError((Object _) => failed()));
     } finally {
       if (attempt == _attempt) _loading = false;

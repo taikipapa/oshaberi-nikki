@@ -13,28 +13,38 @@ import UIKit
   private var legacyChannel: FlutterMethodChannel?
   private var trackingChannel: FlutterMethodChannel?
   private var trackingWaiters: [FlutterResult] = []
+  private var trackingGeneration = 0
 
   private func resolveTracking(_ result: @escaping FlutterResult) {
     guard UIApplication.shared.applicationState == .active else {
       result("unavailable")
       return
     }
-    if !trackingWaiters.isEmpty {
-      trackingWaiters.append(result)
-      return
-    }
     if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
       trackingWaiters.append(result)
-      ATTrackingManager.requestTrackingAuthorization { _ in
-        DispatchQueue.main.async {
-          let waiters = self.trackingWaiters
-          self.trackingWaiters.removeAll()
-          self.prepareAds { answer in waiters.forEach { $0(answer) } }
+      guard trackingWaiters.count == 1 else { return }
+      trackingGeneration += 1
+      let generation = trackingGeneration
+      ATTrackingManager.requestTrackingAuthorization { [weak self] _ in
+        DispatchQueue.main.async { [weak self] in
+          self?.finishTracking(generation)
         }
       }
+      // A missing completion must not trap later foreground checks in this batch.
+      DispatchQueue.main.asyncAfter(deadline: .now() + 115) { [weak self] in
+        self?.finishTracking(generation)
+      }
     } else {
+      finishTracking(trackingGeneration)
       prepareAds(result)
     }
+  }
+
+  private func finishTracking(_ generation: Int) {
+    guard generation == trackingGeneration, !trackingWaiters.isEmpty else { return }
+    let waiters = trackingWaiters
+    trackingWaiters.removeAll()
+    prepareAds { answer in waiters.forEach { $0(answer) } }
   }
 
   private func prepareAds(_ result: FlutterResult) {
@@ -76,16 +86,26 @@ import UIKit
     let tracking = FlutterMethodChannel(name: "com.daitaina.oshaberi/tracking", binaryMessenger: messenger)
     trackingChannel = tracking
     tracking.setMethodCallHandler { [weak self] call, result in
-      if call.method == "presentationStatus" {
+      if call.method == "validate" || call.method == "presentationStatus" {
+        let config = MobileAds.shared.requestConfiguration
         guard UIApplication.shared.applicationState == .active,
-              let root = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene })
-                .filter({ $0.activationState == .foregroundActive })
-                .flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController,
-              root.viewIfLoaded?.window != nil, root.presentedViewController == nil,
-              !root.isBeingDismissed, !root.isBeingPresented else {
-          result("busy")
+              (UserDefaults.standard.object(forKey: "gad_has_consent_for_cookies") as? NSNumber)?.intValue == 0,
+              config.maxAdContentRating == GADMaxAdContentRating.general,
+              config.publisherPrivacyPersonalizationState == .disabled else {
+          result("unavailable")
           return
+        }
+        if call.method == "presentationStatus" {
+          guard UIApplication.shared.applicationState == .active,
+                let root = UIApplication.shared.connectedScenes
+                  .compactMap({ $0 as? UIWindowScene })
+                  .filter({ $0.activationState == .foregroundActive })
+                  .flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController,
+                root.viewIfLoaded?.window != nil, root.presentedViewController == nil,
+                !root.isBeingDismissed, !root.isBeingPresented else {
+            result("busy")
+            return
+          }
         }
         switch ATTrackingManager.trackingAuthorizationStatus {
         case .authorized: result("authorized")
@@ -102,6 +122,11 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "adConfiguration" {
+        let info = Bundle.main.infoDictionary
+        result(info?["GADDelayAppMeasurementInit"] as? Bool == true ? info?["GADApplicationIdentifier"] as? String : nil)
+        return
+      }
       if call.method == "accessUptime" {
         var scale = mach_timebase_info_data_t()
         mach_timebase_info(&scale)

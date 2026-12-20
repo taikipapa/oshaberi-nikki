@@ -8,12 +8,15 @@ import 'editor_test.dart' show MemoryStore;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:google_mobile_ads/src/ad_instance_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
+import 'package:oshaberi_nikki/services/subscription.dart';
+
+import 'billing_fixture.dart' show Fake, start;
 import 'ads_test.dart' show MarkingAdsStore;
 
 void main() {
@@ -36,6 +39,8 @@ void main() {
         MethodCall('onAdEvent', {
           'adId': id,
           'eventName': name,
+          if (name == 'onRewardedAdUserEarnedReward')
+            'rewardItem': RewardItem(1, 'character'),
           if (name == 'onAdFailedToLoad')
             'loadAdError': LoadAdError(3, 'fixture', 'no fill', null),
         }),
@@ -119,7 +124,7 @@ void main() {
       final first = request();
       await t.pump();
       final id = loads[method]!.single;
-      await t.pump(const Duration(seconds: 16));
+      await t.pump(const Duration(seconds: 31));
       expect(done, true);
       await first;
       expect(ads.presentingFullScreen, false);
@@ -265,11 +270,296 @@ void main() {
       if (back) await tap(find.text('キャラクター').last);
       await event(id, 'onAdLoaded');
       await t.pump();
-      expect(disposed, contains(id));
+      // A late preload remains unspent. It is not associated with the old tap.
+      expect(shows, isEmpty);
+      expect(disposed, isNot(contains(id)));
       await t.pumpAndSettle();
       await t.pumpWidget(const SizedBox());
+      expect(disposed, contains(id));
       await t.pump(const Duration(seconds: 5));
       expect(shows, isEmpty);
     });
   }
+
+  for (final ios in [true, false]) {
+    testWidgets(
+      'shared startup, reward ownership, refill and daily cap ios=$ios',
+      (t) async {
+        resume(t);
+        ads.dispose();
+        ads = DiaryAds(store, ios: ios);
+        ads.start();
+        ads.start();
+        final preload = ads.preloadInterstitial();
+        await t.pump();
+        final i = loads['loadInterstitialAd']!.single,
+            r = loads['loadRewardedAd']!.single;
+        expect(shows, isEmpty);
+        await event(i, 'onAdLoaded');
+        await event(r, 'onAdLoaded');
+        await t.pump();
+        await preload;
+        final first = ads.reward();
+        expect(await ads.reward(), false);
+        await t.pump();
+        expect(shows, [r]);
+        await event(r, 'onRewardedAdUserEarnedReward');
+        expect(await first, true);
+        expect(ads.rewardGrantId, isNotNull);
+        expect(loads['loadRewardedAd'], hasLength(1));
+        await event(r, 'onAdDismissedFullScreenContent');
+        await t.pump();
+        expect(loads['loadRewardedAd'], hasLength(2));
+        final returning = ads.returnHome();
+        await t.pump();
+        expect(shows, [r, i]);
+        await event(i, 'onAdDismissedFullScreenContent');
+        await returning;
+        await t.pump();
+        expect(loads['loadInterstitialAd'], hasLength(2));
+        await event(loads['loadInterstitialAd']!.last, 'onAdLoaded');
+        await t.pump();
+        await ads.returnHome();
+        expect(shows, [r, i]);
+        expect(store.marks, 1);
+        ads.dispose();
+        await t.pump();
+      },
+    );
+  }
+  testWidgets('automatic 55 minute replacement, backoff and sanitized errors', (
+    t,
+  ) async {
+    resume(t);
+    ads.start();
+    await t.pump();
+    final ids = loads.values.map((v) => v.single).toList();
+    expect(ids, hasLength(2));
+    for (final id in ids) {
+      await event(id, 'onAdLoaded');
+    }
+    await t.pump(const Duration(minutes: 54, seconds: 59));
+    expect(disposed, isEmpty);
+    await t.pump(const Duration(seconds: 1));
+    expect(disposed, containsAll(ids));
+    for (final v in loads.values) {
+      expect(v, hasLength(2));
+      await event(v.last, 'onAdFailedToLoad');
+    }
+    await t.pump();
+    expect(ads.diagnostics, contains('SDKエラー その他 #3'));
+    for (final private in ['fixture', 'no fill', 'ca-app-pub']) {
+      expect(ads.diagnostics, isNot(contains(private)));
+    }
+    for (final seconds in [30, 60, 120, 240, 300, 300]) {
+      final count = loads.values.first.length;
+      ads.start();
+      await t.pump(Duration(seconds: seconds - 1));
+      expect(loads.values.first, hasLength(count));
+      await t.pump(const Duration(seconds: 1));
+      for (final v in loads.values) {
+        expect(v, hasLength(count + 1));
+        await event(v.last, 'onAdFailedToLoad');
+      }
+      await t.pump();
+    }
+    ads.dispose();
+    await t.pump(const Duration(minutes: 6));
+    expect(shows, isEmpty);
+  });
+  testWidgets(
+    'unverified to verified free seeds both slots and pending drops late loads',
+    (t) async {
+      resume(t);
+      final previous = subscription, api = Fake(true)..offline = true;
+      final c = Subscription(api, sales: true, clock: () => start);
+      useSubscriptionForTest(c);
+      addTearDown(() {
+        useSubscriptionForTest(previous);
+        c.dispose();
+      });
+      var blocked = c.suppressAds;
+      c.addListener(() {
+        if (blocked != c.suppressAds) {
+          blocked = c.suppressAds;
+          ads.entitlementChanged();
+        }
+      });
+      ads.start();
+      await c.refresh();
+      await t.pump();
+      expect(loads, isEmpty);
+      expect(ads.diagnostics, contains('購読未確認'));
+      api.offline = false;
+      await t.pump(const Duration(seconds: 30));
+      expect(loads, hasLength(2));
+      c.pending = true;
+      ads.entitlementChanged();
+      await t.pump();
+      expect(ads.diagnostics, contains('注文保留'));
+      for (final v in loads.values) {
+        await event(v.single, 'onAdLoaded');
+      }
+      await t.pump();
+      expect(disposed, hasLength(2));
+      expect(await ads.reward(), false);
+      ads.dispose();
+      await t.pump();
+    },
+  );
+  testWidgets('ATT changes while away replace both stocks without showing', (
+    t,
+  ) async {
+    resume(t);
+    ads.start();
+    await t.pump();
+    for (final v in loads.values) {
+      await event(v.single, 'onAdLoaded');
+    }
+    await t.pump();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    ads.suspendAds();
+    status = 'denied';
+    resume(t);
+    ads.start();
+    await t.pump();
+    expect(disposed, hasLength(2));
+    expect(shows, isEmpty);
+    for (final v in loads.values) {
+      expect(v, hasLength(2));
+    }
+    ads.dispose();
+    await t.pump();
+  });
+
+  testWidgets(
+    'no SDK callback recovers once for all formats and ignores late init',
+    (t) async {
+      resume(t);
+      var calls = 0;
+      final lateInit = Completer<InitializationStatus>();
+      messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
+        if (call.method == 'MobileAds#initialize') {
+          if (++calls == 1) return lateInit.future;
+          return InitializationStatus({});
+        }
+        if (call.method.startsWith('load')) {
+          (loads[call.method] ??= []).add(
+            (call.arguments as Map)['adId'] as int,
+          );
+        }
+        return null;
+      });
+      ads.start();
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DiaryAdBanner(ads: ads),
+        ),
+      );
+      await t.pump(const Duration(seconds: 35));
+      expect(calls, 1);
+      expect(loads, isEmpty);
+      await t.pump(const Duration(seconds: 30));
+      expect(calls, 2);
+      expect(loads, hasLength(3));
+      lateInit.complete(InitializationStatus({}));
+      await t.pump();
+      for (final v in loads.values) {
+        expect(v, hasLength(1));
+      }
+      await t.pumpWidget(const SizedBox());
+      ads.dispose();
+      await t.pump();
+    },
+  );
+  testWidgets('diagnostics in app info show only sanitized SDK errors', (
+    t,
+  ) async {
+    resume(t);
+    final store = MemoryStore();
+    ads.dispose();
+    ads = DiaryAds(store, ios: true);
+    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+    await t.pumpAndSettle();
+    for (final v in loads.values) {
+      await event(v.single, 'onAdFailedToLoad');
+    }
+    await t.tap(find.text('設定').last);
+    await t.pumpAndSettle();
+    final about = find.byKey(const ValueKey('setting-about'));
+    await t.scrollUntilVisible(
+      about,
+      220,
+      scrollable: find.byType(Scrollable).hitTestable().last,
+    );
+    await t.tap(about);
+    await t.pumpAndSettle();
+    await t.tap(find.text('広告の診断'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('SDKエラー その他 #3'), findsOneWidget);
+    expect(find.textContaining('fixture'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'restriction and undetermined never call SDK and resume recovers all three',
+    (t) async {
+      resume(t);
+      status = 'restricted';
+      ads.start();
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DiaryAdBanner(ads: ads),
+        ),
+      );
+      await t.pump();
+      expect(loads, isEmpty);
+      expect(ads.diagnostics, contains('ATT制限'));
+      expect(ads.diagnostics, isNot(contains('SDK初期化開始')));
+      status = 'notDetermined';
+      await t.pump(const Duration(seconds: 30));
+      expect(loads, isEmpty);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      ads.suspendAds();
+      status = 'denied';
+      resume(t);
+      ads.start();
+      await t.pump();
+      await t.pump(const Duration(seconds: 30));
+      expect(
+        loads.keys,
+        containsAll(['loadBannerAd', 'loadRewardedAd', 'loadInterstitialAd']),
+      );
+      expect(shows, isEmpty);
+      await t.pumpWidget(const SizedBox());
+      ads.dispose();
+      await t.pump();
+    },
+  );
+
+  testWidgets(
+    'a late startup response cannot present without a new operation',
+    (t) async {
+      resume(t);
+      ads.start();
+      await t.pump();
+      expect(await ads.reward(), false);
+      await ads.returnHome();
+      for (final v in loads.values) {
+        await event(v.single, 'onAdLoaded');
+      }
+      await t.pump();
+      expect(shows, isEmpty);
+      expect(store.marks, 0);
+      final show = ads.reward();
+      await t.pump();
+      expect(shows, [loads['loadRewardedAd']!.single]);
+      await event(shows.single, 'onAdDismissedFullScreenContent');
+      expect(await show, false);
+      ads.dispose();
+      await t.pump();
+    },
+  );
 }

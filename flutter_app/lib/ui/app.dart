@@ -346,6 +346,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           '設定',
           DiarySettingsPage(
             key: _settingsKey,
+            ads: widget.ads is DiaryAds ? widget.ads as DiaryAds : null,
             clock: widget.clock,
             store: widget.store,
             onChange: () {
@@ -422,12 +423,18 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _open();
   }
 
-  bool? _previousPaid, _previousAdBlock;
+  bool? _previousPaid, _previousAdBlock, _previousVerification;
   void _membership() {
     if (!mounted || !_loaded) return;
     final paid = subscription.active;
     final block = subscription.suppressAds;
-    if (_previousPaid == paid && _previousAdBlock == block) return;
+    final verifying = subscription.verifyingFree;
+    if (_previousPaid == paid &&
+        _previousAdBlock == block &&
+        _previousVerification == verifying) {
+      return;
+    }
+    _previousVerification = verifying;
     _previousPaid = paid;
     _previousAdBlock = block;
     if (widget.ads is DiaryAds) (widget.ads as DiaryAds).entitlementChanged();
@@ -557,8 +564,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void _prepareAds() {
     final ads = widget.ads;
     if (_loaded && ads is DiaryAds) {
-      if (ads.ios) unawaited(ads.initialize());
-      if (_editor != null) unawaited(ads.preloadInterstitial());
+      ads.start();
     }
   }
 
@@ -2818,10 +2824,12 @@ class _CharacterDetails extends StatelessWidget {
 class DiarySettingsPage extends StatefulWidget {
   const DiarySettingsPage({
     super.key,
+    this.ads,
     required this.store,
     required this.onChange,
     this.clock = DateTime.now,
   });
+  final DiaryAds? ads;
   final DateTime Function() clock;
   final DiaryStore store;
   final VoidCallback onChange;
@@ -2975,6 +2983,25 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
             title: const Text('おしゃべり日記'),
             content: const DiaryVersionLabel(),
             actions: [
+              if (widget.ads != null)
+                TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('広告の診断'),
+                      content: SingleChildScrollView(
+                        child: Text(widget.ads!.diagnostics),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('閉じる'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: const Text('広告の診断'),
+                ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('閉じる'),

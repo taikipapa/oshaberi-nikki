@@ -166,7 +166,7 @@ void main() {
           expect(ads.rewardEarnedAtUtc, isNotNull);
         }
         expect(await ads.reward(), false);
-        await t.pump(const Duration(minutes: 3, seconds: 1));
+        await t.pump(const Duration(minutes: 5, seconds: 1));
         expect(await first, earned);
         final second = ads.reward();
         await t.pump();

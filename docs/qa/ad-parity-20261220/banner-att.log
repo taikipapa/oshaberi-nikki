@@ -1,0 +1,22 @@
+00:00 +0: loading flutter_app/test/att_test.dart
+00:00 +0: flutter_app/test/att_test.dart: ATT authorized gates all three formats
+00:00 +1: flutter_app/test/att_test.dart: ATT denied gates all three formats
+00:00 +2: flutter_app/test/att_test.dart: ATT restricted gates all three formats
+00:00 +3: flutter_app/test/att_test.dart: ATT notDetermined gates all three formats
+00:00 +4: flutter_app/test/att_test.dart: ATT unknown gates all three formats
+00:00 +5: flutter_app/test/att_test.dart: ATT failure gates all three formats
+00:00 +6: flutter_app/test/att_test.dart: background invalidates pending answer and resume rechecks even after initialization
+00:00 +7: loading flutter_app/test/banner_test.dart
+00:00 +7: flutter_app/test/banner_test.dart: iOS banner stays detached during ATT and after a restricted resume
+00:01 +8: flutter_app/test/banner_test.dart: failed banner retries after 30 seconds and stops after success
+00:01 +9: flutter_app/test/banner_test.dart: an initial SDK exception no longer strands a mounted banner
+00:01 +10: flutter_app/test/banner_test.dart: banner retries beyond three failures and disposal cancels recovery
+00:01 +11: flutter_app/test/banner_test.dart: banner renews at 55 minutes and recovers after watchdog
+00:02 +12: flutter_app/test/banner_test.dart: background waits without requesting then recovers one banner on resume
+00:02 +13: flutter_app/test/banner_test.dart: hidden input keeps cooldown and loaded native ad without duplicate request
+00:02 +14: flutter_app/test/banner_test.dart: narrowing removes a failed slot and cancels its pending retry
+00:02 +15: flutter_app/test/banner_test.dart: reserved bottom slot stays below navigation through load, refresh failure, tabs and retry
+00:02 +16: flutter_app/test/banner_test.dart: narrow 280.0 and enlarged labels reserve height without scaling or overflow
+00:02 +17: flutter_app/test/banner_test.dart: narrow 320.0 and enlarged labels reserve height without scaling or overflow
+00:02 +18: flutter_app/test/banner_test.dart: inline diary retains the one footer and reserved banner through every phase
+00:03 +19: All tests passed!
