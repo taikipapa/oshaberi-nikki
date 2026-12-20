@@ -1,55 +1,38 @@
 # おしゃべり日記の月額プラン
 
-## 本人用ストア購入テスト（2026-12-20）
-
-今回の本人依頼 oshaberi-store-test-20261220 はストア経由のテスト購入・復元・管理が対象。旧疑似版の owner-testflight.json と分け、本人用に OSHABERI_OWNER_STORE_TEST と OSHABERI_RC_SANDBOX を指定し、通常販売を無効にする。右上のスイッチは特典の試用だけを変更し、ストアの権利と操作は維持する。従来の「本人用は疑似購入のみ」は旧版に限る。
-
-Android 1.0.3 (9) は本人限定の内部テスト用。Playライセンステスター指定と本人アカウントの照合が必要。通常決済が出た場合はキャンセルする。iOSは内部専用TestFlightのApple Sandboxで、配布時に store モードで検証する。通常販売、一般公開、実課金の許可には広げない。[構成と検証手順](qa/store-test-20261220/README.md)
-
-2026年12月19日時点で通常販売は停止中。製品コードと設定・登録・実取引の確認範囲を区別する。
-
 ## 商品と権利
 
-固定メインの管理画面確認による登録値。RevenueCatの本作専用プロジェクト e1e5ad37 で entitlement は premium、offering は default、package は $rc_monthly。Appleは com.daitaina.oshaberi-nikki の oshaberi_premium_monthly（グループ22723596、商品6849222098）。日本限定、月額300円、適格初回1か月無料。Googleは com.daitaina.oshaberinikki の premium_monthly、基本プラン monthly、オファー free-trial-1month。RevenueCat上の割当済み。Google Play側の商品作成はAAB待ち。
+固定メインの管理画面確認による登録値。RevenueCatの本作専用プロジェクト e1e5ad37 で entitlement は premium、offering は default、package は $rc_monthly。Appleは com.daitaina.oshaberi-nikki の oshaberi_premium_monthly（グループ22723596、商品6849222098）。日本限定、月額300円、適格初回1か月無料。Googleは com.daitaina.oshaberinikki の premium_monthly、基本プラン monthly、オファー free-trial-1month。RevenueCat上の割当済み。Google Playでも日本の月額300円・対象者の初回1か月無料を確認済み。Googleの更新通知権限は別途保留。
 
 ドット絵工房のRevenueCat購読実装と資料を参照し、本作の公開クライアントだけを使う。purchases_flutter 12.1.0 が取引を完了する。既存の広告・入力・保存処理には購入情報やレシートを保存しない。日記・音声・メール・端末広告IDを購読者属性として送らない。プライバシーポリシーや各ストアでのデータ申告は公開前に実際のSDKと照合する。
 
-## ビルドの使い分け
+## ストア経由のテスト（2026年12月20日改訂）
 
-- 通常のビルドにはキーを同梱せず、販売フラグも既定false。未設定・他作品の公開キー・不正な組合せで購入しない。将来の通常販売には別途本人の承認、本作用のOS別公開キー、Releaseの OSHABERI_SALES_ENABLED 指定が必要。この回は販売を開始しない。
-- ローカルの加入テストは開発版または下記の本人用内部設定のみ。実ストア試験や販売指定と混ぜない。設定のON/OFFをストアの購入証明に使わない。
-- 内部試験の定義はGit外の /Users/nishiyama/Library/Developer/OshaberiNikkiQA/billing-20261219-01a280cf/sandbox.json に保存。所有者のみ読書きでき、両OSの公開クライアントキー、OSHABERI_RC_SANDBOX=true、OSHABERI_SALES_ENABLED=false を含む。次回はDebugまたはProfileに --dart-define-from-file でこのファイルを渡す。ReleaseではSandbox指定を拒否する。OSごとに本作の公開キーと指紋を照合する。秘密APIキー・ストア署名鍵は含めない。
-- iOSはApple Sandboxアカウントを使用する。Androidの購入はGoogle Playの商品と対象ライセンステスターを確認した場合だけ OSHABERI_PLAY_LICENSE_TESTER を追加指定する。これはビルド側の確認で、GoogleアカウントがライセンステスターかをSDKから保証するものではない。定義ファイルだけではAndroidの注文を開始しない。実際のテスト決済表示を確認するまで決済を確定しない。
-- 署名や配布を伴わない設定テストは flutter_app で下記を実行する。実機・実ストアへの接続は行わない。
+購入、復元、契約管理と解約にはストアを使用する。すべての構成で手動の加入切り替えを廃止した。旧設定の enabled は権利に使わず、過去の無料配色だけを必要に応じて参照する。設定や日記を削除して試験しない。旧版の加入スイッチ付きIPA・AABは再利用しない。
+
+1. 通常構成は販売OFF。本人用は既存の本作専用定義ファイルを使い、OSHABERI_RC_SANDBOX=true、OSHABERI_SALES_ENABLED=false と公開クライアントの一致を確認する。旧疑似版のフラグがあれば接続を拒否する。次のコマンドは模擬テスト用で、ストアで注文しない。
 
 ```sh
-flutter test --dart-define-from-file=/Users/nishiyama/Library/Developer/OshaberiNikkiQA/billing-20261219-01a280cf/sandbox.json test/subscription_test.dart
+K="$HOME/Library/Developer/OshaberiNikkiQA/billing-20261219-01a280cf/sandbox.json"
+flutter test --no-pub --concurrency=1 --dart-define-from-file="$K" --dart-define=OSHABERI_OWNER_STORE_TEST=true test/subscription_test.dart
+flutter test --no-pub --concurrency=1 --dart-define-from-file="$K" --dart-define=OSHABERI_OWNER_STORE_TEST=true --dart-define=OSHABERI_PLAY_LICENSE_TESTER=true test/subscription_test.dart
 ```
 
-## 本人用内部TestFlight
-
-本人からその回の配布指示を受けた場合に限る。Flutterアプリ直下を作業場所とし、既存のguard・対象アプリと採番の照合・通常の署名手順を維持する。下のコマンド自体はArchive作成や送信を行わない。
-
-1. [専用設定](../flutter_app/config/owner-testflight.json)を使用する。OSHABERI_INTERNAL_TESTFLIGHT と OSHABERI_PREMIUM_TEST は両方true、販売とSandboxは両方false。ストアキーは指定しない。実際の申込状態を読み書きしない。シミュレーションがOFFでもアプリ内から実購入には進まない。
-2. 承認済みの版番号をソースと照合した上で、通常のRelease設定生成に専用設定を渡す。別の設定生成で上書きしない。既存手順にビルド名や番号の引数があれば同じ承認済みの値を使う。
+2. 本人から配布の明示依頼がある回のみ、該当OSの上記定義をRelease設定に渡す。Appleは内部限定TestFlightとSandboxを使い、Play指定を含めない。既存 Team (Expo) 本人1名、番号自動変更なし、シンボル添付。実Releaseの DART_DEFINES を照合し、Archive、書き出しIPA、実送信対象それぞれで次の検証を行う。通常版は public モードでストア試験用UIも拒否する。専用設定の使用後は通常用に戻す。
 
 ```sh
-flutter build ios --release --config-only --no-codesign --no-pub --dart-define-from-file=config/owner-testflight.json
-flutter test --no-pub --concurrency=1 --dart-define-from-file=config/owner-testflight.json test/terms_test.dart test/premium_test.dart test/subscription_test.dart
+python3 tool/verify_premium_release.py store --archive "$ARCHIVE"
+python3 tool/verify_premium_release.py store --ipa "$EXPORTED_IPA"
+python3 tool/verify_premium_release.py store --ipa "$UPLOAD_IPA"
 ```
 
-3. Xcodeで実際に使用するGenerated.xcconfigのDART_DEFINESとReleaseのビルド設定が一致することを確認する。Archive後は通常の署名・UUID・広告・ATT・候補数等の検査も続ける。ビルド16用のスイッチ不在判定を流用しない。以下の各変数は今回の実ファイルを指定する。検証はビルド番号とアプリID、内部専用フラグ、arm64の2つの画面識別子を照合する。Archiveでは内部限定フラグの確定前なので、必ず署名済みIPAでも照合する。
+3. Androidの本人用構成では Play 指定を必ず追加する。bundletool validate の後、同じAABから dump manifest で抽出したXMLを使い、次を実行する。通常販売用の本番取引だけを許す設定ではライセンステストの権利を確認できない。
 
 ```sh
-python3 -B tool/verify_premium_release.py owner --archive "$ARCHIVE"
-python3 -B tool/verify_premium_release.py owner --ipa "$EXPORTED_IPA"
-python3 -B tool/verify_premium_release.py owner --ipa "$UPLOAD_IPA"
+python3 tool/verify_store_bundle.py "$AAB" "$MANIFEST_XML" "$K"
 ```
 
-4. OrganizerではTestFlight internal testing onlyとシンボルをON、自動採番をOFFにする。送信前にレビュー段階の実IPAを確認し、不合格なら送信しない。既存本人グループだけに提供する。テスト案内には課金なしの確認と右上スイッチで戻せることを明記する。本人端末の操作は行わない。
-5. 生成設定を専用指定なしの元のRelease設定に戻し、テスト指定がないことを確認する。現行の販売停止中の通常版では上記検証のモードを `public` にして両方の画面識別子がないことを確認する。通常版では保存済みのテストONも無効。将来の販売開始には別途本人の指示が必要。
-
-[現行の表示と検証記録](qa/owner-premium-20261219/README.md)
+4. Androidは内部テスターかつライセンステスターの本人アカウントでPlayから導入する。決済シートにテストカードが表示されることを確かめ、通常決済ならキャンセルする。Appleは本人のSandbox更新間隔を3分に設定済み。両OSとも確認画面で価格と無料期間を確認し、購入・復元・管理から自動更新停止を試す。更新ごとに最新のストア期限を確認し、解約後の期限までは特典が残り、失効後は表示中・復帰時とも無料に戻ることを確認する。アプリに固定の試験期間を設けない。
 
 ## 利用中の処理
 
@@ -57,9 +40,11 @@ python3 -B tool/verify_premium_release.py owner --ipa "$UPLOAD_IPA"
 
 起動時の照会未完了や照会失敗時は選択キャラを代替キャラで上書きしない。起動、復帰、プラン表示、SDK通知、期限到達、購入・復元で再評価する。SDKキャッシュを無効化した照会を使い、署名検証済みの全体と該当権利だけを採用する。端末時刻との許容幅は照会開始の2分前から受信時の1分後まで。前の採用時刻より古い応答を拒否し、同一秒の応答は許容する。匿名利用者の変更で停止する。Sandboxと本番の取引を分ける。解約後は有効期限まで、返金・失効で停止、猶予期間は照合できた期限で判定する。同一プロセスの通信失敗時は検証済みの有効期限と確認後72時間の短い方まで。再起動後は保存値だけで開放しない。
 
-有効な間はバナー・全画面・報酬広告を抑止し、全20キャラと追加25配色を許可する。失効後は元の無料配色と通常キャラ権利を再評価する。既存の永久解放・7日間の広告報酬・過去日記・下書きは購読権利から分離する。
+有効な間はバナー・全画面・報酬広告を抑止し、全52キャラと追加25配色を許可する。失効後は元の無料配色と通常キャラ権利を再評価する。既存の永久解放・7日間の広告報酬・過去日記・下書きは購読権利から分離する。
 
 ## 検証記録
+
+[現行のストア限定テスト](qa/store-only-20261220/README.md)。以下は以前の構成の記録。
 
 [Flutterテスト](qa/billing-20261219/tests.log) ／ [内部用定義でのテスト](qa/billing-20261219/sandbox-tests.log) ／ [静的解析](qa/billing-20261219/analyze.log) ／ [ネイティブ検証](qa/billing-20261219/native.log)
 

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
 import '../services/ads.dart';
-import '../services/premium_test.dart';
+import '../services/premium_access.dart';
 import '../services/subscription.dart';
 import '../domain/additional_cast.dart';
 import '../domain/ui_theme.dart';
@@ -70,26 +70,21 @@ class PremiumPlanPage extends StatefulWidget {
     required this.onChange,
     required this.chooseTheme,
     this.billing,
-    this.allowSimulation = true,
   });
   final DiaryStore store;
   final VoidCallback onChange;
   final Future<void> Function() chooseTheme;
   final Subscription? billing;
-  final bool allowSimulation;
   @override
   State<PremiumPlanPage> createState() => _PremiumPlanPageState();
 }
 
 class _PremiumPlanPageState extends State<PremiumPlanPage> {
-  bool get _switchAvailable => premiumTestAvailable && widget.allowSimulation;
-  bool get _simulation => _switchAvailable && !ownerStoreTest;
-  bool get _busy => _saving || (!_simulation && _billing.busy);
+  bool get _busy => _billing.busy;
   late final Subscription _billing = widget.billing ?? subscription;
   @override
   void initState() {
     super.initState();
-    if (_simulation) return;
     _billing.addListener(_changed);
     if (_billing.configured && !_billing.busy) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -104,12 +99,12 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
 
   @override
   void dispose() {
-    if (!_simulation) _billing.removeListener(_changed);
+    _billing.removeListener(_changed);
     super.dispose();
   }
 
   Future<void> _transaction(bool restore) async {
-    if (_simulation || _busy || _billing.active && !restore) return;
+    if (_busy || _billing.active && !restore) return;
     if (ownerStoreTest && !restore) {
       final agreed = await showDialog<bool>(
         context: context,
@@ -190,134 +185,12 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   Future<void> _storeManagement() async {
-    if (_simulation) return;
     if (await _billing.manage()) {
       if (ownerStoreTest && mounted) await _billing.refresh();
     } else if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('ストアの定期購入管理を開けませんでした。')));
     }
-  }
-
-  bool _saving = false;
-  bool get _active =>
-      _switchAvailable && testPremium(widget.store.state.settings);
-
-  Future<void> _simulatePurchase() async {
-    if (!_simulation ||
-        _saving ||
-        _active ||
-        ModalRoute.of(context)?.isCurrent != true) {
-      return;
-    }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        key: const ValueKey('premium-simulation-confirm'),
-        title: const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text('プレミアム加入テスト'),
-        ),
-        content: const Text(
-          'テストでプレミアムをONにしますか？実際の課金や契約はありません。右上のスイッチでいつでもOFFに戻せます。',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              textStyle: Theme.of(dialog).textTheme.labelLarge,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('テストを開始'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true &&
-        mounted &&
-        ModalRoute.of(context)?.isCurrent == true) {
-      await _toggle(true);
-    }
-  }
-
-  Future<void> _toggle(bool enabled) async {
-    if (!_switchAvailable || _saving || enabled == _active) return;
-    final notifyShell = widget.onChange;
-    setState(() => _saving = true);
-    try {
-      await widget.store.updateSettings(
-        (current) => premiumTestUpdate(current, enabled),
-      );
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('テスト設定を保存できませんでした。再試行してください。')),
-        );
-      }
-      return;
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-    notifyShell();
-    if (ownerStoreTest ||
-        !mounted ||
-        !enabled ||
-        !_active ||
-        ModalRoute.of(context)?.isCurrent != true) {
-      return;
-    }
-    await showDialog<void>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        icon: const PremiumMark(size: 42),
-        title: const FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text('プレミアムへようこそ'),
-        ),
-        content: const Text(
-          '購入完了のテストです。実際の課金はありません。',
-          textAlign: TextAlign.center,
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          FilledButton(
-            style: FilledButton.styleFrom(
-              textStyle: Theme.of(dialog).textTheme.labelLarge,
-            ),
-            onPressed: () => Navigator.pop(dialog),
-            child: const Text('はじめる'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _manage() async {
-    if (_saving || !_active) return;
-    final end = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const FittedBox(fit: BoxFit.scaleDown, child: Text('契約管理（テスト）')),
-        content: const Text('テストを終了して無料プランに戻りますか？実際の契約や解約は行いません。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              textStyle: Theme.of(dialog).textTheme.labelLarge,
-            ),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('テストを終了'),
-          ),
-        ],
-      ),
-    );
-    if (mounted && end == true) await _toggle(false);
   }
 
   static const _benefits = [
@@ -334,16 +207,15 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final paid = !_simulation && _billing.active;
-    final active = (_simulation && _active) || paid;
-    final live = !_simulation && _billing.configured;
+    final active = _billing.active;
+    final live = _billing.configured;
     final offer = _billing.quote;
     final status = _billing.status;
     final end = status?.expires?.toLocal();
     final until = end == null ? '' : '${end.year}/${end.month}/${end.day}';
-    final label = paid
+    final label = active
         ? '${status!.trial ? "無料体験中" : "加入中"}  ${status.renews ? "次回更新" : "期限"} $until'
-        : '加入中（テスト）';
+        : '';
     final pending = live && _billing.pending;
     final retry = live && _billing.problem != null;
     final theme = Theme.of(context);
@@ -360,21 +232,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
       appBar: AppBar(
         centerTitle: true,
         titleSpacing: 0,
-        actions: [
-          SizedBox(
-            width: 56,
-            child: _switchAvailable
-                ? Tooltip(
-                    message: ownerStoreTest ? '特典の試用のみ・契約は変更しません' : 'プレミアムテスト',
-                    child: Switch(
-                      key: const ValueKey('premium-test-switch'),
-                      value: _active,
-                      onChanged: _saving ? null : _toggle,
-                    ),
-                  )
-                : null,
-          ),
-        ],
+        // Balance the back button so the title stays centred at large text sizes.
+        actions: const [SizedBox(width: kToolbarHeight)],
         title: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 6),
           child: FittedBox(
@@ -558,14 +417,14 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            '特典の試用 ${_active ? "ON" : "OFF"}　ストア ${paid
+                            'ストア（テスト） ${active
                                 ? "加入中"
                                 : !_billing.checked
                                 ? "未確認"
                                 : pending
                                 ? "承認待ち"
                                 : "未加入"}',
-                            key: const ValueKey('owner-store-status'),
+                            key: const ValueKey('store-entitlement-status'),
                           ),
                         ),
                       if (live && !active)
@@ -592,7 +451,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            onPressed: _saving ? null : widget.chooseTheme,
+                            onPressed: _busy ? null : widget.chooseTheme,
                             icon: const Icon(Icons.palette_outlined),
                             label: const FittedBox(
                               fit: BoxFit.scaleDown,
@@ -604,16 +463,10 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           height: 48,
                           child: TextButton(
                             style: linkStyle,
-                            onPressed: _busy
-                                ? null
-                                : paid
-                                ? _storeManagement
-                                : _manage,
+                            onPressed: _busy ? null : _storeManagement,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(
-                                paid ? 'ストアで契約管理・解約' : '契約管理・解約（テスト）',
-                              ),
+                              child: Text('ストアで契約管理・解約'),
                             ),
                           ),
                         ),
@@ -633,8 +486,6 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             ),
                             onPressed: _busy
                                 ? null
-                                : _simulation
-                                ? _simulatePurchase
                                 : pending
                                 ? () => _transaction(true)
                                 : retry
@@ -823,8 +674,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
           throw StateError('Theme is unavailable');
         }
         return {
-          if (!simulationBuild &&
-              subscription.active &&
+          if (subscription.active &&
               _selected?.premium == true &&
               settings.uiTheme?.premium != true)
             'freeThemeBeforeSubscription': settings.fields['uiTheme'],

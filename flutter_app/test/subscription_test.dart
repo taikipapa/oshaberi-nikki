@@ -1,183 +1,133 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
 import 'theme_test.dart' show ThemeStore;
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:purchases_flutter/purchases_flutter.dart' as rc;
 import 'package:oshaberi_nikki/services/subscription.dart';
-import 'package:oshaberi_nikki/services/premium_test.dart';
+import 'package:oshaberi_nikki/services/premium_access.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
 
-final start = DateTime.utc(2026, 12, 19);
-const ctx = rc.PresentedOfferingContext('default', null, null);
-const month = rc.Period(rc.PeriodUnit.month, 1, 'P1M');
-const normal = rc.PricingPhase(
-  month,
-  rc.RecurrenceMode.infiniteRecurring,
-  0,
-  rc.Price('￥300', 300000000, 'JPY'),
-  null,
-);
-const intro = rc.PricingPhase(
-  month,
-  rc.RecurrenceMode.finiteRecurring,
-  1,
-  rc.Price('￥0', 0, 'JPY'),
-  null,
-);
-rc.SubscriptionOption option(bool trial) => rc.SubscriptionOption(
-  trial ? trialId : 'monthly',
-  playMonthly,
-  monthlyId,
-  [if (trial) intro, normal],
-  [],
-  !trial,
-  month,
-  false,
-  normal,
-  trial ? intro : null,
-  null,
-  ctx,
-  null,
-);
-rc.Package product(
-  bool apple, {
-  String? id,
-  double price = 300,
-  bool trial = true,
-  bool base = true,
-}) => rc.Package(
-  r'$rc_monthly',
-  rc.PackageType.monthly,
-  rc.StoreProduct(
-    id ?? (apple ? appleMonthly : playMonthly),
-    '',
-    '',
-    price,
-    '￥300',
-    'JPY',
-    productCategory: rc.ProductCategory.subscription,
-    subscriptionPeriod: 'P1M',
-    introductoryPrice: apple && trial
-        ? const rc.IntroductoryPrice(0, '無料', 'P1M', 1, rc.PeriodUnit.month, 1)
-        : null,
-    subscriptionOptions: apple
-        ? null
-        : [if (base) option(false), if (trial) option(true)],
-  ),
-  ctx,
-);
-rc.CustomerInfo info({
-  bool apple = true,
-  bool paid = true,
-  bool sandbox = false,
-  bool verified = true,
-  bool renews = true,
-  String? id,
-  DateTime? at,
-  DateTime? end,
-  String plan = 'monthly',
-}) {
-  final stamp = (at ?? start).toIso8601String();
-  final e = rc.EntitlementInfo(
-    'premium',
-    paid,
-    renews,
-    stamp,
-    stamp,
-    id ?? (apple ? appleMonthly : monthlyId),
-    sandbox,
-    store: apple ? rc.Store.appStore : rc.Store.playStore,
-    productPlanIdentifier: apple ? null : plan,
-    expirationDate: (end ?? start.add(const Duration(days: 30)))
-        .toIso8601String(),
-    verification: verified
-        ? rc.VerificationResult.verified
-        : rc.VerificationResult.failed,
-  );
-  return rc.CustomerInfo(
-    rc.EntitlementInfos(
-      {'premium': e},
-      {if (paid) 'premium': e},
-      verification: rc.VerificationResult.verified,
-    ),
-    {},
-    [],
-    [],
-    [],
-    stamp,
-    'fixture',
-    {},
-    stamp,
-  );
-}
+import 'billing_fixture.dart';
 
-class Fake implements SubscriptionStore {
-  Fake(this.apple, {this.sandbox = false});
-  final bool sandbox;
-  @override
-  final bool apple;
-  late void Function(rc.CustomerInfo) listener;
-  late rc.CustomerInfo current = info(
-    apple: apple,
-    paid: false,
-    sandbox: sandbox,
-  );
-  int orders = 0, restores = 0, manages = 0;
-  bool eligible = true, offline = false;
-  rc.PurchasesErrorCode? error, restoreError;
-  Completer<void>? pause;
-  @override
-  Future<void> connect(void Function(rc.CustomerInfo) update) async {
-    listener = update;
-  }
-
-  @override
-  Future<rc.CustomerInfo> read() async {
-    if (offline) throw StateError('offline');
-    return current;
-  }
-
-  @override
-  Future<Quote?> quote() async => monthlyQuote(
-    product(apple, trial: eligible),
-    apple: apple,
-    eligible: eligible,
-  );
-  @override
-  Future<rc.CustomerInfo> purchase(Quote q) async {
-    orders++;
-    await pause?.future;
-    if (error != null) throw PlatformException(code: error!.index.toString());
-    return current = info(apple: apple, sandbox: sandbox);
-  }
-
-  @override
-  Future<rc.CustomerInfo> restore() async {
-    restores++;
-    if (restoreError != null) {
-      throw PlatformException(code: restoreError!.index.toString());
-    }
-    return current;
-  }
-
-  @override
-  Future<bool> manage() async {
-    manages++;
-    return true;
-  }
-
-  @override
-  void close() {}
-}
+import 'package:oshaberi_nikki/services/ads.dart';
 
 void main() {
+  for (final apple in [true, false]) {
+    test('owner release accepts only its own test store apple=$apple', () {
+      bool allowed(
+        bool tester, {
+        bool production = false,
+        bool obsolete = false,
+      }) => checkoutEnabled(
+        release: true,
+        sandbox: true,
+        production: production,
+        apple: apple,
+        playTester: tester,
+        obsolete: obsolete,
+        ownerTest: true,
+      );
+      expect(allowed(!apple), true);
+      expect(allowed(apple), false);
+      expect(allowed(!apple, production: true), false);
+      expect(allowed(!apple, obsolete: true), false);
+    });
+    for (final background in [false, true]) {
+      testWidgets(
+        'signed test renewal and cancellation follow actual expiry apple=$apple background=$background',
+        (t) async {
+          var now = start;
+          final api = Fake(apple, sandbox: true);
+          final c = Subscription(
+            api,
+            sandbox: true,
+            sales: true,
+            clock: () => now,
+          );
+          addTearDown(c.dispose);
+          final interval = Duration(minutes: apple ? 3 : 5);
+          api.current = info(
+            apple: apple,
+            sandbox: true,
+            at: now,
+            end: now.add(interval),
+          );
+          await c.refresh();
+          expect(c.active, true);
+          expect(c.suppressAds, true);
+          now = now.add(interval);
+          final end = now.add(const Duration(seconds: 47));
+          api.current = info(
+            apple: apple,
+            sandbox: true,
+            at: now,
+            end: end,
+            renews: false,
+          );
+          await t.pump(interval);
+          expect(c.active, true);
+          expect(c.status!.expires, end);
+          expect(c.status!.renews, false);
+          expect(await c.manage(), true);
+          if (background) c.foreground(false);
+          now = end.subtract(const Duration(seconds: 1));
+          await t.pump(const Duration(seconds: 46));
+          expect(c.active, true);
+          now = end;
+          api.current = info(apple: apple, sandbox: true, paid: false, at: now);
+          if (background) c.foreground(true);
+          await t.pump(const Duration(seconds: 1));
+          expect(c.active, false);
+          expect(c.checked, true);
+          expect(c.suppressAds, false);
+          expect(c.canBuy, true);
+          expect(api.orders, 0);
+        },
+      );
+    }
+  }
+  testWidgets(
+    'foreground expiry removes theme and restores ad eligibility even with legacy ON',
+    (t) async {
+      final original = subscription;
+      var now = start;
+      final api = Fake(false, sandbox: true);
+      final end = start.add(const Duration(seconds: 38));
+      api.current = info(apple: false, sandbox: true, end: end, renews: false);
+      final c = Subscription(api, sales: true, sandbox: true, clock: () => now);
+      useSubscriptionForTest(c);
+      final store = ThemeStore();
+      await store.updateSettings(
+        (s) => {
+          'premiumTest': {'enabled': true},
+          'uiTheme': uiThemeUpdate(null, UiThemeKind.purple),
+          'freeThemeBeforeSubscription': uiThemeUpdate(null, UiThemeKind.blue),
+        },
+      );
+      final ads = DiaryAds(store);
+      addTearDown(() {
+        ads.dispose();
+        c.dispose();
+        useSubscriptionForTest(original);
+      });
+      await c.refresh();
+      expect(ads.premium, true);
+      expect(effectiveTheme(store.state.settings), UiThemeKind.purple);
+      now = end;
+      api.current = info(apple: false, sandbox: true, at: end, paid: false);
+      await t.pump(const Duration(seconds: 38));
+      expect(ads.premium, false);
+      expect(hasPremium(store.state.settings), false);
+      expect(effectiveTheme(store.state.settings), UiThemeKind.blue);
+      expect(store.state.settings.uiTheme, UiThemeKind.purple);
+    },
+  );
   test('failed status checks suppress ads until verified free', () async {
     final api = Fake(true)..offline = true;
     final c = Subscription(api, sales: true, clock: () => start);
@@ -231,39 +181,40 @@ void main() {
       expect(await marker.exists(), isFalse);
     },
   );
-  test('shipping default, sandbox and internal switch remain isolated', () {
-    bool allowed({
-      bool release = true,
-      bool apple = true,
-      bool sandbox = false,
-      bool production = false,
-      bool tester = false,
-      bool simulation = false,
-    }) => checkoutEnabled(
-      release: release,
-      sandbox: sandbox,
-      production: production,
-      apple: apple,
-      playTester: tester,
-      testSwitch: simulation,
-    );
-    expect(allowed(), false);
-    expect(allowed(sandbox: true), false);
-    expect(allowed(production: true, sandbox: true), false);
-    expect(allowed(production: true, simulation: true), false);
-    expect(allowed(release: false, sandbox: true), true);
-    expect(allowed(release: false, sandbox: true, apple: false), false);
-    expect(
-      allowed(release: false, sandbox: true, apple: false, tester: true),
-      true,
-    );
-    expect(allowed(production: true), true);
-    expect(allowed(production: true, apple: false), true);
-    expect(allowed(production: true, release: false), false);
-    if (sandboxRequested) {
-      expect(premiumTestAvailable, ownerStoreTest);
-    }
-  });
+  test(
+    'shipping default, sandbox and obsolete configurations remain isolated',
+    () {
+      bool allowed({
+        bool release = true,
+        bool apple = true,
+        bool sandbox = false,
+        bool production = false,
+        bool tester = false,
+        bool simulation = false,
+      }) => checkoutEnabled(
+        release: release,
+        sandbox: sandbox,
+        production: production,
+        apple: apple,
+        playTester: tester,
+        obsolete: simulation,
+      );
+      expect(allowed(), false);
+      expect(allowed(sandbox: true), false);
+      expect(allowed(production: true, sandbox: true), false);
+      expect(allowed(production: true, simulation: true), false);
+      expect(allowed(release: false, sandbox: true), true);
+      expect(allowed(release: false, sandbox: true, apple: false), false);
+      expect(
+        allowed(release: false, sandbox: true, apple: false, tester: true),
+        true,
+      );
+      expect(allowed(production: true), true);
+      expect(allowed(production: true, apple: false), true);
+      expect(allowed(production: true, release: false), false);
+      expect(obsoleteConfiguration && subscription.sales, isFalse);
+    },
+  );
   test(
     'expired premium colours fall back without rewriting the preference',
     () {
@@ -276,53 +227,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'owner simulation overrides paid status without touching store rights',
-    (t) async {
-      if (!simulationBuild) return;
-      final api = Fake(true)..current = info(apple: true);
-      final billing = Subscription(api, sales: true, clock: () => start);
-      addTearDown(billing.dispose);
-      await billing.refresh();
-      expect(billing.active, isTrue);
-      final store = ThemeStore();
-      final unlocked = store.state.settings.unlocked;
-      final toggle = find.byKey(const ValueKey('premium-test-switch'));
-      await t.pumpWidget(
-        MaterialApp(
-          home: PremiumPlanPage(
-            store: store,
-            onChange: () {},
-            chooseTheme: () async {},
-            billing: billing,
-          ),
-        ),
-      );
-      await t.pumpAndSettle();
-      expect(t.widget<Switch>(toggle).value, false);
-      expect(find.text('購入する'), findsOneWidget);
-      expect(find.text('ストアで契約管理・解約'), findsNothing);
-      await t.tap(toggle);
-      await t.pumpAndSettle();
-      await t.tap(find.text('はじめる'));
-      await t.pumpAndSettle();
-      expect(hasPremium(store.state.settings), true);
-      expect(find.text('加入中（テスト）'), findsOneWidget);
-      await t.tap(toggle);
-      await t.pumpAndSettle();
-      expect(hasPremium(store.state.settings), false);
-      expect(find.text('購入する'), findsOneWidget);
-      await t.tap(find.text('購入する'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('テストを開始'));
-      await t.pumpAndSettle();
-      expect(t.widget<Switch>(toggle).value, true);
-      expect(billing.active, isTrue);
-      expect(store.state.settings.unlocked, unlocked);
-      expect([api.orders, api.restores, api.manages], [0, 0, 0]);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
   test('second precision, bounded server clock differences, renewal and stale responses', () async {
     final api = Fake(true);
     var now = start.add(const Duration(milliseconds: 999));
@@ -345,7 +249,12 @@ void main() {
     await c.refresh();
     expect(c.checked, false);
     expect(c.active, true);
+    now = start.add(const Duration(hours: 71));
+    expect(c.active, true);
     now = start.add(const Duration(hours: 73));
+    expect(c.active, false);
+    expect(c.status!.expires, start.add(const Duration(days: 20)));
+    now = start.add(const Duration(days: 20));
     expect(c.active, false);
   });
   testWidgets(
@@ -439,7 +348,6 @@ void main() {
               onChange: () {},
               chooseTheme: () async {},
               billing: c,
-              allowSimulation: ownerStoreTest,
             ),
             bottomNavigationBar: const SizedBox(height: 155),
           ),
@@ -449,10 +357,7 @@ void main() {
       expect(find.text('月額￥300'), findsOneWidget);
       expect(find.textContaining('自動更新'), findsOneWidget);
       if (ownerStoreTest) {
-        final toggle = find.byKey(const ValueKey('premium-test-switch'));
-        await t.tap(toggle);
-        await t.pumpAndSettle();
-        expect(find.textContaining('特典の試用 ON'), findsOneWidget);
+        expect(find.byType(Switch), findsNothing);
         expect(c.active, false);
         await t.tap(find.text('ストアでテスト購入'));
         await t.pumpAndSettle();
@@ -474,12 +379,8 @@ void main() {
       expect(find.text('プレミアムへようこそ'), findsOneWidget);
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
-      if (ownerStoreTest) {
-        await t.tap(find.byKey(const ValueKey('premium-test-switch')));
-        await t.pumpAndSettle();
-        expect(c.active, true);
-        expect(find.textContaining('特典の試用 OFF'), findsOneWidget);
-      }
+      expect(find.byType(Switch), findsNothing);
+      expect(c.active, true);
       await t.tap(find.text('ストアで契約管理・解約'));
       await t.pumpAndSettle();
       expect(api.manages, 1);
@@ -487,10 +388,6 @@ void main() {
       await c.refresh();
       await t.pumpAndSettle();
       api.current = info(apple: apple, sandbox: ownerStoreTest);
-      if (ownerStoreTest) {
-        await t.tap(find.byKey(const ValueKey('premium-test-switch')));
-        await t.pumpAndSettle();
-      }
       await t.tap(find.text('購入を復元'));
       await t.pumpAndSettle();
       expect(find.text('購入を復元しました'), findsOneWidget);
@@ -674,7 +571,6 @@ void main() {
             onChange: () {},
             chooseTheme: () async {},
             billing: c,
-            allowSimulation: false,
           ),
         ),
       );

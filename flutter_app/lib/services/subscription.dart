@@ -24,8 +24,10 @@ typedef Access = ({
 // Pin the two public clients of the diary project. No secret API keys.
 const sandboxRequested = bool.fromEnvironment('OSHABERI_RC_SANDBOX');
 const productionRequested = bool.fromEnvironment('OSHABERI_SALES_ENABLED');
-const simulationRequested = bool.fromEnvironment('OSHABERI_PREMIUM_TEST');
-const ownerTestFlight = bool.fromEnvironment('OSHABERI_INTERNAL_TESTFLIGHT');
+// Reject obsolete build inputs, including a legacy file supplied by mistake.
+const obsoleteConfiguration =
+    bool.hasEnvironment('OSHABERI_PREMIUM_TEST') ||
+    bool.hasEnvironment('OSHABERI_INTERNAL_TESTFLIGHT');
 const storeTestRequested = bool.fromEnvironment('OSHABERI_OWNER_STORE_TEST');
 const playTesterConfirmed = bool.fromEnvironment(
   'OSHABERI_PLAY_LICENSE_TESTER',
@@ -34,21 +36,14 @@ const ownerStoreTest =
     storeTestRequested &&
     sandboxRequested &&
     !productionRequested &&
-    !ownerTestFlight &&
-    !simulationRequested;
-const simulationBuild =
-    !storeTestRequested &&
-    !sandboxRequested &&
-    !productionRequested &&
-    (kDebugMode || (kReleaseMode && ownerTestFlight && simulationRequested));
+    !obsoleteConfiguration;
 const sandboxBuild =
     ownerStoreTest ||
-    !storeTestRequested &&
+    (!storeTestRequested &&
         sandboxRequested &&
         !kReleaseMode &&
         !productionRequested &&
-        !simulationRequested &&
-        !ownerTestFlight;
+        !obsoleteConfiguration);
 bool validPublicKey(String key, bool apple) =>
     sha256.convert(utf8.encode(key)).toString() ==
     (apple
@@ -223,14 +218,13 @@ class RevenueCatStore implements SubscriptionStore {
   bool _configuredHere = false, _closed = false;
   Future<void>? _connection;
   static RevenueCatStore? configured() {
-    // Simulation never configures RevenueCat, even with a cached entitlement.
+    if (obsoleteConfiguration) return null;
     if (storeTestRequested &&
         (!ownerStoreTest ||
             (Platform.isAndroid && !playTesterConfirmed) ||
             (Platform.isIOS && playTesterConfirmed))) {
       return null;
     }
-    if (simulationBuild || ownerTestFlight || simulationRequested) return null;
     if (!Platform.isIOS && !Platform.isAndroid) return null;
     if (sandboxRequested && !sandboxBuild) return null;
     if (productionRequested && !kReleaseMode) {
@@ -511,6 +505,7 @@ class Subscription extends ChangeNotifier {
     checked = true;
     _limit = result.expires;
     if (_limit != null) {
+      // Revalidate long-lived access after 72h. A shorter store expiry always wins.
       final ceiling = result.observed.add(const Duration(hours: 72));
       if (_limit!.isAfter(ceiling)) _limit = ceiling;
       _validFor = _limit!.difference(result.observed);
@@ -684,22 +679,34 @@ class Subscription extends ChangeNotifier {
   }
 }
 
-// Sandbox flags never enable a Release purchase. A Play test account has
-// to be confirmed separately because the Play SDK cannot certify it up front.
+// Release test checkout requires the dedicated owner build and matching store.
+// Play cannot certify the tester account before opening its payment sheet.
 bool checkoutEnabled({
   required bool release,
   required bool sandbox,
   required bool production,
   required bool apple,
   required bool playTester,
-  required bool testSwitch,
+  required bool obsolete,
+  bool ownerTest = false,
 }) {
-  if (testSwitch || production == sandbox) return false;
+  if (obsolete || production == sandbox) return false;
+  if (ownerTest) return sandbox && !production && apple != playTester;
   if (release) return production;
   return sandbox && (apple || playTester);
 }
 
-final subscription = Subscription(
+Subscription get subscription => _currentSubscription;
+
+@visibleForTesting
+void useSubscriptionForTest(Subscription value) {
+  assert(() {
+    _currentSubscription = value;
+    return true;
+  }());
+}
+
+Subscription _currentSubscription = Subscription(
   RevenueCatStore.configured(),
   pendingFile: () async {
     final root = await getApplicationSupportDirectory();
@@ -707,18 +714,15 @@ final subscription = Subscription(
     return File('${root.path}/oshaberi-$channel.pending-order');
   },
   sandbox: sandboxBuild,
-  sales: storeTestRequested
-      ? ownerStoreTest &&
-            (Platform.isIOS && !playTesterConfirmed ||
-                Platform.isAndroid && playTesterConfirmed)
-      : checkoutEnabled(
-          release: kReleaseMode,
-          sandbox: sandboxRequested,
-          production: productionRequested,
-          apple: Platform.isIOS,
-          playTester: const bool.fromEnvironment(
-            'OSHABERI_PLAY_LICENSE_TESTER',
-          ),
-          testSwitch: simulationRequested || ownerTestFlight,
-        ),
+  sales:
+      (Platform.isIOS || Platform.isAndroid) &&
+      checkoutEnabled(
+        release: kReleaseMode,
+        sandbox: sandboxRequested,
+        production: productionRequested,
+        apple: Platform.isIOS,
+        playTester: playTesterConfirmed,
+        obsolete: obsoleteConfiguration,
+        ownerTest: storeTestRequested,
+      ),
 );

@@ -24,11 +24,15 @@ parser.add_argument('manifest', type=Path, help='bundletool dump manifest output
 parser.add_argument('config', type=Path, help='Private client definitions file')
 args = parser.parse_args()
 aab = args.bundle
+root = Path(__file__).resolve().parents[1]
+gradle = (root / 'android/app/build.gradle.kts').read_text()
+version_code, = re.findall(r'^\s*versionCode\s*=\s*(\d+)\s*$', gradle, re.M)
+version_name, = re.findall(r'^version:\s*([0-9.]+)\+\d+$', (root / 'pubspec.yaml').read_text(), re.M)
 manifest = ET.parse(args.manifest).getroot()
 android = '{http://schemas.android.com/apk/res/android}'
 require(manifest.get('package') == 'com.daitaina.oshaberinikki' and
-        manifest.get(android + 'versionCode') == '9' and
-        manifest.get(android + 'versionName') == '1.0.3', 'Unexpected package or version')
+        manifest.get(android + 'versionCode') == version_code and
+        manifest.get(android + 'versionName') == version_name, 'Unexpected package or version')
 require(manifest.find('application').get(android + 'debuggable', 'false') == 'false',
         'Debuggable release')
 require(any(p.get(android + 'name') == 'com.android.vending.BILLING'
@@ -43,6 +47,10 @@ for output in [cert, signer]:
     hashes = re.findall(rb'SHA256: ([0-9A-F:]+)', output)
     require(len(hashes) == 1 and hashes[0].replace(b':', b'').lower() == pin, 'Wrong signer')
 flags = json.loads(args.config.read_text())
+require(set(flags) == {'OSHABERI_RC_ANDROID_PUBLIC_KEY', 'OSHABERI_RC_IOS_PUBLIC_KEY',
+                       'OSHABERI_RC_SANDBOX', 'OSHABERI_SALES_ENABLED'} and
+        flags['OSHABERI_RC_SANDBOX'] is True and flags['OSHABERI_SALES_ENABLED'] is False,
+        'Wrong sandbox configuration')
 key = flags['OSHABERI_RC_ANDROID_PUBLIC_KEY'].encode()
 require(hashlib.sha256(key).hexdigest() ==
         '772a8884ae1248bbb62c246d471eb7727735333a60b962ffb99e9e762313ec2d',
@@ -53,12 +61,13 @@ with zipfile.ZipFile(aab) as z:
             ['arm64-v8a', 'armeabi-v7a', 'x86_64'], 'Unexpected ABIs')
     for name in libs:
         binary = z.read(name)
+        require(not any(m in binary for m in (b'premium-test-switch', b'premium-simulation-confirm',
+                                              b'owner-store-status')), 'Legacy premium UI')
         require(all(marker in binary for marker in (
-            b'premium-test-switch', b'owner-store-confirm', b'owner-store-status',
+            b'owner-store-confirm', b'store-entitlement-status',
             b'premium_monthly', key)), 'Missing store test UI or client')
-        require(b'premium-simulation-confirm' not in binary, 'Legacy simulated checkout')
     require(sum(n.endswith('.webp') and "/assets/characters/" in n for n in z.namelist()) == 260,
             'Missing portraits')
-print('1.0.3 (9)  com.daitaina.oshaberinikki  Play Billing  upload signature OK')
-print('3 ABIs  owner switch + store checkout + client verified  260 portraits')
+print(f'{version_name} ({version_code})  com.daitaina.oshaberinikki  Play Billing  upload signature OK')
+print('3 ABIs  store-only checkout + client verified  260 portraits')
 print('SHA256', hashlib.sha256(aab.read_bytes()).hexdigest())

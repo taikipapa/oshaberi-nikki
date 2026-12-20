@@ -1,3 +1,5 @@
+import 'billing_fixture.dart' show verifiedMembership;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -344,14 +346,12 @@ void main() {
             await t.tap(find.text('プレミアムプランに加入する'));
             await t.pumpAndSettle();
             final toggle = find.byKey(const ValueKey('premium-test-switch'));
-            expect(t.widget<Switch>(toggle).value, isFalse);
+            expect(toggle, findsNothing);
             expect(jsonEncode(store.state.toJson()), old);
             if (action == 'back') {
               await t.binding.handlePopRoute();
             } else {
-              await t.tap(toggle);
-              await t.pumpAndSettle();
-              await t.tap(find.text('はじめる'));
+              await verifiedMembership();
               await t.pumpAndSettle();
               await t.tap(find.byType(BackButton));
             }

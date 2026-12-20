@@ -8,7 +8,7 @@ import '../data/diary_store.dart';
 import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/voice_input.dart';
-import '../services/premium_test.dart';
+import '../services/premium_access.dart';
 import '../services/subscription.dart';
 import '../services/character_access.dart';
 import 'theme.dart';
@@ -2562,10 +2562,8 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         trailing: const Icon(Icons.chevron_right, size: 20),
         title: const Text('プレミアムプラン'),
         subtitle: Text(
-          !simulationBuild && subscription.active
+          subscription.active
               ? (ownerStoreTest ? 'ストア加入中（テスト）' : '加入中')
-              : testPremium(settings)
-              ? '加入中（テスト）'
               : subscription.configured
               ? '月額プラン・購入の復元'
               : '初回1か月無料・以後月額300円',

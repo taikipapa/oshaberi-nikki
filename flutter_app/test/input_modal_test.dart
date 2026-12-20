@@ -1,3 +1,5 @@
+import 'billing_fixture.dart' show verifiedMembership;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -14,7 +16,6 @@ import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/input_modal.dart';
 import 'package:oshaberi_nikki/ui/theme.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
-import 'package:oshaberi_nikki/services/premium_test.dart';
 
 import 'editor_test.dart' show MemoryStore;
 
@@ -517,7 +518,7 @@ void main() {
   testWidgets('premium enabled during modal never reattaches the old banner', (
     t,
   ) async {
-    final store = await mount(t);
+    await mount(t);
     final ads = t.widget<DiaryAdBanner>(find.byType(DiaryAdBanner)).ads;
     final id = loads.single, done = Completer<void>();
     messenger.handlePlatformMessage(
@@ -531,7 +532,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(AdWidget), findsOneWidget);
     await open(t, 'manual');
-    await store.updateSettings((s) => premiumTestUpdate(s, true));
+    await verifiedMembership();
     ads.entitlementChanged();
     await t.tap(find.byKey(const ValueKey('input-close')));
     await t.pumpAndSettle();

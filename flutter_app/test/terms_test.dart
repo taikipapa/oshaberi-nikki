@@ -261,45 +261,18 @@ void main() {
           );
         }
         expect(jsonEncode(store.state.toJson()), before);
-        final toggle = find.byKey(const ValueKey('premium-test-switch'));
-        expect(
-          t.getCenter(toggle).dx,
-          greaterThan(
-            t.getTopRight(find.byKey(const ValueKey('premium-title'))).dx,
-          ),
-        );
-        await t.tap(find.byKey(const ValueKey('premium-buy')));
-        await t.pumpAndSettle();
+        expect(find.byType(Switch), findsNothing);
         expect(
           find.byKey(const ValueKey('premium-simulation-confirm')),
-          findsOneWidget,
+          findsNothing,
         );
-        await capture('plan-confirm');
-        await t.tap(find.text('テストを開始'));
-        await t.pumpAndSettle();
-        expect(t.widget<Switch>(toggle).value, true);
-        expect(find.textContaining('実際の課金はありません'), findsOneWidget);
-        await capture('plan-welcome');
-        await t.tap(find.text('はじめる'));
-        await t.pumpAndSettle();
-        expect(find.text('加入中（テスト）'), findsOneWidget);
-        expect(find.text('購入する'), findsNothing);
-        expect(find.text('月額300円'), findsNothing);
+        expect(
+          t
+              .widget<FilledButton>(find.byKey(const ValueKey('premium-buy')))
+              .onPressed,
+          isNull,
+        );
         expect(t.getRect(find.byType(NavigationBar)), nav);
-        expect(find.text('色を変更').hitTestable(), findsOneWidget);
-        await capture('plan-active');
-        await t.tap(find.text('契約管理・解約（テスト）'));
-        await t.pumpAndSettle();
-        await capture('plan-manage');
-        await t.tap(find.text('キャンセル'));
-        await t.pumpAndSettle();
-        expect(t.widget<Switch>(toggle).value, isTrue);
-        await t.tap(find.text('契約管理・解約（テスト）'));
-        await t.pumpAndSettle();
-        await t.tap(find.text('テストを終了'));
-        await t.pumpAndSettle();
-        expect(t.widget<Switch>(toggle).value, isFalse);
-        expect(find.text('購入する'), findsOneWidget);
         await t.pumpWidget(const SizedBox());
       },
       variant: TargetPlatformVariant({

@@ -8,12 +8,6 @@ import plistlib
 import struct
 import zipfile
 
-OWNER = {
-    'OSHABERI_INTERNAL_TESTFLIGHT': 'true',
-    'OSHABERI_PREMIUM_TEST': 'true',
-    'OSHABERI_RC_SANDBOX': 'false',
-    'OSHABERI_SALES_ENABLED': 'false',
-}
 BUNDLE = 'com.daitaina.oshaberi-nikki'
 
 
@@ -22,7 +16,7 @@ def require(condition, message):
         raise SystemExit(message)
 
 
-def check_config(path, owner, store=False):
+def check_config(path, store):
     settings = dict(line.split('=', 1) for line in path.read_text().splitlines()
                     if '=' in line and not line.startswith('//'))
     flags = {}
@@ -41,7 +35,7 @@ def check_config(path, owner, store=False):
         require(flags == {'OSHABERI_OWNER_STORE_TEST': 'true', 'OSHABERI_RC_SANDBOX': 'true',
                           'OSHABERI_SALES_ENABLED': 'false'}, 'Wrong owner store test mode')
     else:
-        require(flags == (OWNER if owner else {}), 'Unexpected simulation, store or Sandbox defines')
+        require(not flags, 'Unexpected simulation, store or Sandbox defines')
     require(settings.get('TRACK_WIDGET_CREATION') == 'false' and
             settings.get('FLUTTER_TARGET') == 'lib/main.dart', 'Unexpected Flutter configuration')
     return settings
@@ -56,7 +50,7 @@ def check_app(info, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['owner', 'public', 'store'])
+    parser.add_argument('mode', choices=['public', 'store'])
     parser.add_argument('--config', type=Path, default=Path('ios/Flutter/Generated.xcconfig'))
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--aot', type=Path)
@@ -64,8 +58,7 @@ def main():
     source.add_argument('--ipa', type=Path)
     args = parser.parse_args()
     store = args.mode == 'store'
-    owner = args.mode != 'public'
-    settings = check_config(args.config, owner, store)
+    settings = check_config(args.config, store)
     binary = 'Frameworks/App.framework/App'
     result = dict(mode=args.mode, version=settings['FLUTTER_BUILD_NAME'],
                   build=settings['FLUTTER_BUILD_NUMBER'], sales=False, sandbox=store)
@@ -74,8 +67,8 @@ def main():
             prefix = 'Payload/Runner.app/'
             info = plistlib.loads(ipa.read(prefix + 'Info.plist'))
             check_app(info, settings)
-            require(info.get('TFInternalTestingOnly', False) is owner, 'Incorrect IPA distribution')
-            result['internalOnly'] = owner
+            require(info.get('TFInternalTestingOnly', False) is store, 'Incorrect IPA distribution')
+            result['internalOnly'] = store
             data = ipa.read(prefix + binary)
     elif args.archive:
         app = args.archive / 'Products/Applications/Runner.app'
@@ -92,9 +85,9 @@ def main():
         arm = data[offset:offset + size]
     require(arm[:8] == struct.pack('<II', 0xfeedfacf, 0x0100000c),
             'Expected iOS arm64 Mach-O')
-    for marker, expected in [('premium-test-switch', owner),
-                             ('premium-simulation-confirm', owner and not store),
-                             ('owner-store-confirm', store), ('owner-store-status', store)]:
+    for marker, expected in [('premium-test-switch', False),
+                             ('premium-simulation-confirm', False), ('owner-store-status', False),
+                             ('owner-store-confirm', store), ('store-entitlement-status', store)]:
         present = marker.encode() in arm
         require(present == expected, 'Unexpected AOT marker: ' + marker)
         result[marker] = present

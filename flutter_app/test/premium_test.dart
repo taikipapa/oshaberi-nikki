@@ -1,3 +1,4 @@
+import 'billing_fixture.dart' show verifiedMembership;
 import 'grid_order.dart';
 
 import 'dart:async';
@@ -13,7 +14,7 @@ import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
-import 'package:oshaberi_nikki/services/premium_test.dart';
+import 'package:oshaberi_nikki/services/premium_access.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
@@ -78,175 +79,41 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  test('atomic test preference survives reopen and restores original unknown data without grants', () async {
-    final dir = await Directory.systemTemp.createTemp(
-      'oshaberi-premium-owned-',
-    );
+  test('legacy enabled flag survives reopen as inert data', () async {
+    final dir = await Directory.systemTemp.createTemp('oshaberi-legacy-');
     try {
       final store = DiaryStore(dir, FakeLegacy({}));
       await store.open();
-      const unknown = {'version': 88, 'kind': 'future', 'extra': 'keep'};
       await store.updateSettings(
         (s) => {
-          'selectedCharacterId': 'miria',
-          'uiTheme': unknown,
-          'futureFlag': {'keep': true},
+          'premiumTest': {
+            'enabled': true,
+            'previousUiTheme': uiThemeUpdate(null, UiThemeKind.blue),
+          },
+          'uiTheme': uiThemeUpdate(null, UiThemeKind.purple),
+          'futureFlag': 42,
         },
       );
-      final before = store.state.settings;
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
-      await store.updateSettings(
-        (s) => {
-          'selectedCharacterId': 'lulu',
-          'uiTheme': uiThemeUpdate(s.fields['uiTheme'], UiThemeKind.navy),
-        },
-      );
+      final before = jsonEncode(store.state.toJson());
       final reopen = DiaryStore(dir, FakeLegacy({}));
       await reopen.open();
-      expect(testPremium(reopen.state.settings), true);
-      expect(effectiveSelected(reopen.state.settings), 'lulu');
-      expect(effectiveTheme(reopen.state.settings), UiThemeKind.navy);
-      expect(reopen.state.settings.unlocked, before.unlocked);
-      expect(testPremium(reopen.state.settings, available: false), false);
-      await reopen.updateSettings((s) => premiumTestUpdate(s, false));
-      expect(effectiveSelected(reopen.state.settings), 'miria');
-      expect(reopen.state.settings.fields['uiTheme'], unknown);
-      expect(reopen.state.settings.fields['futureFlag'], {'keep': true});
-      expect(reopen.state.settings.unlocked, before.unlocked);
-      final again = DiaryStore(dir, FakeLegacy({}));
-      await again.open();
-      expect(testPremium(again.state.settings), false);
+      expect(hasPremium(reopen.state.settings), false);
+      expect(effectiveTheme(reopen.state.settings), UiThemeKind.blue);
+      expect(jsonEncode(reopen.state.toJson()), before);
+      final ads = DiaryAds(reopen);
+      expect(ads.premium, false);
+      ads.dispose();
     } finally {
       await dir.delete(recursive: true);
     }
   });
-  testWidgets('failed ON, repeated taps, resume and banner restart after OFF', (
-    t,
-  ) async {
-    final store = TestSettingsStore();
-    var loads = 0;
-    messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
-      if (call.method == 'MobileAds#initialize') {
-        return InitializationStatus({});
-      }
-      if (call.method == 'loadBannerAd') loads++;
-      return null;
-    });
-    final ads = DiaryAds(store, ios: false);
-    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
-    await t.pumpAndSettle();
-    await t.tap(find.text('設定').last);
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('setting-premium')));
-    await t.pumpAndSettle();
-    final toggle = find.byKey(const ValueKey('premium-test-switch'));
-    store.failSettings = true;
-    await t.tap(toggle);
-    await t.pumpAndSettle();
-    expect(ads.premium, false);
-    expect(find.text('はじめる'), findsNothing);
-    expect(find.textContaining('保存できませんでした'), findsOneWidget);
-    await t.pump(const Duration(seconds: 6));
-    await t.pumpAndSettle();
-    store.failSettings = false;
-    store.pending = Completer<void>();
-    final before = store.writes;
-    final change = t.widget<Switch>(toggle).onChanged!;
-    change(true);
-    change(true);
-    await t.pump();
-    expect(store.writes, before + 1);
-    expect(t.widget<Switch>(toggle).onChanged, isNull);
-    expect(ads.premium, false);
-    expect(find.text('はじめる'), findsNothing);
-    store.pending!.complete();
-    await t.pumpAndSettle();
-    expect(ads.premium, true);
-    expect(find.text('はじめる'), findsOneWidget);
-    await t.tap(find.text('はじめる'));
-    await t.pumpAndSettle();
-    final initial = loads;
-    expect(initial, greaterThan(0));
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await t.pump();
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await t.pumpAndSettle();
-    expect(loads, initial);
-    expect(find.text('はじめる'), findsNothing);
-    await t.tap(toggle);
-    await t.pumpAndSettle();
-    expect(ads.premium, false);
-    expect(loads, initial + 1);
-    await t.pumpWidget(const SizedBox());
-  });
   testWidgets(
-    'switch commits before display, persists and failed OFF retains real ON state',
-    (t) async {
-      final store = TestSettingsStore();
-      final before = jsonEncode(
-        store.state.entries.map((k, v) => MapEntry(k, v.fields)),
-      );
-      final drafts = jsonEncode(store.state.drafts);
-      await mount(t, store);
-      await t.tap(find.text('設定').last);
-      await t.pumpAndSettle();
-      expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('setting-premium')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
-      await t.pumpAndSettle();
-      expect(testPremium(store.state.settings), true);
-      expect(
-        t
-            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
-            .value,
-        true,
-      );
-      await t.tap(find.text('はじめる'));
-      await t.pumpAndSettle();
-      store.failSettings = true;
-      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
-      await t.pumpAndSettle();
-      expect(testPremium(store.state.settings), true);
-      expect(
-        t
-            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
-            .value,
-        true,
-      );
-      expect(find.textContaining('テスト設定を保存できませんでした'), findsOneWidget);
-      expect(
-        jsonEncode(store.state.entries.map((k, v) => MapEntry(k, v.fields))),
-        before,
-      );
-      expect(jsonEncode(store.state.drafts), drafts);
-      await t.pumpWidget(const SizedBox());
-      await mount(t, store);
-      await t.tap(find.text('設定').last);
-      await t.pumpAndSettle();
-      expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('setting-premium')));
-      await t.pumpAndSettle();
-      expect(
-        t
-            .widget<Switch>(find.byKey(const ValueKey('premium-test-switch')))
-            .value,
-        true,
-      );
-      store.failSettings = false;
-      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
-      await t.pumpAndSettle();
-      expect(testPremium(store.state.settings), false);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
-  testWidgets(
-    'all 52 scroll-select without permanent unlock and OFF uses hiyoko fallback',
+    'all 52 scroll-select without permanent unlock and expiry uses hiyoko fallback',
     (t) async {
       final store = TestSettingsStore();
       final before = store.state.settings.unlocked;
       expect(catalog.characters.last['id'], 'hiyoko');
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await verifiedMembership();
       await mount(t, store, size: const Size(320, 568), scale: 1.3);
       final footer = t.getRect(find.byType(NavigationBar));
       await t.tap(find.text('キャラクター').last);
@@ -305,7 +172,7 @@ void main() {
       expect(find.byKey(const ValueKey('premium-test-switch')), findsNothing);
       await t.tap(find.byKey(const ValueKey('setting-premium')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('premium-test-switch')));
+      await verifiedMembership(paid: false);
       await t.pumpAndSettle();
       expect(effectiveSelected(store.state.settings), 'leon');
       expect(store.state.settings.unlocked, before);
@@ -314,7 +181,7 @@ void main() {
   );
   test('premium suppresses initialization and all ad requests/shows without marking a day', () async {
     final store = TestSettingsStore();
-    await store.updateSettings((s) => premiumTestUpdate(s, true));
+    await verifiedMembership();
     final calls = <String>[];
     messenger.setMockMethodCallHandler(instanceManager.channel, (c) async {
       calls.add(c.method);
@@ -349,7 +216,7 @@ void main() {
           ? ads.returnHome()
           : ads.reward();
       final id = await loaded.future;
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await verifiedMembership();
       ads.entitlementChanged();
       await event(id, 'onAdLoaded');
       await future;
@@ -362,7 +229,7 @@ void main() {
     'premium banner has no native widget or request and keeps reserved height',
     (t) async {
       final store = TestSettingsStore();
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await verifiedMembership();
       var requests = 0;
       messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
         requests++;
@@ -386,12 +253,12 @@ void main() {
     },
   );
   testWidgets(
-    'ON can save a premium theme and OFF restores unknown original theme intact',
+    'verified subscription retains unknown original theme on expiry',
     (t) async {
       final store = TestSettingsStore();
       const original = {'version': 90, 'kind': 'future', 'keep': 'raw'};
       await store.updateSettings((s) => {'uiTheme': original});
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
+      await verifiedMembership();
       await mount(t, store);
       await t.tap(find.text('設定').last);
       await t.pumpAndSettle();
@@ -408,12 +275,13 @@ void main() {
       await t.tap(find.byKey(const ValueKey('theme-save')));
       await t.pumpAndSettle();
       expect(store.state.settings.uiTheme, UiThemeKind.purple);
-      await t.tap(find.text('契約管理・解約（テスト）'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('テストを終了'));
-      await t.pumpAndSettle();
-      expect(store.state.settings.fields['uiTheme'], original);
-      expect(testPremium(store.state.settings), false);
+      await verifiedMembership(paid: false);
+      expect(
+        store.state.settings.fields['freeThemeBeforeSubscription'],
+        original,
+      );
+      expect(effectiveTheme(store.state.settings), isNull);
+      expect(hasPremium(store.state.settings), false);
       await t.pumpWidget(const SizedBox());
     },
   );
@@ -494,12 +362,8 @@ void main() {
         expect(find.textContaining('準備中'), findsNothing);
         expect(find.textContaining('現在：'), findsNothing);
         final buy = find.byKey(const ValueKey('premium-buy'));
-        expect(t.widget<FilledButton>(buy).onPressed, isNotNull);
-        await t.tap(buy);
-        await t.pumpAndSettle();
-        expect(find.textContaining('実際の課金や契約はありません'), findsOneWidget);
-        await t.tap(find.text('キャンセル'));
-        await t.pumpAndSettle();
+        expect(t.widget<FilledButton>(buy).onPressed, isNull);
+        expect(find.byType(Switch), findsNothing);
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.text('購入する'), findsOneWidget);
         final restore = find.widgetWithText(TextButton, '購入を復元');

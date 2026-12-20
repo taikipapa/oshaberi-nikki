@@ -1,0 +1,31 @@
+00:00 +0: loading flutter_app/test/subscription_test.dart
+00:00 +0: owner release accepts only its own test store apple=true
+00:00 +1: signed test renewal and cancellation follow actual expiry apple=true background=false
+00:00 +2: signed test renewal and cancellation follow actual expiry apple=true background=true
+00:00 +3: owner release accepts only its own test store apple=false
+00:00 +4: signed test renewal and cancellation follow actual expiry apple=false background=false
+00:00 +5: signed test renewal and cancellation follow actual expiry apple=false background=true
+00:00 +6: foreground expiry removes theme and restores ad eligibility even with legacy ON
+00:00 +7: failed status checks suppress ads until verified free
+00:00 +8: unresolved checkout survives restart and needs verified resolution
+00:00 +9: shipping default, sandbox and obsolete configurations remain isolated
+00:00 +10: expired premium colours fall back without rewriting the preference
+00:00 +11: second precision, bounded server clock differences, renewal and stale responses
+00:00 +12: foreground subscription timer removes access and refreshes without interaction
+00:00 +13: sandbox keys and receipt environment stay separate
+00:00 +14: leaving a page before checkout prevents an external order
+00:00 +15: small live checkout, restore and management apple=true
+00:00 +16: small live checkout, restore and management apple=false
+00:00 +17: missing or foreign key type cannot enable a store
+00:00 +18: monthly quote, wrong product, wrong price, eligibility apple=true
+00:00 +19: only signed matching store and current monthly entitlement apple=true
+00:00 +20: purchase rechecks terms, serializes, restore and manage apple=true
+00:00 +21: monthly quote, wrong product, wrong price, eligibility apple=false
+00:00 +22: only signed matching store and current monthly entitlement apple=false
+00:00 +23: purchase rechecks terms, serializes, restore and manage apple=false
+00:00 +24: sales closed still restores, expiry and delayed stale events cannot grant
+00:00 +25: unresolved startup and network failure preserve selected character
+00:00 +26: cancelled restore cannot use an earlier free response to clear pending
+00:00 +27: payment pending needs verified restore and explicit rejection before retry
+00:00 +28: cancel does not grant, pending blocks another purchase until signed update
+00:00 +29: All tests passed!

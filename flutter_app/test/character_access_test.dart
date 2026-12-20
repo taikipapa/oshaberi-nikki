@@ -1,3 +1,5 @@
+import 'billing_fixture.dart' show verifiedMembership;
+
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -16,7 +18,7 @@ import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 import 'package:oshaberi_nikki/services/character_access.dart';
-import 'package:oshaberi_nikki/services/premium_test.dart';
+import 'package:oshaberi_nikki/services/premium_access.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
@@ -105,16 +107,12 @@ void main() {
         expect(regularSelected(earned, now: end), entry.value);
         expect(earned.unlocked, contains('serina'));
         expect(earned.fields['unknown'], 42);
-        final premium = DiarySettings({
+        final stale = DiarySettings({
           ...base.stored,
-          ...premiumTestUpdate(base, true),
+          'premiumTest': {'enabled': true},
           'selectedCharacterId': id,
         });
-        expect(effectiveSelected(premium, now: end), id);
-        expect(
-          premiumTestUpdate(premium, false, now: end)['selectedCharacterId'],
-          entry.value,
-        );
+        expect(effectiveSelected(stale, now: end), entry.value);
       }
     },
   );
@@ -339,35 +337,18 @@ void main() {
     });
     expect(rewardExpiry(bad, 'kaito'), isNull);
   });
-  test('premium crossing expiry has no grant writes and OFF reevaluates valid or expired selection', () {
+  test('verified rights expire without modifying existing grants', () async {
     final s = grant(DiarySettings({'selectedCharacterId': 'miria'}), 'kaito');
-    final on = DiarySettings({
-      ...s.stored,
-      ...premiumTestUpdate(s, true, now: at),
-    });
-    expect(effectiveSelected(on, now: end), 'kaito');
-    final beforeOff = DiarySettings({
-      ...on.stored,
-      ...premiumTestUpdate(
-        on,
-        false,
-        now: end.subtract(const Duration(seconds: 1)),
-      ),
-    });
+    final before = s.stored;
+    await verifiedMembership();
+    expect(effectiveSelected(s, now: end), 'kaito');
+    await verifiedMembership(paid: false);
     expect(
-      effectiveSelected(
-        beforeOff,
-        now: end.subtract(const Duration(seconds: 1)),
-      ),
+      effectiveSelected(s, now: end.subtract(const Duration(seconds: 1))),
       'kaito',
     );
-    final expiredOff = DiarySettings({
-      ...on.stored,
-      ...premiumTestUpdate(on, false, now: end),
-    });
-    expect(effectiveSelected(expiredOff, now: end), 'leon');
-    expect(expiredOff.unlocked, s.unlocked);
-    expect(rewardGrants(expiredOff), rewardGrants(s));
+    expect(effectiveSelected(s, now: end), 'leon');
+    expect(s.stored, before);
   });
   for (final afterRename in [false, true]) {
     test(
@@ -958,7 +939,7 @@ void main() {
       );
       expect(find.textContaining('まで'), findsNothing);
       await close();
-      await store.updateSettings((s) => premiumTestUpdate(s, true, now: at));
+      await verifiedMembership();
       await mount();
       await open('tsubaki');
       expect(action, findsNothing);
@@ -990,12 +971,9 @@ void main() {
         };
         final settings = switch (mode) {
           'reward' => grant(initial, id),
-          'premium' => DiarySettings({
-            ...initial.stored,
-            ...premiumTestUpdate(initial, true, now: at),
-          }),
           _ => initial,
         };
+        if (mode == 'premium') await verifiedMembership();
         store.current = store.current.copy(settings: settings);
         await t.pumpWidget(
           MaterialApp(

@@ -1,3 +1,5 @@
+import 'billing_fixture.dart' show verifiedMembership;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -10,7 +12,6 @@ import 'package:oshaberi_nikki/domain/additional_cast.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/monthly_scores.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
-import 'package:oshaberi_nikki/services/premium_test.dart';
 
 import 'package:oshaberi_nikki/ui/app.dart';
 
@@ -212,9 +213,7 @@ void main() {
           ? entries({5: 0}, month: 11)
           : records,
     );
-    if (premium) {
-      await store.updateSettings((s) => premiumTestUpdate(s, true));
-    }
+    await verifiedMembership(paid: premium);
     if (small) {
       await store.updateSettings(
         (s) => {
@@ -358,12 +357,10 @@ void main() {
           } else {
             await t.tap(join);
             await t.pumpAndSettle();
-            expect(t.widget<Switch>(toggle).value, isFalse);
+            expect(toggle, findsNothing);
             expect(jsonEncode(store.state.toJson()), before);
             if (action == 'enable') {
-              await t.tap(toggle);
-              await t.pumpAndSettle();
-              await t.tap(find.text('はじめる'));
+              await verifiedMembership();
               await t.pumpAndSettle();
             }
             if (action == 'enable') {

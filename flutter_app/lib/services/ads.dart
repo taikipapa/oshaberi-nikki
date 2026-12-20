@@ -10,7 +10,6 @@ import '../data/diary_store.dart';
 import '../domain/models.dart';
 import 'ad_units.dart';
 import 'character_access.dart';
-import 'premium_test.dart';
 import 'subscription.dart';
 
 abstract interface class AdsGateway {
@@ -144,9 +143,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   }
 
   final DiaryStore store;
-  bool get premium =>
-      testPremium(store.state.settings) ||
-      (!simulationBuild && subscription.suppressAds);
+  bool get premium => subscription.suppressAds;
   RewardPeriod? rewardPeriod;
   @override
   DateTime? get rewardEarnedAtUtc => rewardPeriod?.start;
