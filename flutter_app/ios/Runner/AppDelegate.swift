@@ -100,6 +100,62 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "diaryStoreEnvironment" {
+        Task { @MainActor in
+          guard Bundle.main.bundleIdentifier == "com.daitaina.oshaberi-nikki" else {
+            result(nil)
+            return
+          }
+          if #available(iOS 16.0, *) {
+            guard case .verified(let app) = try? await AppTransaction.shared,
+                  app.bundleID == "com.daitaina.oshaberi-nikki" else {
+              result(nil)
+              return
+            }
+            switch app.environment {
+            case .sandbox: result("sandbox")
+            case .production: result("production")
+            default: result(nil)
+            }
+          } else {
+            // iOS 15 has no AppTransaction. A receipt selects the environment
+            // only. It can never grant access without a verified transaction.
+            guard let url = Bundle.main.appStoreReceiptURL,
+                  FileManager.default.fileExists(atPath: url.path) else {
+              result(nil)
+              return
+            }
+            switch url.lastPathComponent {
+            case "sandboxReceipt": result("sandbox")
+            case "receipt": result("production")
+            default: result(nil)
+            }
+          }
+        }
+        return
+      }
+      if call.method == "diarySandboxEntitlement" {
+        Task { @MainActor in
+          for await verification in Transaction.currentEntitlements {
+            guard case .verified(let purchase) = verification,
+                  purchase.appBundleID == "com.daitaina.oshaberi-nikki",
+                  purchase.productID == "oshaberi_premium_monthly",
+                  purchase.productType == .autoRenewable,
+                  purchase.ownershipType == .purchased,
+                  purchase.revocationDate == nil, !purchase.isUpgraded,
+                  let end = purchase.expirationDate, end > Date() else { continue }
+            if #available(iOS 16.0, *) {
+              guard purchase.environment == .sandbox else { continue }
+            } else {
+              guard purchase.environmentStringRepresentation.lowercased() == "sandbox" else { continue }
+            }
+            result(Int64(end.timeIntervalSince1970 * 1000))
+            return
+          }
+          result(nil)
+        }
+        return
+      }
       if call.method == "manageStoreSubscription" {
         guard #available(iOS 15.0, *),
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })

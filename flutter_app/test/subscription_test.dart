@@ -18,6 +18,81 @@ import 'billing_fixture.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
 void main() {
+  for (final sandbox in [true, false]) {
+    test(
+      'same iOS release buys and restores verified receipts sandbox=$sandbox',
+      () async {
+        final api = Fake(true, sandbox: sandbox);
+        var checks = 0;
+        final limit = start.add(const Duration(minutes: 3));
+        final session = Subscription(
+          api,
+          sales: true,
+          clock: () => start,
+          appleEnvironment: () async => sandbox ? 'sandbox' : 'production',
+          sandboxExpiration: () async {
+            checks++;
+            return limit.millisecondsSinceEpoch;
+          },
+        );
+        addTearDown(session.dispose);
+        await session.refresh();
+        expect(session.canBuy, true);
+        expect(session.usesSandbox, sandbox);
+        await session.buy();
+        expect(api.orders, 1);
+        expect(session.active, true);
+        expect(session.suppressAds, true);
+        expect(await session.restore(), '購入を復元しました');
+        expect(checks, sandbox ? 2 : 0);
+        if (sandbox) expect(session.status?.expires, limit);
+      },
+    );
+    test(
+      'same iOS release rejects wrong active environment sandbox=$sandbox',
+      () async {
+        final api = Fake(true)..current = info(sandbox: !sandbox);
+        final session = Subscription(
+          api,
+          sales: true,
+          clock: () => start,
+          appleEnvironment: () async => sandbox ? 'sandbox' : 'production',
+          sandboxExpiration: () async =>
+              start.add(const Duration(days: 1)).millisecondsSinceEpoch,
+        );
+        addTearDown(session.dispose);
+        await session.refresh();
+        expect(session.active, false);
+        expect(session.canBuy, false);
+        expect(session.suppressAds, true);
+        api.current = info(paid: false, sandbox: !sandbox);
+        await session.refresh();
+        expect(session.active, false);
+        expect(session.canBuy, true);
+      },
+    );
+  }
+  for (final environment in [null, 'xcode', 'sandbox']) {
+    test(
+      'unverified environment or missing local sandbox purchase grants nothing: $environment',
+      () async {
+        final api = Fake(true, sandbox: true)..current = info(sandbox: true);
+        final session = Subscription(
+          api,
+          sales: true,
+          clock: () => start,
+          appleEnvironment: () async => environment,
+          sandboxExpiration: () async => null,
+        );
+        addTearDown(session.dispose);
+        await session.refresh();
+        expect(session.active, false);
+        expect(session.canBuy, false);
+        expect(session.suppressAds, true);
+      },
+    );
+  }
+
   for (final apple in [true, false]) {
     test('owner release accepts only its own test store apple=$apple', () {
       bool allowed(

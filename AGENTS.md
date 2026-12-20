@@ -1,5 +1,11 @@
 # おしゃべり日記 開発規約
 
+## iOS 1.0.3 (20) 提出候補（2026-12-20）
+
+本人依頼 oshaberi-testflight-20-rc。今回のTestFlight → 本人のiOS実機テスト → 合格後に同一ビルドをiOS審査提出 → Androidテスト → 合格後にAndroid提出。今回の範囲は既存のTeam (Expo) 本人1名まで。審査提出・公開・外部テスト・Android変更配布は含まない。
+
+App Store Connect通常配布を使い、内部限定フラグと自動採番を外す。iOS専用公開キーと販売有効設定だけを指定し、verify_premium_release.py appstore で検証する。iOS 16以降は検証済みAppTransaction、15はレシートの場所で環境を判定し、RevenueCatの検証済み権利と照合する。SandboxはStoreKitの検証済み有効取引も必須。手動加入や模擬購入は使わない。旧ビルドの専用設定は履歴とする。
+
 ## メインキャラクターとアプリアイコン（2026-12-20 本人採用）
 
 おしゃべり日記のメインキャラクターはミリアとレオン。ぱんだ丸（パンダ丸）は登場キャラクターの一人で、メインには含めない。アイコンは本人採用の①、ミリアとレオンが青い日記を開く全面版を使う。原画は store/icons/miria-leon-source.png。Flutter両OSとストア用は tool/package_icon.py で生成し、tool/check_store_art.py で検証する。旧Expoのアイコンは移行前の記録として維持する。[ストア素材と撮影条件](docs/qa/store-20261220/README.md)

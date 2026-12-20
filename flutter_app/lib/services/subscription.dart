@@ -322,7 +322,7 @@ class RevenueCatStore implements SubscriptionStore {
 
   @override
   Future<bool> manage() async {
-    if (apple && ownerStoreTest) {
+    if (apple && (ownerStoreTest || productionRequested)) {
       return await const MethodChannel('com.daitaina.oshaberi/links')
               .invokeMethod<bool>('manageStoreSubscription') ??
           false;
@@ -353,11 +353,18 @@ class Subscription extends ChangeNotifier {
     this.store, {
     required this.sales,
     this.sandbox = false,
+    this.appleEnvironment,
+    this.sandboxExpiration,
     this.pendingFile,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
   final SubscriptionStore? store;
-  final bool sales, sandbox;
+  final bool sales;
+  final bool sandbox;
+  bool? _appleSandbox;
+  bool get usesSandbox => _appleSandbox ?? sandbox;
+  final Future<String?> Function()? appleEnvironment;
+  final Future<int?> Function()? sandboxExpiration;
   final Future<File> Function()? pendingFile;
   File? _marker;
 
@@ -488,18 +495,40 @@ class Subscription extends ChangeNotifier {
     }
   }
 
-  bool _apply(rc.CustomerInfo info, DateTime start) {
+  Future<bool> _apply(rc.CustomerInfo info, DateTime start) async {
     final since = _observed != null && _observed!.isAfter(start)
         ? _observed!
         : start;
-    final result = verifyAccess(
+    // Inactive receipts from a prior installation cannot unlock anything.
+    // They must not prevent a new purchase after switching distribution.
+    final previous = info.entitlements.all['premium'];
+    var result = verifyAccess(
       info,
       apple: store!.apple,
       now: _clock().toUtc(),
       since: since,
-      sandbox: sandbox,
+      sandbox:
+          appleEnvironment != null && previous != null && !previous.isActive
+          ? previous.isSandbox
+          : usesSandbox,
     );
     if (_disposed || result == null) return false;
+    if (usesSandbox && appleEnvironment != null && result.expires != null) {
+      final ms = await sandboxExpiration?.call().timeout(
+        const Duration(seconds: 10),
+      );
+      if (_disposed || ms == null) return false;
+      final end = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+      if (!end.isAfter(_clock().toUtc())) return false;
+      if (end.isBefore(result.expires!)) {
+        result = (
+          observed: result.observed,
+          expires: end,
+          renews: result.renews,
+          trial: result.trial,
+        );
+      }
+    }
     status = result;
     _observed = result.observed;
     checked = true;
@@ -563,6 +592,16 @@ class Subscription extends ChangeNotifier {
     _notify();
     try {
       if (!_ready) {
+        if (appleEnvironment != null) {
+          if (!api.apple) throw const FormatException();
+          final environment = await appleEnvironment!().timeout(
+            const Duration(seconds: 12),
+          );
+          if (environment != 'sandbox' && environment != 'production') {
+            throw const FormatException();
+          }
+          _appleSandbox = environment == 'sandbox';
+        }
         await _readPending();
         await api.connect(_event).timeout(const Duration(seconds: 20));
         _ready = true;
@@ -571,14 +610,14 @@ class Subscription extends ChangeNotifier {
       if (action == PlanAction.restore) {
         if (!_foreground) return null;
         final result = await api.restore();
-        if (!_apply(result, start)) throw const FormatException();
+        if (!await _apply(result, start)) throw const FormatException();
         if (active && pending) await _clearPending();
         _restoredFree = pending && status?.expires == null;
         return active ? '購入を復元しました' : '有効な購入が見つかりませんでした';
       }
       final info = await api.read().timeout(const Duration(seconds: 15));
       if (_disposed) return null;
-      if (!_apply(info, start)) throw const FormatException();
+      if (!await _apply(info, start)) throw const FormatException();
       if (active) {
         if (pending) await _clearPending();
         quote = null;
@@ -617,7 +656,7 @@ class Subscription extends ChangeNotifier {
         }
       }
       final purchase = await api.purchase(quote!);
-      if (!_apply(purchase, start) || !active) {
+      if (!await _apply(purchase, start) || !active) {
         pending = true;
         return '購入の反映を確認中です。再購入せず、購入を復元してください。';
       }
@@ -706,14 +745,27 @@ void useSubscriptionForTest(Subscription value) {
   }());
 }
 
+const _appleLinks = MethodChannel('com.daitaina.oshaberi/links');
+final _appleDistribution =
+    Platform.isIOS &&
+    kReleaseMode &&
+    productionRequested &&
+    !sandboxRequested &&
+    !storeTestRequested;
 Subscription _currentSubscription = Subscription(
   RevenueCatStore.configured(),
   pendingFile: () async {
     final root = await getApplicationSupportDirectory();
-    final channel = sandboxBuild ? 'sandbox' : 'production';
+    final channel = subscription.usesSandbox ? 'sandbox' : 'production';
     return File('${root.path}/oshaberi-$channel.pending-order');
   },
   sandbox: sandboxBuild,
+  appleEnvironment: _appleDistribution
+      ? () => _appleLinks.invokeMethod<String>('diaryStoreEnvironment')
+      : null,
+  sandboxExpiration: _appleDistribution
+      ? () => _appleLinks.invokeMethod<int>('diarySandboxEntitlement')
+      : null,
   sales:
       (Platform.isIOS || Platform.isAndroid) &&
       checkoutEnabled(

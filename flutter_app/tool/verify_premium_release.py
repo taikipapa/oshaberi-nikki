@@ -16,7 +16,7 @@ def require(condition, message):
         raise SystemExit(message)
 
 
-def check_config(path, store):
+def check_config(path, store, appstore=False):
     settings = dict(line.split('=', 1) for line in path.read_text().splitlines()
                     if '=' in line and not line.startswith('//'))
     flags = {}
@@ -25,7 +25,13 @@ def check_config(path, store):
         if key.startswith('OSHABERI_'):
             require(key not in flags, 'Repeated application define')
             flags[key] = value
-    if store:
+    if appstore:
+        key = flags.pop('OSHABERI_RC_IOS_PUBLIC_KEY', '')
+        require(hashlib.sha256(key.encode()).hexdigest() ==
+                '69bb9539d72e0b10a09604625b2d2a714f3ee91a2a0781bbbdfa18f1e74a8aa0',
+                'Wrong iOS client')
+        require(flags == {'OSHABERI_SALES_ENABLED': 'true'}, 'Wrong App Store mode')
+    elif store:
         for platform, digest in [
             ('IOS', '69bb9539d72e0b10a09604625b2d2a714f3ee91a2a0781bbbdfa18f1e74a8aa0'),
             ('ANDROID', '772a8884ae1248bbb62c246d471eb7727735333a60b962ffb99e9e762313ec2d'),
@@ -50,7 +56,7 @@ def check_app(info, settings):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['public', 'store'])
+    parser.add_argument('mode', choices=['public', 'store', 'appstore'])
     parser.add_argument('--config', type=Path, default=Path('ios/Flutter/Generated.xcconfig'))
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--aot', type=Path)
@@ -58,10 +64,11 @@ def main():
     source.add_argument('--ipa', type=Path)
     args = parser.parse_args()
     store = args.mode == 'store'
-    settings = check_config(args.config, store)
+    appstore = args.mode == 'appstore'
+    settings = check_config(args.config, store, appstore)
     binary = 'Frameworks/App.framework/App'
     result = dict(mode=args.mode, version=settings['FLUTTER_BUILD_NAME'],
-                  build=settings['FLUTTER_BUILD_NUMBER'], sales=False, sandbox=store)
+                  build=settings['FLUTTER_BUILD_NUMBER'], sales=appstore, sandbox=store)
     if args.ipa:
         with zipfile.ZipFile(args.ipa) as ipa:
             prefix = 'Payload/Runner.app/'
@@ -72,7 +79,9 @@ def main():
             data = ipa.read(prefix + binary)
     elif args.archive:
         app = args.archive / 'Products/Applications/Runner.app'
-        check_app(plistlib.loads((app / 'Info.plist').read_bytes()), settings)
+        info = plistlib.loads((app / 'Info.plist').read_bytes())
+        check_app(info, settings)
+        require(not appstore or not info.get('TFInternalTestingOnly'), 'Internal archive')
         data = (app / binary).read_bytes()
     else:
         data = args.aot.read_bytes()
@@ -91,6 +100,9 @@ def main():
         present = marker.encode() in arm
         require(present == expected, 'Unexpected AOT marker: ' + marker)
         result[marker] = present
+    if appstore:
+        for marker in (b'diaryStoreEnvironment', b'diarySandboxEntitlement'):
+            require(marker in arm, 'Missing Apple distribution check')
     result['aotSha256'] = hashlib.sha256(data).hexdigest()
     print(json.dumps(result, indent=2))
 

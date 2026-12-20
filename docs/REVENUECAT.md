@@ -1,5 +1,11 @@
 # おしゃべり日記の月額プラン
 
+## iOS 1.0.3 (20) 提出候補（2026-12-20）
+
+本人依頼 oshaberi-testflight-20-rc。今回のTestFlight → 本人のiOS実機テスト → 合格後に同一ビルドをiOS審査提出 → Androidテスト → 合格後にAndroid提出。今回の範囲は既存のTeam (Expo) 本人1名まで。審査提出・公開・外部テスト・Android変更配布は含まない。
+
+App Store Connect通常配布を使い、内部限定フラグと自動採番を外す。iOS専用公開キーと販売有効設定だけを指定し、verify_premium_release.py appstore で検証する。iOS 16以降は検証済みAppTransaction、15はレシートの場所で環境を判定し、RevenueCatの検証済み権利と照合する。SandboxはStoreKitの検証済み有効取引も必須。手動加入や模擬購入は使わない。旧ビルドの専用設定は履歴とする。
+
 ## 商品と権利
 
 固定メインの管理画面確認による登録値。RevenueCatの本作専用プロジェクト e1e5ad37 で entitlement は premium、offering は default、package は $rc_monthly。Appleは com.daitaina.oshaberi-nikki の oshaberi_premium_monthly（グループ22723596、商品6849222098）。日本限定、月額300円、適格初回1か月無料。Googleは com.daitaina.oshaberinikki の premium_monthly、基本プラン monthly、オファー free-trial-1month。RevenueCat上の割当済み。Google Playでも日本の月額300円・対象者の初回1か月無料を確認済み。Googleの更新通知権限は別途保留。
