@@ -217,7 +217,11 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final status = _billing.status;
     final end = status?.expires?.toLocal();
     final until = end == null ? '' : '${end.year}/${end.month}/${end.day}';
-    final label = active
+    final trialRenewal =
+        active && status?.trial == true && status!.renews && end != null;
+    final label = trialRenewal
+        ? '無料体験中\n次回更新日 $until'
+        : active
         ? '${status!.trial ? "無料体験中" : "加入中"}  ${status.renews ? "次回更新" : "期限"} $until'
         : '';
     final pending = live && _billing.pending;
@@ -384,6 +388,9 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             child: active
                                 ? Text(
                                     label,
+                                    textAlign: trialRenewal
+                                        ? TextAlign.center
+                                        : null,
                                     style: TextStyle(
                                       fontSize: 23,
                                       fontWeight: FontWeight.bold,

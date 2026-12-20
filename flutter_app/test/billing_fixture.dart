@@ -70,6 +70,7 @@ rc.CustomerInfo info({
   bool sandbox = false,
   bool verified = true,
   bool renews = true,
+  bool trial = false,
   String? id,
   DateTime? at,
   DateTime? end,
@@ -84,6 +85,7 @@ rc.CustomerInfo info({
     stamp,
     id ?? (apple ? appleMonthly : monthlyId),
     sandbox,
+    periodType: trial ? rc.PeriodType.trial : rc.PeriodType.unknown,
     store: apple ? rc.Store.appStore : rc.Store.playStore,
     productPlanIdentifier: apple ? null : plan,
     expirationDate: (end ?? start.add(const Duration(days: 30)))

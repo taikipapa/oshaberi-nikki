@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
 
 import 'theme_test.dart' show ThemeStore;
@@ -435,6 +436,63 @@ void main() {
     expect(api.orders, 0);
   });
   for (final apple in [true, false]) {
+    testWidgets('trial renewal uses two lines above the footer apple=$apple', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final end = DateTime(2027, 12, 31, 12).toUtc();
+      final api = Fake(apple)
+        ..current = info(apple: apple, trial: true, end: end);
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PremiumPlanPage(
+              store: ThemeStore(),
+              onChange: () {},
+              chooseTheme: () async {},
+              billing: c,
+            ),
+            bottomNavigationBar: const SizedBox(height: 155),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      const label = '無料体験中\n次回更新日 2027/12/31';
+      final text = find.text(label);
+      expect(text, findsOneWidget);
+      final paragraph = t.renderObject<RenderParagraph>(text);
+      final boxes = paragraph.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: label.length),
+      );
+      expect(boxes.map((b) => b.top).toSet(), hasLength(2));
+      final bounds = t.getRect(text);
+      expect(bounds.left, greaterThanOrEqualTo(0));
+      expect(bounds.right, lessThanOrEqualTo(320));
+      expect(bounds.bottom, lessThan(t.getTopLeft(find.text('色を変更')).dy));
+      expect(t.takeException(), isNull);
+      for (final trial in [true, false]) {
+        api.current = info(
+          apple: apple,
+          trial: trial,
+          renews: !trial,
+          end: end,
+        );
+        await c.refresh();
+        await t.pumpAndSettle();
+        expect(
+          find.text(trial ? '無料体験中  期限 2027/12/31' : '加入中  次回更新 2027/12/31'),
+          findsOneWidget,
+        );
+      }
+      expect(api.orders, 0);
+    });
     testWidgets('small live checkout, restore and management apple=$apple', (
       t,
     ) async {
