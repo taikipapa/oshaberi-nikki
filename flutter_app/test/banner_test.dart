@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
+import 'package:oshaberi_nikki/services/banner_guard.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'fixtures.dart';
@@ -118,6 +119,118 @@ void main() {
   Rect slot(WidgetTester t) =>
       t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
   Rect nav(WidgetTester t) => t.getRect(find.byType(NavigationBar));
+  testWidgets(
+    'system sheets and nested page transitions preserve the accepted banner',
+    (t) async {
+      reset(t);
+      await mount(t, 390);
+      await event(loads.single, 'onAdLoaded');
+      await t.pumpAndSettle();
+      final nav = t.state<NavigatorState>(find.byType(Navigator).last);
+      final ad = find.byType(AdWidget, skipOffstage: false);
+      final original = slot(t);
+      final first = Completer<void>(), second = Completer<void>();
+      bool started = false;
+      final a = BannerScope.system(nav.context, () async {
+        started = ad.evaluate().isEmpty;
+        await first.future;
+      });
+      final b = BannerScope.system(nav.context, () => second.future);
+      expect(started, isFalse);
+      await t.pump();
+      expect(started, isTrue);
+      first.complete();
+      await a;
+      await t.pump();
+      expect(ad, findsNothing);
+      second.complete();
+      await b;
+      await t.pumpAndSettle();
+      expect(ad, findsOneWidget);
+      unawaited(
+        nav.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('page')),
+          ),
+        ),
+      );
+      await t.pump();
+      expect(ad, findsNothing);
+      await t.pumpAndSettle();
+      expect(ad, findsOneWidget);
+      nav.pop();
+      await t.pump();
+      expect(ad, findsNothing);
+      await t.pumpAndSettle();
+      expect(ad, findsOneWidget);
+      expect(slot(t), original);
+      expect(loads, hasLength(1));
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  for (final size in [320.0, 390.0]) {
+    testWidgets(
+      'loaded banner detaches through stacked routes and insets $size',
+      (t) async {
+        reset(t);
+        await mount(t, size, scale: size == 320 ? 1.6 : 1, height: 600);
+        await event(loads.single, 'onAdLoaded');
+        await t.pumpAndSettle();
+        final native = find.byType(AdWidget);
+        expect(native, findsOneWidget);
+        final original = slot(t);
+        final nested = t.state<NavigatorState>(find.byType(Navigator).last);
+        final root = t.state<NavigatorState>(find.byType(Navigator).first);
+        void hidden() {
+          expect(find.byType(AdWidget, skipOffstage: false), findsNothing);
+          expect(slot(t), original);
+          expect(loads, hasLength(1));
+        }
+
+        void open(NavigatorState n) {
+          unawaited(
+            n.push(
+              DialogRoute<void>(
+                context: n.context,
+                builder: (_) => const AlertDialog(title: Text('確認')),
+              ),
+            ),
+          );
+        }
+
+        open(nested);
+        await t.pump();
+        hidden();
+        await t.pumpAndSettle();
+        hidden();
+        open(root);
+        await t.pumpAndSettle();
+        hidden();
+        root.pop();
+        await t.pump();
+        hidden();
+        await t.pump(const Duration(milliseconds: 70));
+        hidden();
+        await t.pumpAndSettle();
+        hidden();
+        nested.pop();
+        await t.pump();
+        hidden();
+        open(root);
+        await t.pumpAndSettle();
+        hidden();
+        t.view.viewInsets = const FakeViewPadding(bottom: 170);
+        root.pop();
+        await t.pumpAndSettle();
+        hidden();
+        t.view.viewInsets = const FakeViewPadding();
+        await t.pumpAndSettle();
+        expect(native, findsOneWidget);
+        expect(loads, hasLength(1));
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets(
     'iOS banner stays detached during ATT and after a restricted resume',
     (t) async {

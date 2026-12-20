@@ -245,6 +245,55 @@ void main() {
       ),
     );
   });
+  for (final reward in [true, false]) {
+    testWidgets(
+      'loaded banner detached before native show and reused after dismissal reward=$reward',
+      (t) async {
+        resume(t);
+        final memory = MemoryStore();
+        ads.dispose();
+        ads = DiaryAds(memory, ios: true);
+        await t.pumpWidget(DiaryApp(store: memory, catalog: catalog, ads: ads));
+        await t.pumpAndSettle();
+        for (final v in loads.values) {
+          await event(v.single, 'onAdLoaded');
+        }
+        await t.pumpAndSettle();
+        final banner = find.byType(AdWidget, skipOffstage: false);
+        expect(banner, findsOneWidget);
+        final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+        unawaited(
+          nav.push(
+            DialogRoute<void>(
+              context: nav.context,
+              builder: (_) => const AlertDialog(title: Text('確認')),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(banner, findsNothing);
+        nav.pop();
+        final Future<void> done = reward
+            ? ads.reward().then((_) {})
+            : ads.returnHome();
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 65));
+        expect(shows, isEmpty);
+        expect(banner, findsNothing);
+        await t.pumpAndSettle();
+        expect(shows, [
+          loads[reward ? 'loadRewardedAd' : 'loadInterstitialAd']!.single,
+        ]);
+        expect(banner, findsNothing);
+        await event(shows.single, 'onAdDismissedFullScreenContent');
+        await done;
+        await t.pumpAndSettle();
+        expect(banner, findsOneWidget);
+        expect(loads['loadBannerAd'], hasLength(1));
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   for (final back in [false, true]) {
     testWidgets('delayed reward after navigation, return=$back', (t) async {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);

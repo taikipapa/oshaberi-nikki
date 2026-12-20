@@ -1,3 +1,5 @@
+import '../services/banner_guard.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -209,7 +211,7 @@ Future<void> _confirmExit(
     );
     if (approved != true || !context.mounted) return;
     try {
-      if (await launch() == true) return;
+      if (await BannerScope.system(context, launch) == true) return;
     } on PlatformException {
       // The OS may have no handler for this destination.
     } on MissingPluginException {

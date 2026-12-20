@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
+import '../services/banner_guard.dart';
 import '../services/ads.dart';
 import '../services/premium_access.dart';
 import '../services/subscription.dart';
@@ -136,12 +137,15 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
         return;
       }
     }
-    final message = await (restore
-        ? _billing.restore()
-        : _billing.buy(
-            stillVisible: () =>
-                mounted && ModalRoute.of(context)?.isCurrent == true,
-          ));
+    final message = await BannerScope.system(
+      context,
+      () => restore
+          ? _billing.restore()
+          : _billing.buy(
+              stillVisible: () =>
+                  mounted && ModalRoute.of(context)?.isCurrent == true,
+            ),
+    );
     if (!mounted ||
         message == null ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -185,7 +189,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   Future<void> _storeManagement() async {
-    if (await _billing.manage()) {
+    if (await BannerScope.system(context, _billing.manage)) {
       if (ownerStoreTest && mounted) await _billing.refresh();
     } else if (mounted) {
       ScaffoldMessenger.of(context)

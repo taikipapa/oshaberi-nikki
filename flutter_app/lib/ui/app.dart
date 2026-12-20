@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../services/banner_guard.dart';
+
 import '../domain/home_speech.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +51,12 @@ class DiaryApp extends StatefulWidget {
 }
 
 class _DiaryAppState extends State<DiaryApp> {
+  late final _guard = widget.ads is DiaryAds
+      ? (widget.ads as DiaryAds).guard
+      : null;
+  late final _root = <NavigatorObserver>[
+    if (_guard != null) BannerObserver(_guard),
+  ];
   UiThemeKind? _theme;
   void _preview(UiThemeKind? kind) {
     if (mounted) setState(() => _theme = kind);
@@ -61,6 +69,8 @@ class _DiaryAppState extends State<DiaryApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    navigatorObservers: _root,
+    builder: (_, child) => BannerScope(guard: _guard, child: child!),
     title: 'おしゃべり日記',
     debugShowCheckedModeBanner: false,
     theme: DiaryTheme.forKind(_theme),
@@ -256,7 +266,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (safe()) {
-        unawaited(_review.afterSave(widget.store, widget.clock(), safe));
+        unawaited(
+          BannerScope.system(context, () async {
+            if (safe()) {
+              await _review.afterSave(widget.store, widget.clock(), safe);
+            }
+          }),
+        );
       }
     });
   }
@@ -351,9 +367,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             store: widget.store,
             onChange: () {
               if (!mounted) return;
-              if (widget.ads is DiaryAds) {
-                (widget.ads as DiaryAds).entitlementChanged();
-              }
+              // Only subscription changes invalidate ad stock. Saving a
+              // colour or notification setting keeps the accepted banner.
               widget.onSettingsChanged?.call();
               setState(() {});
               unawaited(_refreshAccess());
@@ -376,6 +391,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   DiaryEntry? _viewEntry;
   bool _viewCanManage = false;
   var _editorKey = GlobalKey<_DiaryEditorState>();
+  late final _observers = <NavigatorObserver>[
+    if (widget.ads is DiaryAds)
+      BannerObserver((widget.ads as DiaryAds).guard, nested: true),
+  ];
   final _navigatorKey = GlobalKey<NavigatorState>();
   bool _switching = false;
   Future<void> _selectTab(int tab) async {
@@ -828,6 +847,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
               onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
               child: Navigator(
                 key: _navigatorKey,
+                observers: _observers,
                 onGenerateRoute: (_) => MaterialPageRoute<void>(
                   builder: (_) => ValueListenableBuilder<int>(
                     valueListenable: _revision,

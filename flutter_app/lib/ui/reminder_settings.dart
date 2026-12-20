@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
+import '../services/banner_guard.dart';
 import '../services/diary_prompts.dart';
 
 class ReminderSettings extends StatefulWidget {
@@ -56,7 +57,11 @@ class _ReminderSettingsState extends State<ReminderSettings>
     final clock = widget.clock;
     try {
       if (enabled == true &&
-          await promptChannel.invokeMethod<bool>('authorize') != true) {
+          await BannerScope.system(
+                context,
+                () => promptChannel.invokeMethod<bool>('authorize'),
+              ) !=
+              true) {
         message = denied;
         return;
       }

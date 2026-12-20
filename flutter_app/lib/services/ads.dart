@@ -10,6 +10,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../data/diary_store.dart';
 import '../domain/models.dart';
 import 'ad_units.dart';
+import 'banner_guard.dart';
 import 'character_access.dart';
 import 'subscription.dart';
 
@@ -33,6 +34,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     : ios = ios ?? Platform.isIOS;
   final DateTime Function() clock;
   final bool ios;
+  final guard = BannerGuard();
   static const tracking = MethodChannel('com.daitaina.oshaberi/tracking');
   bool get _active =>
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed ||
@@ -450,6 +452,19 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       return false;
     }
     _claimingReward = true;
+    _presenting = true;
+    if (!await guard.readyForAd() ||
+        !_eligible ||
+        epoch != _entitlementEpoch ||
+        foreground != _foregroundEpoch ||
+        guard.value ||
+        guard.keyboard ||
+        canPresent?.call() == false) {
+      _claimingReward = false;
+      _presenting = false;
+      _refill();
+      return false;
+    }
     final rewardSession = ++_rewardSession;
     rewardPeriod = null;
     rewardGrantId = null;
@@ -468,8 +483,11 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         !_allowed ||
         foreground != _foregroundEpoch ||
         epoch != _entitlementEpoch ||
+        guard.value ||
+        guard.keyboard ||
         canPresent?.call() == false) {
       ad?.dispose();
+      _presenting = false;
       _claimingReward = false;
       _refill();
       return false;
@@ -584,6 +602,16 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         !identical(ad, _inter._ad)) {
       return;
     }
+    _presenting = true;
+    final clear = await guard.readyForAd();
+    _presenting = false;
+    if (!clear ||
+        !_allowed ||
+        !ownsReturn() ||
+        !_inter.fresh ||
+        !identical(ad, _inter._ad)) {
+      return;
+    }
     _inter.take();
     _log('全画面', '表示要求');
     _presenting = true;
@@ -670,9 +698,17 @@ class DiaryAdBanner extends StatelessWidget {
           ? null
           : ValueListenableBuilder<bool>(
               valueListenable: ads._presentation,
-              builder: (_, presenting, child) => _DiaryBannerContent(
-                ads: ads,
-                visible: visible && !presenting,
+              builder: (_, presenting, child) => ValueListenableBuilder<bool>(
+                valueListenable: ads.guard,
+                builder: (context, covered, _) {
+                  final keyboard =
+                      (MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0) > 0;
+                  ads.guard.keyboard = keyboard;
+                  return _DiaryBannerContent(
+                    ads: ads,
+                    visible: visible && !presenting && !covered && !keyboard,
+                  );
+                },
               ),
             ),
     ),
@@ -690,6 +726,18 @@ class _DiaryBannerContent extends StatefulWidget {
 class _DiaryBannerContentState extends State<_DiaryBannerContent>
     with WidgetsBindingObserver {
   BannerAd? _ad;
+  String? _acceptedStatus;
+  void _privacyChanged() {
+    if (!mounted ||
+        !_loaded ||
+        !widget.ads._trackingAllowed.value ||
+        _acceptedStatus == widget.ads._trackingStatus) {
+      return;
+    }
+    setState(_removeAd);
+    _recover();
+  }
+
   bool _loaded = false;
   Timer? _loadWatchdog;
   int _attempt = 0;
@@ -702,6 +750,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   @override
   void initState() {
     super.initState();
+    widget.ads._trackingAllowed.addListener(_privacyChanged);
+    widget.ads.guard.attached = true;
     WidgetsBinding.instance.addObserver(this);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
@@ -747,6 +797,12 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   @override
   void didUpdateWidget(_DiaryBannerContent oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.ads, widget.ads)) {
+      oldWidget.ads._trackingAllowed.removeListener(_privacyChanged);
+      oldWidget.ads.guard.attached = false;
+      widget.ads.guard.attached = true;
+      widget.ads._trackingAllowed.addListener(_privacyChanged);
+    }
     if (!identical(oldWidget.ads, widget.ads) ||
         _epoch != widget.ads.entitlementEpoch) {
       _retry?.cancel();
@@ -762,7 +818,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
     setState(() => _foreground = state == AppLifecycleState.resumed);
-    if (!_foreground && (widget.ads.ios || !_loaded)) {
+    if (!_foreground && !_loaded) {
       _removeAd();
     }
     if (_foreground) _recover();
@@ -789,8 +845,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
           !ads._allowed ||
           !identical(ads, widget.ads) ||
           epoch != ads.entitlementEpoch ||
-          !_foreground ||
-          !widget.visible) {
+          !_foreground) {
         _scheduleRetry();
         return;
       }
@@ -819,6 +874,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
             _retry = null;
 
             _loadWatchdog?.cancel();
+            _acceptedStatus = ads._trackingStatus;
             ads._log('バナー', '準備完了');
             _expiry?.cancel();
             _expiry = Timer(_ttl, () {
@@ -868,6 +924,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
   );
   @override
   void dispose() {
+    widget.ads._trackingAllowed.removeListener(_privacyChanged);
+    widget.ads.guard.attached = false;
     WidgetsBinding.instance.removeObserver(this);
     _retry?.cancel();
     _removeAd();
