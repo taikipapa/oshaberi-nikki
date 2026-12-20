@@ -469,6 +469,47 @@ void main() {
     },
   );
   testWidgets(
+    'portrait zoom leaves the card, remaining days and button in place',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(393, 852));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      Future<List<Rect>> firstCard(String id) async {
+        final store = WeekStore();
+        store.current = store.current.copy(
+          settings: grant(DiarySettings(), id),
+        );
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CharacterPicker(
+                key: ValueKey(id),
+                store: store,
+                catalog: catalog,
+                ads: WeekAds(at),
+                clock: () => at,
+                onChange: () {},
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(gridOrder(t).first, id);
+        final card = find.byKey(ValueKey('character-card-$id'));
+        return [
+          t.getRect(card),
+          t.getRect(
+            find.descendant(of: card, matching: find.byType(CharacterPortrait)),
+          ),
+          t.getRect(find.descendant(of: card, matching: find.text('あと7日'))),
+          t.getRect(pick(id)),
+        ];
+      }
+
+      final reference = await firstCard('sakura');
+      expect(await firstCard('okanemochi'), reference);
+    },
+  );
+  testWidgets(
     'only the button acts; portrait, name and margins open one detail dialog',
     (t) async {
       final store = WeekStore(), ads = WeekAds(at);

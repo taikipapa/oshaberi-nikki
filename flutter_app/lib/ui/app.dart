@@ -795,23 +795,61 @@ class CharacterPortrait extends StatelessWidget {
   final String expression;
   final String? assetPath;
   final double height;
+
+  static const _scales = {
+    'musashi': 1.165,
+    'ren': 1.16,
+    'gou': 1.125,
+    'ryu': 1.145,
+    'okanemochi': 1.21,
+    'eve': 1.20,
+    'crow': 1.20,
+    'marine': 1.075,
+    'noah': 1.065,
+    'alice': 1.01,
+  };
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: catalog.name(id),
-    image: true,
-    child: Image.asset(
+  Widget build(BuildContext context) {
+    final scale = _scales[catalog.displayId(id)];
+    final pixels = height * MediaQuery.devicePixelRatioOf(context);
+    final image = Image.asset(
       assetPath ?? characterPortraitAsset(catalog, id, expression),
       height: height,
       fit: BoxFit.contain,
-      cacheHeight: (height * MediaQuery.devicePixelRatioOf(context))
-          .round()
-          .clamp(1, 8192),
+      // Decode a whole number of 3:4 units to avoid rounding the bottom edge.
+      cacheHeight:
+          (scale == null ? pixels.round() : (pixels * scale / 4).ceil() * 4)
+              .clamp(1, 8192),
       errorBuilder: (_, _, _) => SizedBox(
         height: height,
         child: const Icon(Icons.face_rounded, size: 72),
       ),
-    ),
-  );
+    );
+    return Semantics(
+      label: catalog.name(id),
+      image: true,
+      // Anchor to the contained artwork, not the surrounding letterbox.
+      child: scale == null
+          ? image
+          : SizedBox(
+              height: height,
+              child: Center(
+                widthFactor: 1,
+                child: AspectRatio(
+                  aspectRatio: 3 / 4,
+                  child: ClipRect(
+                    child: Transform.scale(
+                      scale: scale,
+                      alignment: Alignment.bottomCenter,
+                      child: image,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
 }
 
 class SpeechBubble extends StatelessWidget {

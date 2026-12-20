@@ -1,0 +1,8 @@
+00:00 +0: loading flutter_app/test/portrait_assets_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: all bundled portraits match WebP hashes and exclude original PNGs
+00:00 +1: zoom clips at the contained 3:4 bounds and keeps the bottom center fixed
+00:00 +2: all approved portraits render on light surfaces
+00:02 +3: all approved portraits render on dark surfaces
+00:04 +4: (tearDownAll)
+00:04 +4: All tests passed!

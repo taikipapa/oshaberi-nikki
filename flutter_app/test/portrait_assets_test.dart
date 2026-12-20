@@ -63,6 +63,69 @@ void main() {
     },
   );
 
+  const scales = {
+    'musashi': 1.165,
+    'ren': 1.16,
+    'gou': 1.125,
+    'ryu': 1.145,
+    'okanemochi': 1.21,
+    'eve': 1.20,
+    'crow': 1.20,
+    'marine': 1.075,
+    'noah': 1.065,
+    'alice': 1.01,
+  };
+
+  testWidgets(
+    'zoom clips at the contained 3:4 bounds and keeps the bottom center fixed',
+    (t) async {
+      for (final size in [
+        const Size(240, 160),
+        const Size(90, 240),
+        const Size(90, 120),
+      ]) {
+        await t.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox.fromSize(
+                size: size,
+                child: CharacterPortrait(
+                  catalog: catalog,
+                  id: 'okanemochi',
+                  height: 170,
+                ),
+              ),
+            ),
+          ),
+        );
+        final portrait = find.byType(CharacterPortrait);
+        final outer = t.getRect(portrait);
+        expect(outer.size, size);
+        final contained = Alignment.center.inscribe(
+          applyBoxFit(BoxFit.contain, const Size(3, 4), size).destination,
+          outer,
+        );
+        final clip = find.descendant(
+          of: portrait,
+          matching: find.byType(ClipRect),
+        );
+        expect(t.getRect(clip), contained);
+        expect(t.widget<ClipRect>(clip).clipBehavior, Clip.hardEdge);
+        final image = find.descendant(
+          of: portrait,
+          matching: find.byType(Image),
+        );
+        final painted = t.getRect(image);
+        expect(
+          (painted.bottomCenter - contained.bottomCenter).distance,
+          lessThan(0.001),
+        );
+        expect(painted.width, closeTo(contained.width * 1.21, 0.001));
+        expect(painted.height, closeTo(contained.height * 1.21, 0.001));
+      }
+    },
+  );
+
   for (final dark in [false, true]) {
     testWidgets(
       'all approved portraits render on ${dark ? 'dark' : 'light'} surfaces',
@@ -128,6 +191,30 @@ void main() {
           });
           await t.pumpAndSettle();
           expect(t.takeException(), isNull);
+          for (final element in find.byType(CharacterPortrait).evaluate()) {
+            final portrait = element.widget as CharacterPortrait;
+            final zoom = find.descendant(
+              of: find.byWidget(portrait),
+              matching: find.byType(Transform),
+            );
+            final scale = scales[portrait.id];
+            if (scale == null) {
+              expect(zoom, findsNothing, reason: portrait.id);
+            } else {
+              final transform = t.widget<Transform>(zoom);
+              expect(transform.alignment, Alignment.bottomCenter);
+              expect(
+                transform.transform.entry(0, 0),
+                scale,
+                reason: portrait.id,
+              );
+              expect(
+                transform.transform.entry(1, 1),
+                scale,
+                reason: portrait.expression,
+              );
+            }
+          }
           final output = Platform.environment['PORTRAIT_QA'];
           if (output != null) {
             await t.runAsync(() async {
