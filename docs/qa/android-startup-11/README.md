@@ -18,3 +18,5 @@ Android 16 API 36 arm64 16KB、オフライン。bundletool 1.17.2 で端末用5
 - 模擬7→10で同じ例外を再現。削除なしで11に更新しホーム表示。両経路とも12月1日83点と日本語本文、12月2日0点と空本文を保存世代のSHA-256とともに検査。旧DB SHA-256 は更新前後とも f1acb5be8b5ff0a3199d2d422f98523c7f262f539ab99e723e6e65841d05e980。
 
 AAB SHA-256 は d9828a844ab61b0a31ec045d236f7900701bda6d8eed84aa904b76abe3443fc7。正式AAB・mapping・検証ログ・画面は ~/Library/Developer/OshaberiNikkiQA/android11-01a280cf に保管。
+
+2026-12-20 23:06 JST、[既存の内部テスト](https://play.google.com/console/u/0/developers/7310694952679241908/app/4972770978124912186/tracks/4701642061981124939?tab=releases)で「最新リリース 11 (1.0.3)」「内部テスターに公開」「バージョン コード 1件」を確認。既存テストリスト1名のみ。製品版操作なし。確認画像は上記保管先の play11.jpg。専用端末とADBを終了し、固定ソース・一時JDK・模擬データ・検証鍵を整理済み。
