@@ -970,7 +970,10 @@ void main() {
           _ => 'sakura',
         };
         final settings = switch (mode) {
-          'reward' => grant(initial, id),
+          'reward' => DiarySettings({
+            ...grant(initial, id).stored,
+            'selectedCharacterId': 'miria',
+          }),
           _ => initial,
         };
         if (mode == 'premium') await verifiedMembership();
@@ -1003,7 +1006,8 @@ void main() {
         ]) {
           await t.tap(find.byKey(ValueKey('character-info-$id')));
           await t.pumpAndSettle();
-          expect(t.getCenter(close).dx, closeTo(196.5, .01));
+          expect(t.getCenter(close).dx, lessThan(196.5));
+          expect(t.getCenter(inside(find.text('選ぶ'))).dx, greaterThan(196.5));
           expect(
             inside(find.textContaining('あと')),
             mode == 'reward' ? findsOneWidget : findsNothing,
@@ -1027,9 +1031,174 @@ void main() {
           expect(ads.requests, 0);
           expect(find.text('キャンセル'), findsNothing);
         }
+        await t.tap(find.byKey(ValueKey('character-info-$id')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('details-select')));
+        await t.pumpAndSettle();
+        expect(dialog, findsNothing);
+        expect(gridOrder(t).first, id);
+        expect(store.writes, 1);
+        expect(ads.requests, 0);
+        store.writes = 0;
       }
     },
   );
+
+  final selectDetails = find.byKey(const ValueKey('details-select'));
+  Future<void> openInfo(WidgetTester t, String id) async {
+    await t.tap(find.byKey(ValueKey('character-info-$id')));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets(
+    'details ignore selected taps and drags, retry once after failure',
+    (t) async {
+      final store = WeekStore(), ads = WeekAds(at);
+      var changes = 0;
+      store.current = store.current.copy(
+        settings: DiarySettings({'selectedCharacterId': 'miria'}),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CharacterPicker(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              clock: () => at,
+              onChange: () {
+                changes++;
+              },
+            ),
+          ),
+        ),
+      );
+      await openInfo(t, 'miria');
+      expect(
+        find.descendant(of: selectDetails, matching: find.text('選択中')),
+        findsOneWidget,
+      );
+      expect(t.widget<FilledButton>(selectDetails).onPressed, isNull);
+      await t.tap(selectDetails);
+      await t.pumpAndSettle();
+      expect(selectDetails, findsOneWidget);
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      await openInfo(t, 'himari');
+      final g = await t.startGesture(t.getCenter(selectDetails));
+      await g.moveBy(const Offset(10, 0));
+      await g.up();
+      await t.pumpAndSettle();
+      expect(store.writes, 0);
+      store.failSettings = true;
+      await t.tap(selectDetails);
+      await t.pumpAndSettle();
+      expect(find.textContaining('選択を保存できません'), findsOneWidget);
+      expect(gridOrder(t).first, 'miria');
+      store.failSettings = false;
+      store.settingsGate = Completer<void>();
+      await t.tap(selectDetails);
+      await t.tap(selectDetails);
+      expect(store.writes, 2);
+      expect(changes, 0);
+      store.settingsGate!.complete();
+      await t.pumpAndSettle();
+      expect(selectDetails, findsNothing);
+      expect(gridOrder(t).first, 'himari');
+      expect(changes, 1);
+      await openInfo(t, 'miria');
+      store.settingsGate = Completer<void>();
+      await t.tap(selectDetails);
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      store.settingsGate!.complete();
+      await t.pumpAndSettle();
+      expect(store.state.settings.fields['selectedCharacterId'], 'himari');
+      expect(changes, 1);
+      expect(ads.requests, 0);
+    },
+  );
+  for (final queued in [false, true]) {
+    testWidgets(
+      'expiry during details selection never requests an ad, queued=$queued',
+      (t) async {
+        var now = at;
+        final store = WeekStore(), ads = WeekAds(at);
+        store.current = store.current.copy(
+          settings: DiarySettings({
+            ...grant(DiarySettings(), 'sakura').stored,
+            'selectedCharacterId': 'miria',
+          }),
+        );
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CharacterPicker(
+                store: store,
+                catalog: catalog,
+                ads: ads,
+                clock: () => now,
+                onChange: () {},
+              ),
+            ),
+          ),
+        );
+        await openInfo(t, 'sakura');
+        if (queued) {
+          store.settingsGate = Completer<void>();
+          await t.tap(selectDetails);
+          now = end;
+          store.settingsGate!.complete();
+        } else {
+          final g = await t.startGesture(t.getCenter(selectDetails));
+          now = end;
+          await g.up();
+        }
+        await t.pumpAndSettle();
+        expect(store.writes, queued ? 1 : 0);
+        expect(store.state.settings.fields['selectedCharacterId'], 'miria');
+        expect(find.text('広告を見る'), findsOneWidget);
+        expect(ads.requests, 0);
+      },
+    );
+  }
+  testWidgets('details selection pins the new character and returns to top', (
+    t,
+  ) async {
+    await verifiedMembership();
+    final store = WeekStore();
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CharacterPicker(
+            store: store,
+            catalog: catalog,
+            ads: WeekAds(at),
+            clock: () => at,
+            onChange: () {},
+          ),
+        ),
+      ),
+    );
+    final id = gridOrder(t).last;
+    final scroll = find.descendant(
+      of: find.byKey(const ValueKey('character-list')),
+      matching: find.byType(Scrollable),
+    );
+    final position = t.state<ScrollableState>(scroll).position;
+    await t.scrollUntilVisible(
+      find.byKey(ValueKey('character-info-$id')),
+      180,
+      scrollable: scroll,
+    );
+    await t.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+    await openInfo(t, id);
+    await t.tap(selectDetails);
+    await t.pumpAndSettle();
+    expect(position.pixels, 0);
+    expect(gridOrder(t).first, id);
+  });
   testWidgets('details fit narrow large-text displays with reachable actions', (
     t,
   ) async {
@@ -1069,6 +1238,14 @@ void main() {
     );
     expect(find.text('広告を見る').hitTestable(), findsOneWidget);
     expect(find.text('閉じる').hitTestable(), findsOneWidget);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    await openInfo(t, 'himari');
+    expect(selectDetails.hitTestable(), findsOneWidget);
+    expect(
+      t.getRect(find.text('閉じる').hitTestable()).right,
+      lessThan(t.getRect(selectDetails).left),
+    );
     expect(t.takeException(), isNull);
   });
   testWidgets(

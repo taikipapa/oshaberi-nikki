@@ -1753,15 +1753,16 @@ class _CharacterPickerState extends State<CharacterPicker>
   int _visit = 0;
   final _retryRewards = <String>{};
   final _pendingRewards = <String, (RewardPeriod, String)>{};
-  Future<void> _choose(
+  Future<bool> _choose(
     Map<String, dynamic> character, {
     bool adRequested = false,
+    bool Function()? detailCurrent,
   }) async {
-    if (_choosing || _showingDetails) return;
+    if (_choosing || (_showingDetails && detailCurrent == null)) return false;
     final id = character['id'] as String;
     if (effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
         id) {
-      return;
+      return false;
     }
     final selectedBefore =
         widget.store.state.settings.fields['selectedCharacterId'];
@@ -1781,14 +1782,17 @@ class _CharacterPickerState extends State<CharacterPicker>
             id,
             now: widget.clock(),
           );
-      if (!allowed() && !_pendingRewards.containsKey(id)) {
+      // A selection never implies consent to an ad, even across an expiry.
+      if (detailCurrent != null) {
+        if (!detailCurrent() || !allowed()) return false;
+      } else if (!allowed() && !_pendingRewards.containsKey(id)) {
         if (!adRequested) {
           final approved = await showDialog<bool>(
             context: context,
             builder: (context) =>
                 CharacterUnlockDialog(name: widget.catalog.name(id)),
           );
-          if (approved != true || !mounted) return;
+          if (approved != true || !mounted) return false;
         }
         if (!allowed()) {
           _waitingForReward = true;
@@ -1807,7 +1811,7 @@ class _CharacterPickerState extends State<CharacterPicker>
             if (mounted && here()) {
               showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
             }
-            return;
+            return false;
           }
           final details = widget.ads is EarnedRewardDetails
               ? widget.ads as EarnedRewardDetails
@@ -1824,6 +1828,9 @@ class _CharacterPickerState extends State<CharacterPicker>
       }
       _Genre? previous;
       await widget.store.updateSettings((current) {
+        if (detailCurrent != null && (!here() || !detailCurrent())) {
+          throw StateError('Selection dialog no longer active');
+        }
         final oldId = widget.catalog.displayId(
           effectiveSelected(current, now: widget.clock()),
         );
@@ -1853,7 +1860,7 @@ class _CharacterPickerState extends State<CharacterPicker>
       });
       _pendingRewards.remove(id);
       _retryRewards.remove(id);
-      if (!mounted) return;
+      if (!mounted) return false;
       if (widget.active &&
           previous != null &&
           effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
@@ -1861,9 +1868,17 @@ class _CharacterPickerState extends State<CharacterPicker>
         _reorder(previous: previous);
       }
       widget.onChange();
+      return effectiveSelected(
+            widget.store.state.settings,
+            now: widget.clock(),
+          ) ==
+          id;
     } catch (_) {
       if (_pendingRewards.containsKey(id)) _retryRewards.add(id);
-      if (mounted) showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
+      if (mounted && detailCurrent == null) {
+        showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
+      }
+      return false;
     } finally {
       _choosing = false;
       if (mounted) setState(() {});
@@ -2051,34 +2066,72 @@ class _CharacterPickerState extends State<CharacterPicker>
         if (_choosing || _showingDetails) return;
         _showingDetails = true;
         final bool? requested;
+        final visit = _visit;
+        final touch = _GridPress();
+        bool failed = false;
         try {
           requested = await showDialog<bool>(
             context: context,
             // Dialog routes are outside the grid. Follow the shell's midnight,
             // expiry and resume notifications even while the route stays open.
-            builder: (ctx) => ListenableBuilder(
-              listenable: widget.accessChanges ?? subscription,
-              builder: (context, _) {
-                final latest = widget.store.state.settings;
-                final time = widget.clock();
-                return _CharacterDetails(
-                  catalog: widget.catalog,
-                  id: id,
-                  name: name,
-                  description: description,
-                  deadline: status(latest, time),
-                  locked:
-                      !hasPremium(latest) &&
-                      !regularCharacterAvailable(latest, id, now: time),
-                  retry: retry,
-                );
-              },
+            builder: (ctx) => Listener(
+              onPointerDown: (event) => touch.down(event, false),
+              onPointerMove: touch.move,
+              onPointerUp: touch.end,
+              onPointerCancel: touch.end,
+              child: StatefulBuilder(
+                builder: (ctx, refresh) => ListenableBuilder(
+                  listenable: widget.accessChanges ?? subscription,
+                  builder: (context, _) {
+                    final latest = widget.store.state.settings;
+                    final time = widget.clock();
+                    bool currentDialog() =>
+                        mounted &&
+                        widget.active &&
+                        visit == _visit &&
+                        ctx.mounted &&
+                        ModalRoute.of(ctx)?.isCurrent == true;
+                    return _CharacterDetails(
+                      selected:
+                          widget.catalog.displayId(
+                            effectiveSelected(latest, now: time),
+                          ) ==
+                          id,
+                      failed: failed,
+                      onSelect: () async {
+                        if (touch.blocked || _choosing || !currentDialog()) {
+                          return;
+                        }
+                        final saved = await _choose(
+                          character,
+                          detailCurrent: currentDialog,
+                        );
+                        if (!ctx.mounted || !currentDialog()) return;
+                        if (saved) {
+                          Navigator.pop(ctx, false);
+                        } else {
+                          refresh(() => failed = true);
+                        }
+                      },
+                      catalog: widget.catalog,
+                      id: id,
+                      name: name,
+                      description: description,
+                      deadline: status(latest, time),
+                      locked:
+                          !hasPremium(latest) &&
+                          !regularCharacterAvailable(latest, id, now: time),
+                      retry: retry,
+                    );
+                  },
+                ),
+              ),
             ),
           );
         } finally {
           _showingDetails = false;
         }
-        if (requested == true && mounted && widget.active) {
+        if (requested == true && mounted && widget.active && visit == _visit) {
           // A retry can only reuse its receipt. It never opts into a new ad.
           await _choose(character, adRequested: !retry);
         }
@@ -2337,12 +2390,16 @@ class _CharacterDetails extends StatelessWidget {
     required this.description,
     required this.deadline,
     required this.locked,
+    required this.selected,
+    required this.onSelect,
+    required this.failed,
     required this.retry,
   });
   final CharacterCatalog catalog;
   final String id, name, description;
   final String? deadline;
-  final bool locked, retry;
+  final bool locked, retry, selected, failed;
+  final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -2421,6 +2478,12 @@ class _CharacterDetails extends StatelessWidget {
               ),
               if (deadline != null)
                 Text(deadline!, textAlign: TextAlign.center),
+              if (failed && !locked && !selected)
+                Text(
+                  '選択を保存できませんでした。もう一度お試しください。',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colors.error),
+                ),
               SizedBox(height: 18 + extra),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -2436,8 +2499,31 @@ class _CharacterDetails extends StatelessWidget {
                       child: const Text('閉じる'),
                     ),
                   ),
-                  if (locked) ...[
-                    const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                  if (!locked)
+                    Expanded(
+                      flex: 2,
+                      // The disabled button must also consume taps so the
+                      // surrounding tap-to-dismiss gesture cannot win.
+                      child: GestureDetector(
+                        excludeFromSemantics: true,
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: FilledButton(
+                          key: const ValueKey('details-select'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 50),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                          ),
+                          onPressed: selected ? null : onSelect,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(selected ? '選択中' : '選ぶ'),
+                          ),
+                        ),
+                      ),
+                    )
+                  else ...[
                     Expanded(
                       flex: 3,
                       child: Column(
