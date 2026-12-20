@@ -1,5 +1,3 @@
-import '../services/diagnostics.dart';
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -37,14 +35,8 @@ class DiaryStore {
     Future<T> Function() action, {
     bool initializing = false,
   }) {
-    final via = appJournal.route;
     final key = directory.absolute.path;
     final result = (_queues[key] ?? Future<void>.value()).then((_) async {
-      appJournal.add(
-        Area.storage,
-        initializing ? Signal.read : Signal.write,
-        via: via,
-      );
       if (!await directory.exists()) {
         if (!initializing) throw StateError('Missing store');
         return await action();
@@ -64,9 +56,8 @@ class DiaryStore {
       }
     });
     _queues[key] = result.then<void>(
-      (_) => appJournal.add(Area.storage, Signal.success, via: via),
-      onError: (Object _, StackTrace _) =>
-          appJournal.add(Area.storage, Signal.failed, via: via),
+      (_) {},
+      onError: (Object _, StackTrace _) {},
     );
     return result;
   }
@@ -256,11 +247,7 @@ class DiaryStore {
   Future<DiaryState> restoreBackup(
     RestorePlan plan, {
     required bool preferences,
-  }) => appJournal.observe(
-    Area.backup,
-    Signal.recover,
-    () => _change((current) => plan.apply(current, preferences: preferences)),
-  );
+  }) => _change((current) => plan.apply(current, preferences: preferences));
 
   Future<DiaryState> recordBackup(
     int revision,

@@ -261,13 +261,7 @@ class _PromptState extends State<DiagnosticPrompt>
 }
 
 const _labels = {
-  Area.system: 'システム',
-  Area.storage: '保存・読込',
-  Area.voice: '音声',
-  Area.backup: 'バックアップ',
-  Area.purchase: '購入',
-  Area.restore: '復元',
-  Area.subscription: '購読',
+  Area.subscription: '広告可否',
   Area.tracking: 'ATT',
   Area.sdk: '広告SDK',
   Area.banner: 'バナー',
@@ -293,7 +287,7 @@ class _SummaryState extends State<DiagnosticSummary>
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       await Clipboard.setData(ClipboardData(text: text));
     } catch (_) {
-      appJournal.add(Area.system, Signal.failed);
+      // Clipboard failures are not ad events.
     } finally {
       _copying = false;
     }
@@ -325,7 +319,7 @@ class _SummaryState extends State<DiagnosticSummary>
     return AlertDialog(
       title: Row(
         children: [
-          const Expanded(child: Text('アプリ診断')),
+          const Expanded(child: Text('広告診断')),
           IconButton(
             onPressed: _copy,
             tooltip: 'コピー',

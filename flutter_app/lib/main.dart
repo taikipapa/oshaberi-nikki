@@ -1,7 +1,3 @@
-import 'dart:async';
-
-import 'services/diagnostics.dart';
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,13 +14,6 @@ import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  unawaited(appJournal.start());
-  appJournal.add(Area.system, Signal.start);
-  final previous = FlutterError.onError;
-  FlutterError.onError = (details) {
-    appJournal.add(Area.system, Signal.failed);
-    previous?.call(details);
-  };
   LicenseRegistry.addLicense(() async* {
     if (Platform.isAndroid) {
       yield LicenseEntryWithLineBreaks(

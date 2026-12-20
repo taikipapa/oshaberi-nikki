@@ -49,8 +49,41 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   bool _managed = false;
   bool get _eligible => !_disposed && _active && !premium;
   bool get _running => _managed && _eligible;
+  final _history = AdHistory();
   Signal _att = Signal.unknown;
-  bool _bannerReady = false;
+  Signal? _lastGate;
+  Signal? _bannerStop;
+  static Signal get _gate {
+    final sub = subscription;
+    if (sub.pending) return Signal.pending;
+    if (sub.active) return Signal.active;
+    if (sub.busy) return Signal.verify;
+    if (sub.freeForAds) return sub.configured ? Signal.free : Signal.sample;
+    if (!sub.configured) return Signal.unavailable;
+    if (sub.offline) return Signal.offline;
+    return Signal.unknown;
+  }
+
+  void _recordGate() {
+    final gate = _gate;
+    if (gate != _lastGate) _log(Area.subscription, gate);
+    _lastGate = gate;
+  }
+
+  void _bannerVisibility(Signal? reason) {
+    if (reason != null && reason != _bannerStop) _log(Area.banner, reason);
+    _bannerStop = reason;
+  }
+
+  Signal get _blocked {
+    if (!_active) return Signal.background;
+    if (premium) return _gate;
+    if (ios && !_trackingAllowed.value) return Signal.changed;
+    if (guard.value || guard.keyboard) return Signal.obscured;
+    return Signal.notVisible;
+  }
+
+  Signal _bannerInventory = Signal.noInventory;
   void _attResult(String? status) {
     _att = switch (status) {
       'authorized' => Signal.authorized,
@@ -60,12 +93,11 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       'unavailable' => Signal.unavailable,
       _ => Signal.unknown,
     };
-    appJournal.add(Area.tracking, _att);
+    _log(Area.tracking, _att);
   }
 
   static DiagnosticReport reportFor(DiaryAds? ads) {
-    final sub = subscription;
-    return DiagnosticReport(appJournal.snapshot(), (
+    return DiagnosticReport(ads?._history.snapshot() ?? const [], (
       att: ads == null
           ? Signal.unknown
           : ads.ios
@@ -78,30 +110,18 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
           : ads._sdk != null
           ? Signal.loading
           : Signal.unavailable,
-      banner: ads?._bannerReady == true ? Signal.ready : Signal.noInventory,
-      interstitial: ads?._inter.fresh == true
-          ? Signal.ready
-          : Signal.noInventory,
-      rewarded: ads?._reward.fresh == true ? Signal.ready : Signal.noInventory,
-      subscription: sub.pending
-          ? Signal.pending
-          : sub.active
-          ? Signal.active
-          : sub.busy
-          ? Signal.verify
-          : !sub.configured
-          ? Signal.unavailable
-          : sub.checked
-          ? Signal.free
-          : Signal.unknown,
-    ), storageProblem: appJournal.storageProblem);
+      banner: ads?._bannerInventory ?? Signal.unknown,
+      interstitial: ads?._inter.inventory ?? Signal.unknown,
+      rewarded: ads?._reward.inventory ?? Signal.unknown,
+      subscription: _gate,
+    ));
   }
 
-  void _log(Area area, Signal signal) {
-    if (!_disposed) appJournal.add(area, signal);
+  void _log(Area area, Signal signal, {int? retrySeconds}) {
+    if (!_disposed) _history.add(area, signal, retrySeconds: retrySeconds);
   }
 
-  void _error(Area format, AdError e) {
+  void _error(Area format, AdError e, {bool showing = false}) {
     if (_disposed) return;
     final domain = switch (e.domain) {
       'com.google.admob' => 'iOS',
@@ -115,7 +135,12 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       ('Android', 3) || ('iOS', 1) => Fault.noFill,
       _ => Fault.unknown,
     };
-    appJournal.add(format, Signal.sdkError, nativeCode: e.code, fault: fault);
+    _history.add(
+      format,
+      showing ? Signal.showFailed : Signal.sdkError,
+      nativeCode: e.code,
+      fault: showing ? Fault.presentation : fault,
+    );
   }
 
   late final _inter = _Stock<InterstitialAd>(
@@ -157,8 +182,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
 
   void start() {
     _managed = true;
+    _recordGate();
     if (!_eligible) {
-      _log(Area.sdk, Signal.suppressed);
+      _log(Area.sdk, _blocked);
       return;
     }
     if (ios && !_allowed) {
@@ -199,7 +225,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     }
     _attResult(status);
     if (status == _trackingStatus) return true;
-    _log(Area.sdk, Signal.suppressed);
+    _log(Area.tracking, Signal.changed);
     _blockTracking();
     return false;
   }
@@ -220,7 +246,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   Timer? _trackingRetry;
   void _blockTracking() {
     if (_running && _trackingRetry == null) {
-      appJournal.add(Area.tracking, Signal.retry);
+      _log(Area.tracking, Signal.retry, retrySeconds: 30);
       _trackingRetry = Timer(const Duration(seconds: 30), () {
         _trackingRetry = null;
         if (_running && !_allowed) start();
@@ -233,6 +259,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
 
   int _foregroundEpoch = 0;
   void suspendAds() {
+    _log(Area.sdk, Signal.background);
     _trackingRetry?.cancel();
     _trackingRetry = null;
     _foregroundEpoch++;
@@ -311,12 +338,12 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         return false;
       }
       if (status == 'busy') {
-        _log(Area.sdk, Signal.suppressed);
+        _log(Area.sdk, Signal.busy);
         return false;
       }
       _attResult(status);
       if (status != _trackingStatus) {
-        _log(Area.sdk, Signal.suppressed);
+        _log(Area.tracking, Signal.changed);
         _blockTracking();
         return false;
       }
@@ -339,6 +366,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   int _entitlementEpoch = 0;
   int get entitlementEpoch => _entitlementEpoch;
   void entitlementChanged() {
+    _recordGate();
     _entitlementEpoch++;
     _retireLoads();
     _initializing = null;
@@ -458,17 +486,18 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         return _allowed &&
             foreground == _foregroundEpoch &&
             epoch == _entitlementEpoch;
-      } catch (_) {
+      } catch (error) {
         if (_running &&
             foreground == _foregroundEpoch &&
             epoch == _entitlementEpoch) {
+          _log(Area.sdk, Signal.retry, retrySeconds: 30);
           _sdkCooldown = Timer(const Duration(seconds: 30), () {
             _sdkCooldown = null;
           });
         }
         _log(
           ios && !_trackingAllowed.value ? Area.tracking : Area.sdk,
-          Signal.failed,
+          error is TimeoutException ? Signal.timeout : Signal.failed,
         );
         return false;
       }
@@ -484,7 +513,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   @override
   Future<bool> reward({bool Function()? canPresent}) async {
     final epoch = _entitlementEpoch, foreground = _foregroundEpoch;
-    if (!_eligible || _presenting || canPresent?.call() == false) return false;
+    if (!_eligible || _presenting || canPresent?.call() == false) {
+      _log(Area.rewarded, _presenting ? Signal.busy : _blocked);
+      return false;
+    }
     // An explicit tap may only spend stock already prepared for this visit.
     // An in-flight preload has no right to present when it eventually finishes.
     if (_managed && !_reward.fresh) {
@@ -501,6 +533,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         guard.value ||
         guard.keyboard ||
         canPresent?.call() == false) {
+      _log(Area.rewarded, _blocked);
       _claimingReward = false;
       _presenting = false;
       _refill();
@@ -527,6 +560,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         guard.value ||
         guard.keyboard ||
         canPresent?.call() == false) {
+      _log(Area.rewarded, ad == null ? Signal.noInventory : _blocked);
       ad?.dispose();
       _presenting = false;
       _claimingReward = false;
@@ -559,17 +593,20 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (_) => _log(Area.rewarded, Signal.shown),
       onAdDismissedFullScreenContent: (_) {
-        appJournal.add(Area.rewarded, Signal.close);
+        _log(Area.rewarded, Signal.close);
         close();
       },
       onAdFailedToShowFullScreenContent: (_, e) {
         if (closed) return;
-        _error(Area.rewarded, e);
+        _error(Area.rewarded, e, showing: true);
         _reward.failed();
         close();
       },
     );
-    watchdog = Timer(const Duration(minutes: 5), close);
+    watchdog = Timer(const Duration(minutes: 5), () {
+      _log(Area.rewarded, Signal.timeout);
+      close();
+    });
     try {
       unawaited(
         ad
@@ -613,16 +650,35 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   @override
   Future<void> returnHome({bool Function()? canPresent}) async {
     final foreground = _foregroundEpoch, epoch = _entitlementEpoch;
-    bool ownsReturn() =>
-        !_disposed &&
-        _active &&
-        !premium &&
-        !_presenting &&
-        foreground == _foregroundEpoch &&
-        epoch == _entitlementEpoch &&
-        _due &&
-        (canPresent?.call() ?? true);
-    if (!ownsReturn() || (ios && _inter._ad != null && !_allowed)) return;
+    var capped = false;
+    bool ownsReturn() {
+      if (_disposed ||
+          !_active ||
+          premium ||
+          _presenting ||
+          foreground != _foregroundEpoch ||
+          epoch != _entitlementEpoch) {
+        return false;
+      }
+      capped = !_due;
+      return !capped && (canPresent?.call() ?? true);
+    }
+
+    void stopped() {
+      _log(
+        Area.interstitial,
+        capped
+            ? Signal.dailyLimit
+            : _presenting
+            ? Signal.busy
+            : _blocked,
+      );
+    }
+
+    if (!ownsReturn() || (ios && _inter._ad != null && !_allowed)) {
+      stopped();
+      return;
+    }
     if (_managed && !_inter.fresh) {
       _log(Area.interstitial, Signal.noInventory);
       unawaited(preloadInterstitial());
@@ -632,7 +688,11 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     final elapsed = Stopwatch()..start();
     try {
       await preloadInterstitial().timeout(budget);
-    } catch (_) {
+    } catch (e) {
+      _log(
+        Area.interstitial,
+        e is TimeoutException ? Signal.timeout : Signal.failed,
+      );
       return;
     }
     final ad = _inter._ad;
@@ -645,6 +705,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         !ownsReturn() ||
         !_inter.fresh ||
         !identical(ad, _inter._ad)) {
+      stopped();
       return;
     }
     _presenting = true;
@@ -655,6 +716,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         !ownsReturn() ||
         !_inter.fresh ||
         !identical(ad, _inter._ad)) {
+      stopped();
       return;
     }
     _inter.take();
@@ -687,12 +749,12 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       onAdImpression: (_) => shown(),
       onAdDismissedFullScreenContent: (_) {
         shown();
-        appJournal.add(Area.interstitial, Signal.close);
+        _log(Area.interstitial, Signal.close);
         close();
       },
       onAdFailedToShowFullScreenContent: (_, e) {
         if (complete.isCompleted) return;
-        _error(Area.interstitial, e);
+        _error(Area.interstitial, e, showing: true);
         _inter.failed();
         close();
       },
@@ -709,7 +771,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       );
       await complete.future.timeout(
         const Duration(minutes: 2),
-        onTimeout: close,
+        onTimeout: () {
+          _log(Area.interstitial, Signal.timeout);
+          close();
+        },
       );
     } finally {
       close();
@@ -736,28 +801,45 @@ class DiaryAdBanner extends StatelessWidget {
   static const minimumWidth = 320.0;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => SizedBox(
-      key: const ValueKey('diary-banner-slot'),
-      width: double.infinity,
-      height: reservedHeight,
-      child: ads.premium || constraints.maxWidth < minimumWidth
-          ? null
-          : ValueListenableBuilder<bool>(
-              valueListenable: ads._presentation,
-              builder: (_, presenting, child) => ValueListenableBuilder<bool>(
-                valueListenable: ads.guard,
-                builder: (context, covered, _) {
-                  final keyboard =
-                      (MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0) > 0;
-                  ads.guard.keyboard = keyboard;
-                  return _DiaryBannerContent(
-                    ads: ads,
-                    visible: visible && !presenting && !covered && !keyboard,
-                  );
-                },
+    builder: (context, constraints) {
+      final disabled = ads.premium;
+      final narrow = constraints.maxWidth < minimumWidth;
+      if (disabled || narrow) {
+        ads._bannerVisibility(disabled ? DiaryAds._gate : Signal.narrow);
+      }
+      return SizedBox(
+        key: const ValueKey('diary-banner-slot'),
+        width: double.infinity,
+        height: reservedHeight,
+        child: disabled || narrow
+            ? null
+            : ValueListenableBuilder<bool>(
+                valueListenable: ads._presentation,
+                builder: (_, presenting, child) => ValueListenableBuilder<bool>(
+                  valueListenable: ads.guard,
+                  builder: (context, covered, _) {
+                    final keyboard =
+                        (MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0) >
+                        0;
+                    ads.guard.keyboard = keyboard;
+                    ads._bannerVisibility(
+                      !visible
+                          ? Signal.notVisible
+                          : presenting
+                          ? Signal.busy
+                          : covered || keyboard
+                          ? Signal.obscured
+                          : null,
+                    );
+                    return _DiaryBannerContent(
+                      ads: ads,
+                      visible: visible && !presenting && !covered && !keyboard,
+                    );
+                  },
+                ),
               ),
-            ),
-    ),
+      );
+    },
   );
 }
 
@@ -811,7 +893,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     _loading = false;
     final ad = _ad;
     final attached = _loaded;
-    widget.ads._bannerReady = false;
+    widget.ads._bannerInventory = Signal.noInventory;
     _ad = null;
     _loaded = false;
     if (ad == null) return;
@@ -835,7 +917,8 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     if (!mounted || _retry != null || _ad != null || widget.ads.premium) return;
     // Recovery only after a failed/missing ad, never a refresh of a loaded ad.
     // Retain the cooldown while hidden; its callback cannot request offscreen.
-    appJournal.add(Area.banner, Signal.retry);
+    widget.ads._bannerInventory = Signal.retry;
+    widget.ads._log(Area.banner, Signal.retry, retrySeconds: 30);
     _retry = Timer(const Duration(seconds: 30), () {
       _retry = null;
       unawaited(_load());
@@ -847,7 +930,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.ads, widget.ads)) {
       oldWidget.ads._trackingAllowed.removeListener(_privacyChanged);
-      oldWidget.ads._bannerReady = false;
+      oldWidget.ads._bannerInventory = Signal.noInventory;
       oldWidget.ads.guard.attached = false;
       widget.ads.guard.attached = true;
       widget.ads._trackingAllowed.addListener(_privacyChanged);
@@ -898,6 +981,7 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
         _scheduleRetry();
         return;
       }
+      ads._bannerInventory = Signal.loading;
       ads._log(Area.banner, Signal.request);
       final ad = BannerAd(
         adUnitId: DiaryAds.bannerId,
@@ -929,11 +1013,12 @@ class _DiaryBannerContentState extends State<_DiaryBannerContent>
 
             _loadWatchdog?.cancel();
             _acceptedStatus = ads._trackingStatus;
-            ads._bannerReady = true;
+            ads._bannerInventory = Signal.ready;
             ads._log(Area.banner, Signal.ready);
             _expiry?.cancel();
             _expiry = Timer(_ttl, () {
               if (!mounted || !identical(_ad, ad)) return;
+              ads._log(Area.banner, Signal.expired);
               setState(_removeAd);
               _recover();
             });

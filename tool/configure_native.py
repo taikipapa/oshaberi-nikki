@@ -96,10 +96,6 @@ class MainActivity: FlutterActivity() {
                 }
                 return@setMethodCallHandler
             }
-            if (call.method == "diagnosticDirectory") {
-                result.success(runCatching { noBackupFilesDir.absolutePath }.getOrNull())
-                return@setMethodCallHandler
-            }
             if (call.method == "diagnosticOS") {
                 result.success(android.os.Build.VERSION.RELEASE)
                 return@setMethodCallHandler

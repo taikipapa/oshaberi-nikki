@@ -33,7 +33,12 @@ void main() {
   String? stall;
   bool busy = false;
   late Completer<void> bridge;
-  Future<void> event(int id, String name) async {
+  Future<void> event(
+    int id,
+    String name, {
+    String domain = 'fixture',
+    int code = 3,
+  }) async {
     final ack = Completer<void>();
     await messenger.handlePlatformMessage(
       instanceManager.channel.name,
@@ -44,7 +49,7 @@ void main() {
           if (name == 'onRewardedAdUserEarnedReward')
             'rewardItem': RewardItem(1, 'character'),
           if (name == 'onAdFailedToLoad')
-            'loadAdError': LoadAdError(3, 'fixture', 'no fill', null),
+            'loadAdError': LoadAdError(code, domain, 'no fill', null),
         }),
       ),
       (_) => ack.complete(),
@@ -106,6 +111,33 @@ void main() {
     return id;
   }
 
+  testWidgets(
+    'known No Fill and unrecognized domains remain distinct without guessing a cause',
+    (t) async {
+      resume(t);
+      for (final (domain, code, fault) in [
+        ('com.google.admob', 1, Fault.noFill),
+        ('com.google.android.gms.ads', 3, Fault.noFill),
+        ('fixture', 3, Fault.unknown),
+      ]) {
+        final request = ads.preloadInterstitial();
+        await t.pump();
+        await event(
+          loads['loadInterstitialAd']!.last,
+          'onAdFailedToLoad',
+          domain: domain,
+          code: code,
+        );
+        await t.pump();
+        await request;
+        final row = DiaryAds.reportFor(ads).rows.last;
+        expect(row.area, Area.interstitial);
+        expect(row.fault, fault);
+        expect(row.nativeCode, code);
+      }
+      expect(shows, isEmpty);
+    },
+  );
   for (final method in ['loadRewardedAd', 'loadInterstitialAd']) {
     testWidgets('stalled native $method does not strand the next attempt', (
       t,
@@ -166,6 +198,7 @@ void main() {
       await showing;
       expect(store.marks, 1);
       await ads.returnHome();
+      expect(DiaryAds.reportFor(ads).rows.last.signal, Signal.dailyLimit);
       expect(shows, [id]);
     },
   );
@@ -185,6 +218,11 @@ void main() {
         await t.pump(const Duration(seconds: 31));
         await t.pump(const Duration(seconds: 30));
         expect(loads['loadBannerAd'], hasLength(2));
+        expect(
+          DiaryAds.reportFor(ads).rows
+              .any((r) => r.area == Area.banner && r.retrySeconds == 30),
+          true,
+        );
         expect(disposed, contains(first));
         if (stuck) bridge.complete();
         await event(loads['loadBannerAd']!.last, 'onAdLoaded');
@@ -399,9 +437,8 @@ void main() {
     }
     await t.pump();
     expect(
-      DiaryAds.reportFor(ads).rows.any(
-        (r) => r.sample.signal == Signal.sdkError && r.sample.nativeCode == 3,
-      ),
+      DiaryAds.reportFor(ads).rows
+          .any((r) => r.signal == Signal.sdkError && r.nativeCode == 3),
       true,
     );
     final copied = DiaryAds.reportFor(ads).encode('1.0.3 (22)', '18.2');
@@ -531,6 +568,23 @@ void main() {
       await t.pumpWidget(const SizedBox());
       ads.dispose();
       await t.pump();
+    },
+  );
+  testWidgets(
+    'reading diagnostics does not initialize, load, present or refresh subscriptions',
+    (t) async {
+      resume(t);
+      final initial = DiaryAds.reportFor(ads);
+      expect(initial.rows, isEmpty);
+      final before = subscription.busy;
+      for (var i = 0; i < 50; i++) {
+        DiaryAds.reportFor(ads).encode('1.0.3 (22)', '18.2');
+      }
+      await t.pump();
+      expect(loads, isEmpty);
+      expect(shows, isEmpty);
+      expect(subscription.busy, before);
+      expect(DiaryAds.reportFor(ads).rows, isEmpty);
     },
   );
   testWidgets('app info omits public diagnostics and SDK errors', (t) async {

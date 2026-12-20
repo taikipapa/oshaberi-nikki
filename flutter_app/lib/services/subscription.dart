@@ -1,5 +1,3 @@
-import 'diagnostics.dart';
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -762,18 +760,6 @@ class Subscription extends ChangeNotifier {
         (action == PlanAction.buy && !canBuy)) {
       return null;
     }
-    final area = switch (action) {
-      PlanAction.buy => Area.purchase,
-      PlanAction.restore => Area.restore,
-      PlanAction.refresh => Area.subscription,
-    };
-    void record(Signal result, {int code = -1}) => appJournal.add(
-      area,
-      result,
-      nativeCode: code,
-      via: action == PlanAction.refresh ? null : RouteTag.plan,
-    );
-    record(Signal.request);
     _verificationRetry?.cancel();
     _verificationRetry = null;
     busy = true;
@@ -808,13 +794,6 @@ class Subscription extends ChangeNotifier {
         final result = await api.restore();
         if (!await _apply(result, start)) throw const FormatException();
         if (active && pending) await _clearPending();
-        record(
-          active
-              ? Signal.active
-              : pending
-              ? Signal.pending
-              : Signal.free,
-        );
         _restoredFree = pending && status?.expires == null;
         return active ? '購入を復元しました' : '有効な購入が見つかりませんでした';
       }
@@ -823,7 +802,6 @@ class Subscription extends ChangeNotifier {
       if (!await _apply(info, start)) throw const FormatException();
       if (active) {
         if (pending) await _clearPending();
-        record(Signal.active);
         quote = null;
         return action == PlanAction.buy ? 'すでに加入しています' : null;
       }
@@ -832,10 +810,7 @@ class Subscription extends ChangeNotifier {
         problem = '月額プランを確認できません。';
         return problem;
       }
-      if (action != PlanAction.buy) {
-        record(Signal.free);
-        return null;
-      }
+      if (action != PlanAction.buy) return null;
       if (!_foreground ||
           stillVisible?.call() == false ||
           _disposed ||
@@ -862,7 +837,6 @@ class Subscription extends ChangeNotifier {
           return '購入条件をもう一度ご確認ください。';
         }
       }
-      record(Signal.display);
       _checkout = CheckoutStage.store;
       _notify();
       // A missing native callback is an unresolved order. Keep the marker
@@ -873,23 +847,18 @@ class Subscription extends ChangeNotifier {
             .purchase(quote!)
             .timeout(const Duration(minutes: 2));
       } on TimeoutException {
-        record(Signal.timeout);
         pending = true;
         return '購入結果を確認できません。購入を復元してご確認ください。';
       }
       _checkout = CheckoutStage.verifying;
       _notify();
-      record(Signal.verify);
       if (!await _apply(purchase, start) || !active) {
-        record(Signal.pending);
         pending = true;
         return '購入の反映を確認中です。再購入せず、購入を復元してください。';
       }
       await _clearPending();
-      record(Signal.success);
       return 'プレミアムへようこそ';
     } on AccountChanged {
-      record(Signal.invalid);
       _timer?.cancel();
       _limit = null;
       status = null;
@@ -898,11 +867,6 @@ class Subscription extends ChangeNotifier {
       problem = 'アカウントが変わりました。アプリを開き直してください。';
     } on PlatformException catch (error) {
       final code = rc.PurchasesErrorHelper.getErrorCode(error);
-      record(switch (code) {
-        rc.PurchasesErrorCode.purchaseCancelledError => Signal.cancel,
-        rc.PurchasesErrorCode.paymentPendingError => Signal.pending,
-        _ => Signal.failed,
-      }, code: code.index);
       if (code == rc.PurchasesErrorCode.purchaseCancelledError) {
         if (action == PlanAction.buy && pending) {
           try {
@@ -920,8 +884,7 @@ class Subscription extends ChangeNotifier {
       checked = false;
       await _queryFailed();
       _scheduleVerification();
-    } catch (e) {
-      record(e is TimeoutException ? Signal.timeout : Signal.failed);
+    } catch (_) {
       checked = false;
       await _queryFailed();
       _scheduleVerification();

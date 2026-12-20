@@ -247,19 +247,6 @@ import UIKit
         }
         return
       }
-      if call.method == "diagnosticDirectory" {
-        do {
-          var folder = try FileManager.default.url(for: .applicationSupportDirectory,
-            in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("DiagnosticsV1", isDirectory: true)
-          try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-          var values = URLResourceValues()
-          values.isExcludedFromBackup = true
-          try folder.setResourceValues(values)
-          result(folder.path)
-        } catch { result(nil) }
-        return
-      }
       if call.method == "diagnosticOS" {
         result(UIDevice.current.systemVersion)
         return

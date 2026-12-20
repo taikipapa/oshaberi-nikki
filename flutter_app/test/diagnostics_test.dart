@@ -18,7 +18,7 @@ const state = (
   rewarded: Signal.noInventory,
   subscription: Signal.free,
 );
-DiagnosticReport report() => DiagnosticReport(appJournal.snapshot(), state);
+DiagnosticReport report() => DiagnosticReport(const [], state);
 
 Future<void> launch(WidgetTester t, WidgetBuilder dialog) async {
   await t.pumpWidget(
@@ -75,15 +75,6 @@ Future<void> corner(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late Directory dir;
-  late File file;
-  setUp(() async {
-    dir = await Directory('.dart_tool').createTemp('diagnostic-test-');
-    file = File('${dir.path}/journal');
-  });
-  tearDown(() async {
-    await dir.delete(recursive: true);
-  });
   test('real artifact is digest only and comparison is exact', () {
     final random = Random.secure();
     final fixture = base64UrlEncode(
@@ -97,134 +88,112 @@ void main() {
     expect(matchesDiagnosticKey(fixture.substring(1), digest), false);
   });
   test(
-    'restart, consecutive grouping and exact UTC retention boundaries',
-    () async {
-      var now = DateTime.utc(2026, 12, 1);
-      final j = DiagnosticJournal(clock: () => now);
-      await j.attach(file);
-      j.add(Area.voice, Signal.start);
-      for (var n = 0; n < 100; n++) {
-        j.add(Area.voice, Signal.failed);
+    'only last 32 ad events in order, fresh instance never inherits them',
+    () {
+      final history = AdHistory();
+      history.add(Area.sdk, Signal.failed);
+      for (var i = 0; i < 10000; i++) {
+        history.add(Area.banner, Signal.ready);
       }
-      j.add(Area.purchase, Signal.pending);
-      await j.flush();
-      j.close();
-      final k = DiagnosticJournal(clock: () => now);
-      addTearDown(k.close);
-      k.add(Area.system, Signal.open);
-      await k.attach(file);
-      expect(k.snapshot().length, 4);
-      expect(k.snapshot()[1].count, 100);
-      expect(k.snapshot()[0].operation, k.snapshot()[1].operation);
-      now = now.add(const Duration(hours: 24));
-      expect(k.snapshot().length, 2);
-      now = now.add(const Duration(days: 13));
-      expect(k.snapshot(), isEmpty);
-      await k.flush();
-      expect(jsonDecode(await file.readAsString())[1], isEmpty);
-    },
-  );
-  test('bounded burst evicts normal first and keeps newest warnings', () async {
-    final j = DiagnosticJournal();
-    addTearDown(j.close);
-    await j.attach(file);
-    j.add(Area.storage, Signal.failed);
-    for (var i = 0; i < 35000; i++) {
-      j.add(Area.system, i.isEven ? Signal.start : Signal.pause);
-    }
-    expect(j.snapshot().first.sample.area, Area.storage);
-    expect(j.snapshot().length, lessThan(35000));
-    for (var i = 0; i < 12000; i++) {
-      j.add(Area.voice, i.isEven ? Signal.failed : Signal.timeout);
-    }
-    j.add(Area.system, Signal.start);
-    expect(j.snapshot().every((r) => r.sample.area == Area.voice), true);
-    await j.flush();
-    expect(await file.length(), lessThanOrEqualTo(maxDiagnosticBytes));
-    expect(await File('${file.path}.tmp').exists(), false);
-  });
-  test(
-    'invalid payload, oversized cache and failed writes cannot affect work',
-    () async {
-      for (final content in [
-        'broken',
-        '[1,[[1,2,3,4,5,6,7,"SECRET"]]]',
-        'x' * (maxDiagnosticBytes + 1),
-      ]) {
-        await file.writeAsString(content);
-        final j = DiagnosticJournal();
-        await j.attach(file);
-        expect(j.storageProblem, true);
-        expect(
-          DiagnosticReport(j.snapshot(), state).encode(null, null),
-          isNot(contains('SECRET')),
-        );
-        await j.flush();
-        j.close();
+      for (var i = 0; i < 32; i++) {
+        history.add(Area.interstitial, Signal.sdkError, nativeCode: i);
       }
-      final j = DiagnosticJournal();
-      addTearDown(j.close);
-      await j.attach(File('${file.path}/not-a-directory'));
-      expect(await j.observe(Area.backup, Signal.save, () async => true), true);
-      await j.flush();
-      expect(j.storageProblem, true);
-      final error = StateError('SECRET');
-      await expectLater(
-        j.observe(Area.backup, Signal.read, () async => throw error),
-        throwsA(same(error)),
+      final rows = history.snapshot();
+      expect(rows.length, 32);
+      expect(rows.map((r) => r.nativeCode), List.generate(32, (i) => i));
+      expect(rows.every((r) => r.time.isUtc), true);
+      history.add(Area.rewarded, Signal.shown);
+      expect(rows.last.nativeCode, 31);
+      expect(history.snapshot().first.nativeCode, 1);
+      expect(AdHistory().snapshot(), isEmpty);
+      expect(
+        DiagnosticReport(history.snapshot(), state).count(Level.warning),
+        31,
       );
-      final json = DiagnosticReport(
-        j.snapshot(),
-        state,
-      ).encode('SECRET', 'SECRET');
-      expect(json, isNot(contains('SECRET')));
     },
   );
-  test(
-    'atomic replacement failure protects prior generation and recovers',
-    () async {
-      final j = DiagnosticJournal();
-      addTearDown(j.close);
-      await j.attach(file);
-      j.add(Area.system, Signal.start);
-      await j.flush();
-      final before = await file.readAsBytes();
-      final conflict = Directory('${file.path}.tmp');
-      await conflict.create();
-      j.add(Area.storage, Signal.failed);
-      await j.flush();
-      expect(j.storageProblem, true);
-      expect(await file.readAsBytes(), before);
-      await conflict.delete();
-      j.add(Area.storage, Signal.success);
-      await j.flush();
-      expect((jsonDecode(await file.readAsString())[1] as List).length, 3);
-    },
-  );
-  test('report uses closed schema and only approved numeric codes', () {
-    final j = DiagnosticJournal();
-    j.add(
+  test('closed ad schema, safe error meanings without private values or time buckets', () {
+    final h = AdHistory();
+    h.add(
       Area.rewarded,
       Signal.sdkError,
       nativeCode: 987654321,
       fault: Fault.noFill,
     );
-    j.add(Area.interstitial, Signal.retry);
-    j.add(Area.banner, Signal.shown);
-    final r = DiagnosticReport(j.snapshot(), state);
+    h.add(Area.interstitial, Signal.retry, retrySeconds: 60);
+    h.add(Area.banner, Signal.shown);
+    final r = DiagnosticReport(h.snapshot(), state);
     final text = r.encode('1.0.3 (22)', '18.2');
-    expect(text, isNot(contains('987654321')));
-    expect(text, isNot(contains(diagnosticDigest)));
     final v = jsonDecode(text);
     expect(v['build'], '22');
     expect(v['osVersion'], '18.2');
-    expect(v['summary']['rewarded']['sdkError'], 1);
-    expect(v['events'][0].last, isNull);
+    expect(v['errors']['106'], contains('根本原因は不明'));
+    expect(v['events'][1]['retrySeconds'], 60);
     expect(v['counts']['warning'], 1);
     expect(v['counts']['caution'], 1);
     expect(r.count(Level.warning, Area.rewarded), 1);
-    expect(v['errors']['106'], isNotEmpty);
-    j.close();
+    for (final key in [
+      '987654321',
+      diagnosticDigest,
+      'route',
+      'operation',
+      'backup',
+      'voice',
+      'diary',
+      'score',
+      'weekly',
+      'dailySummary',
+      'storageProblem',
+      'restore',
+      'purchase',
+    ]) {
+      expect(text, isNot(contains(key)));
+    }
+    expect(Area.values.map((e) => e.name), [
+      'subscription',
+      'tracking',
+      'sdk',
+      'banner',
+      'interstitial',
+      'rewarded',
+    ]);
+  });
+  test('no persistence, lifecycle flushing or non-ad instrumentation', () {
+    final service = File('lib/services/diagnostics.dart').readAsStringSync();
+    for (final word in [
+      'Timer(',
+      'Timer.',
+      'Isolate.',
+      'File(',
+      'Directory(',
+      'flush(',
+      'events-v1',
+      'diagnosticDirectory',
+      'appJournal',
+    ]) {
+      expect(service, isNot(contains(word)));
+    }
+    for (final file in [
+      'lib/main.dart',
+      'lib/services/voice_input.dart',
+      'lib/services/backup_service.dart',
+      'lib/data/diary_store.dart',
+      'lib/services/subscription.dart',
+      'lib/ui/app.dart',
+    ]) {
+      final source = File(file).readAsStringSync();
+      expect(source, isNot(contains('diagnostics.dart')));
+      expect(source, isNot(contains('appJournal')));
+    }
+    for (final file in [
+      'ios/Runner/AppDelegate.swift',
+      'android/app/src/main/kotlin/com/daitaina/oshaberinikki/MainActivity.kt',
+      '../tool/configure_native.py',
+    ]) {
+      final source = File(file).readAsStringSync();
+      expect(source, isNot(contains('diagnosticDirectory')));
+      expect(source, isNot(contains('DiagnosticsV1')));
+    }
   });
   testWidgets(
     'four corners require order, duration, one touch, idle and continuous contact',
@@ -366,10 +335,7 @@ void main() {
     expect(find.text('合計'), findsOneWidget);
     await t.tap(find.byIcon(Icons.copy));
     await t.pumpAndSettle();
-    expect(
-      jsonDecode(copied.single)['schema'],
-      'oshaberi.codex.diagnostics.v1',
-    );
+    expect(jsonDecode(copied.single)['schema'], 'oshaberi.codex.ads.v2');
     expect(copied.single, isNot(contains('SECRET')));
     expect(copied.single, isNot(contains(diagnosticDigest)));
     await t.tap(find.text('閉じる'));

@@ -16,6 +16,13 @@ class _Stock<T extends Ad> {
   Timer? _expiry, _retry;
   Future<void>? _pending;
   int _failures = 0;
+  Signal get inventory => fresh
+      ? Signal.ready
+      : _pending != null
+      ? Signal.loading
+      : _retry != null
+      ? Signal.retry
+      : Signal.noInventory;
   bool get fresh {
     if (_ad == null) return false;
     final age = owner.clock().difference(_at!);
@@ -44,7 +51,7 @@ class _Stock<T extends Ad> {
   void failed() {
     if (!owner._running || _retry != null || _ad != null) return;
     final delay = _delay(_failures++);
-    owner._log(name, Signal.retry);
+    owner._log(name, Signal.retry, retrySeconds: delay.inSeconds);
     _retry = Timer(delay, () {
       _retry = null;
       unawaited(prepare());
