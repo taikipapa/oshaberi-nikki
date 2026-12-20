@@ -121,7 +121,18 @@ void main() {
           expect(find.byKey(ValueKey('setting-$k')), findsOneWidget);
         }
         await open('contact');
-        expect(find.textContaining('表示日時'), findsOneWidget);
+        expect(find.textContaining('表示日時'), findsNothing);
+        expect(
+          t
+              .widgetList<Text>(
+                find.descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(Text),
+                ),
+              )
+              .map((e) => e.data),
+          unorderedEquals(['サイトに移動します。よろしいですか？', 'キャンセル', '移動']),
+        );
         await capture('contact');
         await t.tap(find.text('キャンセル'));
         await t.pumpAndSettle();

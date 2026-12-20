@@ -83,51 +83,141 @@ class _ReminderSettingsState extends State<ReminderSettings>
     final settings = widget.store.state.settings;
     final minute = reminderMinute(settings);
     final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+    final enabled = reminderEnabled(settings);
+    final editable = enabled && !busy && message != denied;
+    final picker = _clock(time, enabled);
     return Scaffold(
       appBar: AppBar(title: const Text('通知設定')),
       body: SafeArea(
-        child: ListView(
+        child: Column(
           children: [
-            SwitchListTile(
-              key: const ValueKey('daily-reminder'),
-              secondary: const Icon(Icons.notifications_outlined),
-              title: const Text('日記の通知'),
-              subtitle: const Text('今日の日記がまだないときに選択中のキャラクターがお知らせします'),
-              value: reminderEnabled(settings),
-              onChanged: busy ? null : (v) => _change(enabled: v),
-            ),
-            ListTile(
-              key: const ValueKey('reminder-time'),
-              leading: const Icon(Icons.schedule),
-              title: const Text('通知時刻'),
-              trailing: Text(
-                '${time.hour.toString().padLeft(2, "0")}:${time.minute.toString().padLeft(2, "0")}',
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.notifications_outlined,
+                        key: ValueKey('bell'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '日記の通知',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      Semantics(
+                        label: '日記の通知',
+                        child: Switch(
+                          key: const ValueKey('daily-reminder'),
+                          value: enabled,
+                          onChanged: busy ? null : (v) => _change(enabled: v),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '今日の日記をまだ書いていないときに\nキャラクターがお知らせします',
+                      style: TextStyle(height: 1.45),
+                    ),
+                  ),
+                  if (message != null)
+                    Text(
+                      message!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                ],
               ),
-              onTap: busy
-                  ? null
-                  : () async {
-                      final selected = await showTimePicker(
-                        context: context,
-                        initialTime: time,
-                      );
-                      if (mounted && selected != null) {
-                        await _change(
-                          minute: selected.hour * 60 + selected.minute,
-                        );
-                      }
-                    },
             ),
-            if (message != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  message!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+            Expanded(
+              child: Semantics(
+                label: editable ? null : '通知時刻 ${time.format(context)}',
+                enabled: editable,
+                child: ExcludeSemantics(
+                  excluding: !editable,
+                  child: ExcludeFocus(
+                    excluding: !editable,
+                    child: IgnorePointer(
+                      ignoring: !editable,
+                      child: Opacity(opacity: enabled ? 1 : .46, child: picker),
+                    ),
+                  ),
                 ),
               ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  // Retain the stock Material clock's portrait geometry. Only the area above
+  // the fixed footer participates in fitting the dial.
+  Widget _clock(TimeOfDay time, bool enabled) {
+    const size = Size(392, 568);
+    final media = MediaQuery.of(context).copyWith(
+      size: size,
+      padding: EdgeInsets.zero,
+      viewPadding: EdgeInsets.zero,
+      viewInsets: EdgeInsets.zero,
+      textScaler: TextScaler.noScaling,
+    );
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: SizedBox.fromSize(
+        size: size,
+        child: MediaQuery(
+          data: media,
+          child: Navigator(
+            key: ValueKey((enabled, time, _reset)),
+            onGenerateRoute: (_) => _ClockRoute(time, _finishClock),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _finishClock(TimeOfDay? selected) {
+    if (!mounted ||
+        !reminderEnabled(widget.store.state.settings) ||
+        busy ||
+        message == denied) {
+      return;
+    }
+    setState(() => _reset++);
+    if (selected != null) {
+      _change(minute: selected.hour * 60 + selected.minute);
+    }
+  }
+
+  int _reset = 0;
+}
+
+// The stock picker sends OK and Cancel to its nearest Navigator. Consume those
+// results here so the settings route and its fixed footer stay in place.
+class _ClockRoute extends PageRouteBuilder<TimeOfDay> {
+  _ClockRoute(TimeOfDay time, this.finish)
+    : super(
+        transitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => TimePickerDialog(
+          key: const ValueKey('reminder-time'),
+          initialTime: time,
+          helpText: '通知時刻',
+          orientation: Orientation.portrait,
+        ),
+      );
+  final ValueChanged<TimeOfDay?> finish;
+  @override
+  bool didPop(TimeOfDay? result) {
+    addLocalHistoryEntry(LocalHistoryEntry(onRemove: () => finish(result)));
+    return super.didPop(result);
   }
 }

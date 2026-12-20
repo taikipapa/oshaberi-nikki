@@ -281,6 +281,7 @@ class DiaryStore {
         backupKey: {
           ...local,
           'last': when.toUtc().toIso8601String(),
+          'pendingDates': <String>[],
           if (folder != null) ...{
             'folder': folder,
             'saved': digest,
@@ -322,7 +323,11 @@ class DiaryStore {
       throw StateError('Diary identity changed');
     }
     return current.copy(
-      settings: recordUsage?.call(current.settings),
+      settings: recordBackupChange(
+        current,
+        recordUsage?.call(current.settings) ?? current.settings,
+        entry.date,
+      ),
       entries: {...current.entries, entry.date: entry},
       drafts: {...current.drafts}..remove(entry.date),
     );
@@ -357,6 +362,12 @@ class DiaryStore {
       drafts[date] = {...draft, 'baseUpdatedAt': null};
     }
     return current.copy(
+      settings: recordBackupChange(
+        current,
+        current.settings,
+        date,
+        deleted: true,
+      ),
       entries: {...current.entries}..remove(date),
       drafts: drafts,
     );

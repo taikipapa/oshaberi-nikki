@@ -186,18 +186,18 @@ void main() {
       ads.suspendAds();
       expect(disposed, isNot(contains(id)));
       resume(t);
-      await ads.returnHome();
+      await ads.beforeResult();
       expect(shows, isEmpty);
       expect(await ads.initialize(), true);
       expect(shows, isEmpty);
-      final showing = ads.returnHome();
+      final showing = ads.beforeResult();
       await t.pump();
       expect(shows, [id]);
       await event(id, 'onAdImpression');
       await event(id, 'onAdDismissedFullScreenContent');
       await showing;
       expect(store.marks, 1);
-      await ads.returnHome();
+      await ads.beforeResult();
       expect(DiaryAds.reportFor(ads).rows.last.signal, Signal.dailyLimit);
       expect(shows, [id]);
     },
@@ -239,11 +239,11 @@ void main() {
     resume(t);
     final id = await ready(t);
     busy = true;
-    await ads.returnHome();
+    await ads.beforeResult();
     expect(disposed, isNot(contains(id)));
     busy = false;
     status = 'denied';
-    await ads.returnHome();
+    await ads.beforeResult();
     expect(shows, isEmpty);
     expect(disposed, contains(id));
   });
@@ -251,14 +251,14 @@ void main() {
     t,
   ) async {
     resume(t);
-    final first = ads.returnHome();
+    final first = ads.beforeResult();
     await t.pump(const Duration(milliseconds: 1501));
     await first;
     final id = loads['loadInterstitialAd']!.single;
     await event(id, 'onAdLoaded');
     await t.pump();
     expect(shows, isEmpty);
-    final both = Future.wait([ads.returnHome(), ads.returnHome()]);
+    final both = Future.wait([ads.beforeResult(), ads.beforeResult()]);
     await t.pump();
     expect(shows, [id]);
     await event(id, 'onAdDismissedFullScreenContent');
@@ -315,7 +315,7 @@ void main() {
         nav.pop();
         final Future<void> done = reward
             ? ads.reward().then((_) {})
-            : ads.returnHome();
+            : ads.beforeResult();
         await t.pump();
         await t.pump(const Duration(milliseconds: 65));
         expect(shows, isEmpty);
@@ -399,7 +399,7 @@ void main() {
         await event(r, 'onAdDismissedFullScreenContent');
         await t.pump();
         expect(loads['loadRewardedAd'], hasLength(2));
-        final returning = ads.returnHome();
+        final returning = ads.beforeResult();
         await t.pump();
         expect(shows, [r, i]);
         await event(i, 'onAdDismissedFullScreenContent');
@@ -408,7 +408,7 @@ void main() {
         expect(loads['loadInterstitialAd'], hasLength(2));
         await event(loads['loadInterstitialAd']!.last, 'onAdLoaded');
         await t.pump();
-        await ads.returnHome();
+        await ads.beforeResult();
         expect(shows, [r, i]);
         expect(store.marks, 1);
         ads.dispose();
@@ -658,7 +658,7 @@ void main() {
       ads.start();
       await t.pump();
       expect(await ads.reward(), false);
-      await ads.returnHome();
+      await ads.beforeResult();
       for (final v in loads.values) {
         await event(v.single, 'onAdLoaded');
       }

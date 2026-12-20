@@ -48,6 +48,47 @@ Fields _strict(dynamic input, Set<String> keys) {
   return f;
 }
 
+// Only the destination device tracks unbacked calendar dates. Old metadata
+// lacks the set, so derive its initial value from existing update timestamps.
+Set<String>? unbackedDates(DiaryState state) {
+  final meta = localBackup(state);
+  final last = DateTime.tryParse(meta['last']?.toString() ?? '');
+  if (last == null) return null;
+  final dates = meta['pendingDates'];
+  if (dates is List) {
+    return dates.whereType<String>().where(state.entries.containsKey).toSet();
+  }
+  return {
+    for (final e in state.entries.values)
+      if (DateTime.tryParse(e.updatedAt)?.isAfter(last) == true) e.date,
+  };
+}
+
+String? backupNotice(DiaryState state) {
+  final pending = unbackedDates(state);
+  if (pending == null) return 'アプリを削除するとデータも消えます';
+  return pending.length >= 7 ? 'バックアップをお勧めします' : null;
+}
+
+DiarySettings recordBackupChange(
+  DiaryState state,
+  DiarySettings settings,
+  String date, {
+  bool deleted = false,
+}) {
+  final dates = unbackedDates(state);
+  if (dates == null) return settings;
+  if (deleted) {
+    dates.remove(date);
+  } else {
+    dates.add(date);
+  }
+  return DiarySettings({
+    ...settings.fields,
+    backupKey: {...localBackup(state), 'pendingDates': dates.toList()..sort()},
+  });
+}
+
 Fields localBackup(DiaryState state) {
   final v = state.settings.fields[backupKey];
   return v is Map ? jsonMap(v) : {};

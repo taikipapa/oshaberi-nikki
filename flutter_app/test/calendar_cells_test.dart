@@ -40,6 +40,25 @@ void main() {
   Finder item(String type, String date) =>
       find.byKey(ValueKey('calendar-$type-$date'));
   test(
+    'future date ink has reduced contrast and remains readable across palettes',
+    () {
+      for (final palette in themeBases.values) {
+        final surface = Color(palette.first);
+        for (final day in [1, 6, 7]) {
+          final base = calendarInk(day, surface) ?? uiForeground(surface);
+          final muted = futureCalendarInk(base, surface);
+          expect(uiContrast(muted, surface), greaterThanOrEqualTo(3.5));
+          expect(
+            uiContrast(muted, surface),
+            lessThan(uiContrast(base, surface)),
+          );
+          if (day == 6) expect(muted.b, greaterThan(muted.r));
+          if (day == 7) expect(muted.r, greaterThan(muted.b));
+        }
+      }
+    },
+  );
+  test(
     'Cabinet Office holidays, substitutes, bridge days and special moves',
     () {
       for (final date in [
@@ -212,15 +231,24 @@ void main() {
       await t.pumpAndSettle();
       Color? ink(String date) =>
           t.widget<Text>(item('date', date)).style?.color;
-      expect(ink('2024-02-10'), t.widget<Text>(find.text('土')).style!.color);
-      expect(ink('2024-02-12'), t.widget<Text>(find.text('日')).style!.color);
+      expect(
+        ink('2024-02-10'),
+        isNot(t.widget<Text>(find.text('土')).style!.color),
+      );
+      expect(
+        ink('2024-02-12'),
+        isNot(t.widget<Text>(find.text('日')).style!.color),
+      );
       await t.tap(find.byTooltip('次の月'));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('次の月'));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('次の月'));
       await t.pumpAndSettle();
-      expect(ink('2024-05-04'), t.widget<Text>(find.text('日')).style!.color);
+      expect(
+        ink('2024-05-04'),
+        isNot(t.widget<Text>(find.text('日')).style!.color),
+      );
       await t.tap(item('cell', '2024-05-04'));
       await t.pumpAndSettle();
     },
@@ -356,7 +384,7 @@ void main() {
           );
           expect(
             t.widget<Text>(item('date', '2026-12-20')).style!.color,
-            t.widget<Text>(find.text('日').first).style!.color,
+            isNot(t.widget<Text>(find.text('日').first).style!.color),
           );
           Future<void> capture(String name) async {
             final dir = Platform.environment['CALENDAR_QA'];

@@ -183,11 +183,13 @@ class FixedItemPages extends StatefulWidget {
     required this.count,
     required this.itemBuilder,
     this.itemHeight = 88,
+    this.topAligned = false,
     this.single = false,
   });
   final int count;
   final Widget Function(BuildContext, int) itemBuilder;
   final double itemHeight;
+  final bool topAligned;
   final bool single;
   @override
   State<FixedItemPages> createState() => _FixedItemPagesState();
@@ -222,6 +224,11 @@ class _FixedItemPagesState extends State<FixedItemPages> {
                   i++
                 )
                   Expanded(child: widget.itemBuilder(context, i)),
+                if (widget.topAligned &&
+                    count > 1 &&
+                    _page == count - 1 &&
+                    widget.count % perPage != 0)
+                  Spacer(flex: perPage - widget.count % perPage),
               ],
             ),
           ),

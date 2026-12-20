@@ -20,7 +20,9 @@ class DiaryInputModal extends StatefulWidget {
     required this.initialText,
     required this.voice,
     required this.onDraft,
+    this.onAccepting,
   });
+  final VoidCallback? onAccepting;
   final String mode, baseline, initialText;
   final VoiceInput voice;
   final Future<bool> Function(Map<String, dynamic>) onDraft;
@@ -31,6 +33,7 @@ class DiaryInputModal extends StatefulWidget {
 class _DiaryInputModalState extends State<DiaryInputModal>
     with WidgetsBindingObserver {
   late final TextEditingController _buffer;
+  TextEditingController? _frozen;
   final _focus = FocusNode();
   final _scroll = ScrollController();
   Timer? _draftTimer;
@@ -114,8 +117,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   Future<void> _finish(bool accepted) async {
     if (_operation) return;
     setState(() => _operation = true);
+    if (accepted) {
+      // Keep the visible transcript stable while the recognizer flushes its
+      // final event into the separate buffer used for persistence.
+      _frozen = TextEditingController.fromValue(_buffer.value);
+      widget.onAccepting?.call();
+    }
     _draftTimer?.cancel();
     await _stop();
+    if (!mounted) return;
     final saved = await _persist();
     if (!mounted) return;
     if (!saved && !accepted) {
@@ -240,7 +250,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 Expanded(
                   child: TextField(
                     key: const ValueKey('modal-input'),
-                    controller: _buffer,
+                    controller: _frozen ?? _buffer,
                     focusNode: _focus,
                     scrollController: _scroll,
                     autofocus: !_voiceMode,
@@ -298,6 +308,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     if (widget.voice.active || widget.voice.busy) {
       unawaited(widget.voice.stop());
     }
+    _frozen?.dispose();
     _buffer.dispose();
     _focus.dispose();
     _scroll.dispose();

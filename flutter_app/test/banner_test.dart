@@ -11,6 +11,8 @@ import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 import 'package:oshaberi_nikki/services/banner_guard.dart';
+import 'package:oshaberi_nikki/services/backup_service.dart';
+import 'package:oshaberi_nikki/ui/backup_page.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'fixtures.dart';
@@ -120,6 +122,133 @@ void main() {
       t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
   Rect nav(WidgetTester t) => t.getRect(find.byType(NavigationBar));
   testWidgets(
+    'ordinary settings routes preserve the native banner element, hit box and body on every frame',
+    (t) async {
+      reset(t);
+      await mount(t, 390, height: 844);
+      await event(loads.single, 'onAdLoaded');
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('nav-action-3')));
+      await t.pumpAndSettle();
+      final ad = find.byType(AdWidget);
+      final original = ad.evaluate().single;
+      final rect = t.getRect(ad), fixed = slot(t), bar = nav(t);
+      expect(fixed.contains(rect.center), isTrue);
+      Future<void> frames() async {
+        for (var i = 0; i < 32; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(ad.evaluate().single, same(original));
+          expect(t.getRect(ad), rect);
+          expect(nav(t), bar);
+          expect(slot(t), fixed);
+          expect(loads, hasLength(1));
+        }
+      }
+
+      for (final id in [
+        'notifications',
+        'guide',
+        'faq',
+        'license',
+        'terms',
+        'backup',
+      ]) {
+        final item = find.byKey(ValueKey('setting-$id'));
+        await t.ensureVisible(item);
+        await t.pumpAndSettle();
+        final start = t.getTopLeft(item);
+        await t.tap(item);
+        await frames();
+        expect(item, findsNothing);
+        await t.binding.handlePopRoute();
+        await frames();
+        expect(t.getTopLeft(item), start);
+      }
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'backup file selection covers ad and blocks tab exit until cancelled',
+    (t) async {
+      reset(t);
+      final picking = Completer<void>();
+      var opened = false;
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        if (call.method == 'policy') return {'protected': true, 'saved': false};
+        if (call.method == 'read') {
+          opened = true;
+          expect(find.byType(AdWidget, skipOffstage: false), findsNothing);
+          await picking.future;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(backupChannel, null),
+      );
+      await mount(t, 390, height: 844);
+      await event(loads.single, 'onAdLoaded');
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('nav-action-3')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('setting-backup')));
+      await t.pumpAndSettle();
+      final restore = find.text('バックアップから復元');
+      await t.ensureVisible(restore);
+      await t.pumpAndSettle();
+      await t.tap(restore);
+      await t.pumpAndSettle();
+      expect(opened, isTrue);
+      expect(find.byType(AdWidget), findsNothing);
+      await t.tap(find.byKey(const ValueKey('nav-action-0')));
+      await t.pumpAndSettle();
+      expect(find.byType(BackupPage), findsOneWidget);
+      picking.complete();
+      await t.pumpAndSettle();
+      expect(find.byType(AdWidget), findsOneWidget);
+      expect(loads, hasLength(1));
+      await t.tap(find.byKey(const ValueKey('nav-action-0')));
+      await t.pumpAndSettle();
+      expect(find.byType(BackupPage), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'settings offset is already zero offstage and on the first return frame',
+    (t) async {
+      reset(t);
+      await mount(t, 375, height: 690);
+      Future<void> tab(int index) async {
+        await t.tap(find.byKey(ValueKey('nav-action-$index')));
+        await t.pump();
+      }
+
+      await tab(3);
+      await t.pumpAndSettle();
+      final list = find.byKey(
+        const ValueKey('settings-list'),
+        skipOffstage: false,
+      );
+      final scroll = t.widget<SingleChildScrollView>(list).controller!;
+      for (final index in [0, 1, 2]) {
+        await t.drag(list, const Offset(0, -450));
+        await t.pumpAndSettle();
+        expect(scroll.offset, greaterThan(0));
+        await tab(index);
+        expect(scroll.offset, 0);
+        await t.pumpAndSettle();
+        expect(scroll.offset, 0);
+        await tab(3);
+        expect(scroll.offset, 0);
+        expect(
+          find.byKey(const ValueKey('setting-premium')).hitTestable(),
+          findsOneWidget,
+        );
+        await t.pumpAndSettle();
+      }
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'system sheets and nested page transitions preserve the accepted banner',
     (t) async {
       reset(t);
@@ -147,22 +276,26 @@ void main() {
       await b;
       await t.pumpAndSettle();
       expect(ad, findsOneWidget);
-      unawaited(
-        nav.push(
-          MaterialPageRoute<void>(
-            builder: (_) => const Scaffold(body: Text('page')),
-          ),
-        ),
-      );
-      await t.pump();
-      expect(ad, findsNothing);
-      await t.pumpAndSettle();
-      expect(ad, findsOneWidget);
-      nav.pop();
-      await t.pump();
-      expect(ad, findsNothing);
-      await t.pumpAndSettle();
-      expect(ad, findsOneWidget);
+      final element = ad.evaluate().single;
+      for (final opening in [true, false]) {
+        if (opening) {
+          unawaited(
+            nav.push(
+              MaterialPageRoute<void>(
+                builder: (_) => const Scaffold(body: Text('page')),
+              ),
+            ),
+          );
+        } else {
+          nav.pop();
+        }
+        for (var i = 0; i < 30; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(ad.evaluate().single, same(element));
+          expect(slot(t), original);
+          expect(loads, hasLength(1));
+        }
+      }
       expect(slot(t), original);
       expect(loads, hasLength(1));
       await t.pumpWidget(const SizedBox());

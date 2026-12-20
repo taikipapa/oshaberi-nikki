@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -52,6 +53,81 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  test('all 52 home scripts pair strong coaching only with the two designated lines', () {
+    expect(homeLines, hasLength(52));
+    final strong = <String>{};
+    for (final character in homeLines.entries) {
+      for (final kind in HomeLine.values) {
+        for (final text in character.value[kind]!) {
+          for (final score in [0, 40, 41, 69, 70, 79, 80, 89, 90, 100]) {
+            final face = homeExpression(kind, character.key, text, score);
+            if (face == 'anger') {
+              strong.add('${character.key}:$text');
+              continue;
+            }
+            expect(face, switch (kind) {
+              HomeLine.gentle => 'worry',
+              HomeLine.bright => 'happy',
+              HomeLine.comfort =>
+                score <= 40
+                    ? 'worry'
+                    : score < 70
+                    ? 'normal'
+                    : score < 90
+                    ? 'content'
+                    : 'happy',
+              HomeLine.morningChat ||
+              HomeLine.breakTime ||
+              HomeLine.invitation => 'content',
+              _ => 'normal',
+            });
+          }
+        }
+      }
+    }
+    expect(strong, {'gou:一行だけでも日記に挑め！', 'hiyoko:朝の目標を宣言ピヨ！'});
+  });
+  testWidgets('greeting and expression change together only after decode', (
+    t,
+  ) async {
+    final ready = Completer<void>();
+    final images = <ImageProvider>{};
+    await t.pumpWidget(
+      PortraitPreparation(
+        load: (image, context) {
+          images.add(image);
+          return ready.future;
+        },
+        child: DiaryApp(
+          store: MemoryStore(),
+          catalog: catalog,
+          ads: NoAds(),
+          clock: () => DateTime(2026, 12, 17, 12),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final portrait = find.byKey(const ValueKey('home-portrait'));
+    String face() => t.widget<CharacterPortrait>(portrait).expression;
+    final box = t.getRect(portrait);
+    expect(images, hasLength(5));
+    expect(face(), 'normal');
+    final first = line(t);
+    await t.pump(const Duration(milliseconds: 1100));
+    expect(line(t), first);
+    expect(face(), 'normal');
+    ready.complete();
+    await t.pump();
+    await t.pump();
+    expect(face(), 'content');
+    expect(line(t), isNot(first));
+    final second = line(t);
+    expect(t.getRect(portrait), box);
+    await t.pump(const Duration(seconds: 3));
+    expect(line(t), second);
+    expect(face(), 'content');
+    await t.pumpWidget(const SizedBox());
+  });
   test('calendar boundaries and only the previous saved score choose the morning follow-up', () {
     for (final day in [DateTime(2027, 1, 1, 5), DateTime(2028, 3, 1, 10, 59)]) {
       final prior = day.year == 2027 ? '2026-12-31' : '2028-02-29';
@@ -132,6 +208,37 @@ void main() {
     },
   );
 
+  testWidgets(
+    'calendar unlocks the new local day across midnight, month and resume',
+    (t) async {
+      await mount(t, DateTime(2026, 12, 31, 23, 59, 50));
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('次の月'));
+      await t.pumpAndSettle();
+      Finder date(String d) => find.byKey(ValueKey('calendar-date-2027-01-$d'));
+      Color? ink(String d) => t.widget<Text>(date(d)).style!.color;
+      final jan1 = ink('01'), jan2 = ink('02');
+      await t.tap(date('01'));
+      await t.pumpAndSettle();
+      expect(find.byType(DiaryEditor), findsNothing);
+      now = DateTime(2027, 1, 1);
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+      expect(ink('01'), isNot(jan1));
+      expect(ink('02'), jan2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump();
+      now = DateTime(2027, 1, 2, 9);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(ink('02'), isNot(jan2));
+      await t.tap(date('02'));
+      await t.pumpAndSettle();
+      expect(find.byType(DiaryEditor), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'daypart, local midnight, return from background and visible character changes',
     (t) async {

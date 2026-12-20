@@ -106,13 +106,20 @@ void main() {
           expect(find.byType(Scrollable), findsNothing);
           final count = section == "faq" ? 9 : 11;
           final seen = <int>{};
+          double? firstTop;
           for (var page = 0; page < count; page++) {
             expect(t.getRect(find.byType(NavigationBar)), nav);
             expect(t.getRect(banner), ad);
             expect(t.takeException(), isNull);
+            var first = true;
             for (var i = 0; i < count; i++) {
               final tip = find.byKey(ValueKey('$section-tip-$i'));
               if (tip.evaluate().isEmpty) continue;
+              if (first && section == 'guide') {
+                first = false;
+                firstTop ??= t.getTopLeft(tip).dy;
+                expect(t.getTopLeft(tip).dy, closeTo(firstTop, 0.01));
+              }
               expect(t.getRect(tip).bottom, lessThanOrEqualTo(nav.top + .01));
               expect(
                 find.descendant(of: tip, matching: find.byType(Icon)),

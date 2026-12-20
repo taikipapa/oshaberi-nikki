@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+
 import 'package:flutter/services.dart' show PlatformException;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -114,6 +115,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   (String, String, HomeLine)? _visit;
   final _homeCopy = <HomeLine, String>{};
   Timer? _introTimer;
+  Future<void>? _portraits;
+  (String, double, double)? _portraitKey;
+  String _homeFace = 'normal';
 
   void _endIntro() {
     _introTimer?.cancel();
@@ -129,7 +133,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _endIntro();
       _visit = visit;
       _homeCopy.clear();
-      _introTimer = Timer(const Duration(seconds: 1), () {
+      _introTimer = Timer(const Duration(seconds: 1), () async {
+        final timer = _introTimer;
+        await _portraits;
+        if (timer != _introTimer) return;
         if (!mounted || _visit != visit) return;
         setState(_endIntro);
       });
@@ -137,7 +144,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     final kind = _introTimer != null
         ? greeting
         : homeFollowUp(now, state.entries);
-    return _homeCopy.putIfAbsent(kind, () {
+    final line = _homeCopy.putIfAbsent(kind, () {
       final lines = homeLines[id]![kind]!;
       return widget.catalog.pick(
         id,
@@ -146,6 +153,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         after: _homeCopy[greeting],
       );
     });
+    _homeFace = homeExpression(
+      kind,
+      id,
+      line,
+      state.entries[dateKey(now)]?.score,
+    );
+    return line;
   }
 
   int _tab = 0;
@@ -228,7 +242,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   Future<void> _notificationHome() async {
     _noticePending = true;
     _reviewEpoch++;
-    if (!mounted || !_loaded || !_accessForeground || _switching) return;
+    if (!mounted ||
+        !_loaded ||
+        !_accessForeground ||
+        _switching ||
+        _backupBlocked) {
+      return;
+    }
     if (_inputOverlayActive) {
       // The input route owns the live buffer. Its normal back handler first
       // persists the draft and refuses to close on an I/O failure.
@@ -287,6 +307,32 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void setState(VoidCallback fn) {
     super.setState(fn);
     _revision.value++;
+  }
+
+  GlobalKey<BackupPageState>? _backupKey;
+  bool get _backupBlocked => _backupKey?.currentState?.blocked ?? false;
+  Future<void> _openBackup([BackupStart? start]) async {
+    final nav = _navigatorKey.currentState;
+    if (nav == null || _backupKey != null) return;
+    final key = _backupKey = GlobalKey<BackupPageState>();
+    try {
+      final route = MaterialPageRoute<void>(
+        builder: (_) => BackupPage(
+          key: key,
+          store: widget.store,
+          onRestore: _restoredBackup,
+          onSaved: () {
+            if (mounted) setState(() {});
+          },
+          start: start,
+        ),
+      );
+      await nav.push(route);
+      await route.completed;
+    } finally {
+      _backupKey = null;
+      if (mounted && _noticePending) unawaited(_notificationHome());
+    }
   }
 
   final _settingsKey = GlobalKey<_DiarySettingsPageState>();
@@ -367,6 +413,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           '設定',
           DiarySettingsPage(
             key: _settingsKey,
+            active: _tab == 3,
             ads: widget.ads is DiaryAds ? widget.ads as DiaryAds : null,
             clock: widget.clock,
             store: widget.store,
@@ -403,7 +450,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   bool _switching = false;
   Future<void> _selectTab(int tab) async {
-    if (_switching) return;
+    if (_switching || _backupBlocked) return;
     _reviewEpoch++;
     _switching = true;
     try {
@@ -535,15 +582,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       due ? '今回はしない' : '新しく始める',
     );
     if (!mounted || !accept) return;
-    await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BackupPage(
-          store: widget.store,
-          onRestore: _restoredBackup,
-          start: due ? BackupStart.save : BackupStart.restore,
-        ),
-      ),
-    );
+    await _openBackup(due ? BackupStart.save : BackupStart.restore);
   }
 
   Future<void> _open() async {
@@ -576,7 +615,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       }
     } catch (error) {
       if (mounted) {
-        final code = error is PlatformException &&
+        final code =
+            error is PlatformException &&
                 RegExp(r'^A1[0-7]$').hasMatch(error.code)
             ? error.code
             : widget.store.openStage;
@@ -853,7 +893,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           child: Scaffold(
             resizeToAvoidBottomInset: false,
             body: NavigatorPopHandler<void>(
-              enabled: _tab == 1,
+              enabled: true,
               onPopWithResult: (_) => _navigatorKey.currentState?.maybePop(),
               child: Navigator(
                 key: _navigatorKey,
@@ -912,6 +952,24 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           action,
         );
         _homeScene = scene;
+        final key = (
+          id,
+          scene.portraitHeight,
+          MediaQuery.devicePixelRatioOf(context),
+        );
+        if (_portraitKey != key) {
+          _portraitKey = key;
+          _portraits = Future.wait([
+            for (final face in ['normal', 'happy', 'worry', 'content', 'anger'])
+              PortraitPreparation.warm(
+                context,
+                widget.catalog,
+                id,
+                scene.portraitHeight,
+                face,
+              ),
+          ]).then((_) {});
+        }
         return KeyedSubtree(
           key: _homeFrameKey,
           child: Padding(
@@ -927,6 +985,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                   height: scene.portraitHeight,
                   child: CharacterPortrait(
                     key: const ValueKey('home-portrait'),
+                    expression: _homeFace,
                     catalog: widget.catalog,
                     id: id,
                     height: scene.portraitHeight,
@@ -940,9 +999,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                     compact: scene.compact,
                     name: widget.catalog.name(id),
                     text: message,
-                    messageGroup: _tab == 0 && _accessForeground
-                        ? ValueKey(_visit)
-                        : null,
                   ),
                 ),
                 SizedBox(height: scene.gap),
@@ -1013,6 +1069,68 @@ String characterPortraitAsset(
   return 'assets/characters/$directory/${display}_$approved.webp';
 }
 
+String resultExpression(int score) => score >= 90
+    ? 'happy'
+    : score >= 70
+    ? 'content'
+    : score <= 40
+    ? 'worry'
+    : 'normal';
+
+String homeExpression(HomeLine kind, String id, String line, int? today) {
+  if (kind == HomeLine.invitation && id == 'gou' && line == '一行だけでも日記に挑め！') {
+    return 'anger';
+  }
+  if (kind == HomeLine.morningChat && id == 'hiyoko' && line == '朝の目標を宣言ピヨ！') {
+    return 'anger';
+  }
+  return switch (kind) {
+    HomeLine.gentle => 'worry',
+    HomeLine.bright => 'happy',
+    HomeLine.comfort => resultExpression(today ?? 50),
+    HomeLine.morningChat ||
+    HomeLine.breakTime ||
+    HomeLine.invitation => 'content',
+    _ => 'normal',
+  };
+}
+
+// The app root supplies real asset preparation. Embedded scenes can supply a
+// deterministic decoder or render without an asset bundle.
+class PortraitPreparation extends InheritedWidget {
+  const PortraitPreparation({
+    super.key,
+    required super.child,
+    this.load = precacheImage,
+  });
+  final Future<void> Function(ImageProvider, BuildContext) load;
+  static Future<void> warm(
+    BuildContext context,
+    CharacterCatalog catalog,
+    String id,
+    double height,
+    String expression,
+  ) async {
+    final scope = context.getInheritedWidgetOfExactType<PortraitPreparation>();
+    if (scope == null) return;
+    final portrait = CharacterPortrait(
+      catalog: catalog,
+      id: id,
+      height: height,
+      expression: expression,
+    );
+    try {
+      await scope.load(portrait.provider(context), context);
+    } catch (_) {
+      /* Image.errorBuilder supplies the fallback. */
+    }
+  }
+
+  @override
+  bool updateShouldNotify(PortraitPreparation oldWidget) =>
+      load != oldWidget.load;
+}
+
 class CharacterPortrait extends StatelessWidget {
   const CharacterPortrait({
     super.key,
@@ -1041,18 +1159,26 @@ class CharacterPortrait extends StatelessWidget {
     'alice': 1.01,
   };
 
+  ImageProvider provider(BuildContext context) {
+    final scale = _scales[catalog.displayId(id)];
+    final pixels = height * MediaQuery.devicePixelRatioOf(context);
+    final decodeHeight =
+        (scale == null ? pixels.round() : (pixels * scale / 4).ceil() * 4)
+            .clamp(1, 8192);
+    return ResizeImage.resizeIfNeeded(
+      null,
+      decodeHeight,
+      AssetImage(assetPath ?? characterPortraitAsset(catalog, id, expression)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scale = _scales[catalog.displayId(id)];
-    final pixels = height * MediaQuery.devicePixelRatioOf(context);
-    final image = Image.asset(
-      assetPath ?? characterPortraitAsset(catalog, id, expression),
+    final image = Image(
+      image: provider(context),
       height: height,
       fit: BoxFit.contain,
-      // Decode a whole number of 3:4 units to avoid rounding the bottom edge.
-      cacheHeight:
-          (scale == null ? pixels.round() : (pixels * scale / 4).ceil() * 4)
-              .clamp(1, 8192),
       errorBuilder: (_, _, _) => SizedBox(
         height: height,
         child: const Icon(Icons.face_rounded, size: 72),
@@ -1152,6 +1278,20 @@ class SpeechBubble extends StatelessWidget {
   );
 }
 
+Color futureCalendarInk(Color base, Color surface) {
+  // Keep the weekday hue and reduce contrast only as far as readable.
+  var low = 0.0, high = .55;
+  for (var i = 0; i < 8; i++) {
+    final mid = (low + high) / 2;
+    if (uiContrast(Color.lerp(base, surface, mid)!, surface) >= 3.5) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return Color.lerp(base, surface, low)!;
+}
+
 class CalendarDayLabel extends StatelessWidget {
   const CalendarDayLabel({
     super.key,
@@ -1174,6 +1314,13 @@ class CalendarDayLabel extends StatelessWidget {
     final color = future
         ? DiaryTheme.colours(context).muted
         : Theme.of(context).textTheme.bodyMedium?.color;
+    final surface = Theme.of(context).scaffoldBackgroundColor;
+    final ink = future
+        ? futureCalendarInk(
+            dateInk ?? Theme.of(context).colorScheme.onSurface,
+            surface,
+          )
+        : dateInk ?? color;
     Widget label(String text, String id, {bool bold = false}) => SizedBox(
       height: line,
       width: double.infinity,
@@ -1188,7 +1335,7 @@ class CalendarDayLabel extends StatelessWidget {
               fontSize: bold ? 15 : 13,
               height: bold ? 1.15 : null,
               fontWeight: bold ? FontWeight.w700 : FontWeight.normal,
-              color: bold ? color : dateInk ?? color,
+              color: bold ? color : ink,
             ),
           ),
         ),
@@ -1235,7 +1382,7 @@ class CalendarDayLabel extends StatelessWidget {
                     key: ValueKey('calendar-holiday-$date'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: dateInk,
+                      color: ink,
                       fontSize: 11,
                       height: 1.1,
                       fontWeight: FontWeight.w600,
@@ -1383,7 +1530,7 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
   );
 
   Widget _calendar(BuildContext context) {
-    final today = widget.clock();
+    final today = widget.clock().toLocal();
     final surface = Theme.of(context).scaffoldBackgroundColor;
     final first = DateTime(month.year, month.month, 1).weekday % 7;
     final colours = DiaryTheme.colours(context);
@@ -1588,7 +1735,9 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
 /// Both saved results and later reads share this fixed scene and lower panel.
 /// Reading has no save, voice, advertisement or idle-return owner.
 class DiarySceneFrame extends StatelessWidget {
+  final ValueChanged<double>? onLayout;
   const DiarySceneFrame({
+    this.onLayout,
     super.key,
     required this.catalog,
     required this.character,
@@ -1613,15 +1762,8 @@ class DiarySceneFrame extends StatelessWidget {
         character,
         '日記を書く',
       );
-      final expression = !complete
-          ? 'normal'
-          : score >= 90
-          ? 'happy'
-          : score >= 70
-          ? 'content'
-          : score <= 40
-          ? 'worry'
-          : 'normal';
+      onLayout?.call(scene.portraitHeight);
+      final expression = complete ? resultExpression(score) : 'normal';
       return Padding(
         padding: EdgeInsets.symmetric(
           horizontal: scene.horizontalPadding,
@@ -2859,7 +3001,9 @@ class _CharacterDetails extends StatelessWidget {
 }
 
 class DiarySettingsPage extends StatefulWidget {
+  final bool active;
   const DiarySettingsPage({
+    this.active = true,
     super.key,
     this.ads,
     required this.store,
@@ -2875,6 +3019,23 @@ class DiarySettingsPage extends StatefulWidget {
 }
 
 class _DiarySettingsPageState extends State<DiarySettingsPage> {
+  final _scroll = ScrollController(keepScrollOffset: false);
+  @override
+  void didUpdateWidget(DiarySettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active && !widget.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.active && _scroll.hasClients) _scroll.jumpTo(0);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   Future<void> _openPlan() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => PremiumPlanPage(
@@ -2903,49 +3064,72 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
   @override
   Widget build(BuildContext context) {
     final settings = widget.store.state.settings;
+    final notice = backupNotice(widget.store.state);
     Widget row(
       String id,
       IconData icon,
       String title,
       VoidCallback onTap, {
       String? subtitle,
-    }) => ListTile(
-      key: ValueKey('setting-$id'),
-      contentPadding: EdgeInsets.zero,
-      minLeadingWidth: 32,
-      minTileHeight: 48,
-      leading: SettingsLeadingIcon(Icon(icon)),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: const Icon(Icons.chevron_right, size: 20),
-      onTap: onTap,
-    );
-    final items = <Widget>[
-      ListTile(
-        key: const ValueKey('setting-premium'),
+    }) {
+      final warning = id == 'backup' && notice != null;
+      return ListTile(
+        key: ValueKey('setting-$id'),
         contentPadding: EdgeInsets.zero,
-        minLeadingWidth: 32,
-        leading: const SettingsLeadingIcon(PremiumMark()),
-        trailing: const Icon(Icons.chevron_right, size: 20),
-        title: const Text('プレミアムプラン'),
-        subtitle: Text(
-          subscription.active
-              ? (ownerStoreTest ? 'ストア加入中（テスト）' : '加入中')
-              : subscription.configured
-              ? '月額プラン・購入の復元'
-              : '初回1か月無料・以後月額300円',
+        minTileHeight: 48,
+        title: Row(
+          children: [
+            SettingsLeadingIcon(
+              id == 'premium' ? const PremiumMark() : Icon(icon),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: Text(title)),
+          ],
         ),
-        onTap: _openPlan,
-      ),
-      ListTile(
-        key: const ValueKey('setting-theme'),
-        contentPadding: EdgeInsets.zero,
-        minLeadingWidth: 32,
-        leading: const SettingsLeadingIcon(Icon(Icons.color_lens_outlined)),
+        subtitle: warning
+            ? Row(
+                children: [
+                  const SizedBox(
+                    width: 32,
+                    child: Icon(
+                      Icons.warning_rounded,
+                      color: Color(0xffe9ad00),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(child: Text(notice)),
+                ],
+              )
+            : subtitle == null
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(left: 48),
+                child: Text(subtitle),
+              ),
         trailing: const Icon(Icons.chevron_right, size: 20),
-        title: const Text('カラーテーマ'),
-        subtitle: Text(effectiveTheme(settings)?.label ?? 'クラシック'),
-        onTap: _chooseTheme,
+        onTap: onTap,
+      );
+    }
+
+    final items = <Widget>[
+      row(
+        'premium',
+        Icons.star,
+        'プレミアムプラン',
+        _openPlan,
+        subtitle: subscription.active
+            ? (ownerStoreTest ? 'ストア加入中（テスト）' : '加入中')
+            : subscription.configured
+            ? '月額プラン・購入の復元'
+            : '初回1か月無料・以後月額300円',
+      ),
+      row(
+        'theme',
+        Icons.color_lens_outlined,
+        'カラーテーマ',
+        _chooseTheme,
+        subtitle: effectiveTheme(settings)?.label ?? 'クラシック',
       ),
       row(
         'notifications',
@@ -2960,12 +3144,14 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
       ),
       row('backup', Icons.backup_outlined, 'バックアップ', () {
         final shell = context.findAncestorStateOfType<_DiaryShellState>();
-        Navigator.of(context, rootNavigator: true).push(
+        if (shell != null) {
+          unawaited(shell._openBackup());
+          return;
+        }
+        Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => BackupPage(
-              store: widget.store,
-              onRestore: shell?._restoredBackup ?? widget.onChange,
-            ),
+            builder: (_) =>
+                BackupPage(store: widget.store, onRestore: widget.onChange),
           ),
         );
       }),
@@ -3031,16 +3217,9 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
     ];
     return SingleChildScrollView(
       key: const ValueKey('settings-list'),
+      controller: _scroll,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Column(
-        children: [
-          ...items,
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('日記と設定はこの端末に保存されます。アプリを削除するとデータも消えます。'),
-          ),
-        ],
-      ),
+      child: Column(children: items),
     );
   }
 }
@@ -3120,6 +3299,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   Timer? _idleTimer;
   int _idleEpoch = 0;
   bool _visible = true;
+  int _foregroundGeneration = 0;
   bool _foreground = true;
   bool _pendingHome = false;
   Future<void> _draftWrites = Future<void>.value();
@@ -3257,6 +3437,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
+    if (!_foreground) _foregroundGeneration++;
     _cancelIdle();
     if (_inputModalOpen) return;
     if (_foreground) {
@@ -3291,7 +3472,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   Future<void> _chooseVoice() => _openInput('voice');
 
   Future<void> _skipContent() async {
-    if (_busy) return;
+    if (_accepting || _busy || _inputModalOpen) return;
     final pending = _pendingInput?['text'];
     if (pending is String && pending != _content.text) {
       final discard = await showDialog<bool>(
@@ -3332,25 +3513,44 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     await _save();
   }
 
+  double _portraitHeight = 170;
+  Future<void> _prepareResult(int score) async {
+    while (mounted) {
+      final id = _character, height = _portraitHeight;
+      await PortraitPreparation.warm(
+        context,
+        widget.catalog,
+        id,
+        height,
+        resultExpression(score),
+      );
+      if (!mounted || (id == _character && height == _portraitHeight)) return;
+    }
+  }
+
   Future<void> _save() async {
     if (_busy || _leaving || !{'choice', 'content', 'error'}.contains(_phase)) {
       return;
     }
+    final generation = _foregroundGeneration;
     final savingMessage = _sceneMessage;
     _cancelIdle();
     setState(() {
       _savingCharacter = _character;
       _savingPhase = _phase;
       _savingMessage = savingMessage;
+      _accepting = false;
       _busy = true;
       _saveError = null;
       _phase = 'saving';
     });
     await _stop();
+    if (!mounted) return;
     _focus.unfocus();
     _draftEpoch++;
     _draftTimer?.cancel();
     await _draftWrites;
+    if (!mounted) return;
     final now = DateTime.now().toUtc().toIso8601String();
     final score = parseJapaneseScore(_score.text)!;
     final old = widget.entry;
@@ -3380,31 +3580,70 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           return settings.recordUsage(id, instant);
         },
       );
-      widget.onCommitted?.call();
-      if (mounted) {
-        setState(() {
-          _phase = 'complete';
-          _draftError = null;
-        });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _armIdle();
-        });
-      }
-      unawaited(widget.ads.preloadInterstitial());
     } catch (_) {
       if (mounted) {
         setState(() {
           _phase = 'error';
+          _busy = false;
           _saveError = '保存できませんでした。入力内容は残っています。日記が更新されている場合は読み直してください。';
         });
       }
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      return;
     }
+    if (!mounted) return;
+    widget.onCommitted?.call();
+    final preparedFor = (_character, _portraitHeight);
+    final prepared = _prepareResult(score);
+    try {
+      final ads = widget.ads;
+      bool eligible() =>
+          mounted &&
+          generation == _foregroundGeneration &&
+          _foreground &&
+          _visible &&
+          _phase == 'saving' &&
+          !_leaving;
+      // The keyboard can outlive the dialog's reverse animation.
+      if (eligible() && _bannerRestorePending) {
+        _keyboardClosed = Completer<void>();
+        await _keyboardClosed!.future.timeout(
+          const Duration(milliseconds: 450),
+          onTimeout: () {},
+        );
+        _keyboardClosed = null;
+      }
+      // Reserve this save for a native review instead of stacking two
+      // full-screen presentations on people who save just once per day.
+      if (eligible() &&
+          widget.onSavedReturn != null &&
+          reviewDue(widget.store.state, widget.clock()) &&
+          (ads is! DiaryAds || !ads.reviewBlocked) &&
+          await reviewAvailable()) {
+        _reviewCandidate = eligible();
+      } else if (eligible()) {
+        await ads.beforeResult(canPresent: eligible);
+      }
+    } catch (_) {
+      /* Diary is already saved. */
+    }
+    await prepared;
+    if (!mounted) return;
+    if (preparedFor != (_character, _portraitHeight)) {
+      await _prepareResult(score);
+      if (!mounted) return;
+    }
+    setState(() {
+      _phase = 'complete';
+      _busy = false;
+      _draftError = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _armIdle();
+    });
   }
 
   Future<void> _back() async {
-    if (_busy || _leaving || _phase == 'complete') return;
+    if (_accepting || _busy || _leaving || _phase == 'complete') return;
     await _stop();
     if (!mounted) return;
     if (_phase == 'content' || _phase == 'error') {
@@ -3447,33 +3686,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _cancelIdle();
     _leaving = true;
     setState(() => _busy = true);
-    try {
-      final ads = widget.ads;
-      bool eligible() =>
-          mounted &&
-          _foreground &&
-          _visible &&
-          _phase == 'complete' &&
-          _leaving;
-      // Reserve this return for a native review instead of stacking two
-      // full-screen presentations on people who save just once per day.
-      if (widget.onSavedReturn != null &&
-          reviewDue(widget.store.state, widget.clock()) &&
-          (ads is! DiaryAds || !ads.reviewBlocked) &&
-          await reviewAvailable()) {
-        _reviewCandidate = eligible();
-      } else if (eligible()) {
-        await ads.returnHome(canPresent: eligible);
-      }
-    } catch (_) {
-      /* Diary is already saved. */
-    }
     if (mounted) _finishHome();
   }
 
   Future<bool> pause() async {
     _cancelIdle();
-    if (_busy || _leaving || _inputModalOpen) return false;
+    if (_accepting || _busy || _leaving || _inputModalOpen) return false;
     _leaving = true;
     try {
       await _stop();
@@ -3498,7 +3716,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     setState(() => _score.text = '${value.clamp(0, 100)}');
   }
 
+  Completer<void>? _keyboardClosed;
+  bool _accepting = false;
   Widget _controls() {
+    if (_accepting) return const Center(child: Text('保存しています…'));
     final score = parseJapaneseScore(_score.text) ?? 50;
     if (_phase == 'score') {
       return Column(
@@ -3643,6 +3864,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         mounted &&
         View.of(context).viewInsets.bottom == 0) {
       _bannerRestorePending = false;
+      _keyboardClosed?.complete();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_inputModalOpen) {
           widget.onBannerSuppressedChanged?.call(false);
@@ -3653,7 +3875,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
   }
 
   Future<void> _openInput(String mode) async {
-    if (_busy || _inputModalOpen || _phase != 'choice') return;
+    if (_accepting || _busy || _inputModalOpen || _phase != 'choice') return;
     _inputModalOpen = true;
     _draftTimer?.cancel();
     _cancelIdle();
@@ -3674,6 +3896,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         initialText: initial,
         voice: _voice,
         onDraft: _persistPending,
+        onAccepting: () {
+          if (mounted) setState(() => _accepting = true);
+        },
       ),
     );
     final result = await Navigator.of(context, rootNavigator: true).push(route);
@@ -3734,6 +3959,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       complete: _phase == 'complete',
       message: _sceneMessage,
       keyPrefix: 'editor',
+      onLayout: (height) => _portraitHeight = height,
       controls: _controls(),
     );
     return PopScope(
@@ -3767,7 +3993,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     fit: StackFit.expand,
     children: [
       body,
-      if (!{'complete', 'saving'}.contains(_phase))
+      if (!_accepting && !{'complete', 'saving'}.contains(_phase))
         Positioned(
           top: 0,
           left: 0,

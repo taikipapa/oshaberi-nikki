@@ -26,7 +26,7 @@ class FixedLayoutAds extends DiaryAds {
   @override
   Future<void> preloadInterstitial() async {}
   @override
-  Future<void> returnHome({bool Function()? canPresent}) async {}
+  Future<void> beforeResult({bool Function()? canPresent}) async {}
 }
 
 void main() {

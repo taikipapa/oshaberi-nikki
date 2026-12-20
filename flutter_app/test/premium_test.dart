@@ -190,7 +190,7 @@ void main() {
     final ads = DiaryAds(store);
     expect(await ads.initialize(), false);
     await ads.preloadInterstitial();
-    await ads.returnHome();
+    await ads.beforeResult();
     expect(await ads.reward(), false);
     expect(calls, isEmpty);
     expect(store.state.lastInterstitialDate, '2026-12-16');
@@ -213,7 +213,7 @@ void main() {
       });
       final ads = DiaryAds(store);
       final future = kind == 'loadInterstitialAd'
-          ? ads.returnHome()
+          ? ads.beforeResult()
           : ads.reward();
       final id = await loaded.future;
       await verifiedMembership();

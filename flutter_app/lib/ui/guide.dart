@@ -61,6 +61,7 @@ class GuidePage extends StatelessWidget {
                       (size.maxWidth - 56) /
                       MediaQuery.textScalerOf(context).scale(1);
                   return FixedItemPages(
+                    topAligned: !_faq,
                     count: items.length,
                     itemHeight: width >= 260
                         ? (_faq ? 64 : 58)

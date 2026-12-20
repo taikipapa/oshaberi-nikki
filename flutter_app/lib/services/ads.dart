@@ -21,7 +21,7 @@ part 'ad_stock.dart';
 abstract interface class AdsGateway {
   Future<bool> reward({bool Function()? canPresent});
   Future<void> preloadInterstitial();
-  Future<void> returnHome({bool Function()? canPresent});
+  Future<void> beforeResult({bool Function()? canPresent});
   void dispose();
 }
 
@@ -648,10 +648,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   Future<void> preloadInterstitial() => _inter.prepare();
 
   @override
-  Future<void> returnHome({bool Function()? canPresent}) async {
+  Future<void> beforeResult({bool Function()? canPresent}) async {
     final foreground = _foregroundEpoch, epoch = _entitlementEpoch;
     var capped = false;
-    bool ownsReturn() {
+    bool ownsSave() {
       if (_disposed ||
           !_active ||
           premium ||
@@ -675,7 +675,7 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       );
     }
 
-    if (!ownsReturn() || (ios && _inter._ad != null && !_allowed)) {
+    if (!ownsSave() || (ios && _inter._ad != null && !_allowed)) {
       stopped();
       return;
     }
@@ -698,22 +698,26 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     final ad = _inter._ad;
     if (ad == null ||
         !_allowed ||
-        !ownsReturn() ||
+        !ownsSave() ||
         !_inter.fresh ||
         !await _canShowNative(budget - elapsed.elapsed) ||
         !_allowed ||
-        !ownsReturn() ||
+        !ownsSave() ||
         !_inter.fresh ||
         !identical(ad, _inter._ad)) {
       stopped();
       return;
     }
     _presenting = true;
-    final clear = await guard.readyForAd();
-    _presenting = false;
+    final bool clear;
+    try {
+      clear = await guard.readyForAd();
+    } finally {
+      _presenting = false;
+    }
     if (!clear ||
         !_allowed ||
-        !ownsReturn() ||
+        !ownsSave() ||
         !_inter.fresh ||
         !identical(ad, _inter._ad)) {
       stopped();
@@ -771,9 +775,14 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       );
       await complete.future.timeout(
         const Duration(minutes: 2),
-        onTimeout: () {
+        onTimeout: () async {
           _log(Area.interstitial, Signal.timeout);
-          close();
+          // A confirmed presentation still owns the screen until dismissal.
+          if (confirmed) {
+            await complete.future;
+          } else {
+            close();
+          }
         },
       );
     } finally {

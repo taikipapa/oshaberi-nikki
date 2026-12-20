@@ -123,10 +123,10 @@ void main() {
       await ads.preloadInterstitial();
       answer = Completer<String>();
       final check = ads.initialize();
-      await ads.returnHome();
+      await ads.beforeResult();
       answer.complete('restricted');
       expect(await check, false);
-      await ads.returnHome();
+      await ads.beforeResult();
       expect(shows, 0);
       ads.dispose();
     },
@@ -253,7 +253,7 @@ void main() {
       return null;
     });
     final ads = DiaryAds(AdsStore());
-    final returning = ads.returnHome(canPresent: () => allowed);
+    final returning = ads.beforeResult(canPresent: () => allowed);
     final id = await loaded.future;
     allowed = false;
     await event(id, 'onAdLoaded');
@@ -297,14 +297,14 @@ void main() {
           return null;
         });
         final ads = DiaryAds(store);
-        await ads.returnHome();
+        await ads.beforeResult();
         expect(store.marks, failShow ? 0 : 1);
-        await ads.returnHome();
+        await ads.beforeResult();
         expect(shows, failShow ? 2 : 1);
         ads.dispose();
         if (!failShow) {
           final reopened = DiaryAds(store);
-          await reopened.returnHome();
+          await reopened.beforeResult();
           expect(shows, 1);
           reopened.dispose();
         }
@@ -405,7 +405,7 @@ void main() {
       });
       final ads = DiaryAds(AdsStore());
       await ads.preloadInterstitial();
-      await ads.returnHome();
+      await ads.beforeResult();
       ads.dispose();
     },
   );

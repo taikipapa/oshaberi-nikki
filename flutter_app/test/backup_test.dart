@@ -11,6 +11,7 @@ import 'package:oshaberi_nikki/services/backup_service.dart';
 import 'package:oshaberi_nikki/services/diary_prompts.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/backup_page.dart';
+import 'package:oshaberi_nikki/ui/settings_support.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
 import 'fixtures.dart';
@@ -207,6 +208,65 @@ void main() {
       expect(restore.duplicates, 2);
       await store.restoreBackup(restore, preferences: false);
       expect(store.state.revision, base.revision);
+    });
+    test('backup advice counts distinct surviving saved dates, restart, retry and both resets', () async {
+      const notice = 'バックアップをお勧めします';
+      expect(backupNotice(store.state), 'アプリを削除するとデータも消えます');
+      await service.save(BackupMode.setup, progress);
+      String day(int i) => '2024-01-0$i';
+      Future<void> write(int i) async {
+        final d = day(i), old = store.state.entries[day(i)];
+        await store.save(
+          DiaryEntry({
+            ...entryFields(date: d, score: 0, text: ''),
+            'id': d,
+            'updatedAt': DateTime.now().toUtc().toIso8601String(),
+          }),
+          expectedUpdatedAt: old?.updatedAt,
+        );
+      }
+
+      for (var i = 1; i <= 6; i++) {
+        await write(i);
+      }
+      await write(2);
+      await store.saveDraft({...draft, 'score': '72'});
+      expect(unbackedDates(store.state), hasLength(6));
+      expect(backupNotice(store.state), isNull);
+      await write(7);
+      expect(backupNotice(store.state), notice);
+      final reopen = DiaryStore(store.directory, FakeLegacy({}));
+      await reopen.open();
+      expect(backupNotice(reopen.state), notice);
+      await store.delete(day(1), store.state.entries[day(1)]!.updatedAt);
+      expect(backupNotice(store.state), isNull);
+      await write(1);
+      cancel = true;
+      await expectLater(
+        service.save(BackupMode.manual, progress),
+        throwsA(isA<BackupCancelled>()),
+      );
+      expect(backupNotice(store.state), notice);
+      cancel = false;
+      fail = true;
+      await expectLater(
+        service.save(BackupMode.automatic, progress),
+        throwsA(isA<PlatformException>()),
+      );
+      expect(backupNotice(store.state), notice);
+      fail = false;
+      await service.save(BackupMode.automatic, progress);
+      expect(unbackedDates(store.state), isEmpty);
+      for (var i = 1; i <= 7; i++) {
+        await write(i);
+      }
+      expect(backupNotice(store.state), notice);
+      await service.save(BackupMode.manual, progress);
+      expect(unbackedDates(store.state), isEmpty);
+      expect(
+        utf8.decode(backupBytes(store.state)),
+        isNot(contains('pendingDates')),
+      );
     });
     test('automatic setup, unchanged restart, irrelevant writes, edits, retry and off', () async {
       expect(backupDue(store.state), false);
@@ -445,6 +505,8 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(find.textContaining('保存当時のパスワード'), findsNothing);
+        expect(find.textContaining(RegExp('日記[0-9]+件・下書き')), findsNothing);
         final label = tester.getSemantics(warning).getSemanticsData().label;
         expect(label, startsWith('注意。'));
         expect(find.bySemanticsLabel(label), findsOneWidget);
@@ -463,13 +525,78 @@ void main() {
             closeTo(0, 1),
           );
         } else {
-          expect(label, contains('誰でも読めます'));
+          expect(label, contains('誰でも読めてしまいます'));
           expect(label, isNot(contains('機種変更')));
         }
-        await tester.scrollUntilVisible(find.textContaining('保存当時のパスワード'), 150);
+        await tester.scrollUntilVisible(find.text('バックアップから復元'), 150);
         await tester.pumpAndSettle();
+        expect(find.textContaining('購入や広告の利用権'), findsNothing);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+  for (final dark in [false, true]) {
+    testWidgets(
+      'unbacked warning, saved timestamp and exact notices dark=$dark',
+      (t) async {
+        messenger.setMockMethodCallHandler(
+          backupChannel,
+          (call) async => call.method == 'policy'
+              ? {'protected': true, 'saved': false}
+              : null,
+        );
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(backupChannel, null),
+        );
+        t.view.physicalSize = const Size(393, 1200);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        for (final backed in [false, true]) {
+          final store = MemoryStore();
+          if (backed) {
+            store.current = store.current.copy(
+              settings: DiarySettings({
+                ...store.state.settings.stored,
+                backupKey: {'last': '2026-12-20T11:30:00'},
+              }),
+            );
+          }
+          await t.pumpWidget(
+            MaterialApp(
+              theme: dark ? ThemeData.dark() : ThemeData.light(),
+              home: BackupPage(store: store, onRestore: () {}),
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(
+            find.byIcon(Icons.warning_rounded),
+            backed ? findsNothing : findsOneWidget,
+          );
+          expect(
+            find.text('まだバックアップしていません'),
+            backed ? findsNothing : findsOneWidget,
+          );
+          expect(
+            find.text('最終保存　2026-12-20 11:30'),
+            backed ? findsOneWidget : findsNothing,
+          );
+          expect(find.textContaining(RegExp('日記[0-9]+件')), findsNothing);
+          expect(find.text('選んだフォルダに .oshaberi ファイルを新しく作ります'), findsOneWidget);
+          expect(find.text('最初に保存先を選び\n次回から起動時に自動保存します'), findsOneWidget);
+          expect(
+            t
+                .widget<SwitchListTile>(
+                  find.byKey(const ValueKey('backup-protected')),
+                )
+                .value,
+            isTrue,
+          );
+          expect(find.textContaining('保存当時のパスワード'), findsNothing);
+          expect(find.textContaining('購入や広告の利用権'), findsNothing);
+          expect(t.takeException(), isNull);
+          await t.pumpWidget(const SizedBox());
+        }
       },
     );
   }
@@ -506,7 +633,7 @@ void main() {
     await tester.tap(find.text('保護をオフにする'));
     await tester.pumpAndSettle();
     expect(protection, false);
-    expect(find.textContaining('誰でも読めます'), findsOneWidget);
+    expect(find.textContaining('誰でも読めてしまいます'), findsOneWidget);
     expect(methods, isNot(contains('reveal')));
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -627,6 +754,72 @@ void main() {
     expect(find.text('手動バックアップ'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  for (final dark in [false, true]) {
+    testWidgets(
+      'settings notice follows surviving dates and aligns descriptions in enlarged text dark=$dark',
+      (t) async {
+        final store = MemoryStore();
+        t.view.physicalSize = const Size(375, 810);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        for (final n in [-1, 6, 7, 0]) {
+          final entries = <String, DiaryEntry>{};
+          for (var i = 1; i <= n; i++) {
+            final d = '2026-01-0$i';
+            entries[d] = DiaryEntry({...entryFields(date: d), 'id': d});
+          }
+          store.current = DiaryState(
+            entries: entries,
+            settings: DiarySettings({
+              if (n >= 0)
+                backupKey: {
+                  'last': '2026-01-01',
+                  'pendingDates': entries.keys.toList(),
+                },
+            }),
+          );
+          await t.pumpWidget(
+            MaterialApp(
+              theme: dark ? ThemeData.dark() : ThemeData.light(),
+              home: MediaQuery(
+                data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+                child: Scaffold(
+                  body: DiarySettingsPage(store: store, onChange: () {}),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(
+            find.text('アプリを削除するとデータも消えます'),
+            n < 0 ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.text('バックアップをお勧めします'),
+            n == 7 ? findsOneWidget : findsNothing,
+          );
+          expect(find.textContaining('日記と設定はこの端末'), findsNothing);
+          for (final id in ['premium', 'theme', 'contact', 'backup']) {
+            final tile = find.byKey(ValueKey('setting-$id'));
+            final icon = find.descendant(
+              of: tile,
+              matching: find.byType(SettingsLeadingIcon),
+            );
+            final text = find.descendant(of: tile, matching: find.byType(Text));
+            expect(
+              t.getCenter(icon).dy,
+              closeTo(t.getCenter(text.first).dy, .01),
+            );
+            if (text.evaluate().length > 1) {
+              expect(t.getTopLeft(text.first).dx, t.getTopLeft(text.last).dx);
+            }
+          }
+          expect(t.takeException(), isNull);
+        }
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   for (final mode in ['first', 'due', 'unchanged']) {
     testWidgets('startup $mode never exports without confirmation', (
       tester,
@@ -634,6 +827,7 @@ void main() {
       final actions = <String>[];
       messenger.setMockMethodCallHandler(backupChannel, (call) async {
         actions.add(call.method);
+        if (call.method == 'read') return null;
         return {'protected': false, 'saved': false};
       });
       addTearDown(
@@ -669,6 +863,16 @@ void main() {
         mode == 'due' ? findsOneWidget : findsNothing,
       );
       expect(actions, mode == 'due' ? ['policy'] : isEmpty);
+      if (mode == 'first') {
+        await tester.tap(find.text('引き継ぐ'));
+        await tester.pumpAndSettle();
+        expect(actions, contains('read'));
+        expect(find.byType(BackupPage), findsOneWidget);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(BackupPage), findsNothing);
+      }
       if (mode == 'due') {
         expect(find.textContaining('パスワード保護はオフです'), findsOneWidget);
         await tester.tap(find.text('今回はしない'));

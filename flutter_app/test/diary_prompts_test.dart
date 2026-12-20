@@ -72,6 +72,9 @@ void main() {
     addTearDown(t.view.resetDevicePixelRatio);
     await t.pumpWidget(
       MaterialApp(
+        locale: const Locale('ja'),
+        supportedLocales: const [Locale('ja')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DiaryShell(
           store: store,
           catalog: catalog,
@@ -270,21 +273,39 @@ void main() {
       await mount(t);
       await tap(t, 'nav-action-3');
       await tap(t, 'setting-notifications');
-      expect(find.text('21:00'), findsOneWidget);
+      expect(find.text('通知時刻'), findsOneWidget);
       expect(count('authorize'), 0);
-      await tap(t, 'reminder-time');
-      Navigator.of(t.element(find.text('OK')))
-          .pop(const TimeOfDay(hour: 8, minute: 35));
+      final keyboard = find.byIcon(Icons.keyboard_outlined);
+      await t.tap(keyboard, warnIfMissed: false);
+      await t.drag(
+        find.byType(TimePickerDialog),
+        const Offset(30, 40),
+        warnIfMissed: false,
+      );
       await t.pumpAndSettle();
-      expect(count('authorize'), 0);
-      expect(find.text('08:35'), findsOneWidget);
-      expect(reminderMinute(store.state.settings), 515);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.bySemanticsLabel('OK'), findsNothing);
+      expect(reminderMinute(store.state.settings), 1260);
       await tap(t, 'daily-reminder');
       expect(find.textContaining('許可されていません'), findsOneWidget);
       expect(reminderEnabled(store.state.settings), isFalse);
       permission = true;
       await tap(t, 'daily-reminder');
       expect(reminderEnabled(store.state.settings), isTrue);
+      await t.tap(keyboard);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).first, '08');
+      await t.enterText(find.byType(TextField).last, '35');
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(reminderMinute(store.state.settings), 515);
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await t.tap(keyboard);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).first, '10');
+      await t.tap(find.text('キャンセル'));
+      await t.pumpAndSettle();
+      expect(reminderMinute(store.state.settings), 515);
       expect(
         (calls.lastWhere((c) => c.method == 'schedule').arguments
             as Map)['minute'],

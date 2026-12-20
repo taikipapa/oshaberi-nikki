@@ -78,9 +78,6 @@ bool _leavingApp = false;
 Future<void> confirmSite(BuildContext context, DiarySite site) => _confirmExit(
   context,
   message: 'サイトに移動します。よろしいですか？',
-  hint: site == DiarySite.contact
-      ? '広告の報告は、移動先のメール宛てに表示日時と広告の内容をお送りください。'
-      : null,
   launch: () => _links.invokeMethod<bool>('openWeb', site.url),
   failure: 'ブラウザを開けませんでした。',
 );

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/backup_data.dart';
 import '../data/diary_store.dart';
 import '../services/backup_service.dart';
+import '../services/banner_guard.dart';
 
 class _BackupWarning extends StatelessWidget {
   const _BackupWarning({required this.protected});
@@ -17,7 +18,7 @@ class _BackupWarning extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final text = protected
         ? '機種変更や再インストールの前にパスワードを控えてください。\n新しい端末や再インストール後は、保存したパスワードを確認できません。'
-        : '日記や下書きは暗号化されず、ファイルを持つ人なら誰でも読めます。';
+        : '日記や下書きは暗号化されず\nファイルを持つ人なら誰でも読めてしまいます';
     return Semantics(
       key: const ValueKey('backup-warning'),
       container: true,
@@ -187,16 +188,20 @@ class BackupPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onRestore,
+    this.onSaved,
     this.start,
   });
   final DiaryStore store;
   final VoidCallback onRestore;
+  final VoidCallback? onSaved;
   final BackupStart? start;
   @override
-  State<BackupPage> createState() => _BackupPageState();
+  State<BackupPage> createState() => BackupPageState();
 }
 
-class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
+class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
+  bool get blocked => busy || settingsBusy || _launchPending;
+  late bool _launchPending = widget.start != null;
   BackupPolicy? policy;
   bool settingsBusy = false;
   String? revealed;
@@ -255,7 +260,10 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       message = null;
     });
     try {
-      final value = await backupChannel.invokeMethod<String>('reveal');
+      final value = await BannerScope.system(
+        context,
+        () => backupChannel.invokeMethod<String>('reveal'),
+      );
       if (value == null) return;
       // Device credentials can complete just before the resumed event.
       for (var i = 0; mounted && !active && i < 30; i++) {
@@ -346,6 +354,7 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       if (!mounted) return;
       await _load();
       if (!mounted) return;
+      setState(() => _launchPending = false);
       if (widget.start == BackupStart.save) {
         unawaited(_run(BackupMode.automatic));
       }
@@ -382,10 +391,14 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
           return;
         }
         if (!mounted) return;
-        final name = await service.save(mode, progress);
+        final name = await BannerScope.system(
+          context,
+          () => service.save(mode, progress),
+        );
+        widget.onSaved?.call();
         message = 'バックアップが完了しました\n$name';
       } else {
-        final bytes = await service.pick();
+        final bytes = await BannerScope.system(context, service.pick);
         if (!mounted || bytes == null) return;
         RestorePlan? plan;
         if (!encryptedBackup(bytes)) {
@@ -521,11 +534,11 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
     final enabled = local['folder'] is String;
     final date = DateTime.tryParse(local['last']?.toString() ?? '')?.toLocal();
     return PopScope(
-      canPop: !busy,
+      canPop: !blocked,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('バックアップ'),
-          automaticallyImplyLeading: !busy,
+          automaticallyImplyLeading: !blocked,
         ),
         body: SafeArea(
           child: ListView(
@@ -554,20 +567,40 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                       child: Semantics(liveRegion: true, child: Text(message!)),
                     ),
                   ),
-                Text(
-                  date == null
-                      ? 'まだバックアップしていません'
-                      : '最終保存　${date.toString().substring(0, 16)}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text('日記${state.entries.length}件・下書き${state.drafts.length}件'),
+                if (date == null)
+                  const ColoredBox(
+                    color: Color(0xfffff3bd),
+                    child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_rounded, color: Color(0xffab7200)),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'まだバックアップしていません',
+                              style: TextStyle(
+                                color: Color(0xff543900),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    '最終保存　${date.toString().substring(0, 16)}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () => _run(BackupMode.manual),
                   icon: const Icon(Icons.save_outlined),
                   label: const Text('手動バックアップ'),
                 ),
-                const Text('選んだフォルダに .oshaberi ファイルを新しく作ります。'),
+                const Text('選んだフォルダに .oshaberi ファイルを新しく作ります'),
                 const SizedBox(height: 12),
                 SwitchListTile(
                   key: const ValueKey('backup-protected'),
@@ -623,7 +656,7 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   value: enabled,
                   onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
                   title: const Text('自動バックアップ'),
-                  subtitle: const Text('最初に保存先を選び、次回から変更があるときだけ起動時に確認します。'),
+                  subtitle: const Text('最初に保存先を選び\n次回から起動時に自動保存します'),
                 ),
                 if (enabled) ...[
                   OutlinedButton(
@@ -640,9 +673,6 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   onPressed: () => _run(null),
                   icon: const Icon(Icons.folder_open),
                   label: const Text('バックアップから復元'),
-                ),
-                const Text(
-                  '暗号化したファイルには保存当時のパスワードが必要です。購入や広告の利用権、通知の許可は引き継ぎません。',
                 ),
               ],
             ],

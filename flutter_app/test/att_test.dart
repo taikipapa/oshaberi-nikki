@@ -56,7 +56,7 @@ void main() {
           child: DiaryAdBanner(ads: ads),
         ),
       );
-      final returning = ads.returnHome();
+      final returning = ads.beforeResult();
       final reward = ads.reward();
       final preload = ads.preloadInterstitial();
       await t.pump(const Duration(seconds: 36));

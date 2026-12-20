@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 /// A route owns its cover until its overlay entries have actually gone away.
-/// Nested opaque pages occupy only the body after their transition settles.
+/// Opaque pages in the body navigator never overlap the fixed footer.
 class BannerGuard extends ValueNotifier<bool> {
   BannerGuard() : super(false);
   final _covers = <Object>{};
@@ -63,20 +63,13 @@ class BannerObserver extends NavigatorObserver {
   final bool nested;
   final _routes = <Route<dynamic>>{};
 
+  bool _bodyOnly(Route<dynamic> route) =>
+      nested && route is PageRoute && route.opaque && !route.fullscreenDialog;
+
   void _enter(Route<dynamic> route) {
-    if (!_routes.add(route)) return;
+    if (_bodyOnly(route) || !_routes.add(route)) return;
     guard._cover(route, true);
     if (route is TransitionRoute<dynamic>) {
-      if (nested && route.opaque) {
-        void changed(AnimationStatus status) {
-          if (_routes.contains(route)) {
-            guard._cover(route, status != AnimationStatus.completed);
-          }
-        }
-
-        route.animation?.addStatusListener(changed);
-        if (route.animation?.isCompleted == true) guard._cover(route, false);
-      }
       route.completed.whenComplete(() {
         guard._closing.remove(route.completed);
         _routes.remove(route);
@@ -109,9 +102,7 @@ class BannerObserver extends NavigatorObserver {
       _exit(route);
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute != null && _routes.contains(oldRoute)) {
-      _exit(oldRoute);
-      if (newRoute != null) _enter(newRoute);
-    }
+    if (oldRoute != null) _exit(oldRoute);
+    if (newRoute != null && !newRoute.isFirst) _enter(newRoute);
   }
 }

@@ -240,6 +240,47 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets(
+    'saved entry waits for ad before painting the result and starting three seconds',
+    (t) async {
+      final ads = NoAds()..returning = Completer<void>();
+      var homes = 0;
+      final store = await mount(t, ads: ads, home: () => homes++);
+      await result(t);
+      expect(store.attempts, hasLength(1));
+      expect(ads.returns, 1);
+      expect(find.byKey(const ValueKey('result-score')), findsNothing);
+      await t.pump(const Duration(seconds: 8));
+      expect(homes, 0);
+      ads.returning!.complete();
+      await t.pump();
+      await t.pump();
+      expect(find.byKey(const ValueKey('result-score')), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 2999));
+      expect(homes, 0);
+      await t.pump(const Duration(milliseconds: 1));
+      await t.pump();
+      expect(homes, 1);
+      expect(ads.returns, 1);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'disposed editor ignores late ad completion and never returns home',
+    (t) async {
+      final ads = NoAds()..returning = Completer<void>();
+      var homes = 0;
+      final store = await mount(t, ads: ads, home: () => homes++);
+      await result(t);
+      expect(ads.returns, 1);
+      await t.pumpWidget(const SizedBox());
+      ads.returning!.complete();
+      await t.pump(const Duration(seconds: 5));
+      expect(t.takeException(), isNull);
+      expect(store.attempts, hasLength(1));
+      expect(homes, 0);
+    },
+  );
   testWidgets('bottom Home races idle safely and waits for ad completion', (
     t,
   ) async {
@@ -255,6 +296,8 @@ void main() {
     expect(ads.returns, 1);
     expect(find.byType(DiaryEditor), findsOneWidget);
     ads.returning!.complete();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('nav-action-0')));
     await t.pumpAndSettle();
     expect(find.byType(DiaryEditor), findsNothing);
     expect(ads.returns, 1);
@@ -272,7 +315,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 2900));
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await t.pump(const Duration(seconds: 5));
-    expect(ads.returns, 0);
+    expect(ads.returns, 1);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pump(const Duration(milliseconds: 2990));
     expect(homes, 0);
@@ -321,6 +364,66 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets(
+    'manual OK keeps choice hidden during reverse frames, save, failed ad and cold image',
+    (t) async {
+      final ready = Completer<void>(), saving = Completer<void>();
+      final store = MemoryStore()..saving = saving;
+      final ads = NoAds()..returning = Completer<void>();
+      await t.pumpWidget(
+        PortraitPreparation(
+          load: (_, _) => ready.future,
+          child: MaterialApp(
+            home: DiaryEditor(
+              store: store,
+              catalog: catalog,
+              ads: ads,
+              date: '2026-12-14',
+              restored: const {'score': '96', 'phase': 'choice', 'content': ''},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final manual = find.byKey(const ValueKey('choose-manual'));
+      await t.tap(manual);
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '確定した手入力');
+      final ok = find.byKey(const ValueKey('input-ok'));
+      final repeatedTap = t.getCenter(ok);
+      await t.tap(ok);
+      await t.tapAt(repeatedTap);
+      final score = find.byKey(const ValueKey('result-score'));
+      for (var i = 0; i < 32; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        expect(manual, findsNothing);
+        expect(score, findsNothing);
+      }
+      expect(store.attempts, hasLength(1));
+      expect(ads.returns, 0);
+      saving.complete();
+      await t.pump();
+      expect(store.state.entries['2026-12-14']!.content, '確定した手入力');
+      expect(ads.returns, 1);
+      ads.returning!.completeError(StateError('show failed'));
+      await t.pump(const Duration(seconds: 4));
+      expect(score, findsNothing);
+      ready.complete();
+      await t.pump();
+      await t.pump();
+      expect(score, findsOneWidget);
+      expect(
+        t
+            .widget<CharacterPortrait>(
+              find.byKey(const ValueKey('editor-portrait')),
+            )
+            .expression,
+        'happy',
+      );
+      expect(store.attempts, hasLength(1));
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets('input finish stops voice and saves the late final once', (
     t,
   ) async {
@@ -332,7 +435,8 @@ void main() {
       }
       return null;
     });
-    final store = await mount(t, phase: 'content');
+    final ads = NoAds()..returning = Completer<void>();
+    final store = await mount(t, phase: 'content', ads: ads);
     await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
     await event(token!, '途中の文字');
@@ -340,6 +444,14 @@ void main() {
     await t.tap(find.byKey(const ValueKey('input-ok')));
     await t.pump();
     await event(token!, '最後まで確定した本文', done: true);
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const ValueKey('choose-voice')), findsNothing);
+      expect(find.byKey(const ValueKey('result-score')), findsNothing);
+      expect(find.text('最後まで確定した本文'), findsNothing);
+    }
+    expect(ads.returns, 1);
+    ads.returning!.complete();
     await t.pumpAndSettle();
     expect(store.state.entries['2026-12-14']!.content, '最後まで確定した本文');
     expect(store.attempts.length, 1);
