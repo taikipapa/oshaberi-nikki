@@ -8,8 +8,50 @@ import '../data/backup_data.dart';
 import '../data/diary_store.dart';
 import '../services/backup_service.dart';
 
-const passwordWarning =
-    'この端末のアプリ内だけに保存します。機種変更・再インストール後や変更前のファイルには、保存時のパスワードが必要です。';
+class _BackupWarning extends StatelessWidget {
+  const _BackupWarning({required this.protected});
+  final bool protected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final text = protected
+        ? '機種変更や再インストールの前にパスワードを控えてください。\n新しい端末や再インストール後は、保存したパスワードを確認できません。'
+        : '日記や下書きは暗号化されず、ファイルを持つ人なら誰でも読めます。';
+    return Semantics(
+      key: const ValueKey('backup-warning'),
+      container: true,
+      excludeSemantics: true,
+      label: '注意。$text',
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.errorContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: colors.onErrorContainer,
+              size: 22,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onErrorContainer, height: 1.45),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Future<String?> _password(BuildContext context, bool saving) =>
     showDialog<String>(
       context: context,
@@ -79,7 +121,7 @@ class _PasswordState extends State<_Password> with WidgetsBindingObserver {
         children: [
           Text(
             widget.saving
-                ? '12文字以上で設定してください。\n$passwordWarning'
+                ? '12文字以上で設定してください。この端末のアプリ内だけに保存します。'
                 : '保存時のパスワードを入力してください。',
           ),
           field(first, 'パスワード'),
@@ -532,13 +574,11 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   contentPadding: EdgeInsets.zero,
                   value: policy?.protected ?? true,
                   title: const Text('パスワード保護'),
-                  subtitle: Text(
-                    policy == null
-                        ? '設定を確認してください'
-                        : policy!.protected
-                        ? '暗号化して保存します'
-                        : '暗号化なし・誰でも読めます',
-                  ),
+                  subtitle: policy == null
+                      ? const Text('設定を確認してください')
+                      : policy!.protected
+                      ? const Text('暗号化して保存します')
+                      : null,
                   onChanged: settingsBusy || policy == null
                       ? null
                       : (v) => _configure(enable: v),
@@ -568,13 +608,14 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   ),
                 if (policy?.protected == true)
                   TextButton(
+                    key: const ValueKey('backup-set-password'),
                     onPressed: settingsBusy ? null : () => _configure(),
                     child: Text(
                       policy?.saved == true ? 'パスワードを変更' : 'パスワードを設定',
                     ),
                   ),
-                if (policy?.protected == true || policy?.saved == true)
-                  const Text(passwordWarning),
+                if (policy != null)
+                  _BackupWarning(protected: policy!.protected),
                 const Divider(height: 32),
                 SwitchListTile(
                   key: const ValueKey('backup-auto'),
@@ -600,7 +641,9 @@ class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   icon: const Icon(Icons.folder_open),
                   label: const Text('バックアップから復元'),
                 ),
-                const Text('ファイルを選び、内容を確認してから復元できます。購入や広告の利用権、通知の許可は引き継ぎません。'),
+                const Text(
+                  '暗号化したファイルには保存当時のパスワードが必要です。購入や広告の利用権、通知の許可は引き継ぎません。',
+                ),
               ],
             ],
           ),

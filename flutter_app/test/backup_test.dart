@@ -401,6 +401,78 @@ void main() {
       expect(() => BackupData.decode(utf8.encode(text)), throwsFormatException);
     });
   });
+  for (final (protected, saved) in [
+    (true, false),
+    (true, true),
+    (false, true),
+    (false, false),
+  ]) {
+    testWidgets(
+      'backup warning at 320px and 160% text protected=$protected saved=$saved',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        messenger.setMockMethodCallHandler(
+          backupChannel,
+          (call) async => call.method == 'policy'
+              ? {'protected': protected, 'saved': saved}
+              : null,
+        );
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(backupChannel, null),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 568),
+                textScaler: TextScaler.linear(1.6),
+              ),
+              child: BackupPage(store: MemoryStore(), onRestore: () {}),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final warning = find.byKey(const ValueKey('backup-warning'));
+        final button = find.byKey(const ValueKey('backup-set-password'));
+        await tester.scrollUntilVisible(protected ? button : warning, 120);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: warning,
+            matching: find.byIcon(Icons.warning_amber_rounded),
+          ),
+          findsOneWidget,
+        );
+        final label = tester.getSemantics(warning).getSemanticsData().label;
+        expect(label, startsWith('注意。'));
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+        if (protected) {
+          expect(label, contains('機種変更や再インストールの前にパスワードを控えてください'));
+          expect(label, contains('保存したパスワードを確認できません'));
+          expect(
+            find.descendant(
+              of: button,
+              matching: find.text(saved ? 'パスワードを変更' : 'パスワードを設定'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            tester.getTopLeft(warning).dy - tester.getBottomLeft(button).dy,
+            closeTo(0, 1),
+          );
+        } else {
+          expect(label, contains('誰でも読めます'));
+          expect(label, isNot(contains('機種変更')));
+        }
+        await tester.scrollUntilVisible(find.textContaining('保存当時のパスワード'), 150);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
   testWidgets('OFF requires a warning and deliberate confirmation', (
     tester,
   ) async {
@@ -473,6 +545,7 @@ void main() {
       expect(find.text(password), findsNothing);
       await reveal();
       expect(find.text(password), findsNothing);
+      await tester.scrollUntilVisible(find.textContaining('画面ロックが必要'), -120);
       expect(find.textContaining('画面ロックが必要'), findsOneWidget);
       await reveal();
       expect(find.text(password), findsOneWidget);

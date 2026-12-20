@@ -1,0 +1,25 @@
+00:00 +0: loading test/backup_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: local generations only explicit OFF writes readable JSON with a verified checksum
+00:00 +1: local generations a missing or unavailable password never falls back to a plain file
+00:00 +2: local generations saved encryption is reused and old protected files remain readable after OFF
+00:00 +3: local generations interruption after readback retains the previous checkpoint for retry
+00:00 +4: local generations restore of identical data without settings is a no-op
+00:00 +5: local generations automatic setup, unchanged restart, irrelevant writes, edits, retry and off
+00:00 +6: local generations cancel, readback error, modified output and concurrent changes never report success
+00:00 +7: local generations manual roundtrip preserves diary, draft, selected preferences and destination rights
+00:00 +8: local generations conflict aborts entire restore and concurrent updates invalidate preview
+00:00 +9: local generations failed restore publication preserves previous generation and permits retry
+00:00 +10: local generations unsupported versions, duplicate keys, invalid values and injected rights fail closed
+00:00 +11: backup warning at 320px and 160% text protected=true saved=false
+00:00 +12: backup warning at 320px and 160% text protected=true saved=true
+00:00 +13: backup warning at 320px and 160% text protected=false saved=true
+00:00 +14: backup warning at 320px and 160% text protected=false saved=false
+00:01 +15: OFF requires a warning and deliberate confirmation
+00:01 +16: stored secret stays masked until device authentication and hides on leave, timeout and lock failure
+00:01 +17: password confirmation, cancellation and small-screen settings
+00:01 +18: startup first never exports without confirmation
+00:01 +19: startup due never exports without confirmation
+00:02 +20: startup unchanged never exports without confirmation
+00:02 +21: (tearDownAll)
+00:02 +21: All tests passed!

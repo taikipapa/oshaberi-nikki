@@ -1,0 +1,18 @@
+00:00 +0: loading test/guide_test.dart
+00:00 +0: test/guide_test.dart: (setUpAll)
+00:00 +0: test/guide_test.dart: guide opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:00 +1: test/guide_test.dart: guide opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:01 +2: test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:01 +3: test/guide_test.dart: guide opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:01 +4: test/guide_test.dart: faq opens, shows every tip and returns to settings (394.0, 854.0, 1.0)
+00:01 +5: test/guide_test.dart: faq opens, shows every tip and returns to settings (375.0, 812.0, 1.0)
+00:02 +6: test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.3)
+00:02 +7: test/guide_test.dart: faq opens, shows every tip and returns to settings (320.0, 568.0, 1.6)
+00:02 +8: test/guide_test.dart: (tearDownAll)
+00:02 +8: loading test/terms_test.dart
+00:02 +8: test/terms_test.dart: (setUpAll)
+00:03 +8: test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=false (variant: TargetPlatform.iOS)
+00:04 +9: test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.iOS)
+00:05 +10: test/terms_test.dart: terms from settings and plan, complete text, ad settings and report small=true (variant: TargetPlatform.android)
+00:07 +11: test/terms_test.dart: (tearDownAll)
+00:07 +11: All tests passed!
