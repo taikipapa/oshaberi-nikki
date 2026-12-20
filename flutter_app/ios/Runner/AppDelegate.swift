@@ -1,4 +1,5 @@
 import StoreKit
+import UserNotifications
 import AppTrackingTransparency
 import GoogleMobileAds
 import Flutter
@@ -59,6 +60,7 @@ import UIKit
 
   private var linksChannel: FlutterMethodChannel?
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    UNUserNotificationCenter.current().delegate = DiaryPrompts.shared
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(interrupted), name: UIApplication.didEnterBackgroundNotification, object: nil)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -68,6 +70,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
     let messenger = registrar.messenger()
+    DiaryPrompts.shared.install(messenger)
     let tracking = FlutterMethodChannel(name: "com.daitaina.oshaberi/tracking", binaryMessenger: messenger)
     trackingChannel = tracking
     tracking.setMethodCallHandler { [weak self] call, result in

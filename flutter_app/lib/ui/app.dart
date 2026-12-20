@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/diary_store.dart';
 import '../domain/models.dart';
 import '../services/ads.dart';
+import '../services/diary_prompts.dart';
+import 'reminder_settings.dart';
 import '../services/voice_input.dart';
 import '../services/premium_access.dart';
 import '../services/subscription.dart';
@@ -143,6 +145,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _homeBoundary = Timer(next.difference(now), () {
       if (!mounted || !_accessForeground) return;
       setState(() {});
+      _syncReminder();
       _scheduleHomeBoundary();
     });
   }
@@ -182,6 +185,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
     if (!mounted || !_accessForeground) return;
     setState(() {});
+    _syncReminder();
     final expiry = nextRewardExpiry(
       widget.store.state.settings,
       widget.clock(),
@@ -192,6 +196,66 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         _refreshAccess,
       );
     }
+  }
+
+  final _review = ReviewRequest();
+  int _reviewEpoch = 0;
+  bool _noticePending = false;
+  void _syncReminder() {
+    if (_loaded && mounted) {
+      unawaited(syncReminder(widget.store.state, widget.clock()));
+    }
+  }
+
+  Future<void> _notificationHome() async {
+    _noticePending = true;
+    _reviewEpoch++;
+    if (!mounted || !_loaded || !_accessForeground || _switching) return;
+    if (_inputOverlayActive) {
+      // The input route owns the live buffer. Its normal back handler first
+      // persists the draft and refuses to close on an I/O failure.
+      await Navigator.of(context, rootNavigator: true).maybePop();
+      return;
+    }
+    final editor = _editorKey.currentState;
+    if (editor != null && !await editor.pause()) return;
+    if (!mounted || !_accessForeground) return;
+    _noticePending = false;
+    Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    _navigatorKey.currentState?.popUntil((r) => r.isFirst);
+    setState(() {
+      _editor = null;
+      _viewEntry = null;
+      _viewCanManage = false;
+      _tab = 0;
+    });
+  }
+
+  void _reviewOnHome() {
+    final epoch = ++_reviewEpoch;
+    bool safe() {
+      final ads = widget.ads;
+      return mounted &&
+          _loaded &&
+          _accessForeground &&
+          epoch == _reviewEpoch &&
+          !_noticePending &&
+          !_switching &&
+          _tab == 0 &&
+          _editor == null &&
+          _viewEntry == null &&
+          !_inputOverlayActive &&
+          !_showingAnalysis &&
+          !Navigator.of(context, rootNavigator: true).canPop() &&
+          _navigatorKey.currentState?.canPop() == false &&
+          (ads is! DiaryAds || !ads.reviewBlocked);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (safe()) {
+        unawaited(_review.afterSave(widget.store, widget.clock(), safe));
+      }
+    });
   }
 
   final _revision = ValueNotifier<int>(0);
@@ -279,6 +343,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           '設定',
           DiarySettingsPage(
             key: _settingsKey,
+            clock: widget.clock,
             store: widget.store,
             onChange: () {
               if (!mounted) return;
@@ -311,6 +376,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   bool _switching = false;
   Future<void> _selectTab(int tab) async {
     if (_switching) return;
+    _reviewEpoch++;
     _switching = true;
     try {
       final editor = _editorKey.currentState;
@@ -335,6 +401,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       }
     } finally {
       _switching = false;
+      if (_noticePending && mounted) unawaited(_notificationHome());
     }
   }
 
@@ -343,6 +410,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    promptChannel.setMethodCallHandler((call) async {
+      if (call.method == 'canReview') return _review.canLaunch;
+      if (call.method == 'home') await _notificationHome();
+      return null;
+    });
     subscription.addListener(_membership);
     _open();
   }
@@ -373,6 +445,16 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         unawaited(subscription.refresh());
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
+        unawaited(() async {
+          try {
+            final tapped = await promptChannel.invokeMethod<bool>('ready');
+            if (mounted && (tapped == true || _noticePending)) {
+              await _notificationHome();
+            }
+          } catch (_) {
+            /* No bridge on desktop tests. */
+          }
+        }());
         _scheduleHomeBoundary();
         _prepareAds();
         unawaited(_refreshAccess());
@@ -399,7 +481,15 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
-    if (!_accessForeground) _endIntro();
+    if (!_accessForeground) {
+      _reviewEpoch++;
+      _endIntro();
+    }
+    if (_accessForeground && _noticePending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _noticePending) unawaited(_notificationHome());
+      });
+    }
     _scheduleHomeBoundary();
     if (_accessForeground && _loaded) setState(() {});
     subscription.foreground(_accessForeground);
@@ -426,6 +516,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
+    _reviewEpoch++;
     final orphan = draft ?? widget.store.state.drafts[date];
     if (entry == null && orphan != null && orphan['baseUpdatedAt'] != null) {
       final recover = await showDialog<bool>(
@@ -478,7 +569,21 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         entry: entry,
         restored: restored,
         inline: true,
+        onCommitted: () {
+          _syncReminder();
+          if (_noticePending) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _noticePending) unawaited(_notificationHome());
+            });
+          }
+        },
+        onSavedReturn: _reviewOnHome,
         onInputModalChanged: (active) {
+          if (!active && _noticePending) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _noticePending) unawaited(_notificationHome());
+            });
+          }
           if (mounted) setState(() => _inputOverlayActive = active);
         },
         onBannerSuppressedChanged: (hidden) {
@@ -486,6 +591,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         },
         onReturnHome: () {
           if (mounted) {
+            _noticePending = false;
             setState(() {
               _editor = null;
               _tab = 0;
@@ -574,6 +680,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         entry.updatedAt,
         expectedDraft: draft,
       );
+      _syncReminder();
       if (mounted) {
         setState(() {
           _viewEntry = null;
@@ -759,6 +866,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     subscription.removeListener(_membership);
     WidgetsBinding.instance.removeObserver(this);
     widget.ads.dispose();
+    promptChannel.setMethodCallHandler(null);
     _revision.dispose();
     super.dispose();
   }
@@ -2624,7 +2732,9 @@ class DiarySettingsPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onChange,
+    this.clock = DateTime.now,
   });
+  final DateTime Function() clock;
   final DiaryStore store;
   final VoidCallback onChange;
   @override
@@ -2703,6 +2813,17 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         title: const Text('カラーテーマ'),
         subtitle: Text(effectiveTheme(settings)?.label ?? 'クラシック'),
         onTap: _chooseTheme,
+      ),
+      row(
+        'notifications',
+        Icons.notifications_outlined,
+        '通知設定',
+        () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                ReminderSettings(store: widget.store, clock: widget.clock),
+          ),
+        ),
       ),
       row(
         'guide',
@@ -2811,6 +2932,8 @@ class DiaryEditor extends StatefulWidget {
     this.entry,
     this.restored,
     this.onReturnHome,
+    this.onCommitted,
+    this.onSavedReturn,
     this.scene,
     this.inline = false,
     this.onInputModalChanged,
@@ -2822,7 +2945,7 @@ class DiaryEditor extends StatefulWidget {
   final String date;
   final DiaryEntry? entry;
   final Map<String, dynamic>? restored;
-  final VoidCallback? onReturnHome;
+  final VoidCallback? onReturnHome, onCommitted, onSavedReturn;
   final DiarySceneLayout? scene;
   final bool inline;
   final ValueChanged<bool>? onInputModalChanged;
@@ -2978,6 +3101,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     }
   }
 
+  bool _reviewCandidate = false;
   void _finishHome() {
     if (!mounted) return;
     if (!_foreground || !_visible) {
@@ -2987,6 +3111,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _pendingHome = false;
     setState(() => _allowPop = true);
     widget.onReturnHome?.call();
+    if (_reviewCandidate) widget.onSavedReturn?.call();
+    _reviewCandidate = false;
     if (!widget.inline) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
@@ -3118,6 +3244,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           return settings.recordUsage(id, instant);
         },
       );
+      widget.onCommitted?.call();
       if (mounted) {
         setState(() {
           _phase = 'complete';
@@ -3185,14 +3312,23 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     _leaving = true;
     setState(() => _busy = true);
     try {
-      await widget.ads.returnHome(
-        canPresent: () =>
-            mounted &&
-            _foreground &&
-            _visible &&
-            _phase == 'complete' &&
-            _leaving,
-      );
+      final ads = widget.ads;
+      bool eligible() =>
+          mounted &&
+          _foreground &&
+          _visible &&
+          _phase == 'complete' &&
+          _leaving;
+      // Reserve this return for a native review instead of stacking two
+      // full-screen presentations on people who save just once per day.
+      if (widget.onSavedReturn != null &&
+          reviewDue(widget.store.state, widget.clock()) &&
+          (ads is! DiaryAds || !ads.reviewBlocked) &&
+          await reviewAvailable()) {
+        _reviewCandidate = eligible();
+      } else if (eligible()) {
+        await ads.returnHome(canPresent: eligible);
+      }
     } catch (_) {
       /* Diary is already saved. */
     }

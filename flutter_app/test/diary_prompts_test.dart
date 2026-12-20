@@ -1,0 +1,336 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/reminder_copy.dart';
+import 'package:oshaberi_nikki/services/character_access.dart';
+import 'package:oshaberi_nikki/services/diary_prompts.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+
+import 'editor_test.dart' show MemoryStore, NoAds;
+import 'fixtures.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final now = DateTime(2026, 12, 20, 18);
+  late CharacterCatalog catalog;
+  late MemoryStore store;
+  late NoAds ads;
+  late List<MethodCall> calls;
+  bool permission = false, available = true, launched = true, cold = false;
+  setUpAll(() async {
+    catalog = CharacterCatalog(
+      jsonMap(
+        jsonDecode(await rootBundle.loadString('assets/characters.json')),
+      ),
+    );
+  });
+  void seed(int count, {int score = 0}) {
+    final entries = <String, DiaryEntry>{};
+    for (int i = 1; i <= count; i++) {
+      final key = dateKey(now.subtract(Duration(days: i)));
+      entries[key] = DiaryEntry({
+        ...entryFields(date: key, score: score, text: ''),
+        'id': key,
+      });
+    }
+    store.current = store.current.copy(entries: entries);
+  }
+
+  setUp(() {
+    store = MemoryStore();
+    ads = NoAds();
+    calls = [];
+    permission = false;
+    available = true;
+    launched = true;
+    cold = false;
+    seed(0);
+    messenger.setMockMethodCallHandler(promptChannel, (call) async {
+      calls.add(call);
+      return switch (call.method) {
+        'authorize' || 'authorized' => permission,
+        'ready' => cold,
+        'reviewAvailable' => available,
+        'review' => launched,
+        'schedule' => true,
+        _ => throw Exception(call.method),
+      };
+    });
+  });
+  tearDown(() => messenger.setMockMethodCallHandler(promptChannel, null));
+  int count(String name) => calls.where((c) => c.method == name).length;
+  Future<void> mount(WidgetTester t) async {
+    t.view.physicalSize = const Size(393, 852);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(
+      MaterialApp(
+        home: DiaryShell(
+          store: store,
+          catalog: catalog,
+          ads: ads,
+          clock: () => now,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester t, String key) async {
+    await t.tap(find.byKey(ValueKey(key)));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> notification(WidgetTester t) async {
+    final done = Completer<void>();
+    messenger.handlePlatformMessage(
+      promptChannel.name,
+      promptChannel.codec.encodeMethodCall(const MethodCall('home')),
+      (_) => done.complete(),
+    );
+    await t.pumpAndSettle();
+    await done.future;
+    await t.pumpAndSettle();
+  }
+
+  test('all 52 voices are two short lines without diary fields', () {
+    expect(
+      reminderCopy.keys.toSet(),
+      catalog.characters.map((c) => c['id']).toSet(),
+    );
+    expect(reminderCopy.length, 52);
+    expect(reminderCopy.values.toSet(), hasLength(52));
+    for (final body in reminderCopy.values) {
+      final lines = body.split('\n');
+      expect(lines, hasLength(2));
+      for (final line in lines) {
+        expect(line.characters.length, inInclusiveRange(1, 18), reason: line);
+        expect(RegExp(r'[、。，．,.]|[？！].').hasMatch(line), isFalse, reason: line);
+      }
+    }
+    expect(reminderCopy['miria'], '今日もお疲れさまです\n少しお話ししませんか？');
+    expect(reminderCopy['kaito'], '今日もお疲れ！\nどんな一日だった？');
+    expect(reminderCopy['gou'], '今日もよく頑張ったな！\n一日を振り返るぞ！');
+    expect(reminderCopy['maou'], 'よくぞ今日も生き抜いた！\n今日の出来事を聞かせよ！');
+  });
+  test('only local day flag and fixed copy leave Dart, deletion and midnight reset skip', () async {
+    expect(reminderPlan(store.state, now), {'enabled': false});
+    await store.updateSettings(
+      (_) => {
+        'dailyReminder': true,
+        'selectedCharacterId': 'miria',
+        'reminderMinute': -7,
+      },
+    );
+    final key = dateKey(now);
+    await store.save(
+      DiaryEntry(entryFields(date: key, score: 0, text: '秘密の本文')),
+    );
+    expect(reminderPlan(store.state, now), {
+      'enabled': true,
+      'minute': 1260,
+      'skip': key,
+      'body': reminderCopy['miria'],
+    });
+    expect(
+      reminderPlan(store.state, now.add(const Duration(days: 1)))['skip'],
+      '',
+    );
+    seed(0);
+    expect(reminderPlan(store.state, now)['skip'], '');
+    await store.updateSettings(
+      (s) => {
+        ...earnedCharacterUpdate(s, 'gou', now, grantId: 'g', now: now),
+        'reminderMinute': 480,
+      },
+    );
+    final plan = reminderPlan(store.state, now);
+    expect(plan['body'], reminderCopy['gou']);
+    expect(plan['minute'], 480);
+    expect(plan['fallback'], reminderCopy['leon']);
+    expect(
+      reminderPlan(
+        store.state,
+        DateTime.fromMillisecondsSinceEpoch(plan['until'] as int),
+      )['body'],
+      reminderCopy['leon'],
+    );
+  });
+  test('seven distinct dates, no score filter, cooldown exactly 90 days and no retry on edits', () async {
+    seed(6);
+    expect(reviewDue(store.state, now), isFalse);
+    seed(7);
+    final review = ReviewRequest();
+    await review.afterSave(store, now, () => false);
+    expect(count('reviewAvailable'), 0);
+    launched = false;
+    await review.afterSave(store, now, () => true);
+    expect(reviewDue(store.state, now), isTrue);
+    launched = true;
+    await Future.wait([
+      review.afterSave(store, now, () => true),
+      review.afterSave(store, now, () => true),
+    ]);
+    expect(count('review'), 2);
+    seed(7, score: 100);
+    expect(
+      reviewDue(
+        store.state,
+        now
+            .add(const Duration(days: 90))
+            .subtract(const Duration(milliseconds: 1)),
+      ),
+      isFalse,
+    );
+    expect(reviewDue(store.state, now.add(const Duration(days: 90))), isTrue);
+  });
+  testWidgets(
+    'character change reschedules the current voice without prompting',
+    (t) async {
+      await store.updateSettings(
+        (_) => {'dailyReminder': true, 'selectedCharacterId': 'miria'},
+      );
+      await mount(t);
+      await tap(t, 'nav-action-2');
+      await tap(t, 'character-select-himari');
+      expect(
+        (calls.lastWhere((c) => c.method == 'schedule').arguments
+            as Map)['body'],
+        reminderCopy['himari'],
+      );
+      expect(count('authorize'), 0);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets('failed save does not request a review or suppress today', (
+    t,
+  ) async {
+    seed(7);
+    store.fail = true;
+    await store.updateSettings((_) => {'dailyReminder': true});
+    await mount(t);
+    await tap(t, 'home-write');
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    await tap(t, 'skip-content');
+    expect(count('reviewAvailable'), 0);
+    expect(
+      (calls.lastWhere((c) => c.method == 'schedule').arguments as Map)['skip'],
+      '',
+    );
+    expect(ads.returns, 0);
+    await t.pumpWidget(const SizedBox());
+  });
+  for (final scenario in ['six', 'seven', 'cooldown', 'unavailable']) {
+    testWidgets(
+      'saved home prioritizes native review over daily ad: $scenario',
+      (t) async {
+        seed(scenario == 'six' ? 5 : 6);
+        available = scenario != 'unavailable';
+        await store.updateSettings(
+          (_) => {
+            'dailyReminder': true,
+            if (scenario == 'cooldown')
+              'lastReviewRequestMs': now.millisecondsSinceEpoch,
+          },
+        );
+        final previousAd = store.state.lastInterstitialDate;
+        await mount(t);
+        expect(count('review'), 0);
+        await tap(t, 'home-write');
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        await tap(t, 'skip-content');
+        expect(count('review'), 0);
+        expect(
+          (calls.lastWhere((c) => c.method == 'schedule').arguments
+              as Map)['skip'],
+          dateKey(now),
+        );
+        await tap(t, 'nav-action-0');
+        expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
+        expect(count('review'), scenario == 'seven' ? 1 : 0);
+        expect(ads.returns, scenario == 'seven' ? 0 : 1);
+        expect(store.state.lastInterstitialDate, previousAd);
+        expect(count('authorize'), 0);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+  testWidgets(
+    'notification preference defaults off, asks only on opt in and handles denial',
+    (t) async {
+      await mount(t);
+      await tap(t, 'nav-action-3');
+      await tap(t, 'setting-notifications');
+      expect(find.text('21:00'), findsOneWidget);
+      expect(count('authorize'), 0);
+      await tap(t, 'reminder-time');
+      Navigator.of(t.element(find.text('OK')))
+          .pop(const TimeOfDay(hour: 8, minute: 35));
+      await t.pumpAndSettle();
+      expect(count('authorize'), 0);
+      expect(find.text('08:35'), findsOneWidget);
+      expect(reminderMinute(store.state.settings), 515);
+      await tap(t, 'daily-reminder');
+      expect(find.textContaining('許可されていません'), findsOneWidget);
+      expect(reminderEnabled(store.state.settings), isFalse);
+      permission = true;
+      await tap(t, 'daily-reminder');
+      expect(reminderEnabled(store.state.settings), isTrue);
+      expect(
+        (calls.lastWhere((c) => c.method == 'schedule').arguments
+            as Map)['minute'],
+        515,
+      );
+      permission = false;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.textContaining('許可されていません'), findsOneWidget);
+      await tap(t, 'daily-reminder');
+      expect(count('authorize'), 2);
+      expect(calls.lastWhere((c) => c.method == 'schedule').arguments, {
+        'enabled': false,
+      });
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'cold and warm notification tap return home and preserve modal text including failed draft retry',
+    (t) async {
+      cold = true;
+      await mount(t);
+      expect(count('ready'), 1);
+      await tap(t, 'nav-action-3');
+      await tap(t, 'setting-notifications');
+      await notification(t);
+      expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
+      await tap(t, 'home-write');
+      await t.tap(find.text('この点数で次へ'));
+      await t.pumpAndSettle();
+      await tap(t, 'choose-manual');
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '書きかけの本文');
+      store.failDraft = true;
+      await notification(t);
+      expect(find.text('書きかけの本文'), findsOneWidget);
+      store.failDraft = false;
+      await notification(t);
+      expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
+      expect(
+        store.state.drafts[dateKey(now)]?['pendingInput']?['text'],
+        '書きかけの本文',
+      );
+      expect(ads.returns, 0);
+      expect(count('review'), 0);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+}

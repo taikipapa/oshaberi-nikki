@@ -168,6 +168,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   bool _initialized = false;
   bool _presenting = false;
   // The reward may already be saved while the full-screen ad is still open.
+  final _sinceAd = Stopwatch();
+  bool get reviewBlocked =>
+      _presenting ||
+      (_sinceAd.isRunning && _sinceAd.elapsed < const Duration(minutes: 1));
   bool get presentingFullScreen => _presenting;
   bool _disposed = false;
   String? _shownDate;
@@ -279,6 +283,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       closed = true;
       watchdog?.cancel();
       ad.dispose();
+      _sinceAd
+        ..reset()
+        ..start();
       if (rewardSession == _rewardSession) _presenting = false;
       if (!complete.isCompleted) complete.complete(false);
     }
@@ -394,6 +401,9 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     void close() {
       if (complete.isCompleted) return;
       complete.complete();
+      _sinceAd
+        ..reset()
+        ..start();
       _presenting = false;
       unawaited(ad.dispose());
     }

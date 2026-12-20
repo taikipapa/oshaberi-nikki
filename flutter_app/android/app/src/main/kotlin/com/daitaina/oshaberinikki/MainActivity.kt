@@ -8,11 +8,13 @@ import android.os.Looper
 import java.util.concurrent.Executors
 
 class MainActivity: FlutterActivity() {
+    private var prompts: DiaryPrompts? = null
     private var voice: VoiceBridge? = null
     private val reader = Executors.newSingleThreadExecutor()
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
             if (call.method == "appVersion") {
                 @Suppress("DEPRECATION")
@@ -88,8 +90,13 @@ class MainActivity: FlutterActivity() {
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        prompts?.permissions(requestCode)
         voice?.permissions(requestCode, grantResults)
     }
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        prompts?.receive(intent)
+    }
     override fun onStop() { voice?.interrupt(); super.onStop() }
-    override fun onDestroy() { voice?.interrupt(); reader.shutdown(); super.onDestroy() }
+    override fun onDestroy() { prompts?.dispose(); voice?.interrupt(); reader.shutdown(); super.onDestroy() }
 }
