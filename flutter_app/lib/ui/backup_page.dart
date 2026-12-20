@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/backup_data.dart';
 import '../data/diary_store.dart';
 import '../services/backup_service.dart';
 
-const passwordWarning = 'パスワードは保存されません。忘れた場合は復元できません。';
+const passwordWarning =
+    'この端末のアプリ内だけに保存します。機種変更・再インストール後や変更前のファイルには、保存時のパスワードが必要です。';
 Future<String?> _password(BuildContext context, bool saving) =>
     showDialog<String>(
       context: context,
@@ -21,11 +24,24 @@ class _Password extends StatefulWidget {
   State<_Password> createState() => _PasswordState();
 }
 
-class _PasswordState extends State<_Password> {
+class _PasswordState extends State<_Password> with WidgetsBindingObserver {
+  final shown = <TextEditingController>{};
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && mounted) setState(shown.clear);
+  }
+
   final first = TextEditingController(), again = TextEditingController();
   String? error;
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     first.dispose();
     again.dispose();
     super.dispose();
@@ -33,11 +49,26 @@ class _PasswordState extends State<_Password> {
 
   Widget field(TextEditingController c, String label) => TextField(
     controller: c,
-    obscureText: true,
+    obscureText: !shown.contains(c),
+    autofillHints: null,
+    enableInteractiveSelection: false,
     enableSuggestions: false,
     autocorrect: false,
     enableIMEPersonalizedLearning: false,
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(
+      labelText: label,
+      suffixIcon: IconButton(
+        tooltip: shown.contains(c) ? '入力を隠す' : '入力を表示',
+        onPressed: () => setState(() {
+          if (!shown.remove(c)) shown.add(c);
+        }),
+        icon: Icon(
+          shown.contains(c)
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+        ),
+      ),
+    ),
   );
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -123,7 +154,142 @@ class BackupPage extends StatefulWidget {
   State<BackupPage> createState() => _BackupPageState();
 }
 
-class _BackupPageState extends State<BackupPage> {
+class _BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
+  BackupPolicy? policy;
+  bool settingsBusy = false;
+  String? revealed;
+  Timer? hideTimer;
+  bool active = true;
+  void _hide() {
+    hideTimer?.cancel();
+    revealed = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false) _hide();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    active = state == AppLifecycleState.resumed;
+    if (!active && mounted) setState(_hide);
+  }
+
+  Future<void> _notifyNative(String method, [Object? value]) async {
+    try {
+      await backupChannel.invokeMethod<void>(method, value);
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _hide();
+    unawaited(_notifyNative('cancelReveal'));
+    unawaited(_notifyNative('secureWindow', false));
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      policy = await service.policy();
+    } catch (_) {
+      policy = null;
+      message = '保護設定を確認できません。端末のロックを解除して再確認してください。';
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _showSecret() async {
+    if (settingsBusy || busy) return;
+    if (revealed != null) {
+      setState(_hide);
+      return;
+    }
+    setState(() {
+      settingsBusy = true;
+      message = null;
+    });
+    try {
+      final value = await backupChannel.invokeMethod<String>('reveal');
+      if (value == null) return;
+      // Device credentials can complete just before the resumed event.
+      for (var i = 0; mounted && !active && i < 30; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      if (!mounted || !active || ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      setState(() => revealed = value);
+      hideTimer = Timer(const Duration(seconds: 20), () {
+        if (mounted) setState(_hide);
+      });
+    } on PlatformException catch (error) {
+      message = error.code == 'lock'
+          ? '表示には端末の画面ロックが必要です。'
+          : '本人確認ができなかったため表示できません。';
+    } catch (_) {
+      message = 'パスワードを表示できませんでした。';
+    } finally {
+      if (mounted) setState(() => settingsBusy = false);
+    }
+  }
+
+  Future<bool> _setPassword() async {
+    final secret = await _password(context, true);
+    if (!mounted || secret == null) return false;
+    final next = await service.policy('setPassword', secret);
+    if (!next.protected || !next.saved) throw PasswordUnavailable();
+    policy = next;
+    return true;
+  }
+
+  Future<void> _configure({bool? enable}) async {
+    if (busy || settingsBusy) return;
+    setState(() {
+      _hide();
+      settingsBusy = true;
+      message = null;
+    });
+    try {
+      if (enable == null) {
+        if (policy?.saved == true &&
+            !await confirmBackup(
+              context,
+              'パスワードを変更しますか？',
+              '変更前のファイルには元のパスワードが必要です。元のパスワードを控えてから変更してください。',
+              '変更する',
+              'キャンセル',
+            )) {
+          return;
+        }
+        if (!mounted) return;
+        if (await _setPassword()) message = 'パスワードを保存しました。';
+      } else {
+        if (!enable &&
+            !await confirmBackup(
+              context,
+              'パスワード保護をオフにしますか？',
+              '次から暗号化せずに保存します。ファイルを入手した人は日記や下書きを読めます。これまでのファイルと保存済みパスワードは変わりません。',
+              '保護をオフにする',
+              'キャンセル',
+            )) {
+          return;
+        }
+        if (!mounted) return;
+        policy = await service.policy('setProtection', enable);
+        if (enable && policy?.saved == false && mounted) await _setPassword();
+      }
+    } catch (_) {
+      policy = null;
+      message = '保護設定を保存できませんでした。再確認してください。';
+    } finally {
+      if (mounted) setState(() => settingsBusy = false);
+    }
+  }
+
   late final service = BackupService(widget.store);
   bool busy = false, cancelled = false;
   String? message;
@@ -132,7 +298,11 @@ class _BackupPageState extends State<BackupPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_notifyNative('secureWindow', true));
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _load();
       if (!mounted) return;
       if (widget.start == BackupStart.save) {
         unawaited(_run(BackupMode.automatic));
@@ -152,8 +322,9 @@ class _BackupPageState extends State<BackupPage> {
   }
 
   Future<void> _run(BackupMode? mode) async {
-    if (busy) return;
+    if (busy || settingsBusy) return;
     setState(() {
+      _hide();
       busy = true;
       cancelled = false;
       message = null;
@@ -162,16 +333,36 @@ class _BackupPageState extends State<BackupPage> {
     });
     try {
       if (mode != null) {
-        final password = await _password(context, true);
-        if (password == null || !mounted) return;
-        final name = await service.save(mode, password, progress);
+        final current = await service.policy();
+        if (!mounted) return;
+        policy = current;
+        if (current.protected && !current.saved && !await _setPassword()) {
+          return;
+        }
+        if (!mounted) return;
+        final name = await service.save(mode, progress);
         message = 'バックアップが完了しました\n$name';
       } else {
         final bytes = await service.pick();
         if (!mounted || bytes == null) return;
-        final password = await _password(context, false);
-        if (password == null || !mounted) return;
-        final plan = await service.inspect(bytes, password, progress);
+        RestorePlan? plan;
+        if (!encryptedBackup(bytes)) {
+          plan = await service.inspect(bytes, null, progress);
+        } else {
+          if (policy?.saved == true) {
+            try {
+              plan = await service.inspect(bytes, null, progress);
+            } on PlatformException {
+              /* An older file may use a different password. */
+            }
+          }
+          if (plan == null) {
+            if (!mounted || cancelled) return;
+            final password = await _password(context, false);
+            if (password == null || !mounted) return;
+            plan = await service.inspect(bytes, password, progress);
+          }
+        }
         if (!mounted) return;
         if (cancelled) throw BackupCancelled();
         if (plan.conflicts.isNotEmpty) {
@@ -191,6 +382,8 @@ class _BackupPageState extends State<BackupPage> {
     } on BackupCancelled {
       if (cancelled) message = '処理を中断しました。保存中のファイルが残ることがあります。';
       return;
+    } on PasswordUnavailable {
+      message = 'パスワードの設定を確認してください。保護なしでは保存しません。';
     } on BackupTooLarge {
       message = '容量の上限（32 MB）を超えています。保存していません。';
     } on BackupChanged {
@@ -332,20 +525,64 @@ class _BackupPageState extends State<BackupPage> {
                   icon: const Icon(Icons.save_outlined),
                   label: const Text('手動バックアップ'),
                 ),
-                const Text(
-                  '選んだフォルダに暗号化した .oshaberi ファイルを新しく作ります。機種変更には別の端末から開ける保存先を選んでください。',
-                ),
+                const Text('選んだフォルダに .oshaberi ファイルを新しく作ります。'),
                 const SizedBox(height: 12),
-                const Text(passwordWarning),
+                SwitchListTile(
+                  key: const ValueKey('backup-protected'),
+                  contentPadding: EdgeInsets.zero,
+                  value: policy?.protected ?? true,
+                  title: const Text('パスワード保護'),
+                  subtitle: Text(
+                    policy == null
+                        ? '設定を確認してください'
+                        : policy!.protected
+                        ? '暗号化して保存します'
+                        : '暗号化なし・誰でも読めます',
+                  ),
+                  onChanged: settingsBusy || policy == null
+                      ? null
+                      : (v) => _configure(enable: v),
+                ),
+                if (policy == null)
+                  TextButton(onPressed: _load, child: const Text('再確認')),
+                if (policy?.saved == true)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: revealed == null
+                            ? const Text('保存済み　••••••••')
+                            : ExcludeSemantics(
+                                child: Text(revealed!, softWrap: true),
+                              ),
+                      ),
+                      IconButton(
+                        tooltip: revealed == null ? '本人確認して表示' : 'パスワードを隠す',
+                        onPressed: settingsBusy ? null : _showSecret,
+                        icon: Icon(
+                          revealed == null
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                if (policy?.protected == true)
+                  TextButton(
+                    onPressed: settingsBusy ? null : () => _configure(),
+                    child: Text(
+                      policy?.saved == true ? 'パスワードを変更' : 'パスワードを設定',
+                    ),
+                  ),
+                if (policy?.protected == true || policy?.saved == true)
+                  const Text(passwordWarning),
                 const Divider(height: 32),
                 SwitchListTile(
+                  key: const ValueKey('backup-auto'),
                   contentPadding: EdgeInsets.zero,
                   value: enabled,
                   onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
                   title: const Text('自動バックアップ'),
-                  subtitle: const Text(
-                    '最初に保存先を選んで保存します。次回から変更があるときだけ起動時に確認し、パスワードを入力して保存します。',
-                  ),
+                  subtitle: const Text('最初に保存先を選び、次回から変更があるときだけ起動時に確認します。'),
                 ),
                 if (enabled) ...[
                   OutlinedButton(

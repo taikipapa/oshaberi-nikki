@@ -15,11 +15,12 @@ swift, marker, _ = (ios/'Runner/AppDelegate.swift').read_text().partition('\nimp
 if not marker or 'ATTrackingManager.requestTrackingAuthorization' not in swift:
     raise SystemExit('Restore the tracked iOS entry point before refreshing native bridges.')
 # Concatenation means no new Xcode build-file references or generated project editing.
-(ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text()+'\n'+(repo/'tool/native/BackupCipher.swift').read_text()+'\n'+(repo/'tool/native/BackupBridge.swift').read_text())
+(ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text()+'\n'+(repo/'tool/native/BackupCipher.swift').read_text()+'\n'+(repo/'tool/native/BackupVault.swift').read_text()+'\n'+(repo/'tool/native/BackupBridge.swift').read_text())
 plist=ios/'Runner/Info.plist'
 data=plistlib.loads(plist.read_bytes())
 data.update({'CFBundleDisplayName':'おしゃべり日記','CFBundleName':'おしゃべり日記',
  'NSSpeechRecognitionUsageDescription':'日記の音声入力のために音声認識を使用します。',
+ 'NSFaceIDUsageDescription':'保存したバックアップのパスワードを表示するときに本人確認を行います。',
  'NSMicrophoneUsageDescription':'日記の音声入力のためにマイクを使用します。',
  'GADApplicationIdentifier':'$(ADMOB_APP_ID)',
  'NSUserTrackingUsageDescription':'広告の効果測定のためにトラッキングの許可をお願いします。許可しなくても日記を利用できます。',
@@ -33,6 +34,7 @@ s=s.replace('TARGETED_DEVICE_FAMILY = "1,2";', 'TARGETED_DEVICE_FAMILY = 1;')
 pbx.write_text(s)
 manifest=android/'app/src/main/AndroidManifest.xml'
 s=manifest.read_text().replace('android:label="oshaberi_nikki"','android:label="おしゃべり日記"')
+s=s if 'android.permission.USE_BIOMETRIC' in s else s.replace('<application','<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application',1)
 s=s if 'android.permission.RECORD_AUDIO' in s else s.replace('<application','<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application',1)
 s=s if 'com.google.android.gms.ads.APPLICATION_ID' in s else s.replace('<activity','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n        <activity',1)
 s=s.replace('android:name=".MainActivity"','android:name="com.daitaina.oshaberinikki.MainActivity" android:screenOrientation="portrait"')
@@ -183,6 +185,6 @@ for placeholder in (android/'app/src/main/kotlin').rglob('MainActivity.kt'):
   assert 'class MainActivity' in text and len(text)<300, 'Unexpected authored Kotlin source'
   placeholder.unlink()
 (ktdir/'MainActivity.kt').write_text(kt)
-for name in ['LegacyStorage.kt','VoiceBridge.kt','AccessHistory.kt','BackupCipher.kt','BackupBridge.kt']:
+for name in ['LegacyStorage.kt','VoiceBridge.kt','AccessHistory.kt','BackupCipher.kt','BackupVault.kt','BackupBridge.kt']:
  (ktdir/name).write_text((repo/'tool/native'/name).read_text())
 print('Native configuration installed. Existing IDs preserved; Android upload signing configuration preserved.')

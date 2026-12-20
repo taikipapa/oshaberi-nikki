@@ -1,6 +1,12 @@
 package com.daitaina.oshaberinikki
 
 import android.app.Activity
+import android.app.KeyguardManager
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
+import android.os.CancellationSignal
+import android.view.WindowManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -18,12 +24,100 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "com.daitaina.oshaberi/backup")
     private val folder = 13741
     private val file = 13742
+    private val unlockCode = 13743
+    private var challenge: MethodChannel.Result? = null
+    private var signal: CancellationSignal? = null
+    private var secureAdded = false
+    private fun secure(enable: Boolean) {
+        val window = activity.window
+        val flag = WindowManager.LayoutParams.FLAG_SECURE
+        if (enable && window.attributes.flags and flag == 0) {
+            window.addFlags(flag)
+            secureAdded = true
+        } else if (!enable && secureAdded) {
+            window.clearFlags(flag)
+            secureAdded = false
+        }
+    }
+
+    private fun finishChallenge(reply: MethodChannel.Result, success: Boolean) {
+        if (challenge !== reply) return
+        challenge = null
+        signal = null
+        if (!success || activity.isFinishing || activity.isDestroyed ||
+            !activity.getSystemService(KeyguardManager::class.java).isDeviceSecure) {
+            reply.success(null)
+            return
+        }
+        run(reply) { requireNotNull(BackupVault.load(activity).password) }
+    }
+
+    private fun cancelChallenge() {
+        val reply = challenge
+        challenge = null
+        signal?.cancel()
+        signal = null
+        reply?.success(null)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun reveal(reply: MethodChannel.Result) {
+        val lock = activity.getSystemService(KeyguardManager::class.java)
+        if (challenge != null || !lock.isDeviceSecure) {
+            reply.error("lock", "Device authentication unavailable", null)
+            return
+        }
+        challenge = reply
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val cancel = CancellationSignal()
+                signal = cancel
+                BiometricPrompt.Builder(activity)
+                    .setTitle("バックアップのパスワードを表示")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    .build().authenticate(cancel, activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) =
+                            finishChallenge(reply, true)
+                        override fun onAuthenticationError(code: Int, message: CharSequence) =
+                            finishChallenge(reply, false)
+                    })
+            } else {
+                val intent = requireNotNull(lock.createConfirmDeviceCredentialIntent(
+                    "本人確認", "バックアップのパスワードを表示します"))
+                activity.startActivityForResult(intent, unlockCode)
+            }
+        } catch (_: Exception) { finishChallenge(reply, false) }
+    }
+
     private var persist = false
     private fun fail(reply: MethodChannel.Result) = reply.error("backup", "Operation unavailable", null)
 
     init {
         channel.setMethodCallHandler { call, reply ->
-            if (call.method == "folder" || call.method == "read") {
+            if (call.method == "reveal") {
+                reveal(reply)
+            } else if (call.method == "cancelReveal") {
+                cancelChallenge()
+                reply.success(null)
+            } else if (call.method == "secureWindow") {
+                secure(call.arguments == true)
+                reply.success(null)
+            } else if (call.method == "policy" || call.method == "setPassword" || call.method == "setProtection") {
+                run(reply) {
+                    var vault = BackupVault.load(activity)
+                    if (call.method == "setPassword") {
+                        val secret = call.arguments as String
+                        require(secret.toByteArray().size in 12..1024)
+                        vault = BackupVault(true, secret)
+                        vault.save(activity)
+                    } else if (call.method == "setProtection") {
+                        vault = vault.copy(protectedMode = call.arguments as Boolean)
+                        vault.save(activity)
+                    }
+                    vault.status()
+                }
+            } else if (call.method == "folder" || call.method == "read") {
                 if (pending != null) { fail(reply); return@setMethodCallHandler }
                 val directory = call.method == "folder"
                 persist = directory && call.arguments == true
@@ -41,7 +135,7 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
             } else run(reply) {
                 val bytes = requireNotNull(call.argument<ByteArray>("data"))
                 when (call.method) {
-                    "seal", "open" -> BackupCipher.transform(bytes, requireNotNull(call.argument<String>("password")),
+                    "seal", "open" -> BackupCipher.transform(bytes, requireNotNull(call.argument<String>("password") ?: BackupVault.load(activity).password),
                         call.method == "seal", android.os.Build.VERSION.SDK_INT < 26)
                     "write" -> write(Uri.parse(requireNotNull(call.argument<String>("folder"))), bytes)
                     else -> throw IllegalArgumentException()
@@ -51,6 +145,10 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     fun onResult(code: Int, result: Int, data: Intent?): Boolean {
+        if (code == unlockCode) {
+            challenge?.let { finishChallenge(it, result == Activity.RESULT_OK) }
+            return true
+        }
         if (code != folder && code != file) return false
         val reply = pending ?: return true
         pending = null
@@ -101,6 +199,10 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     }
     private fun write(tree: Uri, bytes: ByteArray): String {
         require(tree.scheme == "content" && DocumentsContract.isTreeUri(tree) && bytes.size in 53..BackupCipher.limit)
+        val vault = BackupVault.load(activity)
+        if (vault.protectedMode) {
+            require(vault.password != null && bytes.copyOfRange(0, 4).contentEquals(byteArrayOf(79,83,72,78)))
+        } else require(bytes[0].toInt() == 123)
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val label = "Oshaberi-${UUID.randomUUID()}.oshaberi"
         val uri = requireNotNull(DocumentsContract.createDocument(resolver, parent, "application/octet-stream", label))
@@ -111,6 +213,8 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
         return actual
     }
     fun dispose() {
+        cancelChallenge()
+        secure(false)
         channel.setMethodCallHandler(null)
         pending?.success(null)
         pending = null

@@ -47,6 +47,10 @@ void main() {
     late BackupService service;
     late List<String> calls;
     late Uint8List saved;
+    bool protect = true,
+        hasSecret = true,
+        vaultError = false,
+        unreadable = false;
     bool cancel = false, fail = false, mutate = false, broken = false;
     setUp(() async {
       tmp = await Directory.systemTemp.createTemp('oshaberi-backup-');
@@ -58,15 +62,30 @@ void main() {
       await store.saveDraft(draft);
       service = BackupService(store);
       calls = [];
+      protect = hasSecret = true;
+      vaultError = unreadable = false;
       cancel = fail = mutate = broken = false;
       messenger.setMockMethodCallHandler(backupChannel, (call) async {
         calls.add(call.method);
         switch (call.method) {
+          case 'policy':
+            if (vaultError) throw PlatformException(code: 'unavailable');
+            return {'protected': protect, 'saved': hasSecret};
           case 'folder':
             return cancel ? null : 'test-folder';
           case 'seal':
+            expect(call.arguments.containsKey('password'), false);
+            if (unreadable) throw PlatformException(code: 'key');
             return Uint8List.fromList([
-              ...List.filled(52, 0),
+              79,
+              83,
+              72,
+              78,
+              1,
+              1,
+              0,
+              0,
+              ...List.filled(44, 0),
               ...call.arguments['data'] as Uint8List,
             ]);
           case 'open':
@@ -90,13 +109,85 @@ void main() {
       await tmp.delete(recursive: true);
     });
     test(
+      'only explicit OFF writes readable JSON with a verified checksum',
+      () async {
+        protect = false;
+        hasSecret = false;
+        await service.save(BackupMode.setup, progress);
+        expect(calls, ['policy', 'folder', 'write']);
+        expect(encryptedBackup(saved), false);
+        final json = jsonDecode(utf8.decode(saved));
+        expect(json['type'], 'oshaberi-plain-v1');
+        expect(
+          json['data']['entries'][0]['content'],
+          store.state.entries.values.single.content,
+        );
+        expect(utf8.decode(saved), isNot(contains('test-folder')));
+        expect(utf8.decode(saved), isNot(contains('unlockedCharacterIds')));
+        protect = true;
+        final preview = await service.inspect(saved, null, progress);
+        expect(preview.duplicates, 2);
+        expect(calls, isNot(contains('open')));
+        final tampered = Uint8List.fromList(saved);
+        tampered[30] ^= 1;
+        await expectLater(
+          service.inspect(tampered, null, progress),
+          throwsFormatException,
+        );
+        await expectLater(
+          service.inspect(saved.sublist(0, saved.length - 1), null, progress),
+          throwsFormatException,
+        );
+      },
+    );
+    test(
+      'a missing or unavailable password never falls back to a plain file',
+      () async {
+        hasSecret = false;
+        await expectLater(
+          service.save(BackupMode.manual, progress),
+          throwsA(isA<PasswordUnavailable>()),
+        );
+        hasSecret = true;
+        vaultError = true;
+        await expectLater(
+          service.save(BackupMode.setup, progress),
+          throwsA(isA<PlatformException>()),
+        );
+        vaultError = false;
+        unreadable = true;
+        await expectLater(
+          service.save(BackupMode.manual, progress),
+          throwsA(isA<PlatformException>()),
+        );
+        expect(calls, isNot(contains('write')));
+        expect(localBackup(store.state), isEmpty);
+      },
+    );
+    test('saved encryption is reused and old protected files remain readable after OFF', () async {
+      await service.save(BackupMode.setup, progress);
+      expect(encryptedBackup(saved), true);
+      await store.saveDraft({...draft, 'score': '77'});
+      await service.save(BackupMode.automatic, progress);
+      expect(calls.where((c) => c == 'seal').length, 2);
+      expect(calls, isNot(contains('reveal')));
+      protect = false;
+      final preview = await service.inspect(saved, password, progress);
+      expect(preview.duplicates, 2);
+      final corrupt = Uint8List.fromList(saved)..[4] = 99;
+      await expectLater(
+        service.inspect(corrupt, password, progress),
+        throwsFormatException,
+      );
+    });
+    test(
       'interruption after readback retains the previous checkpoint for retry',
       () async {
-        await service.save(BackupMode.setup, password, progress);
+        await service.save(BackupMode.setup, progress);
         final previous = localBackup(store.state)['last'];
         await store.saveDraft({...draft, 'content': '保存待ち'});
         await expectLater(
-          service.save(BackupMode.automatic, password, (step, label) {
+          service.save(BackupMode.automatic, (step, label) {
             if (step == 5) throw BackupCancelled();
           }),
           throwsA(isA<BackupCancelled>()),
@@ -120,8 +211,8 @@ void main() {
     test('automatic setup, unchanged restart, irrelevant writes, edits, retry and off', () async {
       expect(backupDue(store.state), false);
       expect(localBackup(store.state), isEmpty);
-      await service.save(BackupMode.setup, password, progress);
-      expect(calls, ['folder', 'seal', 'open', 'write']);
+      await service.save(BackupMode.setup, progress);
+      expect(calls, ['policy', 'folder', 'seal', 'open', 'write']);
       final meta = localBackup(store.state);
       expect(meta['last'], isNotNull);
       expect(meta['bytes'], saved.length);
@@ -141,14 +232,13 @@ void main() {
       expect(estimate(reopen.state), contains('下書き1件'));
       fail = true;
       await expectLater(
-        BackupService(reopen).save(BackupMode.automatic, password, progress),
+        BackupService(reopen).save(BackupMode.automatic, progress),
         throwsA(isA<PlatformException>()),
       );
       expect(localBackup(reopen.state)['last'], meta['last']);
       expect(backupDue(reopen.state), true);
       fail = false;
-      await BackupService(reopen)
-          .save(BackupMode.automatic, password, progress);
+      await BackupService(reopen).save(BackupMode.automatic, progress);
       expect(calls.where((e) => e == 'folder').length, 1);
       expect(backupDue(reopen.state), false);
       await reopen.disableBackup();
@@ -157,27 +247,27 @@ void main() {
     test('cancel, readback error, modified output and concurrent changes never report success', () async {
       cancel = true;
       await expectLater(
-        service.save(BackupMode.setup, password, progress),
+        service.save(BackupMode.setup, progress),
         throwsA(isA<BackupCancelled>()),
       );
-      expect(calls, ['folder']);
+      expect(calls, ['policy', 'folder']);
       cancel = false;
       broken = true;
       await expectLater(
-        service.save(BackupMode.setup, password, progress),
+        service.save(BackupMode.setup, progress),
         throwsFormatException,
       );
       expect(calls, isNot(contains('write')));
       broken = false;
       fail = true;
       await expectLater(
-        service.save(BackupMode.setup, password, progress),
+        service.save(BackupMode.setup, progress),
         throwsA(isA<PlatformException>()),
       );
       fail = false;
       mutate = true;
       await expectLater(
-        service.save(BackupMode.setup, password, progress),
+        service.save(BackupMode.setup, progress),
         throwsA(isA<BackupChanged>()),
       );
       expect(localBackup(store.state), isEmpty);
@@ -194,7 +284,7 @@ void main() {
           'uiTheme': {'version': 1, 'kind': 'blue', 'secret': 'do-not-export'},
         },
       );
-      await service.save(BackupMode.manual, password, progress);
+      await service.save(BackupMode.manual, progress);
       expect(localBackup(store.state)['folder'], null);
       final text = utf8.decode(saved.sublist(52));
       for (final key in [
@@ -311,9 +401,112 @@ void main() {
       expect(() => BackupData.decode(utf8.encode(text)), throwsFormatException);
     });
   });
+  testWidgets('OFF requires a warning and deliberate confirmation', (
+    tester,
+  ) async {
+    var protection = true;
+    final methods = <String>[];
+    messenger.setMockMethodCallHandler(backupChannel, (call) async {
+      methods.add(call.method);
+      if (call.method == 'setProtection') protection = call.arguments as bool;
+      if (['policy', 'setProtection'].contains(call.method)) {
+        return {'protected': protection, 'saved': true};
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BackupPage(store: MemoryStore(), onRestore: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('backup-protected'));
+    expect(tester.widget<SwitchListTile>(toggle).value, true);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ファイルを入手した人'), findsOneWidget);
+    await tester.tap(find.text('キャンセル'));
+    await tester.pumpAndSettle();
+    expect(methods, isNot(contains('setProtection')));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('保護をオフにする'));
+    await tester.pumpAndSettle();
+    expect(protection, false);
+    expect(find.textContaining('誰でも読めます'), findsOneWidget);
+    expect(methods, isNot(contains('reveal')));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  testWidgets(
+    'stored secret stays masked until device authentication and hides on leave, timeout and lock failure',
+    (tester) async {
+      int reveals = 0;
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        if (call.method == 'policy') return {'protected': true, 'saved': true};
+        if (call.method == 'reveal') {
+          reveals++;
+          if (reveals == 1) return null;
+          if (reveals == 2) throw PlatformException(code: 'lock');
+          return password;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(backupChannel, null),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BackupPage(store: MemoryStore(), onRestore: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> reveal() async {
+        final button = find.byTooltip('本人確認して表示');
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text(password), findsNothing);
+      await reveal();
+      expect(find.text(password), findsNothing);
+      await reveal();
+      expect(find.text(password), findsNothing);
+      expect(find.textContaining('画面ロックが必要'), findsOneWidget);
+      await reveal();
+      expect(find.text(password), findsOneWidget);
+      await tester.tap(find.byTooltip('パスワードを隠す'));
+      await tester.pumpAndSettle();
+      expect(find.text(password), findsNothing);
+      await reveal();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(find.text(password), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(password), findsNothing);
+      await reveal();
+      await tester.pump(const Duration(seconds: 21));
+      await tester.pump();
+      expect(find.text(password), findsNothing);
+      await reveal();
+      await tester.tap(find.text('パスワードを変更'));
+      await tester.pumpAndSettle();
+      expect(find.text(password), findsNothing);
+      expect(find.textContaining('変更前のファイルには元の'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
   testWidgets('password confirmation, cancellation and small-screen settings', (
     tester,
   ) async {
+    messenger.setMockMethodCallHandler(
+      backupChannel,
+      (call) async =>
+          call.method == 'policy' ? {'protected': true, 'saved': false} : null,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -324,7 +517,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      tester
+          .widget<SwitchListTile>(find.byKey(const ValueKey('backup-auto')))
+          .value,
       false,
     );
     await tester.tap(find.text('手動バックアップ'));
@@ -336,6 +531,20 @@ void main() {
           .every((f) => f.obscureText),
       true,
     );
+    await tester.tap(find.byTooltip('入力を表示').first);
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).obscureText,
+      false,
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).obscureText,
+      true,
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
     await tester.enterText(find.byType(TextField).first, password);
     await tester.tap(find.text('次へ'));
     await tester.pumpAndSettle();
@@ -349,6 +558,14 @@ void main() {
     testWidgets('startup $mode never exports without confirmation', (
       tester,
     ) async {
+      final actions = <String>[];
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        actions.add(call.method);
+        return {'protected': false, 'saved': false};
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(backupChannel, null),
+      );
       final store = MemoryStore()..firstLaunch = mode == 'first';
       store.current = DiaryState(
         revision: 1,
@@ -378,7 +595,9 @@ void main() {
         find.text('今回はしない'),
         mode == 'due' ? findsOneWidget : findsNothing,
       );
+      expect(actions, mode == 'due' ? ['policy'] : isEmpty);
       if (mode == 'due') {
+        expect(find.textContaining('パスワード保護はオフです'), findsOneWidget);
         await tester.tap(find.text('今回はしない'));
         await tester.pumpAndSettle();
         expect(backupDue(store.state), true);

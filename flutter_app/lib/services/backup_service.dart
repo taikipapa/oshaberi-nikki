@@ -40,19 +40,80 @@ Uint8List _prepare(DiaryState state) {
   return bytes;
 }
 
+typedef BackupPolicy = ({bool protected, bool saved});
+
+class PasswordUnavailable implements Exception {}
+
+bool encryptedBackup(Uint8List bytes) {
+  if (bytes.length <= 52 || bytes.length > backupLimit) {
+    throw const FormatException();
+  }
+  if (bytes.first == 123) return false;
+  if (!listEquals(bytes.sublist(0, 8), const [79, 83, 72, 78, 1, 1, 0, 0])) {
+    throw const FormatException();
+  }
+  return true;
+}
+
+// Plain JSON is deliberately readable. Its checksum detects corruption,
+// never authorship. No password or device preferences enter this envelope.
+Uint8List wrapPlain(Uint8List payload) {
+  final wrapped = utf8.encode(
+    '{"data":${utf8.decode(payload)},"sha256":"${fingerprint(payload)}","type":"oshaberi-plain-v1"}',
+  );
+  if (wrapped.length > backupLimit) throw BackupTooLarge();
+  return wrapped;
+}
+
+Uint8List unwrapPlain(Uint8List file) {
+  if (encryptedBackup(file)) throw const FormatException();
+  const prefix = '{"data":';
+  const suffix = '","type":"oshaberi-plain-v1"}';
+  const middle = ',"sha256":"';
+  final end = file.length - suffix.length - 64 - middle.length;
+  if (end <= prefix.length ||
+      !listEquals(file.sublist(0, prefix.length), prefix.codeUnits)) {
+    throw const FormatException();
+  }
+  final payload = file.sublist(prefix.length, end);
+  final expected = '$middle${fingerprint(payload)}$suffix';
+  if (!listEquals(file.sublist(end), expected.codeUnits)) {
+    throw const FormatException();
+  }
+  return payload;
+}
+
 class BackupService {
   BackupService(this.store, {this.channel = backupChannel});
   final DiaryStore store;
   final MethodChannel channel;
+  Future<BackupPolicy> policy([
+    String method = 'policy',
+    Object? argument,
+  ]) async {
+    final record = await channel.invokeMapMethod<String, bool>(
+      method,
+      argument,
+    );
+    if (record == null ||
+        record['protected'] == null ||
+        record['saved'] == null) {
+      throw PasswordUnavailable();
+    }
+    return (protected: record['protected']!, saved: record['saved']!);
+  }
+
   Future<Uint8List> _transform(
     String method,
     Uint8List bytes,
-    String password,
+    String? password,
   ) async {
-    if (!validPassword(password)) throw const FormatException();
+    if (password != null && !validPassword(password)) {
+      throw const FormatException();
+    }
     final result = await channel.invokeMethod<Uint8List>(method, {
       'data': bytes,
-      'password': password,
+      'password': ?password,
     });
     if (result == null ||
         result.length > backupLimit ||
@@ -62,11 +123,9 @@ class BackupService {
     return result;
   }
 
-  Future<String> save(
-    BackupMode mode,
-    String password,
-    Progress progress,
-  ) async {
+  Future<String> save(BackupMode mode, Progress progress) async {
+    final settings = await policy();
+    if (settings.protected && !settings.saved) throw PasswordUnavailable();
     final original = store.state;
     progress(0, '保存先を確認しています');
     final folder = mode == BackupMode.automatic
@@ -81,10 +140,14 @@ class BackupService {
     final clear = await compute(_prepare, original);
     final digest = fingerprint(clear);
     try {
-      progress(2, '暗号化しています');
-      final sealed = await _transform('seal', clear, password);
-      progress(3, '暗号化した内容を検証しています');
-      final verified = await _transform('open', sealed, password);
+      progress(2, settings.protected ? '暗号化しています' : 'パスワードなしのファイルを作成しています');
+      final sealed = settings.protected
+          ? await _transform('seal', clear, null)
+          : await compute(wrapPlain, clear);
+      progress(3, '内容を検証しています');
+      final verified = settings.protected
+          ? await _transform('open', sealed, null)
+          : await compute(unwrapPlain, sealed);
       try {
         if (!listEquals(verified, clear)) throw const FormatException();
       } finally {
@@ -128,11 +191,13 @@ class BackupService {
 
   Future<RestorePlan> inspect(
     Uint8List sealed,
-    String password,
+    String? password,
     Progress progress,
   ) async {
-    progress(1, 'パスワードとファイルを確認しています');
-    final clear = await _transform('open', sealed, password);
+    progress(1, 'ファイルを確認しています');
+    final clear = encryptedBackup(sealed)
+        ? await _transform('open', sealed, password)
+        : await compute(unwrapPlain, sealed);
     try {
       progress(3, '日記・下書き・設定を検証しています');
       final data = await compute(BackupData.decode, clear);

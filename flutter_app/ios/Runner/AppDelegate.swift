@@ -454,10 +454,92 @@ enum BackupCipher {
   }
 }
 
+import LocalAuthentication
+
+// Only an installation identifier lives in the app container. Keychain data
+// is device-only and is never queried without this non-restorable identifier.
+struct BackupVault: Codable {
+  var protected = true
+  var password: String?
+  var status: [String: Bool] { ["protected": protected, "saved": password != nil] }
+
+  private static func query() throws -> [String: Any] {
+    let fm = FileManager.default
+    let support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    var directory = support.appendingPathComponent("BackupInstallation", isDirectory: true)
+    try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try directory.setResourceValues(values)
+    let marker = directory.appendingPathComponent("installation")
+    if !fm.fileExists(atPath: marker.path) {
+      try Data(UUID().uuidString.utf8).write(to: marker, options: [.atomic, .completeFileProtection])
+    }
+    guard let id = UUID(uuidString: try String(contentsOf: marker, encoding: .utf8)) else {
+      throw BackupFailure.unavailable
+    }
+    return [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.daitaina.oshaberi-nikki.backup-password.v1",
+            kSecAttrAccount as String: id.uuidString,
+            kSecAttrSynchronizable as String: false]
+  }
+
+  static func load() throws -> BackupVault {
+    var q = try query()
+    q[kSecReturnData as String] = true
+    var item: CFTypeRef?
+    let code = SecItemCopyMatching(q as CFDictionary, &item)
+    if code == errSecItemNotFound { return BackupVault() }
+    guard code == errSecSuccess, let data = item as? Data else { throw BackupFailure.unavailable }
+    return try JSONDecoder().decode(BackupVault.self, from: data)
+  }
+
+  func save() throws {
+    let q = try Self.query()
+    let fields: [String: Any] = [
+      kSecValueData as String: try JSONEncoder().encode(self),
+      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    ]
+    var status = SecItemUpdate(q as CFDictionary, fields as CFDictionary)
+    if status == errSecItemNotFound {
+      status = SecItemAdd(q.merging(fields) { _, new in new } as CFDictionary, nil)
+    }
+    guard status == errSecSuccess else { throw BackupFailure.unavailable }
+    let check = try Self.load()
+    guard check.password == password, check.protected == protected else { throw BackupFailure.unavailable }
+  }
+}
+
 import UniformTypeIdentifiers
 
 final class BackupBridge: NSObject, UIDocumentPickerDelegate {
   static let shared = BackupBridge()
+  private var secure = false
+  private var cover: UIView?
+  private var authentication: LAContext?
+
+  private override init() {
+    super.init()
+    let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(coverSecrets), name: UIApplication.willResignActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(coverSecrets), name: UIScene.willDeactivateNotification, object: nil)
+    center.addObserver(self, selector: #selector(uncover), name: UIApplication.didBecomeActiveNotification, object: nil)
+    center.addObserver(self, selector: #selector(uncover), name: UIScene.didActivateNotification, object: nil)
+  }
+  @objc private func coverSecrets() {
+    guard secure, cover == nil, let window = UIApplication.shared.connectedScenes
+      .compactMap({ $0 as? UIWindowScene }).flatMap({ $0.windows }).first(where: { $0.isKeyWindow }) else { return }
+    let shield = UIView(frame: window.bounds)
+    shield.backgroundColor = .systemBackground
+    shield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    shield.isUserInteractionEnabled = false
+    window.addSubview(shield)
+    cover = shield
+  }
+  @objc private func uncover() {
+    cover?.removeFromSuperview()
+    cover = nil
+  }
   private var pending: FlutterResult?
   private var folder = false
   private var channel: FlutterMethodChannel?
@@ -467,6 +549,56 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     let bridge = FlutterMethodChannel(name: "com.daitaina.oshaberi/backup", binaryMessenger: messenger)
     channel = bridge
     bridge.setMethodCallHandler { [self] call, result in
+      if call.method == "secureWindow" {
+        secure = call.arguments as? Bool == true
+        if !secure { uncover() }
+        result(nil)
+        return
+      }
+      if call.method == "reveal" {
+        guard authentication == nil, UIApplication.shared.applicationState == .active else { result(failure()); return }
+        let auth = LAContext()
+        guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+          result(FlutterError(code: "lock", message: "Device authentication unavailable", details: nil))
+          return
+        }
+        authentication = auth
+        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "バックアップのパスワードを表示します") { ok, _ in
+          DispatchQueue.main.async {
+            guard self.authentication === auth else { result(nil); return }
+            self.authentication = nil
+            guard ok else { result(nil); return }
+            self.run(result) {
+              guard let password = try BackupVault.load().password else { throw BackupFailure.unavailable }
+              return password
+            }
+          }
+        }
+        return
+      }
+      if call.method == "cancelReveal" {
+        authentication?.invalidate()
+        authentication = nil
+        result(nil)
+        return
+      }
+      if ["policy", "setProtection", "setPassword"].contains(call.method) {
+        run(result) {
+          var state = try BackupVault.load()
+          if call.method == "setPassword" {
+            guard let secret = call.arguments as? String, (12...1024).contains(secret.utf8.count) else { throw BackupFailure.invalid }
+            state.password = secret
+            state.protected = true
+            try state.save()
+          } else if call.method == "setProtection" {
+            guard let value = call.arguments as? Bool else { throw BackupFailure.invalid }
+            state.protected = value
+            try state.save()
+          }
+          return state.status
+        }
+        return
+      }
       if call.method == "folder" || call.method == "read" {
         guard pending == nil, let root = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
           .filter({ $0.activationState == .foregroundActive })
@@ -485,6 +617,10 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
       run(result) {
         if call.method == "write", let token = args["folder"] as? String,
            let bookmark = Data(base64Encoded: token), data.count <= BackupCipher.limit {
+          let policy = try BackupVault.load()
+          guard policy.protected ? (data.starts(with: [79,83,72,78]) && policy.password != nil) : data.first == 123 else {
+            throw BackupFailure.invalid
+          }
           var stale = false
           let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
           guard !stale else { throw BackupFailure.unavailable }
@@ -496,7 +632,9 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
             return name
           }
         }
-        guard ["seal", "open"].contains(call.method), let password = args["password"] as? String else {
+        let supplied = args["password"] as? String
+        let stored = supplied == nil ? try BackupVault.load().password : nil
+        guard ["seal", "open"].contains(call.method), let password = supplied ?? stored else {
           throw BackupFailure.invalid
         }
         return FlutterStandardTypedData(bytes: try BackupCipher.transform(data, password: password, seal: call.method == "seal"))

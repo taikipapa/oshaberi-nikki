@@ -66,6 +66,8 @@
 	</array>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>日記の音声入力のために音声認識を使用します。</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>保存したバックアップのパスワードを表示するときに本人確認を行います。</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>日記の音声入力のためにマイクを使用します。</string>
 	<key>NSUserTrackingUsageDescription</key>

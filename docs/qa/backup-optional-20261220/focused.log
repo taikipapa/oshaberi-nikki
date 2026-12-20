@@ -1,0 +1,73 @@
+00:00 +0: loading test/backup_test.dart
+00:00 +0: test/backup_test.dart: (setUpAll)
+00:00 +0: test/backup_test.dart: local generations only explicit OFF writes readable JSON with a verified checksum
+00:00 +1: test/backup_test.dart: local generations a missing or unavailable password never falls back to a plain file
+00:00 +2: test/backup_test.dart: local generations saved encryption is reused and old protected files remain readable after OFF
+00:00 +3: test/backup_test.dart: local generations interruption after readback retains the previous checkpoint for retry
+00:00 +4: test/backup_test.dart: local generations restore of identical data without settings is a no-op
+00:00 +5: test/backup_test.dart: local generations automatic setup, unchanged restart, irrelevant writes, edits, retry and off
+00:00 +6: test/backup_test.dart: local generations cancel, readback error, modified output and concurrent changes never report success
+00:00 +7: test/backup_test.dart: local generations manual roundtrip preserves diary, draft, selected preferences and destination rights
+00:00 +8: test/backup_test.dart: local generations conflict aborts entire restore and concurrent updates invalidate preview
+00:00 +9: test/backup_test.dart: local generations failed restore publication preserves previous generation and permits retry
+00:00 +10: test/backup_test.dart: local generations unsupported versions, duplicate keys, invalid values and injected rights fail closed
+00:00 +11: test/backup_test.dart: OFF requires a warning and deliberate confirmation
+00:01 +12: test/backup_test.dart: stored secret stays masked until device authentication and hides on leave, timeout and lock failure
+00:01 +13: test/backup_test.dart: password confirmation, cancellation and small-screen settings
+00:01 +14: test/backup_test.dart: startup first never exports without confirmation
+00:01 +15: test/backup_test.dart: startup due never exports without confirmation
+00:01 +16: test/backup_test.dart: startup unchanged never exports without confirmation
+00:01 +17: test/backup_test.dart: (tearDownAll)
+00:01 +17: loading test/entry_recovery_test.dart
+00:02 +17: test/entry_recovery_test.dart: relaunch before and exactly at the earlier limit 24
+00:02 +18: test/entry_recovery_test.dart: relaunch before and exactly at the earlier limit 72
+00:02 +19: test/entry_recovery_test.dart: missing, invalid and mismatched records never authorize actions
+00:02 +20: test/entry_recovery_test.dart: a signed refund overrides an active flag and survives relaunch
+00:02 +21: test/entry_recovery_test.dart: a stale free reply on relaunch cannot authorize ads or a sale
+00:02 +22: test/entry_recovery_test.dart: verified inactive replaces paid even on the next restart
+00:02 +23: test/entry_recovery_test.dart: failed persistence cannot leave the old paid record on revocation
+00:02 +24: test/entry_recovery_test.dart: unverified responses and retries do not reset the access window
+00:02 +25: test/entry_recovery_test.dart: new verified notification during a failed probe triggers a fresh read
+00:02 +26: test/entry_recovery_test.dart: generation recovery first publication failure leaves no final directory
+00:02 +27: test/entry_recovery_test.dart: generation recovery interruption after directory rename retains the committed diary
+00:02 +28: test/entry_recovery_test.dart: generation recovery broken settings retain entries, draft and original file; core corruption blocks
+00:02 +29: test/entry_recovery_test.dart: generation recovery malformed legacy settings do not block migration or change original
+00:02 +30: test/entry_recovery_test.dart: generation recovery unknown existing files block initial publication
+00:02 +31: loading test/subscription_test.dart
+00:03 +31: test/subscription_test.dart: same iOS release buys and restores verified receipts sandbox=true
+00:03 +32: test/subscription_test.dart: same iOS release rejects wrong active environment sandbox=true
+00:03 +33: test/subscription_test.dart: same iOS release buys and restores verified receipts sandbox=false
+00:03 +34: test/subscription_test.dart: same iOS release rejects wrong active environment sandbox=false
+00:03 +35: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: null
+00:03 +36: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: xcode
+00:03 +37: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: sandbox
+00:03 +38: test/subscription_test.dart: owner release accepts only its own test store apple=true
+00:03 +39: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=true background=false
+00:03 +40: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=true background=true
+00:03 +41: test/subscription_test.dart: owner release accepts only its own test store apple=false
+00:03 +42: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=false background=false
+00:03 +43: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=false background=true
+00:03 +44: test/subscription_test.dart: foreground expiry removes theme and restores ad eligibility even with legacy ON
+00:03 +45: test/subscription_test.dart: failed status checks suppress ads until verified free
+00:03 +46: test/subscription_test.dart: unresolved checkout survives restart and needs verified resolution
+00:03 +47: test/subscription_test.dart: shipping default, sandbox and obsolete configurations remain isolated
+00:03 +48: test/subscription_test.dart: expired premium colours fall back without rewriting the preference
+00:03 +49: test/subscription_test.dart: second precision, bounded server clock differences, renewal and stale responses
+00:03 +50: test/subscription_test.dart: foreground subscription timer removes access and refreshes without interaction
+00:03 +51: test/subscription_test.dart: sandbox keys and receipt environment stay separate
+00:03 +52: test/subscription_test.dart: leaving a page before checkout prevents an external order
+00:03 +53: test/subscription_test.dart: small live checkout, restore and management apple=true
+00:03 +54: test/subscription_test.dart: small live checkout, restore and management apple=false
+00:03 +55: test/subscription_test.dart: missing or foreign key type cannot enable a store
+00:03 +56: test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=true
+00:03 +57: test/subscription_test.dart: only signed matching store and current monthly entitlement apple=true
+00:03 +58: test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=true
+00:03 +59: test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=false
+00:03 +60: test/subscription_test.dart: only signed matching store and current monthly entitlement apple=false
+00:03 +61: test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=false
+00:03 +62: test/subscription_test.dart: sales closed still restores, expiry and delayed stale events cannot grant
+00:03 +63: test/subscription_test.dart: unresolved startup and network failure preserve selected character
+00:03 +64: test/subscription_test.dart: cancelled restore cannot use an earlier free response to clear pending
+00:03 +65: test/subscription_test.dart: payment pending needs verified restore and explicit rejection before retry
+00:03 +66: test/subscription_test.dart: cancel does not grant, pending blocks another purchase until signed update
+00:04 +67: All tests passed!

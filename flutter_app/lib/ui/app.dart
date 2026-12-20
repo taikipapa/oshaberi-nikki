@@ -471,10 +471,35 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             state.drafts.isEmpty)) {
       return;
     }
+    var notice = '';
+    if (due) {
+      try {
+        final policy = await BackupService(widget.store)
+            .policy()
+            .timeout(const Duration(seconds: 3));
+        if (!policy.protected) {
+          notice = 'パスワード保護はオフです。ファイルを持つ人が内容を読めます。\n';
+        }
+      } catch (_) {
+        notice = '保存前に保護設定を再確認します。\n';
+      }
+      if (!mounted ||
+          !_accessForeground ||
+          _noticePending ||
+          _tab != 0 ||
+          _editor != null ||
+          _viewEntry != null ||
+          Navigator.of(context, rootNavigator: true).canPop() ||
+          _navigatorKey.currentState?.canPop() != false) {
+        return;
+      }
+    }
     final accept = await confirmBackup(
       context,
       due ? '自動バックアップ' : '日記を引き継ぎますか？',
-      due ? estimate(state) : '以前の .oshaberi ファイルから復元できます。あとで設定からも引き継げます。',
+      due
+          ? '$notice${estimate(state)}'
+          : '以前の .oshaberi ファイルから復元できます。あとで設定からも引き継げます。',
       due ? 'バックアップする' : '引き継ぐ',
       due ? '今回はしない' : '新しく始める',
     );
