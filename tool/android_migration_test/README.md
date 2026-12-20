@@ -2,6 +2,7 @@
 
 [調査と監査の実施手順](../../docs/WORKFLOW.md#調査と監査の実施手順)を使う。利用者の目的は更新後もホームから元の日記を読めること。アプリが起動できるだけで合格にしない。
 
+0. [本番候補の継続要件](../../docs/REVENUECAT.md#play本番候補の照合)を着手時に記録。内部テストでも本番転用の指定を継承し、作成前の設定と署名後の --production 検査を行う。審査許可は別に照合する。
 1. 実装前と実装中に公開ソース、依存ロック、出荷AAB、Android OSとDBの作り方、更新経路を照合する。Expo 1.0.2 の AsyncStorage 2.2.0 は標準構成で SQLiteOpenHelper v1、RKStorage の catalystLocalStorage に本文と一覧を別取引で保存する。実際の保存・終了後の副ファイルを記録する。PCで作ったDB本体だけではTRUNCATE後の0バイトjournalを見落とす。
 2. 本人データのない隔離Android環境だけで Seed.java を旧版と同じパッケージの模擬7としてビルドする。Activity は .Seed、対象SDK 36、検証専用署名とし、配布物に含めない。起動時の文字列引数 mode は normal、unindexed、missing、wal。日付には検証端末の当日を記録。旧APKそのもの、Playの署名、本人物理端末との違いを報告する。
 3. [署名・起動検査](../../docs/qa/android-startup-11/README.md)を実行。bundletoolで候補の端末別splitを作り、模擬版と同じ一時署名を使用し、DEXをAABと照合する。新規、旧版から直接、旧版→失敗版11→候補、既存Flutter→候補を個別に試す。更新経路内でアンインストール、データ消去、原本の修復・退避をしない。

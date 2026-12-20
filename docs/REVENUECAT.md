@@ -1,5 +1,26 @@
 # おしゃべり日記の月額プラン
 
+## 本番候補の継続要件（本人指定 2026-12-21）
+
+着手時に本人の最新指示と継続要件を記録する。対象OS・版と基準ソース、配布先、本番転用の可否、課金、広告、テスト専用機能、今回許可された提出範囲を分けて書く。引継ぎ・不具合修正・再ビルドでも維持する。本人が「合格後は同じビルドを本番提出」と指定したら、明示変更まで本番構成を維持する。内部テストや本人限定という配布先からテスト専用構成を推定しない。これに反する過去の販売停止、本人用スイッチ、Sandbox固定、Playライセンステスター指定は当時の履歴とする。
+
+作成前の実効設定と署名済み実送信物の両方を照合する。誤ったテスト指定・通常販売無効・本番広告や商品不一致があれば、その候補の配布を止めて権限内で是正し再検証する。本番構成と審査提出の許可は別に扱う。今回のAndroid 1.0.3（13）は12を基準に通常販売、本番広告、テスト専用機能なし。検証合格後に日本限定の製品版審査へ送信する本人許可あり。12の製品版転用は不可。
+
+## Play本番候補の照合
+
+flutter_app で本作用のAndroid公開クライアントと下記4設定だけを含む非公開の構成ファイルを用いる。SALES_ENABLED は true、RC_SANDBOX、OWNER_STORE_TEST、PLAY_LICENSE_TESTER は false（いずれも OSHABERI_ 接頭辞）。追加の上書き指定を付けず次の順で進める。
+
+```sh
+set -e
+python3 -B tool/check_play_production.py "$PLAY_CONFIG"
+flutter build appbundle --release --dart-define-from-file="$PLAY_CONFIG"
+java -jar "$BUNDLETOOL" validate --bundle="$AAB"
+java -jar "$BUNDLETOOL" dump manifest --bundle="$AAB" > "$MANIFEST_XML"
+python3 -B tool/verify_store_bundle.py --production "$AAB" "$MANIFEST_XML" "$PLAY_CONFIG"
+```
+
+旧12の入力と署名AABがそれぞれ本番検査に失敗することも確認する。アプリID・番号・既存署名・本番広告・商品・全ABI・テストUI不在・R8を確認し、通常購入と復元、加入中の広告停止、失効後の再開を検証する。Playの商品・プラン・権利対応と日本限定設定を照合。実課金は行わない。[移行等の再監査](../tool/android_migration_test/README.md)後、同一SHA-256の候補だけを許可された範囲で送る。テスト専用を本人が明示した別案件に限り --owner-test を指定し、製品版に転用しない。
+
 ## 起動時の購読確認と日記の保護（2026-12-20）
 
 起動対策の実装時点ではTestFlight 20を一時停止。その後の本人指示により[正式ビルド20](qa/testflight-20261220-b20/README.md)をAppleが受付済み。再送しない。審査提出は未実施。
@@ -18,7 +39,7 @@ App Store Connect通常配布を使い、内部限定フラグと自動採番を
 
 ドット絵工房のRevenueCat購読実装と資料を参照し、本作の公開クライアントだけを使う。purchases_flutter 12.1.0 が取引を完了する。既存の広告・入力・保存処理には購入情報やレシートを保存しない。日記・音声・メール・端末広告IDを購読者属性として送らない。プライバシーポリシーや各ストアでのデータ申告は公開前に実際のSDKと照合する。
 
-## ストア経由のテスト（2026年12月20日改訂）
+## ストア経由のテスト（2026年12月20日改訂）【履歴・本番候補に適用しない】
 
 購入、復元、契約管理と解約にはストアを使用する。すべての構成で手動の加入切り替えを廃止した。旧設定の enabled は権利に使わず、過去の無料配色だけを必要に応じて参照する。設定や日記を削除して試験しない。旧版の加入スイッチ付きIPA・AABは再利用しない。
 
@@ -41,7 +62,7 @@ python3 tool/verify_premium_release.py store --ipa "$UPLOAD_IPA"
 3. Androidの本人用構成では Play 指定を必ず追加する。bundletool validate の後、同じAABから dump manifest で抽出したXMLを使い、次を実行する。通常販売用の本番取引だけを許す設定ではライセンステストの権利を確認できない。
 
 ```sh
-python3 tool/verify_store_bundle.py "$AAB" "$MANIFEST_XML" "$K"
+python3 tool/verify_store_bundle.py --owner-test "$AAB" "$MANIFEST_XML" "$K"
 ```
 
 4. Androidは内部テスターかつライセンステスターの本人アカウントでPlayから導入する。決済シートにテストカードが表示されることを確かめ、通常決済ならキャンセルする。Appleは本人のSandbox更新間隔を3分に設定済み。両OSとも確認画面で価格と無料期間を確認し、購入・復元・管理から自動更新停止を試す。更新ごとに最新のストア期限を確認し、解約後の期限までは特典が残り、失効後は表示中・復帰時とも無料に戻ることを確認する。アプリに固定の試験期間を設けない。
