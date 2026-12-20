@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart' as rc;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'access_history.dart';
+
 const appleMonthly = 'oshaberi_premium_monthly';
 const monthlyId = 'premium_monthly';
 const playMonthly = '$monthlyId:monthly';
@@ -355,6 +357,10 @@ class Subscription extends ChangeNotifier {
     this.sandbox = false,
     this.appleEnvironment,
     this.sandboxExpiration,
+    this.history,
+    this.uptime,
+    this.account,
+    this.offlineProbe,
     this.pendingFile,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -365,6 +371,91 @@ class Subscription extends ChangeNotifier {
   bool get usesSandbox => _appleSandbox ?? sandbox;
   final Future<String?> Function()? appleEnvironment;
   final Future<int?> Function()? sandboxExpiration;
+  final AccessHistory? history;
+  final Future<int> Function()? uptime;
+  final Future<String> Function()? account;
+  final Future<bool> Function()? offlineProbe;
+  String? _scope;
+  DateTime? _savedAt;
+  bool _loadedHistory = false;
+  bool offline = false;
+
+  Future<void> _checkScope() async {
+    if (history == null) return;
+    final id = await account!().timeout(const Duration(seconds: 5));
+    final scope = accessScope(id, store!.apple, usesSandbox);
+    if (_scope != null && _scope != scope) throw const AccountChanged();
+    _scope = scope;
+  }
+
+  Future<void> _recover() async {
+    if (history == null || _loadedHistory) return;
+    _loadedHistory = true;
+    try {
+      final raw = await history!.load().timeout(const Duration(seconds: 3));
+      if (raw == null || _disposed) return;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      if (data['scope'] != _scope) return;
+      final at = DateTime.parse(data['observed'] as String).toUtc();
+      final now = _clock().toUtc();
+      if (at.isAfter(now)) return;
+      final elapsed = await uptime!() - (data['uptime'] as int);
+      final wall = now.millisecondsSinceEpoch - (data['wall'] as int);
+      if (elapsed < 0 || wall < 0 || (elapsed - wall).abs() > 5000) return;
+      _savedAt = at;
+      if (data['paid'] != true) return;
+      final end = DateTime.parse(data['expires'] as String).toUtc();
+      final ceiling = at.add(const Duration(hours: 72));
+      final limit = end.isBefore(ceiling) ? end : ceiling;
+      if (!now.isBefore(limit)) return;
+      await _checkScope();
+      if (_disposed) return;
+      status = (
+        observed: at,
+        expires: end,
+        renews: data['renews'] == true,
+        trial: data['trial'] == true,
+      );
+      _observed = at;
+      _limit = limit;
+      _validFor = limit.difference(now);
+      _elapsed
+        ..reset()
+        ..start();
+      checked = false;
+      _schedule();
+      _notify();
+    } on AccountChanged {
+      rethrow;
+    } catch (_) {
+      // Unreadable local history never blocks a fresh store query.
+    }
+  }
+
+  Future<void> _record(Access result) async {
+    if (history == null) return;
+    try {
+      final ticks = await uptime!();
+      final value = jsonEncode({
+        'uptime': ticks,
+        'wall': _clock().toUtc().millisecondsSinceEpoch,
+        'scope': _scope,
+        'paid': result.expires != null,
+        'observed': result.observed.toIso8601String(),
+        'expires': result.expires?.toIso8601String(),
+        'renews': result.renews,
+        'trial': result.trial,
+      });
+      await history!.replace(value);
+      _savedAt = result.observed;
+    } catch (_) {
+      // A previous paid record must not outlive a confirmed revocation.
+      try {
+        await history!.replace(null);
+      } catch (_) {}
+    }
+  }
+
   final Future<File> Function()? pendingFile;
   File? _marker;
 
@@ -395,6 +486,9 @@ class Subscription extends ChangeNotifier {
   String? problem;
   bool get active =>
       _limit != null &&
+      !_clock().toUtc().isBefore(
+        _observed!.subtract(const Duration(minutes: 1)),
+      ) &&
       _clock().toUtc().isBefore(_limit!) &&
       _elapsed.elapsed < _validFor!;
   bool get canBuy =>
@@ -529,6 +623,15 @@ class Subscription extends ChangeNotifier {
         );
       }
     }
+    await _checkScope();
+    if (_disposed) return false;
+    if (_savedAt != null && result.observed.isBefore(_savedAt!)) return false;
+    // A cached reply on relaunch is not a fresh free/paid decision.
+    if (!checked && _savedAt == result.observed && result.expires != null) {
+      return false;
+    }
+    if (!checked && _savedAt == result.observed && !active) return false;
+    offline = false;
     status = result;
     _observed = result.observed;
     checked = true;
@@ -544,7 +647,17 @@ class Subscription extends ChangeNotifier {
     }
     _schedule();
     _notify();
-    return true;
+    await _record(result);
+    return !_disposed;
+  }
+
+  Future<void> _queryFailed() async {
+    checked = false;
+    offline = false;
+    try {
+      offline = await offlineProbe?.call() ?? false;
+    } catch (_) {}
+    problem = offline ? 'オフラインです。接続後に再確認してください。' : '通信環境とストアの状態を確認し、再確認してください。';
   }
 
   Future<void> refresh() async {
@@ -606,6 +719,9 @@ class Subscription extends ChangeNotifier {
         await api.connect(_event).timeout(const Duration(seconds: 20));
         _ready = true;
       }
+      if (_disposed) return null;
+      await _checkScope();
+      await _recover();
       if (_disposed) return null;
       if (action == PlanAction.restore) {
         if (!_foreground) return null;
@@ -686,19 +802,16 @@ class Subscription extends ChangeNotifier {
         return 'お支払いの承認待ちです。';
       }
       checked = false;
-      problem = 'ストアの状態を確認できません。購入を復元するか、再確認してください。';
+      await _queryFailed();
     } catch (_) {
       checked = false;
-      problem = '通信環境とストアの状態を確認し、再確認してください。';
+      await _queryFailed();
     } finally {
       busy = false;
       _notify();
       final event = _eventDate;
       _eventDate = null;
-      if (event != null &&
-          _observed != null &&
-          event.isAfter(_observed!) &&
-          checked) {
+      if (event != null && _observed != null && event.isAfter(_observed!)) {
         _retry = true;
       }
       if (_retry && !_disposed && _foreground) {
@@ -754,6 +867,10 @@ final _appleDistribution =
     !storeTestRequested;
 Subscription _currentSubscription = Subscription(
   RevenueCatStore.configured(),
+  history: const DeviceAccessHistory(),
+  offlineProbe: noNetworkInterface,
+  uptime: DeviceAccessHistory.uptime,
+  account: () => rc.Purchases.appUserID,
   pendingFile: () async {
     final root = await getApplicationSupportDirectory();
     final channel = subscription.usesSandbox ? 'sandbox' : 'production';

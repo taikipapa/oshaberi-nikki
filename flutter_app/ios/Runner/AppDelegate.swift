@@ -1,3 +1,4 @@
+import Security
 import StoreKit
 import UserNotifications
 import AppTrackingTransparency
@@ -100,6 +101,47 @@ import UIKit
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
     links.setMethodCallHandler { call, result in
+      if call.method == "accessUptime" {
+        var scale = mach_timebase_info_data_t()
+        mach_timebase_info(&scale)
+        let millis = Double(mach_continuous_time()) * Double(scale.numer) / Double(scale.denom) / 1_000_000
+        result(Int64(millis))
+        return
+      }
+      if call.method == "readAccessHistory" || call.method == "replaceAccessHistory" {
+        let item: [String: Any] = [
+          kSecClass as String: kSecClassGenericPassword,
+          kSecAttrService as String: "com.daitaina.oshaberi-nikki.access",
+          kSecAttrAccount as String: "v1",
+          kSecAttrSynchronizable as String: false
+        ]
+        let unavailable = FlutterError(code: "history", message: "Access history unavailable", details: nil)
+        if call.method == "readAccessHistory" {
+          var query = item
+          query[kSecReturnData as String] = true
+          var value: CFTypeRef?
+          let status = SecItemCopyMatching(query as CFDictionary, &value)
+          if status == errSecItemNotFound { result(nil); return }
+          guard status == errSecSuccess, let data = value as? Data else {
+            result(unavailable); return
+          }
+          result(String(data: data, encoding: .utf8))
+        } else if let value = call.arguments as? String {
+          let fields: [String: Any] = [
+            kSecValueData as String: Data(value.utf8),
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+          ]
+          var status = SecItemUpdate(item as CFDictionary, fields as CFDictionary)
+          if status == errSecItemNotFound {
+            status = SecItemAdd(item.merging(fields) { _, new in new } as CFDictionary, nil)
+          }
+          result(status == errSecSuccess ? nil : unavailable)
+        } else {
+          let status = SecItemDelete(item as CFDictionary)
+          result(status == errSecSuccess || status == errSecItemNotFound ? nil : unavailable)
+        }
+        return
+      }
       if call.method == "diaryStoreEnvironment" {
         Task { @MainActor in
           guard Bundle.main.bundleIdentifier == "com.daitaina.oshaberi-nikki" else {

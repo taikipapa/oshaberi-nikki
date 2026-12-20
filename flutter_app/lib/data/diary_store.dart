@@ -25,12 +25,24 @@ class DiaryStore {
   final BeforePublish? afterRename;
   static final Map<String, Future<void>> _queues = {};
   DiaryState? _state;
+  bool settingsRecovered = false;
+
   DiaryState get state => _state ?? (throw StateError('Store not opened'));
 
-  Future<T> _exclusive<T>(Future<T> Function() action) {
+  Future<T> _exclusive<T>(
+    Future<T> Function() action, {
+    bool initializing = false,
+  }) {
     final key = directory.absolute.path;
     final result = (_queues[key] ?? Future<void>.value()).then((_) async {
-      await directory.create(recursive: true);
+      if (!await directory.exists()) {
+        if (!initializing) throw StateError('Missing store');
+        return await action();
+      }
+      if (await FileSystemEntity.type(directory.path, followLinks: false) !=
+          FileSystemEntityType.directory) {
+        throw const FormatException('Unexpected store directory');
+      }
       final lock = await File('${directory.path}/store.lock')
           .open(mode: FileMode.append);
       try {
@@ -54,12 +66,22 @@ class DiaryStore {
         .where((e) => RegExp(r'/state-\d{12}\.json$').hasMatch(e.path))
         .toList();
     files.sort((a, b) => a.path.compareTo(b.path));
-    if (files.isEmpty) return null;
+    if (files.isEmpty) {
+      await for (final item in directory.list(followLinks: false)) {
+        final name = item.uri.pathSegments.last;
+        if (item is! File ||
+            (name != 'store.lock' &&
+                !RegExp(r'^\.pending-\d+-\d+\.json$').hasMatch(name))) {
+          throw const FormatException('Unrecognized store contents');
+        }
+      }
+      return null;
+    }
     final file = files.last;
     if (file is! File) {
       throw const FormatException('Unexpected store file type');
     }
-    final parsed = await _read(file);
+    final parsed = await _read(file, recover: true);
     final expected = int.parse(file.uri.pathSegments.last.substring(6, 18));
     if (parsed.revision != expected) {
       throw const FormatException('Store revision mismatch');
@@ -67,19 +89,44 @@ class DiaryStore {
     return parsed;
   }
 
-  Future<DiaryState> _read(File file) async {
+  Future<DiaryState> _read(File file, {bool recover = false}) async {
     final envelope = jsonMap(jsonDecode(await file.readAsString()));
     final payload = envelope['payload'];
     if (payload is! String ||
         envelope['sha256'] != sha256.convert(utf8.encode(payload)).toString()) {
       throw const FormatException('Store checksum mismatch');
     }
-    return DiaryState.fromJson(jsonMap(jsonDecode(payload)));
+    final fields = jsonMap(jsonDecode(payload));
+    // The diary digest covers the expected settings digest as well. A
+    // settings-only failure cannot authorize substitution of another diary.
+    try {
+      if (fields['settings'] is String && envelope['format'] == 2) {
+        final raw = envelope['settings'];
+        if (raw is! String || _digest(raw) != fields['settings']) {
+          throw const FormatException('Damaged settings');
+        }
+        fields['settings'] = jsonDecode(raw);
+      }
+      DiarySettings(jsonMap(fields['settings']));
+    } on FormatException {
+      if (!recover) rethrow;
+      fields['settings'] = <String, dynamic>{};
+      settingsRecovered = true;
+    }
+    return DiaryState.fromJson(fields);
   }
+
+  static String _digest(String value) =>
+      sha256.convert(utf8.encode(value)).toString();
 
   Future<DiaryState> _publish(DiaryState state, int revision) async {
     final next = state.copy(revision: revision);
-    final payload = canonicalJson(next.toJson());
+    final expected = canonicalJson(next.toJson());
+    final settings = canonicalJson(next.settings.stored);
+    final payload = canonicalJson({
+      ...next.toJson(),
+      'settings': _digest(settings),
+    });
     final file = File(
       '${directory.path}/state-${revision.toString().padLeft(12, '0')}.json',
     );
@@ -92,20 +139,22 @@ class DiaryStore {
     );
     await pending.writeAsString(
       jsonEncode({
-        'sha256': sha256.convert(utf8.encode(payload)).toString(),
+        'format': 2,
+        'settings': settings,
+        'sha256': _digest(payload),
         'payload': payload,
       }),
       flush: true,
     );
     final verified = await _read(pending);
-    if (canonicalJson(verified.toJson()) != payload) {
+    if (canonicalJson(verified.toJson()) != expected) {
       throw const FormatException('Store readback mismatch');
     }
     await beforePublish?.call();
     await pending.rename(file.path);
     await afterRename?.call();
     final saved = await _read(file);
-    if (canonicalJson(saved.toJson()) != payload) {
+    if (canonicalJson(saved.toJson()) != expected) {
       throw const FormatException('Published readback mismatch');
     }
     _state = saved;
@@ -126,6 +175,35 @@ class DiaryStore {
   }
 
   Future<DiaryState> open() => _exclusive(() async {
+    if (!await directory.exists()) {
+      final parent = directory.parent;
+      await parent.create(recursive: true);
+      final stage = await parent.createTemp('.oshaberi-init-');
+      final staged = DiaryStore(stage, legacy, beforePublish: beforePublish);
+      var published = false;
+      try {
+        final initial = await staged.open();
+        if (await FileSystemEntity.type(directory.path, followLinks: false) !=
+            FileSystemEntityType.notFound) {
+          throw StateError('Store appeared during initialization');
+        }
+        await stage.rename(directory.path);
+        published = true;
+        await afterRename?.call();
+        final committed = await _latest();
+        if (committed == null ||
+            canonicalJson(committed.toJson()) !=
+                canonicalJson(initial.toJson())) {
+          throw const FormatException('Initialization readback mismatch');
+        }
+        settingsRecovered = staged.settingsRecovered;
+        return _state = committed;
+      } finally {
+        if (!published && await stage.exists()) {
+          await stage.delete(recursive: true);
+        }
+      }
+    }
     final current = await _latest();
     if (current != null) {
       if (current.sourceSchema < DiaryState.schema) {
@@ -138,9 +216,14 @@ class DiaryStore {
     if (canonicalJson(first) != canonicalJson(second)) {
       throw StateError('Old store changed during migration');
     }
-    final migrated = LegacyMigration.convert(first);
+    final migrated = LegacyMigration.convert(
+      first,
+      onInvalidSettings: () {
+        settingsRecovered = true;
+      },
+    );
     return _publish(migrated, 1);
-  });
+  }, initializing: true);
 
   Future<DiaryState> _change(DiaryState Function(DiaryState) update) =>
       _exclusive(() async {

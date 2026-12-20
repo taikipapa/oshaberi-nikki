@@ -10,7 +10,10 @@ abstract interface class LegacyReader {
 }
 
 class LegacyMigration {
-  static DiaryState convert(Map<String, String> raw) {
+  static DiaryState convert(
+    Map<String, String> raw, {
+    void Function()? onInvalidSettings,
+  }) {
     final entries = <String, DiaryEntry>{};
     final indexed = <String>{};
     if (raw.containsKey('diary_all_ids')) {
@@ -38,9 +41,15 @@ class LegacyMigration {
     if (missing.isNotEmpty) {
       throw const FormatException('Old index references missing diary');
     }
-    final settings = raw.containsKey('app_settings')
-        ? DiarySettings(jsonMap(jsonDecode(raw['app_settings']!)))
-        : DiarySettings();
+    var settings = DiarySettings();
+    if (raw.containsKey('app_settings')) {
+      try {
+        settings = DiarySettings(jsonMap(jsonDecode(raw['app_settings']!)));
+      } on FormatException {
+        if (onInvalidSettings == null) rethrow;
+        onInvalidSettings();
+      }
+    }
     final lastAd = raw['interstitial_last_date'];
     if (lastAd != null && !validDate(lastAd)) {
       throw const FormatException('Invalid old ad date');

@@ -67,6 +67,22 @@ class MainActivity: FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
+            if (call.method == "accessUptime") {
+                result.success(android.os.SystemClock.elapsedRealtime())
+                return@setMethodCallHandler
+            }
+            if (call.method == "readAccessHistory" || call.method == "replaceAccessHistory") {
+                reader.execute {
+                    try {
+                        val data = AccessHistory.access(applicationContext,
+                            call.method == "readAccessHistory", call.arguments as String?)
+                        runOnUiThread { result.success(data) }
+                    } catch (_: Exception) {
+                        runOnUiThread { result.error("history", "Access history unavailable", null) }
+                    }
+                }
+                return@setMethodCallHandler
+            }
             if (call.method == "appVersion") {
                 @Suppress("DEPRECATION")
                 val info = packageManager.getPackageInfo(packageName, 0)
@@ -162,6 +178,6 @@ for placeholder in (android/'app/src/main/kotlin').rglob('MainActivity.kt'):
   assert 'class MainActivity' in text and len(text)<300, 'Unexpected authored Kotlin source'
   placeholder.unlink()
 (ktdir/'MainActivity.kt').write_text(kt)
-for name in ['LegacyStorage.kt','VoiceBridge.kt']:
+for name in ['LegacyStorage.kt','VoiceBridge.kt','AccessHistory.kt']:
  (ktdir/name).write_text((repo/'tool/native'/name).read_text())
 print('Native configuration installed. Existing IDs preserved; Android upload signing configuration preserved.')
