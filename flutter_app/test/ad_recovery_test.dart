@@ -1,3 +1,5 @@
+import 'package:oshaberi_nikki/services/diagnostics.dart';
+
 import 'dart:convert';
 
 import 'package:oshaberi_nikki/ui/app.dart';
@@ -396,9 +398,18 @@ void main() {
       await event(v.last, 'onAdFailedToLoad');
     }
     await t.pump();
-    expect(ads.diagnostics, contains('SDKエラー その他 #3'));
+    expect(
+      DiaryAds.reportFor(ads).rows.any(
+        (r) => r.sample.signal == Signal.sdkError && r.sample.nativeCode == 3,
+      ),
+      true,
+    );
+    final copied = DiaryAds.reportFor(ads).encode('1.0.3 (22)', '18.2');
+    expect(copied, contains('sdkError'));
+    expect(copied, contains('interstitial'));
+    expect(copied, contains('rewarded'));
     for (final private in ['fixture', 'no fill', 'ca-app-pub']) {
-      expect(ads.diagnostics, isNot(contains(private)));
+      expect(copied, isNot(contains(private)));
     }
     for (final seconds in [30, 60, 120, 240, 300, 300]) {
       final count = loads.values.first.length;
@@ -438,14 +449,14 @@ void main() {
       await c.refresh();
       await t.pump();
       expect(loads, isEmpty);
-      expect(ads.diagnostics, contains('購読未確認'));
+      expect(DiaryAds.reportFor(ads).state.subscription, Signal.unknown);
       api.offline = false;
       await t.pump(const Duration(seconds: 30));
       expect(loads, hasLength(2));
       c.pending = true;
       ads.entitlementChanged();
       await t.pump();
-      expect(ads.diagnostics, contains('注文保留'));
+      expect(DiaryAds.reportFor(ads).state.subscription, Signal.pending);
       for (final v in loads.values) {
         await event(v.single, 'onAdLoaded');
       }
@@ -522,9 +533,7 @@ void main() {
       await t.pump();
     },
   );
-  testWidgets('diagnostics in app info show only sanitized SDK errors', (
-    t,
-  ) async {
+  testWidgets('app info omits public diagnostics and SDK errors', (t) async {
     resume(t);
     final store = MemoryStore();
     ads.dispose();
@@ -544,9 +553,9 @@ void main() {
     );
     await t.tap(about);
     await t.pumpAndSettle();
-    await t.tap(find.text('広告の診断'));
-    await t.pumpAndSettle();
-    expect(find.textContaining('SDKエラー その他 #3'), findsOneWidget);
+    expect(find.text('広告の診断'), findsNothing);
+    expect(find.textContaining('SDKエラー'), findsNothing);
+    expect(find.text('閉じる'), findsOneWidget);
     expect(find.textContaining('fixture'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
@@ -565,8 +574,8 @@ void main() {
       );
       await t.pump();
       expect(loads, isEmpty);
-      expect(ads.diagnostics, contains('ATT制限'));
-      expect(ads.diagnostics, isNot(contains('SDK初期化開始')));
+      expect(DiaryAds.reportFor(ads).state.att, Signal.restricted);
+      expect(DiaryAds.reportFor(ads).state.sdk, Signal.unavailable);
       status = 'notDetermined';
       await t.pump(const Duration(seconds: 30));
       expect(loads, isEmpty);

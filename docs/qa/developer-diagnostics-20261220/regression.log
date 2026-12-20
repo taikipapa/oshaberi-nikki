@@ -1,0 +1,271 @@
+00:00 +0: loading test/diagnostics_test.dart
+00:00 +0: test/diagnostics_test.dart: real artifact is digest only and comparison is exact
+00:00 +1: test/diagnostics_test.dart: restart, consecutive grouping and exact UTC retention boundaries
+00:00 +2: test/diagnostics_test.dart: bounded burst evicts normal first and keeps newest warnings
+00:00 +3: test/diagnostics_test.dart: invalid payload, oversized cache and failed writes cannot affect work
+00:00 +4: test/diagnostics_test.dart: atomic replacement failure protects prior generation and recovers
+00:00 +5: test/diagnostics_test.dart: report uses closed schema and only approved numeric codes
+00:00 +6: test/diagnostics_test.dart: four corners require order, duration, one touch, idle and continuous contact
+00:00 +7: test/diagnostics_test.dart: masked prompt accepts valid paste and forgets it on close
+00:00 +8: test/diagnostics_test.dart: only explicit copy writes allowlisted diagnostic JSON
+00:01 +9: loading test/ad_recovery_test.dart
+00:01 +9: test/ad_recovery_test.dart: (setUpAll)
+00:01 +9: test/ad_recovery_test.dart: stalled native loadRewardedAd does not strand the next attempt
+00:01 +10: test/ad_recovery_test.dart: stalled native loadInterstitialAd does not strand the next attempt
+00:01 +11: test/ad_recovery_test.dart: inactive retains fresh interstitial until matching ATT recheck and new return
+00:01 +12: test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=false
+00:02 +13: test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=true
+00:02 +14: test/ad_recovery_test.dart: busy presenter defers, changed ATT discards cached ad
+00:02 +15: test/ad_recovery_test.dart: late load waits for another saved return and shows only once
+00:02 +16: test/ad_recovery_test.dart: 55 minute stock is replaced before showing
+00:02 +17: test/ad_recovery_test.dart: loaded banner detached before native show and reused after dismissal reward=true
+00:02 +18: test/ad_recovery_test.dart: loaded banner detached before native show and reused after dismissal reward=false
+00:02 +19: test/ad_recovery_test.dart: delayed reward after navigation, return=false
+00:03 +20: test/ad_recovery_test.dart: delayed reward after navigation, return=true
+00:03 +21: test/ad_recovery_test.dart: shared startup, reward ownership, refill and daily cap ios=true
+00:03 +22: test/ad_recovery_test.dart: shared startup, reward ownership, refill and daily cap ios=false
+00:03 +23: test/ad_recovery_test.dart: automatic 55 minute replacement, backoff and sanitized errors
+00:03 +24: test/ad_recovery_test.dart: unverified to verified free seeds both slots and pending drops late loads
+00:03 +25: test/ad_recovery_test.dart: ATT changes while away replace both stocks without showing
+00:03 +26: test/ad_recovery_test.dart: no SDK callback recovers once for all formats and ignores late init
+00:03 +27: test/ad_recovery_test.dart: app info omits public diagnostics and SDK errors
+00:03 +28: test/ad_recovery_test.dart: restriction and undetermined never call SDK and resume recovers all three
+00:03 +29: test/ad_recovery_test.dart: a late startup response cannot present without a new operation
+00:03 +30: test/ad_recovery_test.dart: (tearDownAll)
+00:03 +30: loading test/ad_units_test.dart
+00:04 +30: test/ad_units_test.dart: app identifiers and delayed measurement match the diary native targets
+00:04 +31: test/ad_units_test.dart: release formats match the existing Expo units for both platforms
+00:04 +32: test/ad_units_test.dart: debug and profile select only platform-specific official sample units
+00:04 +33: loading test/ads_test.dart
+00:05 +33: test/ads_test.dart: background blocks Android rewards even after returning during load
+00:05 +34: test/ads_test.dart: cached iOS ad cannot show during ATT recheck or after restriction
+00:05 +35: test/ads_test.dart: missing dismissal releases ownership and preserves earned=false
+00:05 +36: test/ads_test.dart: missing dismissal releases ownership and preserves earned=true
+00:05 +37: test/ads_test.dart: real reward callback earned=false stamps once before dismissal
+00:05 +38: test/ads_test.dart: real reward callback earned=true stamps once before dismissal
+00:05 +39: test/ads_test.dart: background while preloading invalidates return ownership before native show
+00:05 +40: test/ads_test.dart: native show fail=false marks only real display and limits daily repeats
+00:05 +41: test/ads_test.dart: native show fail=true marks only real display and limits daily repeats
+00:05 +42: test/ads_test.dart: failed native initialization can be retried
+00:05 +43: test/ads_test.dart: shared SDK initialization may take longer than 12 seconds
+00:05 +44: test/ads_test.dart: reward load exception releases presentation and does not grant unlock
+00:05 +45: test/ads_test.dart: interstitial native load exception does not block returning home
+00:05 +46: loading test/backup_test.dart
+00:05 +46: test/backup_test.dart: (setUpAll)
+00:05 +46: test/backup_test.dart: local generations only explicit OFF writes readable JSON with a verified checksum
+00:05 +47: test/backup_test.dart: local generations a missing or unavailable password never falls back to a plain file
+00:05 +48: test/backup_test.dart: local generations saved encryption is reused and old protected files remain readable after OFF
+00:05 +49: test/backup_test.dart: local generations interruption after readback retains the previous checkpoint for retry
+00:05 +50: test/backup_test.dart: local generations restore of identical data without settings is a no-op
+00:05 +51: test/backup_test.dart: local generations automatic setup, unchanged restart, irrelevant writes, edits, retry and off
+00:05 +52: test/backup_test.dart: local generations cancel, readback error, modified output and concurrent changes never report success
+00:05 +53: test/backup_test.dart: local generations manual roundtrip preserves diary, draft, selected preferences and destination rights
+00:06 +54: test/backup_test.dart: local generations conflict aborts entire restore and concurrent updates invalidate preview
+00:06 +55: test/backup_test.dart: local generations failed restore publication preserves previous generation and permits retry
+00:06 +56: test/backup_test.dart: local generations unsupported versions, duplicate keys, invalid values and injected rights fail closed
+00:06 +57: test/backup_test.dart: backup warning at 320px and 160% text protected=true saved=false
+00:06 +58: test/backup_test.dart: backup warning at 320px and 160% text protected=true saved=true
+00:06 +59: test/backup_test.dart: backup warning at 320px and 160% text protected=false saved=true
+00:06 +60: test/backup_test.dart: backup warning at 320px and 160% text protected=false saved=false
+00:06 +61: test/backup_test.dart: OFF requires a warning and deliberate confirmation
+00:06 +62: test/backup_test.dart: stored secret stays masked until device authentication and hides on leave, timeout and lock failure
+00:07 +63: test/backup_test.dart: password confirmation, cancellation and small-screen settings
+00:07 +64: test/backup_test.dart: startup first never exports without confirmation
+00:07 +65: test/backup_test.dart: startup due never exports without confirmation
+00:07 +66: test/backup_test.dart: startup unchanged never exports without confirmation
+00:07 +67: test/backup_test.dart: (tearDownAll)
+00:07 +67: loading test/choice_result_test.dart
+00:08 +67: test/choice_result_test.dart: (setUpAll)
+00:08 +67: test/choice_result_test.dart: all character choices use character questions, equal two buttons and no transcript
+00:10 +68: test/choice_result_test.dart: skip autosaves 0 with matched result band and centered score
+00:10 +69: test/choice_result_test.dart: skip autosaves 40 with matched result band and centered score
+00:10 +70: test/choice_result_test.dart: skip autosaves 41 with matched result band and centered score
+00:10 +71: test/choice_result_test.dart: skip autosaves 69 with matched result band and centered score
+00:10 +72: test/choice_result_test.dart: skip autosaves 70 with matched result band and centered score
+00:10 +73: test/choice_result_test.dart: skip autosaves 79 with matched result band and centered score
+00:10 +74: test/choice_result_test.dart: skip autosaves 80 with matched result band and centered score
+00:10 +75: test/choice_result_test.dart: skip autosaves 89 with matched result band and centered score
+00:10 +76: test/choice_result_test.dart: skip autosaves 90 with matched result band and centered score
+00:10 +77: test/choice_result_test.dart: skip autosaves 100 with matched result band and centered score
+00:10 +78: test/choice_result_test.dart: all characters share the four result expressions
+00:10 +79: test/choice_result_test.dart: idle starts after result, page action without pointer resets it, home and ad entry run once
+00:10 +80: test/choice_result_test.dart: bottom Home races idle safely and waits for ad completion
+00:10 +81: test/choice_result_test.dart: background and tab hide cancel old result callbacks
+00:10 +82: test/choice_result_test.dart: saving in background never starts timer or advertising until visible result
+00:10 +83: test/choice_result_test.dart: input finish stops voice and saves the late final once
+00:11 +84: test/choice_result_test.dart: (tearDownAll)
+00:11 +84: loading test/entry_recovery_test.dart
+00:11 +84: test/entry_recovery_test.dart: relaunch before and exactly at the earlier limit 24
+00:11 +85: test/entry_recovery_test.dart: relaunch before and exactly at the earlier limit 72
+00:11 +86: test/entry_recovery_test.dart: missing, invalid and mismatched records never authorize actions
+00:11 +87: test/entry_recovery_test.dart: a signed refund overrides an active flag and survives relaunch
+00:11 +88: test/entry_recovery_test.dart: a stale free reply on relaunch cannot authorize ads or a sale
+00:11 +89: test/entry_recovery_test.dart: verified inactive replaces paid even on the next restart
+00:11 +90: test/entry_recovery_test.dart: failed persistence cannot leave the old paid record on revocation
+00:11 +91: test/entry_recovery_test.dart: unverified responses and retries do not reset the access window
+00:11 +92: test/entry_recovery_test.dart: new verified notification during a failed probe triggers a fresh read
+00:11 +93: test/entry_recovery_test.dart: generation recovery first publication failure leaves no final directory
+00:11 +94: test/entry_recovery_test.dart: generation recovery interruption after directory rename retains the committed diary
+00:11 +95: test/entry_recovery_test.dart: generation recovery broken settings retain entries, draft and original file; core corruption blocks
+00:11 +96: test/entry_recovery_test.dart: generation recovery malformed legacy settings do not block migration or change original
+00:11 +97: test/entry_recovery_test.dart: generation recovery unknown existing files block initial publication
+00:11 +98: loading test/external_sites_test.dart
+00:12 +98: test/external_sites_test.dart: app info reflects installed iOS and Android builds
+00:12 +99: test/external_sites_test.dart: only the published pages are wired on both platforms
+00:12 +100: test/external_sites_test.dart: ad settings use public OS entry points and preserve Android fallback order
+00:12 +101: test/external_sites_test.dart: homepage requires confirmation, cancel, outside and back never launch
+00:12 +102: test/external_sites_test.dart: privacy requires confirmation, cancel, outside and back never launch
+00:13 +103: test/external_sites_test.dart: plan requires confirmation, cancel, outside and back never launch
+00:13 +104: test/external_sites_test.dart: contact requires confirmation, cancel, outside and back never launch
+00:13 +105: test/external_sites_test.dart: web lock spans pending launch and failure including contact
+00:13 +106: test/external_sites_test.dart: OS settings require one explicit approval ios=false (variant: TargetPlatform.android)
+00:13 +107: test/external_sites_test.dart: OS settings require one explicit approval ios=true (variant: TargetPlatform.iOS)
+00:13 +108: loading test/premium_test.dart
+00:14 +108: test/premium_test.dart: (setUpAll)
+00:14 +108: test/premium_test.dart: legacy enabled flag survives reopen as inert data
+00:14 +109: test/premium_test.dart: all 52 scroll-select without permanent unlock and expiry uses hiyoko fallback
+00:18 +110: test/premium_test.dart: premium suppresses initialization and all ad requests/shows without marking a day
+00:18 +111: test/premium_test.dart: premium ON invalidates pending loadInterstitialAd before native show
+00:18 +112: test/premium_test.dart: premium ON invalidates pending loadRewardedAd before native show
+00:18 +113: test/premium_test.dart: premium banner has no native widget or request and keeps reserved height
+00:18 +114: test/premium_test.dart: verified subscription retains unknown original theme on expiry
+00:19 +115: test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(390.0, 844.0)
+00:19 +116: test/premium_test.dart: premium and settings pages reach every prepared item without purchase Size(320.0, 568.0)
+00:19 +117: test/premium_test.dart: (tearDownAll)
+00:19 +117: loading test/saved_view_test.dart
+00:19 +117: test/saved_view_test.dart: (setUpAll)
+00:20 +117: test/saved_view_test.dart: orphan needs confirmation before recovery=true
+00:20 +118: test/saved_view_test.dart: orphan needs confirmation before recovery=false
+00:21 +119: test/saved_view_test.dart: pencil back delete and re-entry do not restore the deleted diary
+00:21 +120: test/saved_view_test.dart: Home reads exact entry using common result without management, write or idle return
+00:22 +121: test/saved_view_test.dart: Calendar grants icons only for its selected entry and cancel preserves data
+00:22 +122: test/saved_view_test.dart: Calendar edit uses current character and preserves identity content and expected timestamp
+00:22 +123: test/saved_view_test.dart: Calendar deletion conflict keeps original and passes selected date token
+00:22 +124: test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(390.0, 844.0)
+00:22 +125: test/saved_view_test.dart: Calendar date alignment score suffix all days no list Size(320.0, 568.0)
+00:22 +126: test/saved_view_test.dart: (tearDownAll)
+00:22 +126: loading test/store_test.dart
+00:23 +126: test/store_test.dart: only a changed draft publishes a new generation
+00:23 +127: test/store_test.dart: usage is atomic with entry, local to save day and independent per character
+00:23 +128: test/store_test.dart: schema 1 removes diary presentation only, atomically and once
+00:23 +129: test/store_test.dart: schema 2 removes diary presentation only, atomically and once
+00:23 +130: test/store_test.dart: migration commits once; reopened edited data wins over old source
+00:23 +131: test/store_test.dart: interruption before publication has no success receipt; retry reads source
+00:23 +132: test/store_test.dart: failed save preserves previous generation and a later operation recovers
+00:23 +133: test/store_test.dart: concurrent settings changes merge newest disk state
+00:23 +134: test/store_test.dart: stale edit and deletion cannot overwrite a newer diary
+00:23 +135: test/store_test.dart: corrupt latest generation blocks instead of silently restoring old data
+00:23 +136: test/store_test.dart: draft survives restart and is cleared atomically with successful diary save
+00:23 +137: test/store_test.dart: generation pruning retains original migration receipt and last two
+00:23 +138: test/store_test.dart: drafts on other dates survive editing and saving one date
+00:23 +139: test/store_test.dart: delete and re-enter a date preserving edited draft=false
+00:23 +140: test/store_test.dart: delete and re-enter a date preserving edited draft=true
+00:23 +141: test/store_test.dart: orphan recovery and discard reject concurrent replacement
+00:23 +142: test/store_test.dart: post-rename acknowledgement never clears a newer draft
+00:23 +143: test/store_test.dart: a committed request retries without a second revision after post-rename failure
+00:23 +144: loading test/subscription_test.dart
+00:24 +144: test/subscription_test.dart: checkout progress apple=true outcome=success
+00:24 +145: test/subscription_test.dart: checkout progress apple=true outcome=cancel
+00:24 +146: test/subscription_test.dart: checkout progress apple=true outcome=failure
+00:24 +147: test/subscription_test.dart: checkout progress apple=true outcome=pending
+00:25 +148: test/subscription_test.dart: checkout progress apple=true outcome=timeout
+00:25 +149: test/subscription_test.dart: checkout progress apple=false outcome=success
+00:25 +150: test/subscription_test.dart: checkout progress apple=false outcome=cancel
+00:25 +151: test/subscription_test.dart: checkout progress apple=false outcome=failure
+00:25 +152: test/subscription_test.dart: checkout progress apple=false outcome=pending
+00:25 +153: test/subscription_test.dart: checkout progress apple=false outcome=timeout
+00:25 +154: test/subscription_test.dart: same iOS release buys and restores verified receipts sandbox=true
+00:25 +155: test/subscription_test.dart: same iOS release rejects wrong active environment sandbox=true
+00:25 +156: test/subscription_test.dart: same iOS release buys and restores verified receipts sandbox=false
+00:25 +157: test/subscription_test.dart: same iOS release rejects wrong active environment sandbox=false
+00:25 +158: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: null
+00:25 +159: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: xcode
+00:25 +160: test/subscription_test.dart: unverified environment or missing local sandbox purchase grants nothing: sandbox
+00:25 +161: test/subscription_test.dart: owner release accepts only its own test store apple=true
+00:25 +162: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=true background=false
+00:25 +163: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=true background=true
+00:25 +164: test/subscription_test.dart: owner release accepts only its own test store apple=false
+00:25 +165: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=false background=false
+00:25 +166: test/subscription_test.dart: signed test renewal and cancellation follow actual expiry apple=false background=true
+00:25 +167: test/subscription_test.dart: foreground expiry removes theme and restores ad eligibility even with legacy ON
+00:25 +168: test/subscription_test.dart: unconfigured sales and unconfigured ordinary releases cannot request ads
+00:25 +169: test/subscription_test.dart: free verification blocks ads during recheck, retries on foreground only
+00:25 +170: test/subscription_test.dart: failed status checks suppress ads until verified free
+00:25 +171: test/subscription_test.dart: unresolved checkout survives restart and needs verified resolution
+00:25 +172: test/subscription_test.dart: shipping default, sandbox and obsolete configurations remain isolated
+00:25 +173: test/subscription_test.dart: expired premium colours fall back without rewriting the preference
+00:25 +174: test/subscription_test.dart: second precision, bounded server clock differences, renewal and stale responses
+00:25 +175: test/subscription_test.dart: foreground subscription timer removes access and refreshes without interaction
+00:25 +176: test/subscription_test.dart: sandbox keys and receipt environment stay separate
+00:25 +177: test/subscription_test.dart: leaving a page before checkout prevents an external order
+00:25 +178: test/subscription_test.dart: trial renewal uses two lines above the footer apple=true
+00:25 +179: test/subscription_test.dart: small live checkout, restore and management apple=true
+00:25 +180: test/subscription_test.dart: trial renewal uses two lines above the footer apple=false
+00:25 +181: test/subscription_test.dart: small live checkout, restore and management apple=false
+00:25 +182: test/subscription_test.dart: missing or foreign key type cannot enable a store
+00:25 +183: test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=true
+00:25 +184: test/subscription_test.dart: only signed matching store and current monthly entitlement apple=true
+00:25 +185: test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=true
+00:25 +186: test/subscription_test.dart: monthly quote, wrong product, wrong price, eligibility apple=false
+00:25 +187: test/subscription_test.dart: only signed matching store and current monthly entitlement apple=false
+00:25 +188: test/subscription_test.dart: purchase rechecks terms, serializes, restore and manage apple=false
+00:25 +189: test/subscription_test.dart: sales closed still restores, expiry and delayed stale events cannot grant
+00:25 +190: test/subscription_test.dart: unresolved startup and network failure preserve selected character
+00:25 +191: test/subscription_test.dart: cancelled restore cannot use an earlier free response to clear pending
+00:25 +192: test/subscription_test.dart: payment pending needs verified restore and explicit rejection before retry
+00:25 +193: test/subscription_test.dart: cancel does not grant, pending blocks another purchase until signed update
+00:25 +194: loading test/voice_test.dart
+00:26 +194: test/voice_test.dart: late final during stop is retained; old tokens cannot edit next session
+00:26 +195: test/voice_test.dart: denied permissions preserve baseline and release busy state
+00:26 +196: test/voice_test.dart: permission result after stop cannot start or overwrite another session
+00:26 +197: test/voice_test.dart: partial-only natural ending remains visible with explicit review message
+00:26 +198: test/voice_test.dart: empty OS final cannot discard an already visible partial
+00:26 +199: loading test/final_navigation_test.dart
+00:26 +199: test/final_navigation_test.dart: (setUpAll)
+00:26 +199: test/final_navigation_test.dart: only the specified Miria candidates have literal line breaks and no punctuation
+00:26 +200: test/final_navigation_test.dart: all 30 themes keep selected surface icon and full label together at small enlarged width
+00:31 +201: test/final_navigation_test.dart: bottom Home leaves editing through persisted draft and can resume it
+00:31 +202: test/final_navigation_test.dart: calendar unrecorded selection keeps date and fixed scene through autosave
+00:32 +203: test/final_navigation_test.dart: theme modal blocks background until cancelled
+00:32 +204: test/final_navigation_test.dart: back remains muted and hittable in mint
+00:32 +205: test/final_navigation_test.dart: back remains muted and hittable in dark
+00:32 +206: test/final_navigation_test.dart: (tearDownAll)
+00:32 +206: loading test/character_access_test.dart
+00:33 +206: test/character_access_test.dart: (setUpAll)
+00:33 +206: test/character_access_test.dart: each new reward is independent and expires to the designated character
+00:33 +207: test/character_access_test.dart: local calendar includes the earned day and freezes expiry across retries
+00:33 +208: test/character_access_test.dart: legacy 168 hours survive alongside calendar grants and malformed periods fail closed
+00:33 +209: test/character_access_test.dart: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:33 +210: test/character_access_test.dart: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:33 +211: test/character_access_test.dart: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:33 +212: test/character_access_test.dart: verified rights expire without modifying existing grants
+00:33 +213: test/character_access_test.dart: atomic grant retry retains same receipt after pre-publication failure
+00:33 +214: test/character_access_test.dart: atomic grant retry retains same receipt after post-rename failure
+00:33 +215: test/character_access_test.dart: all picker themes keep reward prominent and text legible at 320px
+00:35 +216: test/character_access_test.dart: portrait zoom leaves the card, remaining days and button in place
+00:35 +217: test/character_access_test.dart: whole card acts on tap and opens details only on hold
+00:36 +218: test/character_access_test.dart: one accessible card exposes selection and long press details
+00:36 +219: test/character_access_test.dart: scroll gestures never open details or trigger the button and reading retains offset
+00:36 +220: test/character_access_test.dart: release distinguishes jitter from drags, holds, edges and momentum (variant: TargetPlatform.iOS)
+00:36 +221: test/character_access_test.dart: release distinguishes jitter from drags, holds, edges and momentum (variant: TargetPlatform.android)
+00:37 +222: test/character_access_test.dart: details show five portraits and unlock directly with one receipt
+00:37 +223: test/character_access_test.dart: available details close anywhere once without touching the card behind them
+00:38 +224: test/character_access_test.dart: details ignore selected taps and drags, retry once after failure
+00:38 +225: test/character_access_test.dart: expiry during details selection never requests an ad, queued=false
+00:38 +226: test/character_access_test.dart: expiry during details selection never requests an ad, queued=true
+00:38 +227: test/character_access_test.dart: details selection pins the new character and returns to top
+00:38 +228: test/character_access_test.dart: details fit narrow large-text displays with reachable actions
+00:38 +229: test/character_access_test.dart: selected is inert and pending selection keeps every button stable
+00:39 +230: test/character_access_test.dart: manual sort and offset survive selected tap and failed ordinary save
+00:39 +231: test/character_access_test.dart: earned false never grants; failed commit retries same reward without another ad
+00:39 +232: test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+00:39 +233: test/character_access_test.dart: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+00:39 +234: test/character_access_test.dart: foreground expiry preserves active manual buffer editor owner and historical data
+00:40 +235: test/character_access_test.dart: full-screen dismissal between inactive and paused keeps the picker still
+00:40 +236: test/character_access_test.dart: usage ranks all genres with stable ties and pinned selection
+00:40 +237: test/character_access_test.dart: save at reward expiry credits only the available fallback
+00:40 +238: test/character_access_test.dart: cold launch and actual background reset the picker, not interruptions
+00:40 +239: test/character_access_test.dart: midnight refreshes open details and grid, resume catches up and expiry relocks
+00:41 +240: test/character_access_test.dart: background cancels timer and resume reevaluates expired selected grant
+00:41 +241: test/character_access_test.dart: (tearDownAll)
+00:41 +241: All tests passed!

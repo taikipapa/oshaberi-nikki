@@ -1,3 +1,5 @@
+import 'diagnostics.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -50,8 +52,10 @@ class VoiceInput extends ChangeNotifier {
       }
       _finalReceived = args['final'] == true && words.isNotEmpty;
     }
+    if (args['error'] == true) appJournal.add(Area.voice, Signal.failed);
     if (args['error'] == true) message = '音声入力を停止しました。文字入力でも続けられます。';
     if (args['done'] == true) {
+      appJournal.add(Area.voice, Signal.close);
       if (!_finalReceived && draft.preview.isNotEmpty) {
         message = '途中の文字を残しました。内容を確認して続けてください。';
       }
@@ -70,6 +74,7 @@ class VoiceInput extends ChangeNotifier {
   }) async {
     if (busy || active || _disposed) return;
     _busy = true;
+    appJournal.add(Area.voice, Signal.start);
     message = null;
     _finalReceived = false;
     _ready = false;
@@ -89,6 +94,10 @@ class VoiceInput extends ChangeNotifier {
         'locale': 'ja-JP',
       });
       if (_disposed || _nativeToken != nativeToken) return;
+      appJournal.add(
+        Area.voice,
+        started == true ? Signal.ready : Signal.unavailable,
+      );
       if (started != true) {
         draft.finish(token);
         _draftToken = null;
@@ -96,6 +105,7 @@ class VoiceInput extends ChangeNotifier {
         message = 'マイクまたは音声認識を利用できません。文字入力で続けられます。';
       }
     } catch (_) {
+      appJournal.add(Area.voice, Signal.failed);
       if (_nativeToken == nativeToken) {
         draft.finish(token);
         _draftToken = null;
@@ -129,7 +139,11 @@ class VoiceInput extends ChangeNotifier {
       if (!(_terminal?.isCompleted ?? true)) {
         await _terminal!.future.timeout(const Duration(seconds: 2));
       }
-    } catch (_) {
+    } catch (e) {
+      appJournal.add(
+        Area.voice,
+        e is TimeoutException ? Signal.timeout : Signal.failed,
+      );
       if (draft.preview.isNotEmpty) message = '途中の文字を残しました。内容を確認して続けてください。';
     } finally {
       // Invalidate before cancel; its callbacks cannot alter this or a new draft.

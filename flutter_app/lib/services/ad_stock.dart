@@ -8,7 +8,7 @@ Duration _delay(int failures) =>
 class _Stock<T extends Ad> {
   _Stock(this.owner, this.name, this.load);
   final DiaryAds owner;
-  final String name;
+  final Area name;
   final Future<void> Function(void Function(T), void Function(LoadAdError))
   load;
   T? _ad;
@@ -44,7 +44,7 @@ class _Stock<T extends Ad> {
   void failed() {
     if (!owner._running || _retry != null || _ad != null) return;
     final delay = _delay(_failures++);
-    owner._log(name, '再試行まで${delay.inSeconds}秒');
+    owner._log(name, Signal.retry);
     _retry = Timer(delay, () {
       _retry = null;
       unawaited(prepare());
@@ -74,7 +74,7 @@ class _Stock<T extends Ad> {
       if (current()) failed();
       return;
     }
-    owner._log(name, 'SDKに要求');
+    owner._log(name, Signal.request);
     final ad = await owner._loadFullScreen<T>(name, load);
     final valid = ad == null || await owner._validatePrivacy();
     if (!valid || !current() || !owner._allowed || _ad != null) {
@@ -89,11 +89,11 @@ class _Stock<T extends Ad> {
     _ad = ad;
     _at = owner.clock();
     _failures = 0;
-    owner._log(name, '準備完了');
+    owner._log(name, Signal.ready);
     if (owner._managed) {
       _expiry = Timer(_ttl, () {
         discard();
-        owner._log(name, '期限切れ');
+        owner._log(name, Signal.expired);
         unawaited(prepare());
       });
     }

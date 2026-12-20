@@ -1,3 +1,5 @@
+import 'diagnostics.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -123,7 +125,13 @@ class BackupService {
     return result;
   }
 
-  Future<String> save(BackupMode mode, Progress progress) async {
+  Future<String> save(BackupMode mode, Progress progress) => appJournal.observe(
+    Area.backup,
+    Signal.save,
+    () => _save(mode, progress),
+    cancelled: (e) => e is BackupCancelled,
+  );
+  Future<String> _save(BackupMode mode, Progress progress) async {
     final settings = await policy();
     if (settings.protected && !settings.saved) throw PasswordUnavailable();
     final original = store.state;
@@ -182,14 +190,34 @@ class BackupService {
   }
 
   Future<Uint8List?> pick() async {
-    final bytes = await channel.invokeMethod<Uint8List>('read');
-    if (bytes != null && (bytes.length <= 52 || bytes.length > backupLimit)) {
-      throw const FormatException();
+    appJournal.add(Area.backup, Signal.open, via: RouteTag.backup);
+    try {
+      final bytes = await channel.invokeMethod<Uint8List>('read');
+      if (bytes != null && (bytes.length <= 52 || bytes.length > backupLimit)) {
+        throw const FormatException();
+      }
+      appJournal.add(
+        Area.backup,
+        bytes == null ? Signal.cancel : Signal.success,
+        via: RouteTag.backup,
+      );
+      return bytes;
+    } catch (_) {
+      appJournal.add(Area.backup, Signal.failed, via: RouteTag.backup);
+      rethrow;
     }
-    return bytes;
   }
 
   Future<RestorePlan> inspect(
+    Uint8List sealed,
+    String? password,
+    Progress progress,
+  ) => appJournal.observe(
+    Area.backup,
+    Signal.read,
+    () => _inspect(sealed, password, progress),
+  );
+  Future<RestorePlan> _inspect(
     Uint8List sealed,
     String? password,
     Progress progress,

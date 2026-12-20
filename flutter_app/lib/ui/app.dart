@@ -1,3 +1,6 @@
+import '../services/diagnostics.dart';
+import 'diagnostic_dialog.dart';
+
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -418,6 +421,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         setState(() {
           if (tab != 0) _endIntro();
           _tab = tab;
+          appJournal.route = switch (tab) {
+            0 => RouteTag.home,
+            1 => RouteTag.calendar,
+            2 => RouteTag.characters,
+            _ => RouteTag.settings,
+          };
+          appJournal.add(Area.system, Signal.open);
           _viewEntry = null;
           _viewCanManage = false;
           if (tab == 0) _editor = null;
@@ -554,6 +564,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       if (mounted) {
         unawaited(subscription.refresh());
         widget.onSettingsChanged?.call();
+        appJournal.route = RouteTag.home;
         setState(() => _loaded = true);
         unawaited(() async {
           try {
@@ -592,6 +603,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _accessForeground = state == AppLifecycleState.resumed;
+    appJournal.add(
+      Area.system,
+      _accessForeground ? Signal.resume : Signal.pause,
+      via: RouteTag.lifecycle,
+    );
+    if (state == AppLifecycleState.paused) unawaited(appJournal.flush());
     if (!_accessForeground) {
       _reviewEpoch++;
       _endIntro();
@@ -669,6 +686,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _tab = 0;
       _viewEntry = null;
       _viewCanManage = false;
+      appJournal.route = RouteTag.editor;
+      appJournal.add(Area.system, Signal.open);
       _editorKey = GlobalKey<_DiaryEditorState>();
       final restored = draft ?? widget.store.state.drafts[date];
       final todayAtStart = targetDate(widget.clock());
@@ -707,6 +726,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         onReturnHome: () {
           if (mounted) {
             _noticePending = false;
+            appJournal.route = RouteTag.home;
             setState(() {
               _editor = null;
               _tab = 0;
@@ -733,6 +753,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     setState(() {
       _editor = null;
       _tab = 0;
+      appJournal.route = RouteTag.view;
+      appJournal.add(Area.system, Signal.open);
       _viewEntry = entry;
       _viewReaction = null;
       _viewCanManage = canManage;
@@ -753,6 +775,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       entry: entry,
       onBack: () => setState(() {
         _tab = _viewCanManage ? 1 : 0;
+        appJournal.route = _viewCanManage ? RouteTag.calendar : RouteTag.home;
         _viewEntry = null;
         _viewCanManage = false;
       }),
@@ -3008,35 +3031,8 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'アプリ情報',
         () => showDialog<void>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('おしゃべり日記'),
-            content: const DiaryVersionLabel(),
-            actions: [
-              if (widget.ads != null)
-                TextButton(
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('広告の診断'),
-                      content: SingleChildScrollView(
-                        child: Text(widget.ads!.diagnostics),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('閉じる'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  child: const Text('広告の診断'),
-                ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('閉じる'),
-              ),
-            ],
-          ),
+          builder: (_) =>
+              AboutDiary(report: () => DiaryAds.reportFor(widget.ads)),
         ),
       ),
       row(

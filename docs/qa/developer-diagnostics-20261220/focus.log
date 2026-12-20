@@ -1,0 +1,35 @@
+00:00 +0: loading test/diagnostics_test.dart
+00:00 +0: test/diagnostics_test.dart: real artifact is digest only and comparison is exact
+00:00 +1: test/diagnostics_test.dart: restart, consecutive grouping and exact UTC retention boundaries
+00:00 +2: test/diagnostics_test.dart: bounded burst evicts normal first and keeps newest warnings
+00:00 +3: test/diagnostics_test.dart: invalid payload, oversized cache and failed writes cannot affect work
+00:00 +4: test/diagnostics_test.dart: atomic replacement failure protects prior generation and recovers
+00:00 +5: test/diagnostics_test.dart: report uses closed schema and only approved numeric codes
+00:00 +6: test/diagnostics_test.dart: four corners require order, duration, one touch, idle and continuous contact
+00:00 +7: test/diagnostics_test.dart: masked prompt accepts valid paste and forgets it on close
+00:01 +8: test/diagnostics_test.dart: only explicit copy writes allowlisted diagnostic JSON
+00:01 +9: loading test/ad_recovery_test.dart
+00:01 +9: test/ad_recovery_test.dart: (setUpAll)
+00:01 +9: test/ad_recovery_test.dart: stalled native loadRewardedAd does not strand the next attempt
+00:02 +10: test/ad_recovery_test.dart: stalled native loadInterstitialAd does not strand the next attempt
+00:02 +11: test/ad_recovery_test.dart: inactive retains fresh interstitial until matching ATT recheck and new return
+00:02 +12: test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=false
+00:02 +13: test/ad_recovery_test.dart: missing banner completion recovers once, stalled bridge=true
+00:02 +14: test/ad_recovery_test.dart: busy presenter defers, changed ATT discards cached ad
+00:02 +15: test/ad_recovery_test.dart: late load waits for another saved return and shows only once
+00:02 +16: test/ad_recovery_test.dart: 55 minute stock is replaced before showing
+00:02 +17: test/ad_recovery_test.dart: loaded banner detached before native show and reused after dismissal reward=true
+00:02 +18: test/ad_recovery_test.dart: loaded banner detached before native show and reused after dismissal reward=false
+00:03 +19: test/ad_recovery_test.dart: delayed reward after navigation, return=false
+00:03 +20: test/ad_recovery_test.dart: delayed reward after navigation, return=true
+00:04 +21: test/ad_recovery_test.dart: shared startup, reward ownership, refill and daily cap ios=true
+00:04 +22: test/ad_recovery_test.dart: shared startup, reward ownership, refill and daily cap ios=false
+00:04 +23: test/ad_recovery_test.dart: automatic 55 minute replacement, backoff and sanitized errors
+00:04 +24: test/ad_recovery_test.dart: unverified to verified free seeds both slots and pending drops late loads
+00:04 +25: test/ad_recovery_test.dart: ATT changes while away replace both stocks without showing
+00:04 +26: test/ad_recovery_test.dart: no SDK callback recovers once for all formats and ignores late init
+00:04 +27: test/ad_recovery_test.dart: app info omits public diagnostics and SDK errors
+00:04 +28: test/ad_recovery_test.dart: restriction and undetermined never call SDK and resume recovers all three
+00:04 +29: test/ad_recovery_test.dart: a late startup response cannot present without a new operation
+00:04 +30: test/ad_recovery_test.dart: (tearDownAll)
+00:04 +30: All tests passed!
