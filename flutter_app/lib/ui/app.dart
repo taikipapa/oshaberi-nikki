@@ -5,6 +5,9 @@ import '../domain/home_speech.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
+import '../data/backup_data.dart';
+import '../services/backup_service.dart';
+import 'backup_page.dart';
 import '../domain/models.dart';
 import '../services/ads.dart';
 import '../services/diary_prompts.dart';
@@ -433,6 +436,60 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     unawaited(_refreshAccess());
   }
 
+  void _restoredBackup() {
+    if (!mounted) return;
+    setState(() {
+      _editor = null;
+      _viewEntry = null;
+      _visit = null;
+      _homeCopy.clear();
+    });
+    widget.onSettingsChanged?.call();
+    _syncReminder();
+    unawaited(_refreshAccess());
+  }
+
+  bool _deferredBackup = false;
+  Future<void> _backupAtLaunch() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _deferredBackup = !_accessForeground;
+    if (_deferredBackup ||
+        _tab != 0 ||
+        _noticePending ||
+        _editor != null ||
+        _viewEntry != null ||
+        Navigator.of(context, rootNavigator: true).canPop() ||
+        _navigatorKey.currentState?.canPop() != false) {
+      return;
+    }
+    final state = widget.store.state;
+    final due = backupDue(state);
+    if (!due &&
+        !(widget.store.firstLaunch &&
+            state.entries.isEmpty &&
+            state.drafts.isEmpty)) {
+      return;
+    }
+    final accept = await confirmBackup(
+      context,
+      due ? '自動バックアップ' : '日記を引き継ぎますか？',
+      due ? estimate(state) : '以前の .oshaberi ファイルから復元できます。あとで設定からも引き継げます。',
+      due ? 'バックアップする' : '引き継ぐ',
+      due ? '今回はしない' : '新しく始める',
+    );
+    if (!mounted || !accept) return;
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BackupPage(
+          store: widget.store,
+          onRestore: _restoredBackup,
+          start: due ? BackupStart.save : BackupStart.restore,
+        ),
+      ),
+    );
+  }
+
   Future<void> _open() async {
     if (_opening) return;
     setState(() {
@@ -450,9 +507,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             final tapped = await promptChannel.invokeMethod<bool>('ready');
             if (mounted && (tapped == true || _noticePending)) {
               await _notificationHome();
+            } else if (mounted) {
+              await _backupAtLaunch();
             }
           } catch (_) {
-            /* No bridge on desktop tests. */
+            /* Startup must remain usable without platform channels. */
           }
         }());
         _scheduleHomeBoundary();
@@ -484,6 +543,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!_accessForeground) {
       _reviewEpoch++;
       _endIntro();
+    }
+    if (_accessForeground && _deferredBackup && !_noticePending) {
+      _deferredBackup = false;
+      unawaited(_backupAtLaunch());
     }
     if (_accessForeground && _noticePending) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2825,6 +2888,17 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
           ),
         ),
       ),
+      row('backup', Icons.backup_outlined, 'バックアップ', () {
+        final shell = context.findAncestorStateOfType<_DiaryShellState>();
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BackupPage(
+              store: widget.store,
+              onRestore: shell?._restoredBackup ?? widget.onChange,
+            ),
+          ),
+        );
+      }),
       row(
         'guide',
         Icons.import_contacts_outlined,

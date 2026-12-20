@@ -15,7 +15,7 @@ swift, marker, _ = (ios/'Runner/AppDelegate.swift').read_text().partition('\nimp
 if not marker or 'ATTrackingManager.requestTrackingAuthorization' not in swift:
     raise SystemExit('Restore the tracked iOS entry point before refreshing native bridges.')
 # Concatenation means no new Xcode build-file references or generated project editing.
-(ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text())
+(ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text()+'\n'+(repo/'tool/native/BackupCipher.swift').read_text()+'\n'+(repo/'tool/native/BackupBridge.swift').read_text())
 plist=ios/'Runner/Info.plist'
 data=plistlib.loads(plist.read_bytes())
 data.update({'CFBundleDisplayName':'おしゃべり日記','CFBundleName':'おしゃべり日記',
@@ -59,12 +59,14 @@ import android.os.Looper
 import java.util.concurrent.Executors
 
 class MainActivity: FlutterActivity() {
+    private var backup: BackupBridge? = null
     private var prompts: DiaryPrompts? = null
     private var voice: VoiceBridge? = null
     private val reader = Executors.newSingleThreadExecutor()
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        backup = BackupBridge(this, messenger)
         prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
             if (call.method == "accessUptime") {
@@ -160,12 +162,15 @@ class MainActivity: FlutterActivity() {
         prompts?.permissions(requestCode)
         voice?.permissions(requestCode, grantResults)
     }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        if (backup?.onResult(requestCode, resultCode, data) != true) super.onActivityResult(requestCode, resultCode, data)
+    }
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         prompts?.receive(intent)
     }
     override fun onStop() { voice?.interrupt(); super.onStop() }
-    override fun onDestroy() { prompts?.dispose(); voice?.interrupt(); reader.shutdown(); super.onDestroy() }
+    override fun onDestroy() { backup?.dispose(); prompts?.dispose(); voice?.interrupt(); reader.shutdown(); super.onDestroy() }
 }
 '''
 # Put native implementation alongside MainActivity, with explicit package imports.
@@ -178,6 +183,6 @@ for placeholder in (android/'app/src/main/kotlin').rglob('MainActivity.kt'):
   assert 'class MainActivity' in text and len(text)<300, 'Unexpected authored Kotlin source'
   placeholder.unlink()
 (ktdir/'MainActivity.kt').write_text(kt)
-for name in ['LegacyStorage.kt','VoiceBridge.kt','AccessHistory.kt']:
+for name in ['LegacyStorage.kt','VoiceBridge.kt','AccessHistory.kt','BackupCipher.kt','BackupBridge.kt']:
  (ktdir/name).write_text((repo/'tool/native'/name).read_text())
 print('Native configuration installed. Existing IDs preserved; Android upload signing configuration preserved.')

@@ -15,6 +15,12 @@ import 'ui/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
+    if (Platform.isAndroid) {
+      yield LicenseEntryWithLineBreaks(
+        ['Bouncy Castle'],
+        await rootBundle.loadString('assets/licenses/BouncyCastle_LICENSE.txt'),
+      );
+    }
     yield LicenseEntryWithLineBreaks(
       ['Material Icons — Google / Flutter Authors (unmodified)'],
       await rootBundle.loadString('assets/licenses/MaterialIcons_LICENSE.txt'),

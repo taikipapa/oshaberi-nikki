@@ -8,12 +8,14 @@ import android.os.Looper
 import java.util.concurrent.Executors
 
 class MainActivity: FlutterActivity() {
+    private var backup: BackupBridge? = null
     private var prompts: DiaryPrompts? = null
     private var voice: VoiceBridge? = null
     private val reader = Executors.newSingleThreadExecutor()
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        backup = BackupBridge(this, messenger)
         prompts = DiaryPrompts(this, messenger)
         MethodChannel(messenger, "com.daitaina.oshaberi/links").setMethodCallHandler { call, result ->
             if (call.method == "accessUptime") {
@@ -109,10 +111,13 @@ class MainActivity: FlutterActivity() {
         prompts?.permissions(requestCode)
         voice?.permissions(requestCode, grantResults)
     }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        if (backup?.onResult(requestCode, resultCode, data) != true) super.onActivityResult(requestCode, resultCode, data)
+    }
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         prompts?.receive(intent)
     }
     override fun onStop() { voice?.interrupt(); super.onStop() }
-    override fun onDestroy() { prompts?.dispose(); voice?.interrupt(); reader.shutdown(); super.onDestroy() }
+    override fun onDestroy() { backup?.dispose(); prompts?.dispose(); voice?.interrupt(); reader.shutdown(); super.onDestroy() }
 }

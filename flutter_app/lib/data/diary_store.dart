@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 
 import '../domain/models.dart';
 import 'migration.dart';
+import 'backup_data.dart';
 
 typedef BeforePublish = Future<void> Function();
 
@@ -26,6 +27,7 @@ class DiaryStore {
   static final Map<String, Future<void>> _queues = {};
   DiaryState? _state;
   bool settingsRecovered = false;
+  bool firstLaunch = false;
 
   DiaryState get state => _state ?? (throw StateError('Store not opened'));
 
@@ -120,7 +122,7 @@ class DiaryStore {
       sha256.convert(utf8.encode(value)).toString();
 
   Future<DiaryState> _publish(DiaryState state, int revision) async {
-    final next = state.copy(revision: revision);
+    final next = trackBackup(state.copy(revision: revision));
     final expected = canonicalJson(next.toJson());
     final settings = canonicalJson(next.settings.stored);
     final payload = canonicalJson({
@@ -197,6 +199,7 @@ class DiaryStore {
           throw const FormatException('Initialization readback mismatch');
         }
         settingsRecovered = staged.settingsRecovered;
+        firstLaunch = true;
         return _state = committed;
       } finally {
         if (!published && await stage.exists()) {
@@ -222,7 +225,9 @@ class DiaryStore {
         settingsRecovered = true;
       },
     );
-    return _publish(migrated, 1);
+    final saved = await _publish(migrated, 1);
+    firstLaunch = true;
+    return saved;
   }, initializing: true);
 
   Future<DiaryState> _change(DiaryState Function(DiaryState) update) =>
@@ -238,6 +243,48 @@ class DiaryStore {
         }
         return _publish(updated, current.revision + 1);
       });
+
+  Future<DiaryState> restoreBackup(
+    RestorePlan plan, {
+    required bool preferences,
+  }) => _change((current) => plan.apply(current, preferences: preferences));
+
+  Future<DiaryState> recordBackup(
+    int revision,
+    String digest,
+    DateTime when, {
+    String? folder,
+  }) => _change((current) {
+    if (current.revision != revision ||
+        fingerprint(backupBytes(current)) != digest) {
+      throw StateError('Changed during backup');
+    }
+    final local = localBackup(current);
+    return current.copy(
+      settings: DiarySettings({
+        ...current.settings.fields,
+        backupKey: {
+          ...local,
+          'last': when.toUtc().toIso8601String(),
+          if (folder != null) ...{
+            'folder': folder,
+            'saved': digest,
+            'autoLast': when.toUtc().toIso8601String(),
+          },
+        },
+      }),
+    );
+  });
+
+  Future<DiaryState> disableBackup() => _change((s) {
+    final meta = localBackup(s)
+      ..remove('folder')
+      ..remove('current')
+      ..remove('saved');
+    return s.copy(
+      settings: DiarySettings({...s.settings.fields, backupKey: meta}),
+    );
+  });
 
   Future<DiaryState> save(
     DiaryEntry entry, {

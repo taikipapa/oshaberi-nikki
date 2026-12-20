@@ -82,5 +82,6 @@ flutter {
 }
 
 dependencies {
+    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
     implementation("com.google.android.play:review:2.0.2")
 }

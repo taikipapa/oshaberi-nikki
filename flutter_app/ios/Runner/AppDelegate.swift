@@ -71,6 +71,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OshaberiNative") else { return }
     let messenger = registrar.messenger()
+    BackupBridge.shared.install(messenger)
     DiaryPrompts.shared.install(messenger)
     let tracking = FlutterMethodChannel(name: "com.daitaina.oshaberi/tracking", binaryMessenger: messenger)
     trackingChannel = tracking
@@ -405,4 +406,164 @@ final class VoiceBridge {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         emit(["token": id, "done": true, "error": error])
     }
+}
+
+import Foundation
+import CommonCrypto
+import CryptoKit
+import Security
+
+enum BackupFailure: Error { case invalid, unavailable }
+enum BackupCipher {
+  static let limit = 32 * 1024 * 1024
+  // OSHN, container version, KDF suite, reserved, salt[16], nonce[12].
+  // The whole header is authenticated. The last 16 bytes are the GCM tag.
+  static func transform(_ input: Data, password: String, seal: Bool) throws -> Data {
+    var secret = Array(password.utf8)
+    defer { secret.resetBytes(in: 0..<secret.count) }
+    guard (12...1024).contains(secret.count), input.count <= limit,
+          seal ? (1...(limit-52)).contains(input.count) : input.count > 52
+    else { throw BackupFailure.invalid }
+    let prefix: [UInt8] = [79,83,72,78,1]
+    var header: Data
+    if seal {
+      var random = [UInt8](repeating: 0, count: 28)
+      guard SecRandomCopyBytes(kSecRandomDefault, 28, &random) == errSecSuccess else { throw BackupFailure.unavailable }
+      header = Data(prefix + [1,0,0] + random)
+    } else {
+      header = Data(input.prefix(36))
+    }
+    guard header.starts(with: prefix), header[5] == 1, header[6] == 0, header[7] == 0 else { throw BackupFailure.invalid }
+    var key = [UInt8](repeating: 0, count: 32)
+    defer { key.resetBytes(in: 0..<key.count) }
+    let salt = Array(header[8..<24])
+    let status = secret.withUnsafeBytes { bytes in
+      CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), bytes.bindMemory(to: Int8.self).baseAddress,
+        bytes.count, salt, salt.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
+        600000, &key, 32)
+    }
+    guard status == kCCSuccess else { throw BackupFailure.unavailable }
+    let symmetric = SymmetricKey(data: key)
+    let nonce = try AES.GCM.Nonce(data: header.suffix(12))
+    if seal {
+      let box = try AES.GCM.seal(input, using: symmetric, nonce: nonce, authenticating: header)
+      return header + box.ciphertext + box.tag
+    }
+    let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: input.dropFirst(36).dropLast(16), tag: input.suffix(16))
+    return try AES.GCM.open(box, using: symmetric, authenticating: header)
+  }
+}
+
+import UniformTypeIdentifiers
+
+final class BackupBridge: NSObject, UIDocumentPickerDelegate {
+  static let shared = BackupBridge()
+  private var pending: FlutterResult?
+  private var folder = false
+  private var channel: FlutterMethodChannel?
+  private let worker = DispatchQueue(label: "com.daitaina.oshaberi.backup", qos: .userInitiated)
+
+  func install(_ messenger: FlutterBinaryMessenger) {
+    let bridge = FlutterMethodChannel(name: "com.daitaina.oshaberi/backup", binaryMessenger: messenger)
+    channel = bridge
+    bridge.setMethodCallHandler { [self] call, result in
+      if call.method == "folder" || call.method == "read" {
+        guard pending == nil, let root = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+          .filter({ $0.activationState == .foregroundActive })
+          .flatMap({ $0.windows }).first(where: { $0.isKeyWindow })?.rootViewController,
+          root.presentedViewController == nil else { result(failure()); return }
+        folder = call.method == "folder"
+        pending = result
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: folder ? [.folder] : [.item], asCopy: false)
+        picker.delegate = self
+        picker.allowsMultipleSelection = false
+        root.present(picker, animated: true)
+        return
+      }
+      guard let args = call.arguments as? [String: Any],
+            let data = (args["data"] as? FlutterStandardTypedData)?.data else { result(failure()); return }
+      run(result) {
+        if call.method == "write", let token = args["folder"] as? String,
+           let bookmark = Data(base64Encoded: token), data.count <= BackupCipher.limit {
+          var stale = false
+          let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
+          guard !stale else { throw BackupFailure.unavailable }
+          return try self.coordinate(url, writing: true) { directory in
+            let name = "Oshaberi-\(UUID().uuidString).oshaberi"
+            let file = directory.appendingPathComponent(name)
+            try data.write(to: file, options: [.withoutOverwriting])
+            guard try self.read(file) == data else { throw BackupFailure.invalid }
+            return name
+          }
+        }
+        guard ["seal", "open"].contains(call.method), let password = args["password"] as? String else {
+          throw BackupFailure.invalid
+        }
+        return FlutterStandardTypedData(bytes: try BackupCipher.transform(data, password: password, seal: call.method == "seal"))
+      }
+    }
+  }
+
+  private func failure() -> FlutterError {
+    FlutterError(code: "backup", message: "Operation unavailable", details: nil)
+  }
+  private func run(_ result: @escaping FlutterResult, _ action: @escaping () throws -> Any) {
+    worker.async {
+      do {
+        let value = try action()
+        DispatchQueue.main.async { result(value) }
+      } catch {
+        DispatchQueue.main.async { result(self.failure()) }
+      }
+    }
+  }
+  private func read(_ url: URL) throws -> Data {
+    guard url.pathExtension.lowercased() == "oshaberi" else { throw BackupFailure.invalid }
+    let handle = try FileHandle(forReadingFrom: url)
+    defer { try? handle.close() }
+    var bytes = Data()
+    while let chunk = try handle.read(upToCount: 65536), !chunk.isEmpty {
+      guard bytes.count + chunk.count <= BackupCipher.limit else { throw BackupFailure.invalid }
+      bytes.append(chunk)
+    }
+    return bytes
+  }
+  private func coordinate(_ url: URL, writing: Bool, _ body: (URL) throws -> Any) throws -> Any {
+    guard url.startAccessingSecurityScopedResource() else { throw BackupFailure.unavailable }
+    defer { url.stopAccessingSecurityScopedResource() }
+    let coordinator = NSFileCoordinator()
+    var error: NSError?
+    var answer: Result<Any, Error>?
+    if writing {
+      coordinator.coordinate(writingItemAt: url, options: .forMerging, error: &error) { target in
+        answer = Result { try body(target) }
+      }
+    } else {
+      coordinator.coordinate(readingItemAt: url, options: [], error: &error) { target in
+        answer = Result { try body(target) }
+      }
+    }
+    guard error == nil, let answer = answer else { throw BackupFailure.unavailable }
+    return try answer.get()
+  }
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    let reply = pending
+    pending = nil
+    reply?(nil)
+  }
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    guard let reply = pending else { return }
+    pending = nil
+    let pickingFolder = folder
+    run(reply) {
+      guard urls.count == 1, let url = urls.first else { throw BackupFailure.invalid }
+      if pickingFolder {
+        guard url.startAccessingSecurityScopedResource() else { throw BackupFailure.unavailable }
+        defer { url.stopAccessingSecurityScopedResource() }
+        return try url.bookmarkData(options: [.minimalBookmark], includingResourceValuesForKeys: nil,
+          relativeTo: nil).base64EncodedString()
+      }
+      return try self.coordinate(url, writing: false) { FlutterStandardTypedData(bytes: try self.read($0)) }
+    }
+  }
 }
