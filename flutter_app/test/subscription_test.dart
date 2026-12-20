@@ -16,9 +16,148 @@ import 'package:oshaberi_nikki/domain/ui_theme.dart';
 
 import 'billing_fixture.dart';
 
+import 'package:oshaberi_nikki/services/banner_guard.dart';
+
 import 'package:oshaberi_nikki/services/ads.dart';
 
 void main() {
+  for (final apple in [true, false]) {
+    for (final outcome in [
+      'success',
+      'cancel',
+      'failure',
+      'pending',
+      'timeout',
+    ]) {
+      testWidgets('checkout progress apple=$apple outcome=$outcome', (t) async {
+        final delayReceipt = apple && outcome == 'success';
+        final receipt = Completer<int?>();
+        final api = Fake(apple, sandbox: delayReceipt)
+          ..pause = Completer<void>();
+        api.error = switch (outcome) {
+          'cancel' => rc.PurchasesErrorCode.purchaseCancelledError,
+          'failure' => rc.PurchasesErrorCode.networkError,
+          'pending' => rc.PurchasesErrorCode.paymentPendingError,
+          _ => null,
+        };
+        final session = Subscription(
+          api,
+          sales: true,
+          clock: () => start,
+          appleEnvironment: delayReceipt ? () async => 'sandbox' : null,
+          sandboxExpiration: delayReceipt ? () => receipt.future : null,
+        );
+        addTearDown(session.dispose);
+        final guard = BannerGuard();
+        addTearDown(guard.dispose);
+        await t.pumpWidget(
+          MaterialApp(
+            home: BannerScope(
+              guard: guard,
+              child: PremiumPlanPage(
+                store: ThemeStore(),
+                onChange: () {},
+                chooseTheme: () async {},
+                billing: session,
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final buy = find.byKey(const ValueKey('premium-buy'));
+        final restore = find.byKey(const ValueKey('premium-restore'));
+        final rect = t.getRect(buy);
+        final order = t.widget<FilledButton>(buy).onPressed!;
+        final recover = t.widget<TextButton>(restore).onPressed!;
+        order();
+        order();
+        recover();
+        if (ownerStoreTest) {
+          await t.pumpAndSettle();
+          expect(find.text('決済画面へ'), findsOneWidget);
+          await t.tap(find.text('決済画面へ'));
+        }
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 350));
+        void waiting(String text) {
+          expect(
+            find.descendant(of: buy, matching: find.text(text)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: buy,
+              matching: find.byType(CircularProgressIndicator),
+            ),
+            findsOneWidget,
+          );
+          expect(t.getRect(buy), rect);
+          expect(t.widget<FilledButton>(buy).onPressed, isNull);
+          expect(t.widget<TextButton>(restore).onPressed, isNull);
+          expect(find.text('購入する'), findsNothing);
+          expect(session.active, isFalse);
+          expect(guard.value, isTrue);
+        }
+
+        waiting('読み込み中…');
+        expect(api.orders, 1);
+        session.foreground(false);
+        session.foreground(true);
+        await t.pump();
+        waiting('購入内容を確認中…');
+        order();
+        recover();
+        await t.pump(const Duration(seconds: 2));
+        waiting('購入内容を確認中…');
+        if (outcome == 'timeout') {
+          await t.pump(const Duration(minutes: 2));
+        } else {
+          api.pause!.complete();
+          if (delayReceipt) {
+            await t.pump();
+            await t.pump(const Duration(seconds: 1));
+            waiting('購入内容を確認中…');
+            expect(find.text('プレミアムへようこそ'), findsNothing);
+            receipt.complete(
+              start.add(const Duration(days: 1)).millisecondsSinceEpoch,
+            );
+          }
+        }
+        await t.pumpAndSettle();
+        expect(guard.value, false);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(session.checkout, isNull);
+        expect(api.orders, 1);
+        expect(api.restores, 0);
+        expect(session.active, outcome == 'success');
+        expect(
+          find.text('プレミアムへようこそ'),
+          outcome == 'success' ? findsOneWidget : findsNothing,
+        );
+        if (outcome == 'success') {
+          expect(buy, findsNothing);
+          expect(find.textContaining('次回更新'), findsOneWidget);
+        } else if (outcome == 'pending' || outcome == 'timeout') {
+          expect(session.pending, isTrue);
+          expect(session.canBuy, isFalse);
+          expect(find.text('承認待ち・購入を復元'), findsOneWidget);
+          await session.buy();
+          expect(api.orders, 1);
+          if (outcome == 'timeout') {
+            api.pause!.complete();
+            await t.pump();
+            expect(session.active, isFalse);
+            await session.restore();
+            expect(session.active, isTrue);
+          }
+        } else {
+          expect(session.canBuy, isTrue);
+        }
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
   for (final sandbox in [true, false]) {
     test(
       'same iOS release buys and restores verified receipts sandbox=$sandbox',

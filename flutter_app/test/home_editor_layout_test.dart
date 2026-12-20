@@ -454,7 +454,7 @@ void main() {
         expect(t.getTopLeft(card(rest[3])).dx, origin.dx);
         expect(t.getTopLeft(card(rest[3])).dy, greaterThan(origin.dy));
         expect(find.text('あと7日'), findsOneWidget);
-        await t.tap(find.text('あと7日'));
+        await t.longPress(find.text('あと7日'));
         await t.pumpAndSettle();
         expect(
           find.descendant(

@@ -1,0 +1,39 @@
+00:00 +0: loading test/character_access_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: each new reward is independent and expires to the designated character
+00:00 +1: local calendar includes the earned day and freezes expiry across retries
+00:00 +2: legacy 168 hours survive alongside calendar grants and malformed periods fail closed
+00:00 +3: seven-day boundary and explicit fallback coverage preserve permanent free and unknown fields
+00:00 +4: duplicate grant cannot extend and expired new earned reward starts fresh seven days
+00:00 +5: unrecognized lease version and malformed normalized dates grant nothing and remain raw
+00:00 +6: verified rights expire without modifying existing grants
+00:00 +7: atomic grant retry retains same receipt after pre-publication failure
+00:00 +8: atomic grant retry retains same receipt after post-rename failure
+00:00 +9: all picker themes keep reward prominent and text legible at 320px
+00:02 +10: portrait zoom leaves the card, remaining days and button in place
+00:02 +11: whole card acts on tap and opens details only on hold
+00:03 +12: one accessible card exposes selection and long press details
+00:03 +13: scroll gestures never open details or trigger the button and reading retains offset
+00:03 +14: release distinguishes jitter from drags, holds, edges and momentum (variant: TargetPlatform.iOS)
+00:03 +15: release distinguishes jitter from drags, holds, edges and momentum (variant: TargetPlatform.android)
+00:04 +16: details show five portraits and unlock directly with one receipt
+00:04 +17: available details close anywhere once without touching the card behind them
+00:05 +18: details ignore selected taps and drags, retry once after failure
+00:05 +19: expiry during details selection never requests an ad, queued=false
+00:05 +20: expiry during details selection never requests an ad, queued=true
+00:05 +21: details selection pins the new character and returns to top
+00:05 +22: details fit narrow large-text displays with reachable actions
+00:05 +23: selected is inert and pending selection keeps every button stable
+00:05 +24: manual sort and offset survive selected tap and failed ordinary save
+00:05 +25: earned false never grants; failed commit retries same reward without another ad
+00:06 +26: unlock title divider equal actions and cancel no grant Size(390.0, 844.0)
+00:06 +27: unlock title divider equal actions and cancel no grant Size(320.0, 568.0)
+00:06 +28: foreground expiry preserves active manual buffer editor owner and historical data
+00:06 +29: full-screen dismissal between inactive and paused keeps the picker still
+00:07 +30: usage ranks all genres with stable ties and pinned selection
+00:07 +31: save at reward expiry credits only the available fallback
+00:07 +32: cold launch and actual background reset the picker, not interruptions
+00:07 +33: midnight refreshes open details and grid, resume catches up and expiry relocks
+00:07 +34: background cancels timer and resume reevaluates expired selected grant
+00:08 +35: (tearDownAll)
+00:08 +35: All tests passed!

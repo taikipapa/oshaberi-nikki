@@ -348,6 +348,8 @@ class AccountChanged implements Exception {
   const AccountChanged();
 }
 
+enum CheckoutStage { preparing, store, verifying }
+
 enum PlanAction { refresh, buy, restore }
 
 class Subscription extends ChangeNotifier {
@@ -476,6 +478,8 @@ class Subscription extends ChangeNotifier {
 
   final DateTime Function() _clock;
   bool get configured => store != null;
+  CheckoutStage? _checkout;
+  CheckoutStage? get checkout => _checkout;
   bool busy = false, checked = false, pending = false;
   DateTime? _eventDate;
   bool _ready = false, _disposed = false, _retry = false, _foreground = true;
@@ -614,6 +618,11 @@ class Subscription extends ChangeNotifier {
     _verificationRetry?.cancel();
     _verificationRetry = null;
     _foreground = value;
+    if (value && _checkout == CheckoutStage.store) {
+      // Returning from a system sheet says nothing about entitlement.
+      _checkout = CheckoutStage.verifying;
+      _notify();
+    }
     if (!value) {
       _timer?.cancel();
       return;
@@ -756,6 +765,7 @@ class Subscription extends ChangeNotifier {
     busy = true;
     problem = null;
     _restoredFree = false;
+    if (action == PlanAction.buy) _checkout = CheckoutStage.preparing;
     final prior = quote;
     final start = _clock().toUtc().subtract(const Duration(minutes: 2));
     _notify();
@@ -827,7 +837,21 @@ class Subscription extends ChangeNotifier {
           return '購入条件をもう一度ご確認ください。';
         }
       }
-      final purchase = await api.purchase(quote!);
+      _checkout = CheckoutStage.store;
+      _notify();
+      // A missing native callback is an unresolved order. Keep the marker
+      // and require reconciliation instead of allowing a second purchase.
+      final rc.CustomerInfo purchase;
+      try {
+        purchase = await api
+            .purchase(quote!)
+            .timeout(const Duration(minutes: 2));
+      } on TimeoutException {
+        pending = true;
+        return '購入結果を確認できません。購入を復元してご確認ください。';
+      }
+      _checkout = CheckoutStage.verifying;
+      _notify();
       if (!await _apply(purchase, start) || !active) {
         pending = true;
         return '購入の反映を確認中です。再購入せず、購入を復元してください。';
@@ -865,6 +889,7 @@ class Subscription extends ChangeNotifier {
       await _queryFailed();
       _scheduleVerification();
     } finally {
+      _checkout = null;
       busy = false;
       final event = _eventDate;
       _eventDate = null;

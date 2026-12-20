@@ -1,0 +1,52 @@
+00:00 +0: loading test/subscription_test.dart
+00:00 +0: checkout progress apple=true outcome=success
+00:00 +1: checkout progress apple=true outcome=cancel
+00:00 +2: checkout progress apple=true outcome=failure
+00:00 +3: checkout progress apple=true outcome=pending
+00:00 +4: checkout progress apple=true outcome=timeout
+00:01 +5: checkout progress apple=false outcome=success
+00:01 +6: checkout progress apple=false outcome=cancel
+00:01 +7: checkout progress apple=false outcome=failure
+00:01 +8: checkout progress apple=false outcome=pending
+00:01 +9: checkout progress apple=false outcome=timeout
+00:01 +10: same iOS release buys and restores verified receipts sandbox=true
+00:01 +11: same iOS release rejects wrong active environment sandbox=true
+00:01 +12: same iOS release buys and restores verified receipts sandbox=false
+00:01 +13: same iOS release rejects wrong active environment sandbox=false
+00:01 +14: unverified environment or missing local sandbox purchase grants nothing: null
+00:01 +15: unverified environment or missing local sandbox purchase grants nothing: xcode
+00:01 +16: unverified environment or missing local sandbox purchase grants nothing: sandbox
+00:01 +17: owner release accepts only its own test store apple=true
+00:01 +18: signed test renewal and cancellation follow actual expiry apple=true background=false
+00:01 +19: signed test renewal and cancellation follow actual expiry apple=true background=true
+00:01 +20: owner release accepts only its own test store apple=false
+00:01 +21: signed test renewal and cancellation follow actual expiry apple=false background=false
+00:01 +22: signed test renewal and cancellation follow actual expiry apple=false background=true
+00:01 +23: foreground expiry removes theme and restores ad eligibility even with legacy ON
+00:01 +24: unconfigured sales and unconfigured ordinary releases cannot request ads
+00:01 +25: free verification blocks ads during recheck, retries on foreground only
+00:01 +26: failed status checks suppress ads until verified free
+00:01 +27: unresolved checkout survives restart and needs verified resolution
+00:01 +28: shipping default, sandbox and obsolete configurations remain isolated
+00:01 +29: expired premium colours fall back without rewriting the preference
+00:01 +30: second precision, bounded server clock differences, renewal and stale responses
+00:01 +31: foreground subscription timer removes access and refreshes without interaction
+00:01 +32: sandbox keys and receipt environment stay separate
+00:01 +33: leaving a page before checkout prevents an external order
+00:01 +34: trial renewal uses two lines above the footer apple=true
+00:01 +35: small live checkout, restore and management apple=true
+00:01 +36: trial renewal uses two lines above the footer apple=false
+00:01 +37: small live checkout, restore and management apple=false
+00:01 +38: missing or foreign key type cannot enable a store
+00:01 +39: monthly quote, wrong product, wrong price, eligibility apple=true
+00:01 +40: only signed matching store and current monthly entitlement apple=true
+00:01 +41: purchase rechecks terms, serializes, restore and manage apple=true
+00:01 +42: monthly quote, wrong product, wrong price, eligibility apple=false
+00:01 +43: only signed matching store and current monthly entitlement apple=false
+00:01 +44: purchase rechecks terms, serializes, restore and manage apple=false
+00:01 +45: sales closed still restores, expiry and delayed stale events cannot grant
+00:01 +46: unresolved startup and network failure preserve selected character
+00:01 +47: cancelled restore cannot use an earlier free response to clear pending
+00:01 +48: payment pending needs verified restore and explicit rejection before retry
+00:01 +49: cancel does not grant, pending blocks another purchase until signed update
+00:01 +50: All tests passed!

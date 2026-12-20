@@ -509,164 +509,155 @@ void main() {
       expect(await firstCard('okanemochi'), reference);
     },
   );
-  testWidgets(
-    'only the button acts; portrait, name and margins open one detail dialog',
-    (t) async {
-      final store = WeekStore(), ads = WeekAds(at);
-      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
-      store.writes = 0;
-      await t.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CharacterPicker(
-              store: store,
-              catalog: catalog,
-              ads: ads,
-              onChange: () {},
-            ),
+  testWidgets('whole card acts on tap and opens details only on hold', (
+    t,
+  ) async {
+    final store = WeekStore(), ads = WeekAds(at);
+    await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+    store.writes = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CharacterPicker(
+            store: store,
+            catalog: catalog,
+            ads: ads,
+            onChange: () {},
           ),
         ),
-      );
+      ),
+    );
+    await t.pumpAndSettle();
+    Finder card(String id) => find.byKey(ValueKey('character-card-$id'));
+    Finder portrait(String id) =>
+        find.descendant(of: card(id), matching: find.byType(CharacterPortrait));
+    Finder name(String id) =>
+        find.descendant(of: card(id), matching: find.byType(Text)).first;
+    final before = gridOrder(t);
+    final dialog = find.byKey(const ValueKey('character-details'));
+    Future<void> verifyDetails(String id) async {
       await t.pumpAndSettle();
-      Finder card(String id) => find.byKey(ValueKey('character-card-$id'));
-      Finder portrait(String id) => find.descendant(
-        of: card(id),
+      expect(dialog, findsOneWidget);
+      final images = find.descendant(
+        of: dialog,
         matching: find.byType(CharacterPortrait),
       );
-      Finder name(String id) =>
-          find.descendant(of: card(id), matching: find.byType(Text)).first;
-      final before = gridOrder(t);
-      final dialog = find.byKey(const ValueKey('character-details'));
-      Future<void> verifyDetails(String id) async {
-        await t.pumpAndSettle();
-        expect(dialog, findsOneWidget);
-        final images = find.descendant(
-          of: dialog,
-          matching: find.byType(CharacterPortrait),
-        );
-        expect(images, findsNWidgets(5));
-        expect(
-          t.widgetList<CharacterPortrait>(images).every((p) => p.id == id),
-          isTrue,
-        );
-        expect(find.text('キャンセル'), findsNothing);
-        await t.tap(find.text('閉じる'));
-        await t.pumpAndSettle();
-        expect(dialog, findsNothing);
-        expect(gridOrder(t), before);
-        expect(store.writes, 0);
-        expect(ads.requests, 0);
-      }
-
-      for (final id in ['miria', 'himari', 'sakura']) {
-        await t.tap(portrait(id));
-        await verifyDetails(id);
-        await t.tap(name(id));
-        await verifyDetails(id);
-        final r = t.getRect(pick(id));
-        for (final pos in [
-          r.centerLeft - const Offset(1, 0),
-          r.bottomCenter + const Offset(0, 1),
-          r.topCenter - const Offset(0, 1),
-          t.getTopLeft(card(id)) + const Offset(2, 2),
-        ]) {
-          await t.tapAt(pos);
-          await verifyDetails(id);
-        }
-        await t.longPress(portrait(id));
-        await verifyDetails(id);
-      }
-      // A second pointer can arrive before the first modal barrier is built.
-      final first = await t.startGesture(t.getCenter(portrait('miria')));
-      final other = await t.startGesture(t.getCenter(portrait('himari')));
-      final unlock = await t.startGesture(t.getCenter(pick('sakura')));
-      await first.up();
-      await other.up();
-      await unlock.up();
-      await t.pumpAndSettle();
-      expect(dialog, findsNothing);
-      expect(find.text('キャンセル'), findsNothing);
-      expect(store.writes, 0);
-      expect(ads.requests, 0);
-      await t.tap(pick('miria'));
-      await t.pumpAndSettle();
-      expect(dialog, findsNothing);
-      expect(store.writes, 0);
-      await t.tap(pick('sakura'));
-      await t.pumpAndSettle();
-      expect(dialog, findsNothing);
-      expect(find.text('広告を見る'), findsOneWidget);
-      await t.tap(find.text('キャンセル'));
-      await t.pumpAndSettle();
-      expect(store.writes, 0);
-      expect(ads.requests, 0);
-      await t.tap(pick('himari'));
-      await t.pumpAndSettle();
-      expect(gridOrder(t).first, 'himari');
-      await t.tap(pick('miria'));
-      await t.pumpAndSettle();
-      expect(gridOrder(t).first, 'miria');
-      expect(store.writes, 2);
-    },
-  );
-
-  testWidgets(
-    'screen readers have distinct detail and action nodes, selected action is inert',
-    (t) async {
-      final store = WeekStore(), ads = WeekAds(at);
-      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
-      store.writes = 0;
-      await t.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CharacterPicker(
-              store: store,
-              catalog: catalog,
-              ads: ads,
-              onChange: () {},
-            ),
-          ),
-        ),
+      expect(images, findsNWidgets(5));
+      expect(
+        t.widgetList<CharacterPortrait>(images).every((p) => p.id == id),
+        isTrue,
       );
-      await t.pumpAndSettle();
-      Finder node(String kind, String id) =>
-          find.byKey(ValueKey('character-$kind-$id'));
-      Future<void> activate(String kind, String id) async {
-        final n = t.getSemantics(node(kind, id));
-        n.owner!.performAction(n.id, ui.SemanticsAction.tap);
-        await t.pumpAndSettle();
-      }
-
-      for (final id in ['miria', 'himari', 'sakura']) {
-        final info = node('info', id), action = node('action', id);
-        final a = t.getSemantics(info), b = t.getSemantics(action);
-        expect(a.id, isNot(b.id));
-        expect(a.getSemanticsData().label, contains('詳細'));
-        expect(
-          b.getSemanticsData().label,
-          contains({'miria': '選択中', 'himari': '選ぶ', 'sakura': '広告で7日'}[id]!),
-        );
-        expect(a.getSemanticsData().hasAction(ui.SemanticsAction.tap), isTrue);
-        expect(
-          b.getSemanticsData().hasAction(ui.SemanticsAction.tap),
-          id != 'miria',
-        );
-        expect(t.getRect(info).overlaps(t.getRect(action)), isFalse);
-      }
-      await activate('info', 'miria');
-      expect(find.text('閉じる'), findsOneWidget);
+      expect(find.text('キャンセル'), findsNothing);
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
-      await activate('action', 'sakura');
-      expect(find.text('キャンセル'), findsOneWidget);
-      await t.tap(find.text('キャンセル'));
-      await t.pumpAndSettle();
-      await activate('action', 'himari');
-      expect(store.writes, 1);
-      expect(gridOrder(t).first, 'himari');
+      expect(dialog, findsNothing);
+      expect(gridOrder(t), before);
+      expect(store.writes, 0);
       expect(ads.requests, 0);
-    },
-  );
+    }
+
+    for (final id in ['miria', 'himari', 'sakura']) {
+      await t.longPress(portrait(id));
+      await verifyDetails(id);
+      await t.longPress(name(id));
+      await verifyDetails(id);
+      final r = t.getRect(pick(id));
+      for (final pos in [
+        r.centerLeft - const Offset(1, 0),
+        r.bottomCenter + const Offset(0, 1),
+        r.topCenter - const Offset(0, 1),
+        t.getTopLeft(card(id)) + const Offset(2, 2),
+      ]) {
+        await t.longPressAt(pos);
+        await verifyDetails(id);
+      }
+      await t.longPress(pick(id));
+      await verifyDetails(id);
+    }
+    // A second pointer can arrive before the first modal barrier is built.
+    final first = await t.startGesture(t.getCenter(portrait('miria')));
+    final other = await t.startGesture(t.getCenter(portrait('himari')));
+    final unlock = await t.startGesture(t.getCenter(pick('sakura')));
+    await first.up();
+    await other.up();
+    await unlock.up();
+    await t.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.text('キャンセル'), findsNothing);
+    expect(store.writes, 0);
+    expect(ads.requests, 0);
+    await t.tap(portrait('miria'));
+    await t.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(store.writes, 0);
+    await t.tap(name('sakura'));
+    await t.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.text('広告を見る'), findsOneWidget);
+    await t.tap(find.text('キャンセル'));
+    await t.pumpAndSettle();
+    expect(store.writes, 0);
+    expect(ads.requests, 0);
+    await t.tapAt(t.getTopLeft(card('himari')) + const Offset(2, 2));
+    await t.pumpAndSettle();
+    expect(gridOrder(t).first, 'himari');
+    await t.tap(pick('miria'));
+    await t.pumpAndSettle();
+    expect(gridOrder(t).first, 'miria');
+    expect(store.writes, 2);
+  });
+
+  testWidgets('one accessible card exposes selection and long press details', (
+    t,
+  ) async {
+    final store = WeekStore(), ads = WeekAds(at);
+    await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+    store.writes = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CharacterPicker(
+            store: store,
+            catalog: catalog,
+            ads: ads,
+            onChange: () {},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    Finder node(String kind, String id) =>
+        find.byKey(ValueKey('character-$kind-$id'));
+    Future<void> activate(String id, ui.SemanticsAction action) async {
+      final n = t.getSemantics(node('info', id));
+      n.owner!.performAction(n.id, action);
+      await t.pumpAndSettle();
+    }
+
+    for (final id in ['miria', 'himari', 'sakura']) {
+      final info = node('info', id);
+      final data = t.getSemantics(info).getSemanticsData();
+      expect(
+        data.label,
+        contains({'miria': '選択中', 'himari': '選ぶ', 'sakura': '広告で7日'}[id]!),
+      );
+      expect(data.hasAction(ui.SemanticsAction.longPress), isTrue);
+      expect(data.hasAction(ui.SemanticsAction.tap), id != 'miria');
+      expect(t.getRect(info), t.getRect(node('card', id)));
+    }
+    await activate('miria', ui.SemanticsAction.longPress);
+    expect(find.text('閉じる'), findsOneWidget);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    await activate('sakura', ui.SemanticsAction.tap);
+    expect(find.text('キャンセル'), findsOneWidget);
+    await t.tap(find.text('キャンセル'));
+    await t.pumpAndSettle();
+    await activate('himari', ui.SemanticsAction.tap);
+    expect(store.writes, 1);
+    expect(gridOrder(t).first, 'himari');
+    expect(ads.requests, 0);
+  });
   testWidgets(
     'scroll gestures never open details or trigger the button and reading retains offset',
     (t) async {
@@ -705,7 +696,7 @@ void main() {
       position.jumpTo(140);
       await t.pumpAndSettle();
       final offset = position.pixels;
-      await t.tap(find.byKey(const ValueKey('character-info-sakura')));
+      await t.longPress(find.byKey(const ValueKey('character-info-sakura')));
       await t.pumpAndSettle();
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
@@ -817,20 +808,20 @@ void main() {
         expect(position.isScrollingNotifier.value, isFalse);
         await t.tap(target);
         await t.pumpAndSettle();
-        expect(target == info ? dialog : find.text('キャンセル'), findsOneWidget);
-        await t.tap(find.text(target == info ? '閉じる' : 'キャンセル'));
+        expect(find.text('キャンセル'), findsOneWidget);
+        await t.tap(find.text('キャンセル'));
         await t.pumpAndSettle();
         await reset();
       }
-      for (final hold in [0, 850]) {
+      for (final hold in [0, 499, 500, 850]) {
         final g = await t.startGesture(t.getCenter(body));
         await g.moveBy(const Offset(0, 7.9));
         await t.pump(Duration(milliseconds: hold));
         quiet();
         await g.up();
         await t.pumpAndSettle();
-        expect(dialog, findsOneWidget);
-        await t.tap(find.text('閉じる'));
+        expect(dialog, hold >= 500 ? findsOneWidget : findsNothing);
+        await t.tap(find.text(hold >= 500 ? '閉じる' : 'キャンセル'));
         await t.pumpAndSettle();
         quiet();
       }
@@ -885,7 +876,7 @@ void main() {
       final dialog = find.byKey(const ValueKey('character-details'));
       final action = find.byKey(const ValueKey('details-action'));
       Future<void> open(String id) async {
-        await t.tap(find.byKey(ValueKey('character-info-$id')));
+        await t.longPress(find.byKey(ValueKey('character-info-$id')));
         await t.pumpAndSettle();
         final portraits = find.descendant(
           of: dialog,
@@ -1045,7 +1036,7 @@ void main() {
           'close',
           if (mode == 'reward') 'days',
         ]) {
-          await t.tap(find.byKey(ValueKey('character-info-$id')));
+          await t.longPress(find.byKey(ValueKey('character-info-$id')));
           await t.pumpAndSettle();
           expect(t.getCenter(close).dx, lessThan(196.5));
           expect(t.getCenter(inside(find.text('選ぶ'))).dx, greaterThan(196.5));
@@ -1072,7 +1063,7 @@ void main() {
           expect(ads.requests, 0);
           expect(find.text('キャンセル'), findsNothing);
         }
-        await t.tap(find.byKey(ValueKey('character-info-$id')));
+        await t.longPress(find.byKey(ValueKey('character-info-$id')));
         await t.pumpAndSettle();
         await t.tap(find.byKey(const ValueKey('details-select')));
         await t.pumpAndSettle();
@@ -1087,7 +1078,7 @@ void main() {
 
   final selectDetails = find.byKey(const ValueKey('details-select'));
   Future<void> openInfo(WidgetTester t, String id) async {
-    await t.tap(find.byKey(ValueKey('character-info-$id')));
+    await t.longPress(find.byKey(ValueKey('character-info-$id')));
     await t.pumpAndSettle();
   }
 
@@ -1332,7 +1323,13 @@ void main() {
         await t.pump(Duration(milliseconds: ms));
         expect(appearance(t, first), before);
         expect(appearance(t, next), target);
-        expect(t.widget<FilledButton>(next).enabled, isTrue);
+        expect(
+          t
+              .getSemantics(find.byKey(const ValueKey('character-info-himari')))
+              .getSemanticsData()
+              .hasAction(ui.SemanticsAction.tap),
+          isTrue,
+        );
         expect(find.text('確認しています…'), findsNothing);
       }
       await t.tap(next);
@@ -1907,7 +1904,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('character-info-nyao')));
+      await t.longPress(find.byKey(const ValueKey('character-info-nyao')));
       await t.pumpAndSettle();
       final dialog = find.byKey(const ValueKey('character-details'));
       Finder inside(String text) =>

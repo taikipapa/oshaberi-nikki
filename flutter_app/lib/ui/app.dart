@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
+
 import '../services/banner_guard.dart';
 
 import '../domain/home_speech.dart';
@@ -1969,6 +1971,12 @@ class CharacterPicker extends StatefulWidget {
 // Observe pointer travel without competing with GridView's drag recognizer.
 // Both short and held touches use Flutter's tap recognizer on release.
 class _GridPress {
+  _GridPress({this.trackHold = false});
+  final bool trackHold;
+  Timer? _timer;
+  bool held = false;
+  void dispose() => _timer?.cancel();
+
   static const _limit = 8.0;
   final _contacts = <int>{};
   Offset _start = Offset.zero;
@@ -1978,7 +1986,15 @@ class _GridPress {
     // The card sees the down before Scrollable can hold a ballistic scroll.
     // The grid also observes touches in its gaps and outside visible cards.
     if (!_contacts.add(event.pointer)) return;
-    if (_contacts.length == 1) _start = event.position;
+    _timer?.cancel();
+    held = false;
+    if (_contacts.length == 1) {
+      _start = event.position;
+      // Only classify the press. A drag can still win until release.
+      if (trackHold && !scrolling) {
+        _timer = Timer(kLongPressTimeout, () => held = true);
+      }
+    }
     blocked = scrolling || _contacts.length != 1;
   }
 
@@ -1996,6 +2012,7 @@ class _GridPress {
   void end(PointerEvent event) {
     move(event);
     if (!_contacts.remove(event.pointer)) return;
+    _timer?.cancel();
     if (_contacts.isEmpty && blocked) {
       // Tap callbacks run during this up event. Keep keyboard activation
       // independent of the preceding touch once dispatch has finished.
@@ -2147,7 +2164,7 @@ class _CharacterPickerState extends State<CharacterPicker>
 
   // IndexedStack retains this state (including unsaved earned rewards).
   // Only a committed selection changes the order during an unlock flow.
-  final _press = _GridPress();
+  final _press = _GridPress(trackHold: true);
   final _scroll = ScrollController(keepScrollOffset: false);
   void _down(PointerDownEvent event) => _press.down(
     event,
@@ -2228,6 +2245,7 @@ class _CharacterPickerState extends State<CharacterPicker>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _press.dispose();
     _scroll.removeListener(_press.cancelTap);
     _scroll.dispose();
     super.dispose();
@@ -2409,90 +2427,66 @@ class _CharacterPickerState extends State<CharacterPicker>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // The opaque button above this layer owns its complete rectangle,
-            // including when disabled. Only the surrounding margins pass through.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: () {
-                if (!_press.blocked) details();
-              },
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 32),
-                child: Semantics(
-                  key: ValueKey('character-info-$id'),
-                  container: true,
-                  button: true,
-                  selected: selected,
-                  excludeSemantics: true,
-                  label: [name, '詳細', description, ?deadline].join('、'),
-                  onTap: details,
-                  onLongPress: details,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(3, 4, 3, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(3, 4, 3, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Expanded(
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CharacterPortrait(
-                                catalog: widget.catalog,
-                                id: id,
-                                height: height,
+                        CharacterPortrait(
+                          catalog: widget.catalog,
+                          id: id,
+                          height: height,
+                        ),
+                        if (remaining != null)
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: .72),
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              if (remaining != null)
-                                Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(
-                                        alpha: .72,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1,
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          remaining,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11,
-                                            height: 1.2,
-                                          ),
-                                        ),
-                                      ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    remaining,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      height: 1.2,
                                     ),
                                   ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(
-                          height: 22,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              name,
-                              style: TextStyle(
-                                color: ink,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                height: 1.15,
                               ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),
-                ),
+                  SizedBox(
+                    height: 22,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          height: 1.15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Positioned(
@@ -2500,66 +2494,50 @@ class _CharacterPickerState extends State<CharacterPicker>
               right: 3,
               bottom: 4,
               height: 28,
-              child: Semantics(
-                key: ValueKey('character-action-$id'),
-                container: true,
-                button: true,
-                enabled: !selected,
-                selected: selected,
-                excludeSemantics: true,
-                label: '$name、$label',
-                onTap: action,
-                child: Listener(
-                  behavior: HitTestBehavior.opaque,
-                  child: FilledButton(
-                    key: ValueKey('character-select-$id'),
-                    style: ButtonStyle(
-                      minimumSize: const WidgetStatePropertyAll(Size.zero),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const WidgetStatePropertyAll(
-                        EdgeInsets.symmetric(horizontal: 3),
-                      ),
-                      shape: WidgetStatePropertyAll(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      backgroundColor: WidgetStatePropertyAll(
-                        selected
-                            ? colors.card
-                            : unlocked || retry
-                            ? choice
-                            : accent,
-                      ),
-                      foregroundColor: WidgetStatePropertyAll(
-                        selected
-                            ? accent
-                            : unlocked || retry
-                            ? choiceInk
-                            : onAccent,
-                      ),
-                      side: WidgetStatePropertyAll(
-                        selected ? BorderSide(color: accent) : BorderSide.none,
-                      ),
-                      overlayColor: const WidgetStatePropertyAll(
-                        Colors.transparent,
-                      ),
+              child: FilledButton(
+                key: ValueKey('character-select-$id'),
+                style: ButtonStyle(
+                  minimumSize: const WidgetStatePropertyAll(Size.zero),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 3),
+                  ),
+                  shape: WidgetStatePropertyAll(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    onPressed: action == null
-                        ? null
-                        : () {
-                            if (!_press.blocked) action();
-                          },
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
-                        ),
-                      ),
+                  ),
+                  backgroundColor: WidgetStatePropertyAll(
+                    selected
+                        ? colors.card
+                        : unlocked || retry
+                        ? choice
+                        : accent,
+                  ),
+                  foregroundColor: WidgetStatePropertyAll(
+                    selected
+                        ? accent
+                        : unlocked || retry
+                        ? choiceInk
+                        : onAccent,
+                  ),
+                  side: WidgetStatePropertyAll(
+                    selected ? BorderSide(color: accent) : BorderSide.none,
+                  ),
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                ),
+                // The card owns pointer, keyboard and accessibility actions.
+                onPressed: null,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      height: 1.2,
                     ),
                   ),
                 ),
@@ -2571,7 +2549,41 @@ class _CharacterPickerState extends State<CharacterPicker>
       return Listener(
         key: ValueKey('character-card-$id'),
         onPointerDown: _down,
-        child: surface,
+        child: Semantics(
+          key: ValueKey('character-info-$id'),
+          container: true,
+          button: true,
+          selected: selected,
+          excludeSemantics: true,
+          label: [name, label, description, ?deadline].join('、'),
+          hint: '長押しで詳細を開く',
+          onTap: action,
+          onLongPress: details,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () {
+              if (_press.blocked) return;
+              if (_press.held) {
+                details();
+              } else {
+                action?.call();
+              }
+            },
+            child: FocusableActionDetector(
+              enabled: action != null,
+              actions: {
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    action?.call();
+                    return null;
+                  },
+                ),
+              },
+              child: surface,
+            ),
+          ),
+        ),
       );
     }
 

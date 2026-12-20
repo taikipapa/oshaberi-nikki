@@ -81,7 +81,9 @@ class PremiumPlanPage extends StatefulWidget {
 }
 
 class _PremiumPlanPageState extends State<PremiumPlanPage> {
-  bool get _busy => _billing.busy;
+  bool _locked = false;
+  bool _startingPurchase = false;
+  bool get _busy => _locked || _billing.busy;
   late final Subscription _billing = widget.billing ?? subscription;
   @override
   void initState() {
@@ -105,47 +107,59 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   Future<void> _transaction(bool restore) async {
-    if (_busy || _billing.active && !restore) return;
-    if (ownerStoreTest && !restore) {
-      final agreed = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          key: const ValueKey('owner-store-confirm'),
-          title: const Text('ストアのテスト購入'),
-          content: const Text(
-            playTesterConfirmed
-                ? 'Google Play のライセンステスター本人専用です。次の決済画面でテストカードの表示を確認してください。通常の支払い方法が出たら確定せずキャンセルしてください。'
-                : '本人用TestFlightのApple Sandboxで購入を試します。通常の購入画面が出たら確定せずキャンセルしてください。',
+    if (_busy || (!restore && !_billing.canBuy)) return;
+    // Reserve the action before the confirmation dialog or banner frame.
+    setState(() => _locked = true);
+    final String? message;
+    try {
+      if (ownerStoreTest && !restore) {
+        final agreed = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            key: const ValueKey('owner-store-confirm'),
+            title: const Text('ストアのテスト購入'),
+            content: const Text(
+              playTesterConfirmed
+                  ? 'Google Play のライセンステスター本人専用です。次の決済画面でテストカードの表示を確認してください。通常の支払い方法が出たら確定せずキャンセルしてください。'
+                  : '本人用TestFlightのApple Sandboxで購入を試します。通常の購入画面が出たら確定せずキャンセルしてください。',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('キャンセル'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: const Text('決済画面へ'),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('キャンセル'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('決済画面へ'),
-            ),
-          ],
-        ),
+        );
+        if (!mounted ||
+            agreed != true ||
+            !_billing.canBuy ||
+            ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
+      }
+      if (!restore) setState(() => _startingPurchase = true);
+      message = await BannerScope.system(
+        context,
+        () => restore
+            ? _billing.restore()
+            : _billing.buy(
+                stillVisible: () =>
+                    mounted && ModalRoute.of(context)?.isCurrent == true,
+              ),
       );
-      if (!mounted ||
-          agreed != true ||
-          _busy ||
-          !_billing.canBuy ||
-          ModalRoute.of(context)?.isCurrent != true) {
-        return;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _locked = false;
+          _startingPurchase = false;
+        });
       }
     }
-    final message = await BannerScope.system(
-      context,
-      () => restore
-          ? _billing.restore()
-          : _billing.buy(
-              stillVisible: () =>
-                  mounted && ModalRoute.of(context)?.isCurrent == true,
-            ),
-    );
     if (!mounted ||
         message == null ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -177,7 +191,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     await showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(message),
+        title: Text(message!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
@@ -211,7 +225,9 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final active = _billing.active;
+    final checking = _billing.checkout == CheckoutStage.verifying;
+    final purchasing = _startingPurchase || _billing.checkout != null;
+    final active = _billing.active && !purchasing;
     final live = _billing.configured;
     final offer = _billing.quote;
     final status = _billing.status;
@@ -442,7 +458,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            _billing.pending
+                            !purchasing && _billing.pending
                                 ? 'お支払いの承認を待っています。'
                                 : _billing.problem ??
                                       (offer?.trial == true
@@ -506,23 +522,44 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                 : null,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(
-                                pending
-                                    ? '承認待ち・購入を復元'
-                                    : retry
-                                    ? 'ストアを再確認'
-                                    : live && !_billing.sales
-                                    ? '販売準備中'
-                                    : live && _billing.busy
-                                    ? '確認中…'
-                                    : ownerStoreTest
-                                    ? 'ストアでテスト購入'
-                                    : '購入する',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              child: purchasing
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox.square(
+                                          dimension: 18,
+                                          child: CircularProgressIndicator(
+                                            color: ink,
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          checking ? '購入内容を確認中…' : '読み込み中…',
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Text(
+                                      pending
+                                          ? '承認待ち・購入を復元'
+                                          : retry
+                                          ? 'ストアを再確認'
+                                          : live && !_billing.sales
+                                          ? '販売準備中'
+                                          : live && _billing.busy
+                                          ? '確認中…'
+                                          : ownerStoreTest
+                                          ? 'ストアでテスト購入'
+                                          : '購入する',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
