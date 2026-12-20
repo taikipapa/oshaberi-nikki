@@ -1,0 +1,32 @@
+00:00 +0: loading flutter_app/test/portrait_assets_test.dart
+00:00 +0: flutter_app/test/portrait_assets_test.dart: (setUpAll)
+00:00 +0: flutter_app/test/portrait_assets_test.dart: all bundled portraits match WebP hashes and exclude original PNGs
+00:00 +1: flutter_app/test/portrait_assets_test.dart: zoom clips at the contained 3:4 bounds and keeps the bottom center fixed
+00:00 +2: flutter_app/test/portrait_assets_test.dart: all approved portraits render on light surfaces
+00:02 +3: flutter_app/test/portrait_assets_test.dart: all approved portraits render on dark surfaces
+00:04 +4: flutter_app/test/portrait_assets_test.dart: (tearDownAll)
+00:04 +4: loading flutter_app/test/home_layout_test.dart
+00:04 +4: flutter_app/test/home_layout_test.dart: (setUpAll)
+00:04 +4: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.0 with all characters and 40 drafts
+00:08 +5: flutter_app/test/home_layout_test.dart: home fits Size(320.0, 568.0) text 1.3 with all characters and 40 drafts
+00:11 +6: flutter_app/test/home_layout_test.dart: home fits Size(375.0, 667.0) text 1.3 with all characters and 40 drafts
+00:13 +7: flutter_app/test/home_layout_test.dart: home fits Size(390.0, 844.0) text 1.8 with all characters and 40 drafts
+00:15 +8: flutter_app/test/home_layout_test.dart: home fits Size(430.0, 932.0) text 2.0 with all characters and 40 drafts
+00:18 +9: flutter_app/test/home_layout_test.dart: home never scrolls or exposes draft entries and all original drafts remain
+00:18 +10: flutter_app/test/home_layout_test.dart: zero or one draft preserves start and calendar without resume actions
+00:18 +11: flutter_app/test/home_layout_test.dart: render normal and small enlarged home for visual review
+00:18 +12: flutter_app/test/home_layout_test.dart: (tearDownAll)
+00:18 +12: loading flutter_app/test/monthly_analysis_test.dart
+00:19 +12: flutter_app/test/monthly_analysis_test.dart: (setUpAll)
+00:19 +12: flutter_app/test/monthly_analysis_test.dart: calendar preview data match mean, range, weekdays and weighted comparison
+00:19 +13: flutter_app/test/monthly_analysis_test.dart: zero, gaps, weekend holiday, substitute and bridge days are not double counted
+00:19 +14: flutter_app/test/monthly_analysis_test.dart: monthly averages cover ties, single days and years without holiday data
+00:19 +15: flutter_app/test/monthly_analysis_test.dart: round groups before comparing, drawing and choosing tied weekdays
+00:19 +16: flutter_app/test/monthly_analysis_test.dart: all character lines fit two lines of 18 without punctuation
+00:19 +17: flutter_app/test/monthly_analysis_test.dart: all seven taps, original month and fixed footer small=false
+00:20 +18: flutter_app/test/monthly_analysis_test.dart: all seven taps, original month and fixed footer small=true
+00:20 +19: flutter_app/test/monthly_analysis_test.dart: analysis offer preserves month and requires explicit opt-in small=false
+00:20 +20: flutter_app/test/monthly_analysis_test.dart: analysis offer preserves month and requires explicit opt-in small=true
+00:21 +21: flutter_app/test/monthly_analysis_test.dart: empty returns on first tap and free cannot read the analysis
+00:21 +22: flutter_app/test/monthly_analysis_test.dart: (tearDownAll)
+00:21 +22: All tests passed!

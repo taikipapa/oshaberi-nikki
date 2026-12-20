@@ -1,0 +1,15 @@
+12 portrait screenshots, two store icons, iOS/Android launcher sizes and 16 ZIP entries verified.
+actool iphonesimulator: Assets.car and AppIcon generated; no asset catalog errors.
+Android SDK 36 aapt2: compile and resource-only link successful.
+app-store/01-home.png 1320x2868 RGB identical; original alpha 255
+app-store/02-score.png 1320x2868 RGB identical; original alpha 255
+app-store/03-characters.png 1320x2868 RGB identical; original alpha 255
+app-store/04-calendar.png 1320x2868 RGB identical; original alpha 255
+app-store/05-analysis.png 1320x2868 RGB identical; original alpha 255
+app-store/06-week.png 1320x2868 RGB identical; original alpha 255
+google-play/01-home.png 1080x1920 RGB identical; original alpha 255
+google-play/02-score.png 1080x1920 RGB identical; original alpha 255
+google-play/03-characters.png 1080x1920 RGB identical; original alpha 255
+google-play/04-calendar.png 1080x1920 RGB identical; original alpha 255
+google-play/05-analysis.png 1080x1920 RGB identical; original alpha 255
+google-play/06-week.png 1080x1920 RGB identical; original alpha 255

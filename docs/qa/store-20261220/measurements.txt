@@ -1,0 +1,14 @@
+iOS size=Size(1320.0, 2868.0) scale=3.0 insets=ViewPadding(left: 0.0, top: 186.0, right: 0.0, bottom: 102.0) text=16.0 paid=true
+iOS READY score
+iOS READY grid
+iOS READY calendar
+iOS READY analysis
+iOS READY week
+iOS content_size=large
+Android size=Size(1080.0, 1920.0) scale=2.5 insets=ViewPadding(left: 0.0, top: 132.0, right: 0.0, bottom: 60.0) text=16.0 paid=true
+Android READY score
+Android READY grid
+Android READY calendar
+Android READY analysis
+Android READY week
+Android SDK=36, release=16, font_scale=1.0, display=1080x1920, density=400
