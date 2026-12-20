@@ -27,7 +27,7 @@ android {
         minSdk = maxOf(24, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         // Google Play numbering is independent of the iOS build number.
-        versionCode = 10
+        versionCode = 11
         versionName = flutter.versionName
     }
 
@@ -65,6 +65,7 @@ android {
 
     buildTypes {
         release {
+            proguardFiles("proguard-rules.pro")
             manifestPlaceholders["adMobAppId"] = "ca-app-pub-2833241675946579~8381649947"
             signingConfig = signingConfigs.getByName("upload")
         }

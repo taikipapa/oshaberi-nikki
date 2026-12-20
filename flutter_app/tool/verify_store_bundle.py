@@ -7,6 +7,7 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
+from verify_android_startup import verify_startup
 
 
 def require(condition, message):
@@ -29,6 +30,7 @@ gradle = (root / 'android/app/build.gradle.kts').read_text()
 version_code, = re.findall(r'^\s*versionCode\s*=\s*(\d+)\s*$', gradle, re.M)
 version_name, = re.findall(r'^version:\s*([0-9.]+)\+\d+$', (root / 'pubspec.yaml').read_text(), re.M)
 manifest = ET.parse(args.manifest).getroot()
+verify_startup(aab, manifest)
 android = '{http://schemas.android.com/apk/res/android}'
 require(manifest.get('package') == 'com.daitaina.oshaberinikki' and
         manifest.get(android + 'versionCode') == version_code and
