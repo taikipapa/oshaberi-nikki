@@ -1671,6 +1671,134 @@
         "bytes": 2369155,
         "producer": "producer03"
       }
+    },
+    "chikage": {
+      "normal": {
+        "path": "assets/characters/portraits/chikage_normal.png",
+        "sha256": "0458a1f913774996b8d488a45673b755b3a55dcb2031f82a931dd8babc8e38de",
+        "bytes": 1856799,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/chikage_joy.png",
+        "sha256": "5189c093f5a450fa6873b71af21ccd47739fd573f985c579a8c9de21332fb623",
+        "bytes": 1852961,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/chikage_anger.png",
+        "sha256": "5fb0c8bad8c9ecd3674960dd4ac529046c09bb24eaf35e751e5b1ddc211305c8",
+        "bytes": 1856341,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/chikage_concern.png",
+        "sha256": "87a076fc23237b6824c7cf49ab180977086b49fa0364a6b218cafc478215bb96",
+        "bytes": 1849713,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/chikage_content.png",
+        "sha256": "db5ad50bce80f03b9c3b1ca542c3e930cf2928bf77ad1236a245b3b8d078c3a7",
+        "bytes": 1849285,
+        "producer": "imagegen"
+      }
+    },
+    "kureha": {
+      "normal": {
+        "path": "assets/characters/portraits/kureha_normal.png",
+        "sha256": "79ce8507b6e3197b12d80b0befd82f85e8e5c22be66cf18143785dd28cbc1ef1",
+        "bytes": 2024997,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/kureha_joy.png",
+        "sha256": "0ba5bfdf15a6617190ed4b47c297befd92372d7984b95c2001dac2974f9ba34d",
+        "bytes": 2024526,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/kureha_anger.png",
+        "sha256": "d65a29d0c9d5640125aa4f56287503a0569f9d70dd1685eebe2452a9c0f9b9bd",
+        "bytes": 2020841,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/kureha_concern.png",
+        "sha256": "dd10f352cba24499074bfe65e327f4056de81239545a24b2e4aba0decea22ab2",
+        "bytes": 2020896,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/kureha_content.png",
+        "sha256": "5f3c1051d54369159ba2d39fa39356181650454635951a317d583eb75a5d97b5",
+        "bytes": 2011129,
+        "producer": "imagegen"
+      }
+    },
+    "mitsuka": {
+      "normal": {
+        "path": "assets/characters/portraits/mitsuka_normal.png",
+        "sha256": "463770f17e75a3bf65326aa4a48fdbcd682715b3c372256aaad6c4cf38a82720",
+        "bytes": 2491684,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/mitsuka_joy.png",
+        "sha256": "a1b9350494ab45c75cfc43b322f51eb87eebdcba9334a3aceeb449046c2f6da1",
+        "bytes": 2481366,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/mitsuka_anger.png",
+        "sha256": "95865443160d2cfe20235969e9f573624fcccb0013291d3e5eed121453c55742",
+        "bytes": 2486322,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/mitsuka_concern.png",
+        "sha256": "7f45f05c3b49de7e57ae37de046552bde58666d4070abeec9029ac75f8ce1766",
+        "bytes": 2478782,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/mitsuka_content.png",
+        "sha256": "3b271e136c723fde7e782eaafde41c6228deeeb2b1635beb9f8467c40c534450",
+        "bytes": 2476819,
+        "producer": "imagegen"
+      }
+    },
+    "ritsu": {
+      "normal": {
+        "path": "assets/characters/portraits/ritsu_normal.png",
+        "sha256": "00826049d425aaf7e487be6a24e8d0ac9132a02ffd3df7406bac2579cc62f9b2",
+        "bytes": 2253327,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/ritsu_joy.png",
+        "sha256": "b6ab31f157bac94f9ae16a6855369462254b00073bc7a44fb9d325a75a21cd03",
+        "bytes": 2247572,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/ritsu_anger.png",
+        "sha256": "02b72a789ff478ed4a8d759160130a814ea93cbf0ab96bcdd4d3eb6460f35f85",
+        "bytes": 2248831,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/ritsu_concern.png",
+        "sha256": "10f1df524e33c080222c4d583ba0a3c7870b37b456036fadfe892e388a825740",
+        "bytes": 2246410,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/ritsu_content.png",
+        "sha256": "e3a5025b6f13c66affd40b8d0d4ed83b1644b5f77fb99d8c20c9eb56ddb1aefb",
+        "bytes": 2243225,
+        "producer": "imagegen"
+      }
     }
   }
 }

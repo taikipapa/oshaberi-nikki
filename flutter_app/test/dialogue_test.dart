@@ -34,7 +34,7 @@ void main() {
     final curated = jsonMap(
       jsonDecode(File('../tool/flutter_speech.json').readAsStringSync()),
     );
-    expect(data['characters'].length, 52);
+    expect(data['characters'].length, 56);
     expect(curated.length, 20);
     for (final c in data['characters']) {
       final description = c['description'] as String;
@@ -111,7 +111,7 @@ void main() {
         }
       }
     }
-    expect(total, 5252);
+    expect(total, 5656);
     expect(
       data['speech']['gou']['askDiaryContentChoice'],
       contains('本文はどうする？\n自分で選べ！'),
@@ -236,7 +236,7 @@ void main() {
           }
         }
       }
-      expect(seen.length, 936);
+      expect(seen.length, 1008);
     },
   );
   for (final config in [
@@ -244,7 +244,7 @@ void main() {
     (const Size(320, 568), 1.3),
   ]) {
     testWidgets(
-      'all 5252 editor and 936 home Japanese line metrics fit two body lines ${config.$1}',
+      'all 5656 editor and 1008 home Japanese line metrics fit two body lines ${config.$1}',
       (t) async {
         t.view.physicalSize = config.$1;
         t.view.devicePixelRatio = 1;

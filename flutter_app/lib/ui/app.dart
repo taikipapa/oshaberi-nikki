@@ -2189,6 +2189,10 @@ enum _Genre {
     'sakura',
     'reina',
     'nagisa',
+    'chikage',
+    'kureha',
+    'mitsuka',
+    'ritsu',
   }),
   men('男性', {
     'leon',

@@ -1671,6 +1671,134 @@
         "bytes": 167952,
         "producer": "producer03"
       }
+    },
+    "chikage": {
+      "normal": {
+        "path": "assets/characters/portraits/chikage_normal.webp",
+        "sha256": "feaa5c0d51b8e9d29f5c228ec6728d9c843ffeb149071accea071e662c614826",
+        "bytes": 182484,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/chikage_joy.webp",
+        "sha256": "0b0f821a03780893e41b17d750ebc28d929fec037ebc82e752b92e7817d16c9f",
+        "bytes": 182772,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/chikage_anger.webp",
+        "sha256": "546e2f521062b2960340043e2300b8d8a50197b5806f95a77c26244a75e32d82",
+        "bytes": 182672,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/chikage_concern.webp",
+        "sha256": "3cba7b255fd042a5c64227a2cc7ed2736ad74434e0695442f4a02181758aebbf",
+        "bytes": 181660,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/chikage_content.webp",
+        "sha256": "afa4209e93447ccecd9e0ac771f9f2b60ced2982cd3a86030e9edaa1c02a9051",
+        "bytes": 181600,
+        "producer": "imagegen"
+      }
+    },
+    "kureha": {
+      "normal": {
+        "path": "assets/characters/portraits/kureha_normal.webp",
+        "sha256": "1092faf6eec098ba3552bfd2473b895080f14fa99c3a127652ce8d36da4f351c",
+        "bytes": 204148,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/kureha_joy.webp",
+        "sha256": "2d2d3b83c99304a3685fee8b252642441490079f63f9dfc40002a47384dddd1f",
+        "bytes": 203776,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/kureha_anger.webp",
+        "sha256": "fcbe6d509d94083a5adc4cdcb88cea2305acdaffd64eedb5f24ad819b3f492fa",
+        "bytes": 203784,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/kureha_concern.webp",
+        "sha256": "e365221d714cef7fc6075f69d072d19ab24e207e17f600c4572864700a2c82b9",
+        "bytes": 203280,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/kureha_content.webp",
+        "sha256": "61a2047ae922e289d3e14ab4280254bbadcc6893ffcec45795f38ab53546717c",
+        "bytes": 202948,
+        "producer": "imagegen"
+      }
+    },
+    "mitsuka": {
+      "normal": {
+        "path": "assets/characters/portraits/mitsuka_normal.webp",
+        "sha256": "c62cbfca261863782c7c87149d841c670ea3e0e1a0e94c31f197553f57a5a954",
+        "bytes": 283358,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/mitsuka_joy.webp",
+        "sha256": "56a3721c1caa69895c7aa90fb83f11be07b12c0f8225a8d615160d5430391405",
+        "bytes": 282322,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/mitsuka_anger.webp",
+        "sha256": "5bbf37e97ca9da52eb58398c1df2aad038c90a66a2e0455c474e9c892fb31087",
+        "bytes": 282680,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/mitsuka_concern.webp",
+        "sha256": "62872fa89926d78d98f4dee824f5e9d014a3162e3066e3bd272b60c318e412f6",
+        "bytes": 281918,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/mitsuka_content.webp",
+        "sha256": "b3303b0b6405c84f404cdc39a109ce2d8fcfe5596ff1bc8eb624b21dab66f3bf",
+        "bytes": 280932,
+        "producer": "imagegen"
+      }
+    },
+    "ritsu": {
+      "normal": {
+        "path": "assets/characters/portraits/ritsu_normal.webp",
+        "sha256": "0e6ff7855e4c5b05db25f294cd2606b14d98fae0a44e3d25d5a88a82d4b1c88c",
+        "bytes": 215596,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/ritsu_joy.webp",
+        "sha256": "132358438f7123d0953def78cdf42743a55705740375ecc42c77f2b9627e31ff",
+        "bytes": 214886,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/ritsu_anger.webp",
+        "sha256": "d1a16475776e41b4736a0bb0714c6e61d36c399e9bfd58aecbbbad48a1d93883",
+        "bytes": 215344,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/ritsu_concern.webp",
+        "sha256": "ec21b60d4a159768174bb461c8ed908db6946bccfb70394bbd1a5c924ea7678e",
+        "bytes": 214940,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/ritsu_content.webp",
+        "sha256": "98f8caafb18576ab3cd4e57d6b9a72c5dd439165b8a2c8deb86a90e33fa030cc",
+        "bytes": 213828,
+        "producer": "imagegen"
+      }
     }
   },
   "quality": 80,

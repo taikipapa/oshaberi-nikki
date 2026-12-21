@@ -2,7 +2,7 @@
 // dart format off
 import 'home_line.dart';
 
-const availableCharacterCount = 52;
+const availableCharacterCount = 56;
 const additionalFallbacks = <String,String>{
   "lilith": "miria",
   "reina": "miria",
@@ -36,6 +36,10 @@ const additionalFallbacks = <String,String>{
   "okanemochi": "leon",
   "sennin": "leon",
   "hiyoko": "leon",
+  "chikage": "miria",
+  "kureha": "miria",
+  "mitsuka": "miria",
+  "ritsu": "miria",
 };
 const additionalHome = <String,Map<HomeLine,List<String>>>{
   "lilith": {
@@ -390,6 +394,50 @@ const additionalHome = <String,Map<HomeLine,List<String>>>{
     HomeLine.invitation: ["日記に一行書いてみるピヨ？","本日の報告を聞くピヨ！"],
     HomeLine.comfort: ["ぐっすり眠るピヨ！","任務を終えて休むピヨ！"],
   },
+  "chikage": {
+    HomeLine.morning: ["おはよう\n窓を開けて風を入れたわ","おはよう\n千景よ"],
+    HomeLine.noon: ["こんにちは\n午後のお茶をいかが？","こんにちは\n昼下がりはのんびりしましょ"],
+    HomeLine.night: ["お疲れさま\nふたりで静かに過ごしましょ","お疲れさま\n一日の荷物を下ろしてね"],
+    HomeLine.gentle: ["心が休まるといいわね","心に余白を残しておいてね"],
+    HomeLine.bright: ["朝の光がよく似合うわね","いい風が吹いてきそうね"],
+    HomeLine.morningChat: ["どんな朝を迎えたの？","千景よ\n今日はどんな気分かしら？"],
+    HomeLine.breakTime: ["肩の力を抜いてごらんなさい","温かいお茶が入ったわよ"],
+    HomeLine.invitation: ["日記でひと息つかない？","今日のことを少し聞かせて？"],
+    HomeLine.comfort: ["黙っていてもそばにいるわ","黙って隣にいるのも好きよ"],
+  },
+  "kureha": {
+    HomeLine.morning: ["おはよう\n鏡の前で笑ってみて","おはよう\n紅羽よ"],
+    HomeLine.noon: ["こんにちは\n午後も主役はあなたよ","こんにちは\n背筋を伸ばしてみて"],
+    HomeLine.night: ["お疲れさま\nよくここまで走ったわね","お疲れさま\n今夜は自分を褒めてあげて"],
+    HomeLine.gentle: ["一番に自分を大事にしてね","肩ひじ張らずにいきましょ"],
+    HomeLine.bright: ["その勢いでいけそうね！","追い風に乗っていきましょ！"],
+    HomeLine.morningChat: ["今日の勝負どころはどこ？","紅羽よ\n今日はどんな気分かしら？"],
+    HomeLine.breakTime: ["休むのも立派な作戦よ","今は休むと決めちゃいましょ"],
+    HomeLine.invitation: ["一行で今日を決めてみない？","今日の見せ場を記録する？"],
+    HomeLine.comfort: ["弱音だって吐いていいわ","格好つけなくても魅力的よ"],
+  },
+  "mitsuka": {
+    HomeLine.morning: ["おはよう！\n朝から会えて得しちゃった","おはよう！\n蜜花だよ"],
+    HomeLine.noon: ["こんにちは！\nおやつを半分こしよっか","こんにちは！\nお茶にしたかったんだ"],
+    HomeLine.night: ["お疲れさま！\n会えるの楽しみにしてたよ","お疲れさま！\n今夜はのんびり話そっか"],
+    HomeLine.gentle: ["楽しみが見つかるといいね","ほっとできるといいな"],
+    HomeLine.bright: ["私まで笑顔になっちゃう！","楽しいことが続くといいな！"],
+    HomeLine.morningChat: ["朝の楽しみは何かな？","蜜花だよ\nまず何から始めよっか？"],
+    HomeLine.breakTime: ["甘い香りでひと休みしよ","一緒におやつにしない？"],
+    HomeLine.invitation: ["今日のひとこま教えて？","今日のこと少しだけ教えて？"],
+    HomeLine.comfort: ["ここではうんと甘えていいよ","ため息ごと受け止めるよ"],
+  },
+  "ritsu": {
+    HomeLine.morning: ["おはようございます\n朝の予定はお決まりですか？","おはようございます\n律です"],
+    HomeLine.noon: ["こんにちは\n午後は少し休みませんか？","こんにちは\n姿勢を整えてみましょうか"],
+    HomeLine.night: ["お疲れさまです\n眼鏡を外してひと息です","お疲れさまです\n一日を振り返りませんか？"],
+    HomeLine.gentle: ["無理のない予定でどうぞ","ご自分のペースを大切に"],
+    HomeLine.bright: ["良い流れが続くといいですね","軽やかに過ごせそうですね"],
+    HomeLine.morningChat: ["今朝の調子はいかがですか？","律です\nどうお過ごしになりますか？"],
+    HomeLine.breakTime: ["少し目を休めませんか？","遠くを眺めてみてください"],
+    HomeLine.invitation: ["今日の記録を始めますか？","今日の変化を記録しますか？"],
+    HomeLine.comfort: ["答えを急がなくていいです","言葉が出るまで待ちますよ"],
+  },
 };
 const additionalAnalysis = <String,({String intro,String ending,String question,String finish})>{
   "lilith": (intro: "数字の裏をのぞきましょ", ending: "ね", question: "どんな秘密があったの？", finish: "また二人で謎を解きましょ"),
@@ -424,4 +472,8 @@ const additionalAnalysis = <String,({String intro,String ending,String question,
   "okanemochi": (intro: "この月の宝を数えるぞ", ending: "じゃな", question: "どんな宝があったかの？", finish: "次も笑顔を積み立てようぞ"),
   "sennin": (intro: "雲の道を見渡してみようかの", ending: "じゃな", question: "その日の風はどうじゃった？", finish: "また雲に乗って来るぞ"),
   "hiyoko": (intro: "作戦を振り返るピヨ！", ending: "ピヨ！", question: "何を学んだか報告ピヨ！", finish: "次の任務も一緒ピヨ！"),
+  "chikage": (intro: "心の移ろいを眺めましょう", ending: "ね", question: "心がほどけたのはいつ？", finish: "また隣で一緒に眺めましょう"),
+  "kureha": (intro: "数字の見どころを探すわよ", ending: "ね", question: "自分を褒めたいのはどこ？", finish: "次もあなたらしくいきましょ"),
+  "mitsuka": (intro: "小さな幸せを探しにいこっか", ending: "だね", question: "ご褒美は何がよかった？", finish: "また一緒ににっこりしようね"),
+  "ritsu": (intro: "変化を順に見てみましょう", ending: "でしたね", question: "どこに変化を感じましたか？", finish: "次も一緒に確かめましょう"),
 };
