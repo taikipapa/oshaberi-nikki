@@ -21,6 +21,20 @@ import 'package:oshaberi_nikki/services/banner_guard.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
 void main() {
+  testWidgets('unavailable eligibility never promises a trial', (t) async {
+    expect(await trialEligibility(() async => null), isFalse);
+    expect(
+      await trialEligibility(() async => throw StateError('offline')),
+      isFalse,
+    );
+    final gate = Completer<rc.IntroEligibilityStatus?>();
+    final answer = trialEligibility(() => gate.future);
+    await t.pump(const Duration(seconds: 3));
+    expect(await answer, isFalse);
+    gate.complete(rc.IntroEligibilityStatus.introEligibilityStatusEligible);
+    await t.pump();
+  });
+
   for (final apple in [true, false]) {
     for (final outcome in [
       'success',
@@ -720,17 +734,138 @@ void main() {
     });
   });
   for (final apple in [true, false]) {
+    test('eligibility and exact checkout period apple=$apple', () {
+      for (final (period, label) in [
+        (const rc.Period(rc.PeriodUnit.week, 1, 'P1W'), '7日間'),
+        (const rc.Period(rc.PeriodUnit.day, 7, 'P7D'), '7日間'),
+        (const rc.Period(rc.PeriodUnit.week, 2, 'P2W'), '14日間'),
+        (const rc.Period(rc.PeriodUnit.day, 3, 'P3D'), '3日間'),
+        (month, '1か月'),
+      ]) {
+        final item = product(apple, period: period, includeLegacy: !apple);
+        final quote = monthlyQuote(item, apple: apple, eligible: true)!;
+        expect(quote.trialPeriod, label);
+        if (apple) {
+          expect(monthlyQuote(item, apple: true)!.trialPeriod, isNull);
+          expect(quote.params.package, same(item));
+        } else {
+          expect(quote.params.subscriptionOption!.id, currentTrialId);
+          expect(
+            quote.params.subscriptionOption!.pricingPhases.first.billingPeriod,
+            period,
+          );
+        }
+      }
+      if (!apple) {
+        expect(
+          monthlyQuote(
+            product(false, trial: false, includeLegacy: true),
+            apple: false,
+          )!.optionId,
+          trialId,
+        );
+      }
+      expect(
+        monthlyQuote(
+          product(apple, billing: 'P1W'),
+          apple: apple,
+          eligible: true,
+        ),
+        isNull,
+      );
+      final unknown = monthlyQuote(
+        product(
+          apple,
+          period: const rc.Period(rc.PeriodUnit.unknown, 0, 'unknown'),
+          includeLegacy: !apple,
+        ),
+        apple: apple,
+        eligible: true,
+      )!;
+      expect(unknown.trialPeriod, isNull);
+      expect(unknown.optionId, apple ? appleMonthly : currentTrialId);
+      if (!apple) expect(unknown.params.subscriptionOption!.id, currentTrialId);
+    });
+    test(
+      'product failure preserves verification and permits retry apple=$apple',
+      () async {
+        final api = Fake(apple)..quoteFailed = true;
+        final c = Subscription(api, sales: true, clock: () => start);
+        addTearDown(c.dispose);
+        await c.refresh();
+        expect(c.checked, isTrue);
+        expect(c.canBuy, isFalse);
+        expect(c.problem, isNotNull);
+        api.quoteFailed = false;
+        await c.refresh();
+        expect(c.canBuy, isTrue);
+        api.quoteFailed = true;
+        await c.buy();
+        expect(api.orders, 0);
+        expect(c.checked, isTrue);
+        expect(c.quote, isNull);
+      },
+    );
+    testWidgets('trial label follows the purchased offer apple=$apple', (
+      t,
+    ) async {
+      final api = Fake(apple)
+        ..period = const rc.Period(rc.PeriodUnit.week, 1, 'P1W');
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PremiumPlanPage(
+              store: ThemeStore(),
+              onChange: () {},
+              chooseTheme: () async {},
+              billing: c,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('初回7日間無料'), findsOneWidget);
+      api.period = month;
+      await c.refresh();
+      await t.pumpAndSettle();
+      expect(find.text('初回1か月無料'), findsOneWidget);
+      api.eligible = false;
+      await c.refresh();
+      await t.pumpAndSettle();
+      expect(find.textContaining('無料'), findsNothing);
+      expect(c.canBuy, isTrue);
+      api.eligible = true;
+      api.period = const rc.Period(rc.PeriodUnit.unknown, 0, 'invalid');
+      await c.refresh();
+      await t.pumpAndSettle();
+      expect(find.textContaining('無料'), findsNothing);
+      expect(c.canBuy, isTrue);
+    });
+    test('changed trial requires reconfirmation apple=$apple', () async {
+      final api = Fake(apple);
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await c.refresh();
+      api.period = const rc.Period(rc.PeriodUnit.week, 1, 'P1W');
+      await c.buy();
+      expect(api.orders, 0);
+      expect(c.quote!.trialPeriod, '7日間');
+      await c.buy();
+      expect(api.orders, 1);
+    });
     test(
       'monthly quote, wrong product, wrong price, eligibility apple=$apple',
       () {
         Quote? select(rc.Package p) =>
             monthlyQuote(p, apple: apple, eligible: true);
-        expect(select(product(apple))!.trial, true);
-        expect(select(product(apple, trial: false))!.trial, false);
+        expect(select(product(apple))!.trialPeriod, '1か月');
+        expect(select(product(apple, trial: false))!.trialPeriod, isNull);
         expect(select(product(apple, id: 'other')), isNull);
         expect(select(product(apple, price: 299)), isNull);
         if (apple) {
-          expect(monthlyQuote(product(true), apple: true)!.trial, false);
+          expect(monthlyQuote(product(true), apple: true)!.trialPeriod, isNull);
         } else {
           expect(select(product(false, base: false)), isNull);
         }

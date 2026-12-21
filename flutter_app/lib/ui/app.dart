@@ -3254,9 +3254,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         _openPlan,
         subtitle: subscription.active
             ? (ownerStoreTest ? 'ストア加入中（テスト）' : '加入中')
-            : subscription.configured
-            ? '月額プラン・購入の復元'
-            : '初回1か月無料・以後月額300円',
+            : '月額プラン・購入の復元',
       ),
       row(
         'theme',

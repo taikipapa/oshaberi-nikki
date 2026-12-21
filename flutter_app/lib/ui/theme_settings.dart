@@ -229,7 +229,14 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final purchasing = _startingPurchase || _billing.checkout != null;
     final active = _billing.active && !purchasing;
     final live = _billing.configured;
-    final offer = _billing.quote;
+    final offer =
+        live &&
+            _billing.checked &&
+            !_billing.pending &&
+            !_billing.busy &&
+            !active
+        ? _billing.quote
+        : null;
     final status = _billing.status;
     final end = status?.expires?.toLocal();
     final until = end == null ? '' : '${end.year}/${end.month}/${end.day}';
@@ -295,7 +302,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                       ? (offer == null
                             ? (_billing.busy ? '確認中…' : '月額プラン')
                             : '月額${offer.price}')
-                      : '月額300円',
+                      : '月額プラン',
                   style: TextStyle(
                     fontSize: compact ? 23 : 32,
                     fontWeight: FontWeight.w700,
@@ -313,8 +320,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                       vertical: compact ? 5 : 8,
                     ),
                     child: Text(
-                      !live || offer?.trial == true
-                          ? '初回1か月無料'
+                      offer?.trialPeriod != null
+                          ? '初回${offer!.trialPeriod}無料'
                           : pending
                           ? '承認待ち'
                           : offer == null
@@ -461,8 +468,10 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             !purchasing && _billing.pending
                                 ? 'お支払いの承認を待っています。'
                                 : _billing.problem ??
-                                      (offer?.trial == true
+                                      (offer?.trialPeriod != null
                                           ? '無料体験後は月額${offer!.price}で自動更新。\n解約はストアの定期購入管理から行えます。'
+                                          : offer == null
+                                          ? '購入条件はストアで確認します。'
                                           : '毎月自動更新。解約はストアで行えます。'),
                             textAlign: TextAlign.center,
                           ),

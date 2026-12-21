@@ -198,8 +198,8 @@ void main() {
               expect(find.byIcon(icon), findsOneWidget);
             }
             for (final label in [
-              '月額300円',
-              '初回1か月無料',
+              '月額プラン',
+              'ストアで確認',
               '広告なし',
               '購入する',
               '購入を復元',

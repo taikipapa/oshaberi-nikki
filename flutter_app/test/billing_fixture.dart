@@ -22,17 +22,21 @@ const intro = rc.PricingPhase(
   rc.Price('￥0', 0, 'JPY'),
   null,
 );
-rc.SubscriptionOption option(bool trial) => rc.SubscriptionOption(
-  trial ? trialId : 'monthly',
+rc.SubscriptionOption option(
+  bool trial, {
+  String id = trialId,
+  rc.PricingPhase phase = intro,
+}) => rc.SubscriptionOption(
+  trial ? id : 'monthly',
   playMonthly,
   monthlyId,
-  [if (trial) intro, normal],
+  [if (trial) phase, normal],
   [],
   !trial,
   month,
   false,
   normal,
-  trial ? intro : null,
+  trial ? phase : null,
   null,
   ctx,
   null,
@@ -43,6 +47,9 @@ rc.Package product(
   double price = 300,
   bool trial = true,
   bool base = true,
+  rc.Period period = month,
+  bool includeLegacy = false,
+  String billing = 'P1M',
 }) => rc.Package(
   r'$rc_monthly',
   rc.PackageType.monthly,
@@ -54,13 +61,35 @@ rc.Package product(
     '￥300',
     'JPY',
     productCategory: rc.ProductCategory.subscription,
-    subscriptionPeriod: 'P1M',
+    subscriptionPeriod: billing,
     introductoryPrice: apple && trial
-        ? const rc.IntroductoryPrice(0, '無料', 'P1M', 1, rc.PeriodUnit.month, 1)
+        ? rc.IntroductoryPrice(
+            0,
+            '無料',
+            period.iso8601,
+            1,
+            period.unit,
+            period.value,
+          )
         : null,
     subscriptionOptions: apple
         ? null
-        : [if (base) option(false), if (trial) option(true)],
+        : [
+            if (base) option(false),
+            if (includeLegacy) option(true),
+            if (trial)
+              option(
+                true,
+                id: currentTrialId,
+                phase: rc.PricingPhase(
+                  period,
+                  rc.RecurrenceMode.finiteRecurring,
+                  1,
+                  rc.Price('￥0', 0, 'JPY'),
+                  null,
+                ),
+              ),
+          ],
   ),
   ctx,
 );
@@ -124,6 +153,7 @@ class Fake implements SubscriptionStore {
   );
   int orders = 0, restores = 0, manages = 0;
   bool eligible = true, offline = false;
+  rc.Period period = month;
   rc.PurchasesErrorCode? error, restoreError;
   Completer<void>? pause;
   @override
@@ -138,11 +168,18 @@ class Fake implements SubscriptionStore {
   }
 
   @override
-  Future<Quote?> quote() async => monthlyQuote(
-    product(apple, trial: eligible),
-    apple: apple,
-    eligible: eligible,
-  );
+  Future<Quote?> quote() async {
+    await quoteGate?.future;
+    if (quoteFailed) throw StateError('product unavailable');
+    return monthlyQuote(
+      product(apple, trial: eligible, period: period),
+      apple: apple,
+      eligible: eligible,
+    );
+  }
+
+  Completer<void>? quoteGate;
+  bool quoteFailed = false;
   @override
   Future<rc.CustomerInfo> purchase(Quote q) async {
     orders++;

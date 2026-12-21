@@ -15,7 +15,28 @@ const appleMonthly = 'oshaberi_premium_monthly';
 const monthlyId = 'premium_monthly';
 const playMonthly = '$monthlyId:monthly';
 const trialId = 'monthly:free-trial-1month';
-typedef Quote = ({String price, bool trial, rc.PurchaseParams params});
+// Old releases explicitly select trialId. Never repurpose that offer.
+const currentTrialId = 'monthly:free-trial-current';
+typedef Quote = ({
+  String price,
+  String? trialPeriod,
+  String optionId,
+  rc.PurchaseParams params,
+});
+
+String? trialDuration(String? iso) {
+  final match = RegExp(r'^P([1-9][0-9]{0,3})([DWMY])$').firstMatch(iso ?? '');
+  if (match == null) return null;
+  final count = int.parse(match[1]!);
+  return switch (match[2]) {
+    'D' => '$count日間',
+    'W' => '${count * 7}日間',
+    'M' => '$countか月',
+    'Y' => '$count年間',
+    _ => null,
+  };
+}
+
 typedef Access = ({
   DateTime observed,
   DateTime? expires,
@@ -121,6 +142,18 @@ Access? verifyAccess(
   );
 }
 
+// Eligibility only affects the invitation. StoreKit applies the offer itself.
+Future<bool> trialEligibility(
+  Future<rc.IntroEligibilityStatus?> Function() read,
+) async {
+  try {
+    return await read().timeout(const Duration(seconds: 2)) ==
+        rc.IntroEligibilityStatus.introEligibilityStatusEligible;
+  } catch (_) {
+    return false;
+  }
+}
+
 Quote? monthlyQuote(
   rc.Package package, {
   required bool apple,
@@ -140,20 +173,25 @@ Quote? monthlyQuote(
   }
   if (apple) {
     final intro = product.introductoryPrice;
-    if (intro != null &&
-        (intro.price != 0 || intro.cycles != 1 || intro.period != 'P1M')) {
-      return null;
-    }
+    if (intro != null && intro.price != 0) return null;
     return (
       price: product.priceString,
-      trial: eligible && intro != null,
+      trialPeriod: eligible && intro != null && intro.cycles == 1
+          ? trialDuration(intro.period)
+          : null,
+      optionId: appleMonthly,
       params: rc.PurchaseParams.package(package),
     );
   }
-  rc.SubscriptionOption? normal, trial;
+  rc.SubscriptionOption? normal;
+  final trials = <String, rc.SubscriptionOption>{};
   for (final option
       in product.subscriptionOptions ?? <rc.SubscriptionOption>[]) {
-    if (option.id != 'monthly' && option.id != trialId) continue;
+    if (option.id != 'monthly' &&
+        option.id != trialId &&
+        option.id != currentTrialId) {
+      continue;
+    }
     final base = option.id == 'monthly';
     final phases = option.pricingPhases;
     if (option.isBasePlan != base ||
@@ -177,24 +215,29 @@ Quote? monthlyQuote(
       normal = option;
     } else {
       final first = phases.first;
-      if (trial != null ||
+      if (trials.containsKey(option.id) ||
           first.price.amountMicros != 0 ||
           first.price.currencyCode != 'JPY' ||
-          first.billingPeriod?.iso8601 != 'P1M' ||
           !((first.recurrenceMode == rc.RecurrenceMode.finiteRecurring &&
                   first.billingCycleCount == 1) ||
               (first.recurrenceMode == rc.RecurrenceMode.nonRecurring &&
                   first.billingCycleCount == 0))) {
         return null;
       }
-      trial = option;
+      trials[option.id] = option;
     }
   }
   if (normal == null) return null;
+  // Play returns eligible acquisition offers. Select explicitly, independent of
+  // the SDK default, so checkout uses exactly the price phases shown.
+  final trial = trials[currentTrialId] ?? trials[trialId];
   final selected = trial ?? normal;
   return (
     price: selected.pricingPhases.last.price.formatted,
-    trial: trial != null,
+    trialPeriod: trialDuration(
+      trial?.pricingPhases.first.billingPeriod?.iso8601,
+    ),
+    optionId: selected.id,
     params: rc.PurchaseParams.subscriptionOption(selected),
   );
 }
@@ -291,17 +334,12 @@ class RevenueCatStore implements SubscriptionStore {
     if (item == null || offering?.identifier != 'default') return null;
     var eligible = false;
     if (apple && item.storeProduct.introductoryPrice != null) {
-      final status =
-          (await rc.Purchases.checkTrialOrIntroductoryPriceEligibility([
-            appleMonthly,
-          ]))[appleMonthly]?.status;
-      if (status != rc.IntroEligibilityStatus.introEligibilityStatusEligible &&
-          status !=
-              rc.IntroEligibilityStatus.introEligibilityStatusIneligible) {
-        return null;
-      }
-      eligible =
-          status == rc.IntroEligibilityStatus.introEligibilityStatusEligible;
+      eligible = await trialEligibility(
+        () async =>
+            (await rc.Purchases.checkTrialOrIntroductoryPriceEligibility([
+              appleMonthly,
+            ]))[appleMonthly]?.status,
+      );
     }
     return monthlyQuote(item, apple: apple, eligible: eligible);
   }
@@ -805,7 +843,16 @@ class Subscription extends ChangeNotifier {
         quote = null;
         return action == PlanAction.buy ? 'すでに加入しています' : null;
       }
-      quote = await api.quote().timeout(const Duration(seconds: 15));
+      // A product outage must not invalidate the verified entitlement above.
+      quote = null;
+      try {
+        quote = await api.quote().timeout(const Duration(seconds: 8));
+      } on AccountChanged {
+        rethrow;
+      } catch (_) {
+        problem = '購入条件を取得できません。再試行してください。';
+        return problem;
+      }
       if (quote == null) {
         problem = '月額プランを確認できません。';
         return problem;
@@ -819,7 +866,8 @@ class Subscription extends ChangeNotifier {
           !checked ||
           active ||
           prior?.price != quote!.price ||
-          prior?.trial != quote!.trial) {
+          prior?.trialPeriod != quote!.trialPeriod ||
+          prior?.optionId != quote!.optionId) {
         return '購入条件をもう一度ご確認ください。';
       }
       // Write before opening the store so an interrupted checkout survives relaunch.

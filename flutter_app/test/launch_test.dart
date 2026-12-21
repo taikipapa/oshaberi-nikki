@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/launch_lines.dart';
 import 'package:oshaberi_nikki/domain/home_speech.dart';
@@ -15,7 +15,7 @@ import 'package:oshaberi_nikki/services/subscription.dart';
 import 'package:oshaberi_nikki/services/diary_prompts.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
-import 'billing_fixture.dart' show info, start;
+import 'billing_fixture.dart' show Fake, info, start;
 import 'editor_test.dart' show MemoryStore;
 import 'theme_test.dart' show PreviewAds;
 import 'startup_character_test.dart' show DelayedStore;
@@ -269,6 +269,42 @@ void main() {
     },
   );
   for (final apple in [true, false]) {
+    testWidgets('unavailable offers never hold the diary home apple=$apple', (
+      t,
+    ) async {
+      final original = subscription;
+      final api = Fake(apple)..quoteGate = Completer<void>();
+      final session = Subscription(api, sales: true, clock: () => start);
+      useSubscriptionForTest(session);
+      addTearDown(() {
+        session.dispose();
+        useSubscriptionForTest(original);
+      });
+      final store = _Store()
+        ..current = DiaryState(
+          settings: DiarySettings({
+            'selectedCharacterId': 'kaito',
+            'scoreInputMethod': 'manual',
+          }),
+        );
+      await mount(t, store);
+      await decode(t, 'launch-portrait');
+      await decode(t, 'home-portrait');
+      await t.pump(const Duration(milliseconds: 501));
+      await t.pump();
+      expect(key('home-write').hitTestable(), findsOneWidget);
+      expect(session.busy, isTrue);
+      await t.tap(key('home-write'));
+      await t.pump(const Duration(seconds: 9));
+      await t.pumpAndSettle();
+      expect(key('home-write').hitTestable(), findsNothing);
+      expect(session.checked, isTrue);
+      expect(session.canBuy, isFalse);
+      api.quoteGate!.complete();
+      await t.pump();
+      expect(session.quote, isNull);
+      await t.pumpWidget(const SizedBox());
+    });
     testWidgets('delayed paid response apple=$apple', (t) async {
       final original = subscription;
       final api = DelayedStore(apple)..current = info(apple: apple);
