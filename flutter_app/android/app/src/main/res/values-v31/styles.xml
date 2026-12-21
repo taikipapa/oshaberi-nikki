@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="LaunchBase">
+        <item name="android:windowSplashScreenBackground">#FFF9F0</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_splash</item>
+    </style>
+</resources>

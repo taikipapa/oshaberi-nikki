@@ -1,0 +1,221 @@
+part of 'app.dart';
+
+const launchIcon = ExactAssetImage('assets/launch.png');
+Future<void> prepareLaunchIcon() async {
+  // Keep the platform launch image until the identical Flutter image decodes.
+  final binding = WidgetsBinding.instance;
+
+  final stream = launchIcon.resolve(ImageConfiguration.empty);
+  final ready = Completer<void>();
+  final listener = ImageStreamListener(
+    (image, _) {
+      image.dispose();
+      if (!ready.isCompleted) ready.complete();
+    },
+    onError: (_, _) {
+      if (!ready.isCompleted) ready.complete();
+    },
+  );
+  stream.addListener(listener);
+  await ready.future.timeout(const Duration(seconds: 3), onTimeout: () {});
+  binding.addPostFrameCallback((_) => stream.removeListener(listener));
+}
+
+/// Both scenes are laid out at full size. The opaque layers are removed only
+/// after the image underneath has painted a frame, never on a network timer.
+class _LaunchCover extends StatefulWidget {
+  const _LaunchCover({
+    required this.id,
+    required this.catalog,
+    required this.withBanner,
+    required this.foreground,
+    required this.homeReady,
+    required this.onReady,
+    required this.onWrite,
+    required this.hasEntry,
+  });
+  final String id;
+  final CharacterCatalog catalog;
+  final bool withBanner, foreground, homeReady, hasEntry;
+  final VoidCallback onReady;
+  final VoidCallback? onWrite;
+
+  @override
+  State<_LaunchCover> createState() => _LaunchCoverState();
+}
+
+class _LaunchCoverState extends State<_LaunchCover> {
+  bool _visible = false, _elapsed = false, _slow = false;
+  Timer? _minimum, _escape;
+  void _decoded() {
+    if (_visible) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _visible) return;
+      setState(() => _visible = true);
+      _afterPaint();
+    });
+  }
+
+  void _afterPaint() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.foreground || !_visible || _minimum != null) {
+        return;
+      }
+      _minimum = Timer(const Duration(milliseconds: 500), () {
+        _elapsed = true;
+        if (widget.homeReady) widget.onReady();
+      });
+      // The journal remains accessible even when the store is unreachable.
+      _escape = Timer(const Duration(seconds: 3), () {
+        if (mounted) setState(() => _slow = true);
+      });
+    });
+  }
+
+  @override
+  void didUpdateWidget(_LaunchCover old) {
+    super.didUpdateWidget(old);
+    if (!widget.foreground) {
+      _minimum?.cancel();
+      _minimum = null;
+      _escape?.cancel();
+      _elapsed = false;
+    } else if (!old.foreground && _visible) {
+      _afterPaint();
+    } else if (widget.homeReady && _elapsed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.foreground && widget.homeReady) widget.onReady();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _minimum?.cancel();
+    _escape?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
+    return Theme(
+      data: DiaryTheme.light,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            excluding: !_visible,
+            child: Scaffold(
+              backgroundColor: DiaryTheme.background,
+              resizeToAvoidBottomInset: false,
+              bottomNavigationBar: Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: DiaryFooter(
+                  navigation: DiaryNavigation(
+                    selectedIndex: 0,
+                    onSelected: (_) {},
+                  ),
+                  banner: widget.withBanner
+                      ? const SizedBox(height: DiaryAdBanner.reservedHeight)
+                      : null,
+                ),
+              ),
+              body: SafeArea(
+                bottom: false,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final scene = DiarySceneLayout.home(
+                      context,
+                      constraints.biggest,
+                      widget.catalog,
+                      id,
+                      '日記を書く',
+                    );
+                    return Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: scene.horizontalPadding,
+                        vertical: scene.verticalPadding,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            height: scene.portraitHeight,
+                            child: CharacterPortrait(
+                              key: const ValueKey('launch-portrait'),
+                              catalog: widget.catalog,
+                              id: id,
+                              height: scene.portraitHeight,
+                              onDecoded: _decoded,
+                            ),
+                          ),
+                          SizedBox(height: scene.gap),
+                          SizedBox(
+                            height: scene.bubbleHeight,
+                            child: SpeechBubble(
+                              key: const ValueKey('launch-comment'),
+                              compact: scene.compact,
+                              name: widget.catalog.name(id),
+                              text: launchLines[id]!,
+                            ),
+                          ),
+                          if (_slow && widget.onWrite != null)
+                            Expanded(
+                              child: Center(
+                                child: FilledButton(
+                                  key: const ValueKey('launch-write'),
+                                  onPressed: widget.onWrite,
+                                  child: Text(
+                                    widget.hasEntry ? '書いた日記を見る' : '日記を書く',
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          if (_visible)
+            const SafeArea(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      key: ValueKey('launch-spinner'),
+                      strokeWidth: 2.5,
+                      color: DiaryTheme.accent,
+                      semanticsLabel: '読み込み中',
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else
+            const ColoredBox(
+              color: DiaryTheme.background,
+              child: Center(
+                child: Image(
+                  key: ValueKey('launch-icon'),
+                  image: launchIcon,
+                  width: 168,
+                  height: 168,
+                  semanticLabel: 'おしゃべり日記帳',
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,5 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+
+import 'domain/launch_lines.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -34,9 +38,15 @@ Future<void> main() async {
   final catalog = CharacterCatalog(
     jsonMap(jsonDecode(await rootBundle.loadString('assets/characters.json'))),
   );
+  await prepareLaunchIcon();
   runApp(
     PortraitPreparation(
-      child: DiaryApp(store: store, catalog: catalog, ads: DiaryAds(store)),
+      child: DiaryApp(
+        store: store,
+        catalog: catalog,
+        ads: DiaryAds(store),
+        launchId: randomIntroduction(Random()),
+      ),
     ),
   );
 }

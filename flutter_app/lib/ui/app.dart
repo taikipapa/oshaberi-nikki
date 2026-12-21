@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import '../services/banner_guard.dart';
 
 import '../domain/home_speech.dart';
+import '../domain/launch_lines.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +40,7 @@ import 'terms.dart';
 import '../domain/ui_theme.dart';
 
 part 'monthly_analysis.dart';
+part 'launch_cover.dart';
 
 class DiaryApp extends StatefulWidget {
   const DiaryApp({
@@ -46,11 +48,13 @@ class DiaryApp extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
+    this.launchId,
     this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
+  final String? launchId;
   final DateTime Function() clock;
   @override
   State<DiaryApp> createState() => _DiaryAppState();
@@ -88,6 +92,7 @@ class _DiaryAppState extends State<DiaryApp> {
       catalog: widget.catalog,
       ads: widget.ads,
       clock: widget.clock,
+      launchId: widget.launchId,
       onSettingsChanged: _syncTheme,
     ),
   );
@@ -100,12 +105,14 @@ class DiaryShell extends StatefulWidget {
     required this.catalog,
     required this.ads,
     this.onSettingsChanged,
+    this.launchId,
     this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
   final VoidCallback? onSettingsChanged;
+  final String? launchId;
   final DateTime Function() clock;
   @override
   State<DiaryShell> createState() => _DiaryShellState();
@@ -117,6 +124,44 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   Timer? _introTimer;
   Future<void>? _portraits;
   (String, double, double)? _portraitKey;
+  late bool _launching = widget.launchId != null;
+  String? _preparedHome;
+  bool _startGreeting = false;
+
+  void _homeDecoded(String id) {
+    if (!_launching || _preparedHome == id) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _launching && _preparedHome != id && _visit?.$2 == id) {
+        setState(() => _preparedHome = id);
+      }
+    });
+  }
+
+  void _showHome() {
+    if (!mounted || !_launching || !_accessForeground || !_loaded) return;
+    if (_launchHomeId != _preparedHome || _preparedHome == null) return;
+    setState(() => _launching = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _afterLaunch();
+    });
+  }
+
+  String? get _launchHomeId {
+    if (!_loaded) return null;
+    final settings = widget.store.state.settings;
+    final id = widget.catalog.displayId(
+      effectiveSelected(settings, now: widget.clock()),
+    );
+    return _waitingForSelection(settings, id) ? null : id;
+  }
+
+  bool _waitingForSelection(DiarySettings settings, String id) {
+    final saved = settings.fields['selectedCharacterId'];
+    return _awaitingFirstAccess &&
+        saved is String &&
+        widget.catalog.displayId(saved) != id;
+  }
+
   String _homeFace = 'normal';
 
   void _endIntro() {
@@ -133,6 +178,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _endIntro();
       _visit = visit;
       _homeCopy.clear();
+      _startGreeting = true;
+    }
+    if (_startGreeting && !_launching) {
+      _startGreeting = false;
       _introTimer = Timer(const Duration(seconds: 1), () async {
         final timer = _introTimer;
         await _portraits;
@@ -141,7 +190,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         setState(_endIntro);
       });
     }
-    final kind = _introTimer != null
+    final kind = _startGreeting || _introTimer != null
         ? greeting
         : homeFollowUp(now, state.entries);
     final line = _homeCopy.putIfAbsent(kind, () {
@@ -241,6 +290,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   Future<void> _notificationHome() async {
     _noticePending = true;
+    if (_launching) return;
     _reviewEpoch++;
     if (!mounted ||
         !_loaded ||
@@ -610,20 +660,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         _awaitingFirstAccess = _checkingAccess;
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
-        unawaited(() async {
-          try {
-            final tapped = await promptChannel.invokeMethod<bool>('ready');
-            if (mounted && (tapped == true || _noticePending)) {
-              await _notificationHome();
-            } else if (mounted) {
-              await _backupAtLaunch();
-            }
-          } catch (_) {
-            /* Startup must remain usable without platform channels. */
-          }
-        }());
+        if (!_launching) _afterLaunch();
         _scheduleHomeBoundary();
-        _prepareAds();
         unawaited(_refreshAccess());
       }
     } catch (error) {
@@ -634,6 +672,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             ? error.code
             : widget.store.openStage;
         setState(() {
+          _launching = false;
           _error = '日記データを確認できませんでした。\n元のデータは変更していません。\nもう一度お試しください。';
           if (Platform.isAndroid) _error = '$_error\n確認コード $code';
         });
@@ -643,7 +682,24 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
   }
 
+  void _afterLaunch() {
+    unawaited(() async {
+      try {
+        final tapped = await promptChannel.invokeMethod<bool>('ready');
+        if (mounted && (tapped == true || _noticePending)) {
+          await _notificationHome();
+        } else if (mounted) {
+          await _backupAtLaunch();
+        }
+      } catch (_) {
+        /* Startup must remain usable without platform channels. */
+      }
+    }());
+    _prepareAds();
+  }
+
   void _prepareAds() {
+    if (_launching || !_accessForeground) return;
     final ads = widget.ads;
     if (_loaded && ads is DiaryAds) {
       ads.start();
@@ -871,6 +927,51 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.launchId == null) return _diary();
+    final ready =
+        _launching && _preparedHome != null && _preparedHome == _launchHomeId;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeFocus(
+          excluding: _launching,
+          child: ExcludeSemantics(
+            excluding: _launching,
+            child: IgnorePointer(
+              ignoring: _launching,
+              child: _loaded || !_launching
+                  ? _diary()
+                  : const SizedBox.expand(),
+            ),
+          ),
+        ),
+        if (_launching)
+          _LaunchCover(
+            id: widget.launchId!,
+            catalog: widget.catalog,
+            withBanner: widget.ads is DiaryAds,
+            foreground: _accessForeground,
+            homeReady: ready,
+            onReady: _showHome,
+            onWrite: _loaded && _launchHomeId == null ? _openDuringCheck : null,
+            hasEntry:
+                _loaded &&
+                widget.store.state.entries.containsKey(
+                  targetDate(widget.clock()),
+                ),
+          ),
+      ],
+    );
+  }
+
+  void _openDuringCheck() {
+    if (!_launching || !_loaded || !_accessForeground) return;
+    setState(() => _launching = false);
+    unawaited(_openToday());
+    _afterLaunch();
+  }
+
+  Widget _diary() {
     if (!_loaded) {
       return Scaffold(
         appBar: AppBar(title: const Text('おしゃべり日記')),
@@ -923,7 +1024,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
               banner: widget.ads is DiaryAds
                   ? DiaryAdBanner(
                       ads: widget.ads as DiaryAds,
-                      visible: !_bannerSuppressed,
+                      visible: !_launching && !_bannerSuppressed,
                     )
                   : null,
               navigation: DiaryNavigation(
@@ -953,11 +1054,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     );
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
-    final saved = state.settings.fields['selectedCharacterId'];
-    final waiting =
-        _awaitingFirstAccess &&
-        saved is String &&
-        widget.catalog.displayId(saved) != id;
+    final waiting = _waitingForSelection(state.settings, id);
+    if (waiting && _launching) return const SizedBox.expand();
     final message = waiting ? '' : _homeMessage(now, id, state);
     final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
@@ -1007,6 +1105,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                         )
                       : CharacterPortrait(
                           key: const ValueKey('home-portrait'),
+                          onDecoded: _launching ? () => _homeDecoded(id) : null,
                           expression: _homeFace,
                           catalog: widget.catalog,
                           id: id,
@@ -1017,7 +1116,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 SizedBox(
                   height: scene.bubbleHeight,
                   child: waiting
-                      ? const Center(child: Text('キャラクターを確認中…'))
+                      ? const Center(child: Text('点数だけでも日記を残せます'))
                       : SpeechBubble(
                           key: const ValueKey('home-comment'),
                           compact: scene.compact,
@@ -1162,12 +1261,14 @@ class CharacterPortrait extends StatelessWidget {
     required this.id,
     this.expression = 'normal',
     this.assetPath,
+    this.onDecoded,
     this.height = 170,
   });
   final CharacterCatalog catalog;
   final String id;
   final String expression;
   final String? assetPath;
+  final VoidCallback? onDecoded;
   final double height;
 
   static const _scales = {
@@ -1201,12 +1302,21 @@ class CharacterPortrait extends StatelessWidget {
     final scale = _scales[catalog.displayId(id)];
     final image = Image(
       image: provider(context),
+      frameBuilder: onDecoded == null
+          ? null
+          : (_, child, frame, _) {
+              if (frame != null) onDecoded!();
+              return child;
+            },
       height: height,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => SizedBox(
-        height: height,
-        child: const Icon(Icons.face_rounded, size: 72),
-      ),
+      errorBuilder: (_, _, _) {
+        onDecoded?.call();
+        return SizedBox(
+          height: height,
+          child: const Icon(Icons.face_rounded, size: 72),
+        );
+      },
     );
     return Semantics(
       label: catalog.name(id),
