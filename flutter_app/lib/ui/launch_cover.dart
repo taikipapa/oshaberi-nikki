@@ -44,16 +44,46 @@ class _LaunchCover extends StatefulWidget {
   State<_LaunchCover> createState() => _LaunchCoverState();
 }
 
-class _LaunchCoverState extends State<_LaunchCover> {
+class _LaunchCoverState extends State<_LaunchCover>
+    with WidgetsBindingObserver {
   bool _visible = false, _elapsed = false, _slow = false;
-  Timer? _minimum, _escape;
-  void _decoded() {
-    if (_visible) return;
+  static const _hold = Duration(seconds: 2);
+  Timer? _iconTimer, _minimum, _escape;
+  bool _portraitReady = false, _iconElapsed = false;
+
+  // Wait for a painted frame, not process start or the asset request.
+  void _iconPainted() {
+    if (_iconTimer != null || _iconElapsed || _visible) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _visible) return;
-      setState(() => _visible = true);
-      _afterPaint();
+      if (!mounted ||
+          !widget.foreground ||
+          _visible ||
+          _iconTimer != null ||
+          _iconElapsed) {
+        return;
+      }
+      _iconTimer = Timer(_hold, () {
+        _iconElapsed = true;
+        _reveal();
+      });
     });
+  }
+
+  void _decoded() {
+    if (_portraitReady) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _portraitReady = true;
+      _reveal();
+    });
+  }
+
+  void _reveal() {
+    if (_visible || !_iconElapsed || !_portraitReady || !widget.foreground) {
+      return;
+    }
+    setState(() => _visible = true);
+    _afterPaint();
   }
 
   void _afterPaint() {
@@ -61,7 +91,7 @@ class _LaunchCoverState extends State<_LaunchCover> {
       if (!mounted || !widget.foreground || !_visible || _minimum != null) {
         return;
       }
-      _minimum = Timer(const Duration(milliseconds: 500), () {
+      _minimum = Timer(_hold, () {
         _elapsed = true;
         if (widget.homeReady) widget.onReady();
       });
@@ -73,13 +103,37 @@ class _LaunchCoverState extends State<_LaunchCover> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  // A paused app may never paint the parent's foreground change.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _cancelHolds();
+    } else {
+      setState(() {});
+      if (_visible) _afterPaint();
+    }
+  }
+
+  void _cancelHolds() {
+    _iconTimer?.cancel();
+    _iconTimer = null;
+    _iconElapsed = false;
+    _minimum?.cancel();
+    _minimum = null;
+    _escape?.cancel();
+    _elapsed = false;
+  }
+
+  @override
   void didUpdateWidget(_LaunchCover old) {
     super.didUpdateWidget(old);
     if (!widget.foreground) {
-      _minimum?.cancel();
-      _minimum = null;
-      _escape?.cancel();
-      _elapsed = false;
+      _cancelHolds();
     } else if (!old.foreground && _visible) {
       _afterPaint();
     } else if (widget.homeReady && _elapsed) {
@@ -91,8 +145,10 @@ class _LaunchCoverState extends State<_LaunchCover> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _minimum?.cancel();
     _escape?.cancel();
+    _iconTimer?.cancel();
     super.dispose();
   }
 
@@ -243,6 +299,14 @@ class _LaunchCoverState extends State<_LaunchCover> {
                             child: Image(
                               key: const ValueKey('launch-icon'),
                               image: launchIcon,
+                              frameBuilder: (context, child, frame, _) {
+                                if (frame != null) _iconPainted();
+                                return child;
+                              },
+                              errorBuilder: (context, error, stack) {
+                                _iconPainted();
+                                return const SizedBox.shrink();
+                              },
                               width: side,
                               height: side,
                               semanticLabel: 'おしゃべり日記帳',

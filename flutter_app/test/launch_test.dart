@@ -85,6 +85,16 @@ void main() {
     await t.pump();
   }
 
+  Future<void> showIntroduction(WidgetTester t) async {
+    await decode(t, 'launch-portrait');
+    await t.pump(const Duration(milliseconds: 1999));
+    expect(key('launch-icon'), findsOneWidget);
+    expect(key('launch-spinner'), findsNothing);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(key('launch-spinner'), findsOneWidget);
+  }
+
   Future<void> mount(
     WidgetTester t,
     _Store store, {
@@ -174,7 +184,7 @@ void main() {
   });
 
   testWidgets(
-    'icon then painted introduction for 500ms then a fresh home greeting',
+    'painted icon and introduction for two seconds each then a fresh home greeting',
     (t) async {
       final store = _Store()
         ..current = DiaryState(
@@ -200,7 +210,7 @@ void main() {
         isNotNull,
       );
       await capture(t, '01-icon');
-      await decode(t, 'launch-portrait');
+      await showIntroduction(t);
       await decode(t, 'home-portrait');
       expect(key('launch-icon'), findsNothing);
       expect(key('launch-spinner'), findsOneWidget);
@@ -217,7 +227,7 @@ void main() {
       expect(spinner.center.dx, 196.5);
       expect(spinner.center.dy, closeTo((bubble.bottom + 818) / 2, .01));
       expect(key('home-write').hitTestable(), findsNothing);
-      await t.pump(const Duration(milliseconds: 499));
+      await t.pump(const Duration(milliseconds: 1999));
       await capture(t, '02-introduction');
       expect(key('launch-spinner'), findsOneWidget);
       await t.pump(const Duration(milliseconds: 1));
@@ -245,12 +255,23 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('background time cannot consume the icon hold', (t) async {
+    await mount(t, _Store());
+    await decode(t, 'launch-portrait');
+    await t.pump(const Duration(milliseconds: 1500));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pump(const Duration(seconds: 8));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump();
+    await showIntroduction(t);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'slow diary read and resume retain the cameo without a second wait',
     (t) async {
       final store = _Store()..gate = Completer<void>();
       await mount(t, store, id: 'ren', small: true);
-      await decode(t, 'launch-portrait');
+      await showIntroduction(t);
       await t.pump(const Duration(milliseconds: 200));
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pump(const Duration(seconds: 2));
@@ -288,9 +309,9 @@ void main() {
           }),
         );
       await mount(t, store);
-      await decode(t, 'launch-portrait');
+      await showIntroduction(t);
       await decode(t, 'home-portrait');
-      await t.pump(const Duration(milliseconds: 501));
+      await t.pump(const Duration(milliseconds: 2001));
       await t.pump();
       expect(key('home-write').hitTestable(), findsOneWidget);
       expect(session.busy, isTrue);
@@ -324,7 +345,7 @@ void main() {
       expect(icon.top, greaterThanOrEqualTo(59));
       expect(icon.bottom, lessThanOrEqualTo(apple ? 818 : 534));
       expect(icon.size, Size.square(apple ? 369 : 296));
-      await decode(t, 'launch-portrait');
+      await showIntroduction(t);
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);
       expect(key('launch-write').hitTestable(), findsOneWidget);
@@ -365,11 +386,11 @@ void main() {
       ..firstLaunch = true
       ..current = DiaryState(revision: 1);
     await mount(t, store);
-    await decode(t, 'launch-portrait');
+    await showIntroduction(t);
     await decode(t, 'home-portrait');
     expect(ready, 0);
     expect(find.text('日記を引き継ぎますか？'), findsNothing);
-    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 2000));
     await t.pumpAndSettle();
     expect(ready, 1);
     expect(find.text('日記を引き継ぎますか？'), findsOneWidget);
@@ -397,7 +418,7 @@ void main() {
         }),
       );
     await mount(t, store, id: 'sakura');
-    await decode(t, 'launch-portrait');
+    await showIntroduction(t);
     await t.pump(const Duration(seconds: 4));
     await t.tap(key('launch-write'));
     await t.pumpAndSettle();
