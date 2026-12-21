@@ -2232,6 +2232,9 @@ enum _Genre {
     'yujin',
     'seojin',
     'haneul',
+    'asahi',
+    'jun',
+    'riku',
   }),
   animals('動物', {
     'pochi',

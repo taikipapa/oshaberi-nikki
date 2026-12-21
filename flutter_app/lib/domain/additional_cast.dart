@@ -2,7 +2,7 @@
 // dart format off
 import 'home_line.dart';
 
-const availableCharacterCount = 79;
+const availableCharacterCount = 82;
 const additionalFallbacks = <String,String>{
   "lilith": "miria",
   "reina": "miria",
@@ -63,6 +63,9 @@ const additionalFallbacks = <String,String>{
   "yujin": "leon",
   "seojin": "leon",
   "haneul": "leon",
+  "asahi": "leon",
+  "jun": "leon",
+  "riku": "leon",
 };
 const additionalHome = <String,Map<HomeLine,List<String>>>{
   "lilith": {
@@ -714,6 +717,39 @@ const additionalHome = <String,Map<HomeLine,List<String>>>{
     HomeLine.invitation: ["君の声を聞かせてね","今日の気持ちを歌にしたいな"],
     HomeLine.comfort: ["静かなままでも伝わるよ","小さな声もちゃんと届くよ"],
   },
+  "asahi": {
+    HomeLine.morning: ["おはよう！\n朝一番の拍手を君に！","おはよう！\n朝陽だよ"],
+    HomeLine.noon: ["こんにちは！\nお昼の公演が終わったよ","こんにちは！\nランチは特等席でどうかな？"],
+    HomeLine.night: ["お疲れさま！\n今夜の特等席は君の席だよ","お疲れさま！\n今夜は君のために歌うよ"],
+    HomeLine.gentle: ["朝の光を少し浴びようか","小さな拍手から始めよう"],
+    HomeLine.bright: ["幕を開けるのが楽しみだね！","晴れ舞台の予感がするよ！"],
+    HomeLine.morningChat: ["君の朝を照らしに来たよ！","朝陽だよ\nまず何から始めよっか？"],
+    HomeLine.breakTime: ["僕の隣の席が空いてるよ","幕間にゆっくり話そうよ"],
+    HomeLine.invitation: ["今日の君に花束を贈るなら？","今日の君に賞を贈るなら？"],
+    HomeLine.comfort: ["拍手がなくても僕は見てるよ","休む君にも拍手を贈りたいな"],
+  },
+  "jun": {
+    HomeLine.morning: ["おはよう\n朝の静けさは嫌いじゃない","おはよう\nジュンだよ"],
+    HomeLine.noon: ["こんにちは\n昼の稽古を終えたところだよ","こんにちは\n午後は何に集中しようか？"],
+    HomeLine.night: ["お疲れさま\n照明が落ちると落ち着くね","お疲れさま\n舞台裏はもう静かだよ"],
+    HomeLine.gentle: ["まずは一つに絞ってみよう","力を抜くのも技術のうちだよ"],
+    HomeLine.bright: ["狙いどおりに決まりそうだね","いい緊張感があるね"],
+    HomeLine.morningChat: ["朝の段取りは決めたかい？","ジュンだよ\n今日はどう過ごすつもりかな？"],
+    HomeLine.breakTime: ["イヤモニを外してひと休みだ","一度鏡から離れようか"],
+    HomeLine.invitation: ["今日の出来を聞いてもいい？","今日の手応えを聞かせてよ"],
+    HomeLine.comfort: ["完璧じゃない君も好きだよ","弱さを隠す必要はないよ"],
+  },
+  "riku": {
+    HomeLine.morning: ["おはよう\n寝起きの指ハートだよ！","おはよう\nリクだよ"],
+    HomeLine.noon: ["こんにちは\nお昼の差し入れ何がいい？","こんにちは\nお昼も君の隣に座っていい？"],
+    HomeLine.night: ["お疲れさま\n今夜もこっそり会いに来たよ","お疲れさま\n夜は僕の話も聞いてほしいな"],
+    HomeLine.gentle: ["のびをしてからでいいよ","あくびが出ても気にしないで"],
+    HomeLine.bright: ["いいことが待ってる気がする！","今日も君に会えてラッキー！"],
+    HomeLine.morningChat: ["朝のハート届いたかな？","リクだよ\n今日はどんな感じかなあ？"],
+    HomeLine.breakTime: ["ちょっとだけ構ってくれる？","一緒に指ハートを作ろうよ"],
+    HomeLine.invitation: ["今日の君に指ハートを送るよ","今日の話を僕にも聞かせて？"],
+    HomeLine.comfort: ["僕の前なら甘えていいんだよ","君の手を握っててもいい？"],
+  },
 };
 const additionalAnalysis = <String,({String intro,String ending,String question,String finish})>{
   "lilith": (intro: "数字の裏をのぞきましょ", ending: "ね", question: "どんな秘密があったの？", finish: "また二人で謎を解きましょ"),
@@ -775,4 +811,7 @@ const additionalAnalysis = <String,({String intro,String ending,String question,
   "yujin": (intro: "笑顔の跡をたどってみよう！", ending: "だね", question: "思わず吹き出したのはいつ？", finish: "次も君を笑わせたいな！"),
   "seojin": (intro: "心の動きをたどろうか", ending: "だね", question: "どの瞬間に息をのんだ？", finish: "次の一歩も見守るよ"),
   "haneul": (intro: "一緒に旋律をたどろうね", ending: "だよ", question: "胸に響いたのはいつかな？", finish: "また君のために歌うよ"),
+  "asahi": (intro: "君の名場面を振り返ろう！", ending: "だね", question: "拍手を贈りたいのはどの日？", finish: "次の公演も特等席で会おうね！"),
+  "jun": (intro: "細かな変化に注目しようか", ending: "だね", question: "納得できたのはどんな瞬間？", finish: "次の仕上がりも見届けるよ"),
+  "riku": (intro: "一緒に指でたどってみようよ", ending: "だよ", question: "誰にハートを送りたい？", finish: "次は両手でハートを作るね！"),
 };
