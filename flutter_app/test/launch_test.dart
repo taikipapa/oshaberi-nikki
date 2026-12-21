@@ -184,7 +184,10 @@ void main() {
       await mount(t, store);
       expect(key('launch-icon'), findsOneWidget);
       expect(t.getSize(key('launch-icon')).width, 369);
-      expect(t.getCenter(key('launch-icon')), const Offset(196.5, 426));
+      final icon = t.getRect(key('launch-icon'));
+      expect(icon.center.dx, 196.5);
+      expect(icon.top, greaterThanOrEqualTo(59));
+      expect(icon.bottom, 493);
       expect(
         t
             .widget<RawImage>(
@@ -203,6 +206,7 @@ void main() {
       expect(key('launch-spinner'), findsOneWidget);
       final rect = t.getRect(key('launch-portrait'));
       final bubble = t.getRect(key('launch-comment'));
+      expect(icon.bottom, closeTo(bubble.bottom, .01));
       expect(t.widget<SpeechBubble>(key('launch-comment')).name, 'カイト');
       expect(
         t.widget<SpeechBubble>(key('launch-comment')).text,
@@ -279,7 +283,11 @@ void main() {
           settings: DiarySettings({'selectedCharacterId': 'kaito'}),
         );
       await mount(t, store, id: 'sakura', small: !apple);
-      expect(t.getRect(key('launch-icon')).left, 12);
+      final icon = t.getRect(key('launch-icon'));
+      expect(icon.left, 12);
+      expect(icon.top, greaterThanOrEqualTo(59));
+      expect(icon.bottom, lessThanOrEqualTo(apple ? 818 : 534));
+      expect(icon.size, Size.square(apple ? 369 : 296));
       await decode(t, 'launch-portrait');
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);

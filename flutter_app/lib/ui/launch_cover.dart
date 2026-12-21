@@ -115,47 +115,56 @@ class _LaunchCoverState extends State<_LaunchCover> {
     );
     return Theme(
       data: DiaryTheme.light,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ExcludeSemantics(
-            excluding: !_visible,
-            child: Scaffold(
-              backgroundColor: DiaryTheme.background,
-              resizeToAvoidBottomInset: false,
-              extendBody: true,
-              bottomNavigationBar: Visibility(
-                visible: false,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: DiaryFooter(
-                  navigation: DiaryNavigation(
-                    selectedIndex: 0,
-                    onSelected: (_) {},
-                  ),
-                  banner: widget.withBanner
-                      ? const SizedBox(height: DiaryAdBanner.reservedHeight)
-                      : null,
+      child: Scaffold(
+        backgroundColor: DiaryTheme.background,
+        resizeToAvoidBottomInset: false,
+        extendBody: true,
+        bottomNavigationBar: Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: DiaryFooter(
+            navigation: DiaryNavigation(selectedIndex: 0, onSelected: (_) {}),
+            banner: widget.withBanner
+                ? const SizedBox(height: DiaryAdBanner.reservedHeight)
+                : null,
+          ),
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scene = DiarySceneLayout.home(
+                context,
+                // The extended body reports the hidden footer as bottom padding.
+                Size(
+                  constraints.maxWidth,
+                  constraints.maxHeight - MediaQuery.paddingOf(context).bottom,
                 ),
-              ),
-              body: SafeArea(
-                bottom: false,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final scene = DiarySceneLayout.home(
-                      context,
-                      // The extended body reports the hidden footer as bottom padding.
-                      Size(
-                        constraints.maxWidth,
-                        constraints.maxHeight -
-                            MediaQuery.paddingOf(context).bottom,
-                      ),
-                      widget.catalog,
-                      id,
-                      '日記を書く',
-                    );
-                    return Padding(
+                widget.catalog,
+                id,
+                '日記を書く',
+              );
+              final bubbleBottom =
+                  scene.verticalPadding +
+                  scene.portraitHeight +
+                  scene.gap +
+                  scene.bubbleHeight;
+              // Keep the approved size on short screens even if alignment must yield.
+              final iconTop = (bubbleBottom - side).clamp(
+                0.0,
+                (constraints.maxHeight - safeBottom - side).clamp(
+                  0.0,
+                  double.infinity,
+                ),
+              );
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  ExcludeSemantics(
+                    excluding: !_visible,
+                    child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         scene.horizontalPadding,
                         scene.verticalPadding,
@@ -221,26 +230,32 @@ class _LaunchCoverState extends State<_LaunchCover> {
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
-              ),
-            ),
+                    ),
+                  ),
+                  if (!_visible)
+                    ColoredBox(
+                      color: DiaryTheme.background,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: iconTop,
+                            left: (size.width - side) / 2 - insets.left,
+                            child: Image(
+                              key: const ValueKey('launch-icon'),
+                              image: launchIcon,
+                              width: side,
+                              height: side,
+                              semanticLabel: 'おしゃべり日記帳',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
-          if (!_visible)
-            ColoredBox(
-              color: DiaryTheme.background,
-              child: Center(
-                child: Image(
-                  key: const ValueKey('launch-icon'),
-                  image: launchIcon,
-                  width: side,
-                  height: side,
-                  semanticLabel: 'おしゃべり日記帳',
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

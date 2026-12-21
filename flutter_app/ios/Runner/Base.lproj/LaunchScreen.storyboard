@@ -21,10 +21,12 @@
                         </subviews>
                         <color key="backgroundColor" red="1" green="0.9764705882" blue="0.9411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" constant="-24" id="PLa-Wd-601"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="height" constant="-24" id="PLa-Ht-602"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" constant="-24" priority="999" id="PLa-Wd-601"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" secondItem="YRO-k0-Ey4" secondAttribute="width" id="PLa-Ht-602"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ydg-fD-yQy" secondAttribute="bottom" id="Ux3-Wq-U01"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="bottom" relation="lessThanOrEqual" secondItem="xbc-2k-c8Z" secondAttribute="top" id="Ux3-Wq-U02"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="bottom" secondItem="xbc-2k-c8Z" secondAttribute="top" constant="-325" priority="900" id="4X2-HB-R7a"/>
                         </constraints>
                     </view>
                 </viewController>

@@ -1,0 +1,3 @@
+<resources>
+    <dimen name="launch_bottom_inset">224dp</dimen>
+</resources>
