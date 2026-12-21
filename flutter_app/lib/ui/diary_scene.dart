@@ -79,7 +79,9 @@ class DiarySceneLayout {
     CharacterCatalog catalog,
     String id,
     String action,
-  ) {
+  ) => DiarySceneLayout.homeGeometry(context, bodySize);
+
+  factory DiarySceneLayout.homeGeometry(BuildContext context, Size bodySize) {
     final compact =
         bodySize.height < 500 ||
         MediaQuery.textScalerOf(context).scale(17) > 22;

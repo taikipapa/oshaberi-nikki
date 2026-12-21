@@ -8,7 +8,6 @@ import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import '../services/banner_guard.dart';
 
 import '../domain/home_speech.dart';
-import '../domain/launch_lines.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -48,13 +47,13 @@ class DiaryApp extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
-    this.launchId,
+    this.launchElapsed,
     this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
-  final String? launchId;
+  final Duration Function()? launchElapsed;
   final DateTime Function() clock;
   @override
   State<DiaryApp> createState() => _DiaryAppState();
@@ -92,7 +91,7 @@ class _DiaryAppState extends State<DiaryApp> {
       catalog: widget.catalog,
       ads: widget.ads,
       clock: widget.clock,
-      launchId: widget.launchId,
+      launchElapsed: widget.launchElapsed,
       onSettingsChanged: _syncTheme,
     ),
   );
@@ -105,14 +104,14 @@ class DiaryShell extends StatefulWidget {
     required this.catalog,
     required this.ads,
     this.onSettingsChanged,
-    this.launchId,
+    this.launchElapsed,
     this.clock = DateTime.now,
   });
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
   final VoidCallback? onSettingsChanged;
-  final String? launchId;
+  final Duration Function()? launchElapsed;
   final DateTime Function() clock;
   @override
   State<DiaryShell> createState() => _DiaryShellState();
@@ -122,9 +121,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   (String, String, HomeLine)? _visit;
   final _homeCopy = <HomeLine, String>{};
   Timer? _introTimer;
+  Object? _greetingToken;
   Future<void>? _portraits;
   (String, double, double)? _portraitKey;
-  late bool _launching = widget.launchId != null;
+  late bool _launching = widget.launchElapsed != null;
   String? _preparedHome;
   bool _startGreeting = false;
 
@@ -165,6 +165,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   String _homeFace = 'normal';
 
   void _endIntro() {
+    _greetingToken = null;
     _introTimer?.cancel();
     _introTimer = null;
   }
@@ -182,15 +183,17 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
     if (_startGreeting && !_launching) {
       _startGreeting = false;
-      _introTimer = Timer(const Duration(seconds: 1), () async {
-        final timer = _introTimer;
-        await _portraits;
-        if (timer != _introTimer) return;
-        if (!mounted || _visit != visit) return;
-        setState(_endIntro);
+      final token = _greetingToken = Object();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _greetingToken != token) return;
+        _introTimer = Timer(const Duration(seconds: 2), () async {
+          await _portraits;
+          if (!mounted || _greetingToken != token || _visit != visit) return;
+          setState(_endIntro);
+        });
       });
     }
-    final kind = _startGreeting || _introTimer != null
+    final kind = _startGreeting || _greetingToken != null
         ? greeting
         : homeFollowUp(now, state.entries);
     final line = _homeCopy.putIfAbsent(kind, () {
@@ -927,7 +930,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.launchId == null) return _diary();
+    if (widget.launchElapsed == null) return _diary();
     final ready =
         _launching && _preparedHome != null && _preparedHome == _launchHomeId;
     return Stack(
@@ -947,8 +950,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         ),
         if (_launching)
           _LaunchCover(
-            id: widget.launchId!,
-            catalog: widget.catalog,
+            elapsed: widget.launchElapsed!,
             withBanner: widget.ads is DiaryAds,
             foreground: _accessForeground,
             homeReady: ready,

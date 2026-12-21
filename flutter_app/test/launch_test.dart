@@ -1,14 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:material_ui/material_ui.dart';
-import 'package:oshaberi_nikki/domain/launch_lines.dart';
 import 'package:oshaberi_nikki/domain/home_speech.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
@@ -73,6 +71,8 @@ void main() {
   }
 
   Future<void> decode(WidgetTester t, String name) async {
+    await t.pump();
+    await t.pump();
     final item = key(name);
     final image = t.widget<Image>(
       name == 'launch-icon'
@@ -85,20 +85,10 @@ void main() {
     await t.pump();
   }
 
-  Future<void> showIntroduction(WidgetTester t) async {
-    await decode(t, 'launch-portrait');
-    await t.pump(const Duration(milliseconds: 1999));
-    expect(key('launch-icon'), findsOneWidget);
-    expect(key('launch-spinner'), findsNothing);
-    await t.pump(const Duration(milliseconds: 1));
-    await t.pump();
-    expect(key('launch-spinner'), findsOneWidget);
-  }
-
   Future<void> mount(
     WidgetTester t,
     _Store store, {
-    String id = 'kaito',
+    Duration native = Duration.zero,
     bool small = false,
   }) async {
     t.view.devicePixelRatio = 3;
@@ -125,160 +115,118 @@ void main() {
           store: store,
           catalog: catalog,
           ads: PreviewAds(store),
-          launchId: id,
+          launchElapsed: () => native,
           clock: () => DateTime(2026, 12, 21, 14),
         ),
       ),
     );
   }
 
-  test('one unique introduction per catalog entry', () {
-    expect(
-      launchLines.keys.toSet(),
-      catalog.characters.map((c) => c['id']).toSet(),
-    );
-    expect(launchLines.values.toSet(), hasLength(52));
-    final rng = Random(42);
-    expect({
-      for (int i = 0; i < 1500; i++) randomIntroduction(rng),
-    }, launchLines.keys.toSet());
-    for (final text in launchLines.values) {
-      expect(text.split('\n'), hasLength(2));
-      for (final line in text.split('\n')) {
-        expect(line.characters.length, inInclusiveRange(1, 18));
-        expect(line, isNot(matches(RegExp('[、。，,.]|[！？].'))));
-      }
-    }
+  testWidgets('native artwork time counts toward the two seconds', (t) async {
+    await mount(t, _Store(), native: const Duration(milliseconds: 1300));
+    await decode(t, 'home-portrait');
+    await t.pump(const Duration(milliseconds: 699));
+    expect(key('launch-icon'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(key('launch-icon'), findsNothing);
+    expect(key('home-write').hitTestable(), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
-  testWidgets('all 52 scripts fit the real compact bubble with enlarged text', (
-    t,
-  ) async {
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    for (final entry in launchLines.entries) {
-      expect(
-        manifest.listAssets(),
-        contains(characterPortraitAsset(catalog, entry.key, 'normal')),
-      );
-      await t.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
-            child: Center(
-              child: SizedBox(
-                width: 288,
-                height: 130,
-                child: SpeechBubble(
-                  compact: true,
-                  name: catalog.name(entry.key),
-                  text: entry.value,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(find.text(entry.value), findsOneWidget);
-      expect(find.text(catalog.name(entry.key)), findsOneWidget);
-      expect(t.takeException(), isNull);
-    }
+  testWidgets('long native preparation adds no extra hold', (t) async {
+    await mount(t, _Store(), native: const Duration(seconds: 3));
+    await decode(t, 'home-portrait');
+    await t.pump();
+    expect(key('launch-icon'), findsNothing);
+    expect(key('home-write').hitTestable(), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'painted icon and introduction for two seconds each then a fresh home greeting',
-    (t) async {
-      final store = _Store()
-        ..current = DiaryState(
-          settings: DiarySettings({'selectedCharacterId': 'miria'}),
-        );
-      final original = store.current.settings.stored;
-      await mount(t, store);
-      expect(key('launch-icon'), findsOneWidget);
-      expect(t.getSize(key('launch-icon')).width, 369);
-      final icon = t.getRect(key('launch-icon'));
-      expect(icon.center.dx, 196.5);
-      expect(icon.top, greaterThanOrEqualTo(59));
-      expect(icon.bottom, 493);
-      expect(
-        t
-            .widget<RawImage>(
-              find.descendant(
-                of: key('launch-icon'),
-                matching: find.byType(RawImage),
-              ),
-            )
-            .image,
-        isNotNull,
+  testWidgets('painted icon directly reveals selected home after two seconds', (
+    t,
+  ) async {
+    final store = _Store()
+      ..current = DiaryState(
+        settings: DiarySettings({'selectedCharacterId': 'miria'}),
       );
-      await capture(t, '01-icon');
-      await showIntroduction(t);
-      await decode(t, 'home-portrait');
-      expect(key('launch-icon'), findsNothing);
-      expect(key('launch-spinner'), findsOneWidget);
-      final rect = t.getRect(key('launch-portrait'));
-      final bubble = t.getRect(key('launch-comment'));
-      expect(icon.bottom, closeTo(bubble.bottom, .01));
-      expect(t.widget<SpeechBubble>(key('launch-comment')).name, 'カイト');
-      expect(
-        t.widget<SpeechBubble>(key('launch-comment')).text,
-        launchLines['kaito'],
-      );
-      final spinner = t.getRect(key('launch-spinner'));
-      expect(spinner.size, const Size.square(56));
-      expect(spinner.center.dx, 196.5);
-      expect(spinner.center.dy, closeTo((bubble.bottom + 818) / 2, .01));
-      expect(key('home-write').hitTestable(), findsNothing);
-      await t.pump(const Duration(milliseconds: 1999));
-      await capture(t, '02-introduction');
-      expect(key('launch-spinner'), findsOneWidget);
-      await t.pump(const Duration(milliseconds: 1));
-      await t.pump();
-      expect(key('launch-spinner'), findsNothing);
-      expect(t.getRect(key('home-portrait')), rect);
-      expect(t.getRect(key('home-comment')), bubble);
-      expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'miria');
-      expect(
-        t.widget<CharacterPortrait>(key('home-portrait')).expression,
-        'normal',
-      );
-      final line = t.widget<SpeechBubble>(key('home-comment')).text;
-      expect(homeLines['miria']![HomeLine.noon], contains(line));
-      await capture(t, '03-home');
-      await t.pump(const Duration(milliseconds: 999));
-      expect(t.widget<SpeechBubble>(key('home-comment')).text, line);
-      await t.pump(const Duration(milliseconds: 1));
-      await t.pump();
-      expect(
-        t.widget<CharacterPortrait>(key('home-portrait')).expression,
-        'content',
-      );
-      expect(store.current.settings.stored, original);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
+    final original = store.current.settings.stored;
+    await mount(t, store);
+    expect(key('launch-icon'), findsOneWidget);
+    expect(t.getSize(key('launch-icon')).width, 369);
+    final icon = t.getRect(key('launch-icon'));
+    expect(icon.center.dx, 196.5);
+    expect(icon.top, greaterThanOrEqualTo(59));
+    expect(icon.bottom, 493);
+    expect(
+      t
+          .widget<RawImage>(
+            find.descendant(
+              of: key('launch-icon'),
+              matching: find.byType(RawImage),
+            ),
+          )
+          .image,
+      isNotNull,
+    );
+    await capture(t, '01-icon');
+    await decode(t, 'home-portrait');
+    await t.pump(const Duration(milliseconds: 1999));
+    expect(key('launch-icon'), findsOneWidget);
+    expect(key('launch-portrait'), findsNothing);
+    expect(key('launch-comment'), findsNothing);
+    expect(key('launch-spinner'), findsNothing);
+    expect(key('home-write').hitTestable(), findsNothing);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(key('launch-icon'), findsNothing);
+    expect(icon.bottom, closeTo(t.getRect(key('home-comment')).bottom, .01));
+    expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'miria');
+    expect(
+      t.widget<CharacterPortrait>(key('home-portrait')).expression,
+      'normal',
+    );
+    final line = t.widget<SpeechBubble>(key('home-comment')).text;
+    expect(homeLines['miria']![HomeLine.noon], contains(line));
+    await capture(t, '03-home');
+    await t.pump(const Duration(milliseconds: 1999));
+    expect(t.widget<SpeechBubble>(key('home-comment')).text, line);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(
+      t.widget<CharacterPortrait>(key('home-portrait')).expression,
+      'content',
+    );
+    expect(store.current.settings.stored, original);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('background time cannot consume the icon hold', (t) async {
     await mount(t, _Store());
-    await decode(t, 'launch-portrait');
+    await decode(t, 'home-portrait');
     await t.pump(const Duration(milliseconds: 1500));
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await t.pump(const Duration(seconds: 8));
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pump();
-    await showIntroduction(t);
+    await t.pump(const Duration(milliseconds: 1999));
+    expect(key('launch-icon'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    expect(key('launch-icon'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
   testWidgets(
-    'slow diary read and resume retain the cameo without a second wait',
+    'slow diary read keeps the icon and reveals home as soon as ready',
     (t) async {
       final store = _Store()..gate = Completer<void>();
-      await mount(t, store, id: 'ren', small: true);
-      await showIntroduction(t);
+      await mount(t, store, small: true);
       await t.pump(const Duration(milliseconds: 200));
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pump(const Duration(seconds: 2));
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pump();
       await t.pump(const Duration(seconds: 4));
-      expect(t.widget<CharacterPortrait>(key('launch-portrait')).id, 'ren');
+      expect(key('launch-icon'), findsOneWidget);
+      expect(key('home-portrait'), findsNothing);
       store.gate!.complete();
       await t.pump();
       await t.pump();
@@ -309,7 +257,6 @@ void main() {
           }),
         );
       await mount(t, store);
-      await showIntroduction(t);
       await decode(t, 'home-portrait');
       await t.pump(const Duration(milliseconds: 2001));
       await t.pump();
@@ -339,13 +286,12 @@ void main() {
         ..current = DiaryState(
           settings: DiarySettings({'selectedCharacterId': 'kaito'}),
         );
-      await mount(t, store, id: 'sakura', small: !apple);
+      await mount(t, store, small: !apple);
       final icon = t.getRect(key('launch-icon'));
       expect(icon.left, 12);
       expect(icon.top, greaterThanOrEqualTo(59));
       expect(icon.bottom, lessThanOrEqualTo(apple ? 818 : 534));
       expect(icon.size, Size.square(apple ? 369 : 296));
-      await showIntroduction(t);
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);
       expect(key('launch-write').hitTestable(), findsOneWidget);
@@ -353,21 +299,18 @@ void main() {
         t.getRect(key('launch-write')).bottom,
         lessThanOrEqualTo(apple ? 818 : 534),
       );
+      expect(key('launch-spinner'), findsNothing);
+      expect(key('launch-icon'), findsOneWidget);
       expect(
-        t.getRect(key('launch-spinner')).top,
-        greaterThan(t.getRect(key('launch-comment')).bottom),
+        t.getRect(key('launch-write')).top,
+        greaterThanOrEqualTo(icon.bottom),
       );
-      expect(
-        t.getRect(key('launch-spinner')).bottom,
-        lessThan(t.getRect(key('launch-write')).top),
-      );
-      expect(t.widget<SpeechBubble>(key('launch-comment')).name, 'さくら');
       api.gate.complete();
       await t.pump();
       await t.pump();
       await decode(t, 'home-portrait');
       await t.pump();
-      expect(key('launch-spinner'), findsNothing);
+      expect(key('launch-icon'), findsNothing);
       expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'kaito');
       expect(t.widget<SpeechBubble>(key('home-comment')).name, 'カイト');
       await t.pumpWidget(const SizedBox());
@@ -386,7 +329,6 @@ void main() {
       ..firstLaunch = true
       ..current = DiaryState(revision: 1);
     await mount(t, store);
-    await showIntroduction(t);
     await decode(t, 'home-portrait');
     expect(ready, 0);
     expect(find.text('日記を引き継ぎますか？'), findsNothing);
@@ -417,8 +359,7 @@ void main() {
           'scoreInputMethod': 'manual',
         }),
       );
-    await mount(t, store, id: 'sakura');
-    await showIntroduction(t);
+    await mount(t, store);
     await t.pump(const Duration(seconds: 4));
     await t.tap(key('launch-write'));
     await t.pumpAndSettle();

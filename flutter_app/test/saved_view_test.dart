@@ -205,6 +205,13 @@ void main() {
       await t.tap(find.text('書いた日記を見る'));
       await t.pumpAndSettle();
       expect(find.byType(SavedDiaryView), findsOneWidget);
+      final savedFace = find.byKey(const ValueKey('saved-portrait'));
+      final savedLine = find.byKey(const ValueKey('saved-comment'));
+      final face = t.widget<CharacterPortrait>(savedFace).expression;
+      final message = t.widget<SpeechBubble>(savedLine).text;
+      await t.pump(const Duration(milliseconds: 2100));
+      expect(t.widget<CharacterPortrait>(savedFace).expression, face);
+      expect(t.widget<SpeechBubble>(savedLine).text, message);
       final view = t.widget<SavedDiaryView>(find.byType(SavedDiaryView));
       expect(view.entry.id, 'original-${targetDate(DateTime.now())}');
       expect(

@@ -8,6 +8,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let launchStart = ProcessInfo.processInfo.systemUptime
   private var voice: VoiceBridge?
   private var voiceChannel: FlutterMethodChannel?
   private var legacyChannel: FlutterMethodChannel?
@@ -121,7 +122,12 @@ import UIKit
     }
     let links = FlutterMethodChannel(name: "com.daitaina.oshaberi/links", binaryMessenger: messenger)
     linksChannel = links
+    let launchStart = self.launchStart
     links.setMethodCallHandler { call, result in
+      if call.method == "launchArtworkMillis" {
+        result(Int64((ProcessInfo.processInfo.systemUptime - launchStart) * 1000))
+        return
+      }
       if call.method == "adConfiguration" {
         let info = Bundle.main.infoDictionary
         result(info?["GADDelayAppMeasurementInit"] as? Bool == true ? info?["GADApplicationIdentifier"] as? String : nil)

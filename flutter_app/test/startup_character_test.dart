@@ -92,7 +92,7 @@ void main() {
         expect(session.checked, isFalse);
         expect(session.active, isTrue);
         check(t, 'kaito', HomeLine.noon, 'normal');
-        await t.pump(const Duration(seconds: 1));
+        await t.pump(const Duration(seconds: 2));
         await t.pump();
         check(t, 'kaito', HomeLine.breakTime, 'content');
         await t.pumpWidget(const SizedBox());
@@ -177,7 +177,7 @@ void main() {
           expect(session.active, paid);
           final shown = paid ? id : 'leon';
           check(t, shown, HomeLine.noon, 'normal');
-          await t.pump(const Duration(milliseconds: 999));
+          await t.pump(const Duration(milliseconds: 1999));
           check(t, shown, HomeLine.noon, 'normal');
           await t.pump(const Duration(milliseconds: 1));
           await t.pump();

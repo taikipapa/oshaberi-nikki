@@ -8,6 +8,7 @@ import android.os.Looper
 import java.util.concurrent.Executors
 
 class MainActivity: FlutterActivity() {
+    private val launchStart = android.os.SystemClock.uptimeMillis()
     private var backup: BackupBridge? = null
     private var prompts: DiaryPrompts? = null
     private var voice: VoiceBridge? = null
@@ -23,6 +24,12 @@ class MainActivity: FlutterActivity() {
                     android.content.pm.PackageManager.GET_META_DATA).metaData
                 result.success(if (metadata?.getBoolean("com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT") == true)
                     metadata.getString("com.google.android.gms.ads.APPLICATION_ID") else null)
+                return@setMethodCallHandler
+            }
+            if (call.method == "launchArtworkMillis") {
+                // Android 12+ displays its own masked icon until Flutter paints.
+                result.success(if (android.os.Build.VERSION.SDK_INT < 31)
+                    android.os.SystemClock.uptimeMillis() - launchStart else null)
                 return@setMethodCallHandler
             }
             if (call.method == "accessUptime") {

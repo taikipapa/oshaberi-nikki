@@ -1,9 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-
-import 'domain/launch_lines.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +12,23 @@ import 'data/platform_legacy_reader.dart';
 import 'domain/models.dart';
 import 'services/ads.dart';
 import 'ui/app.dart';
+
+// Only credit a native launch surface that already shows the large artwork.
+Future<Duration Function()> _launchClock() async {
+  try {
+    final ms = await const MethodChannel('com.daitaina.oshaberi/links')
+        .invokeMethod<int>('launchArtworkMillis');
+    if (ms != null && ms >= 0) {
+      final clock = Stopwatch()..start();
+      return () => Duration(milliseconds: ms) + clock.elapsed;
+    }
+  } on PlatformException {
+    // Fall back to the first painted Flutter icon.
+  } on MissingPluginException {
+    // Older hosts do not provide a native clock.
+  }
+  return () => Duration.zero;
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +44,8 @@ Future<void> main() async {
       await rootBundle.loadString('assets/licenses/MaterialIcons_LICENSE.txt'),
     );
   });
+  final clock = _launchClock();
+  final icon = prepareLaunchIcon();
   final directory = await getApplicationSupportDirectory();
   final store = DiaryStore(
     Directory('${directory.path}/OshaberiFlutterV1'),
@@ -38,14 +54,14 @@ Future<void> main() async {
   final catalog = CharacterCatalog(
     jsonMap(jsonDecode(await rootBundle.loadString('assets/characters.json'))),
   );
-  await prepareLaunchIcon();
+  await icon;
   runApp(
     PortraitPreparation(
       child: DiaryApp(
         store: store,
         catalog: catalog,
         ads: DiaryAds(store),
-        launchId: randomIntroduction(Random()),
+        launchElapsed: await clock,
       ),
     ),
   );

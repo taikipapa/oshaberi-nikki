@@ -49,7 +49,7 @@ void main() {
   }
 
   Future<void> settleGreeting(WidgetTester t) async {
-    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
   }
 
@@ -113,7 +113,7 @@ void main() {
     expect(images, hasLength(5));
     expect(face(), 'normal');
     final first = line(t);
-    await t.pump(const Duration(milliseconds: 1100));
+    await t.pump(const Duration(milliseconds: 2100));
     expect(line(t), first);
     expect(face(), 'normal');
     ready.complete();
@@ -188,9 +188,9 @@ void main() {
       final bounds = t.getRect(bubble);
       final action = t.getRect(button);
       expectLine(t, HomeLine.morning);
-      await t.pump(const Duration(milliseconds: 500));
+      await t.pump(const Duration(milliseconds: 1000));
       expect(line(t), copy);
-      await t.pump(const Duration(milliseconds: 500));
+      await t.pump(const Duration(milliseconds: 1000));
       expectLine(t, HomeLine.morningChat);
       await t.pumpAndSettle();
       final next = line(t);
@@ -207,6 +207,19 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('immediate tab tap cancels the pending home greeting', (t) async {
+    await mount(t, DateTime(2026, 12, 16, 8));
+    expectLine(t, HomeLine.morning);
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    final calendar = find.byTooltip('次の月');
+    expect(button.hitTestable(), findsNothing);
+    expect(calendar, findsOneWidget);
+    await t.pump(const Duration(seconds: 3));
+    expect(calendar, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'calendar unlocks the new local day across midnight, month and resume',
