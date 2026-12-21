@@ -2279,6 +2279,262 @@
         "bytes": 2253391,
         "producer": "imagegen"
       }
+    },
+    "momoka": {
+      "normal": {
+        "path": "assets/characters/portraits/momoka_normal.png",
+        "sha256": "d6a41f3533d7b2f771443ee9b45a4390556a108687c60102aca5c0d6962dd031",
+        "bytes": 2647837,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/momoka_joy.png",
+        "sha256": "15cb5bd2d598c291facf52635c312eddad9ed1bfba98ade5f254807ac20393fd",
+        "bytes": 2640954,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/momoka_anger.png",
+        "sha256": "db3045a324549eed10e6c14fff4965f1cf1140d1fc6b2764a0b726f393a1cf4d",
+        "bytes": 2640637,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/momoka_concern.png",
+        "sha256": "1af4c0601bd802f31890885589102865433952a8c92d66e7857747f3bde3f2a8",
+        "bytes": 2641272,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/momoka_content.png",
+        "sha256": "ce07b37248791eb7c1e2f250f9c17c61e89077264c29647744363df718d7ce21",
+        "bytes": 2636065,
+        "producer": "imagegen"
+      }
+    },
+    "rui": {
+      "normal": {
+        "path": "assets/characters/portraits/rui_normal.png",
+        "sha256": "6af92752d76bd7d8e5fb4d37f451e6a71c153ac2562c849e723ff95722a96a33",
+        "bytes": 2776566,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/rui_joy.png",
+        "sha256": "9a271db7e9089d1b375972a408ca34284d08a530ebf30a976f45bbaf7f232c04",
+        "bytes": 2768553,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/rui_anger.png",
+        "sha256": "b4a1c85fc16c9db2379c49b822283942c64fc3c7fd3184ce4a0c8f5662374853",
+        "bytes": 2765268,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/rui_concern.png",
+        "sha256": "b766fe180ffce8163bd86ce00b9aca2f828be25c876f086b9f175a0b2d22e199",
+        "bytes": 2768169,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/rui_content.png",
+        "sha256": "5b8f6c99343634a4f4fdd5f84ec4ae28bb06d3f8b57d3a967c4fa43e17aeb1c7",
+        "bytes": 2766630,
+        "producer": "imagegen"
+      }
+    },
+    "hinata": {
+      "normal": {
+        "path": "assets/characters/portraits/hinata_normal.png",
+        "sha256": "d5a6ab169663de0b932a579f3a93e8049180cbcbe92ee21f0f690e3ede40b184",
+        "bytes": 2747070,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/hinata_joy.png",
+        "sha256": "8cd9498ef8c32cfbd5d832bae3d7b2184a7d832d90260f491f5a4d485ae7a116",
+        "bytes": 2736334,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/hinata_anger.png",
+        "sha256": "88873f187fa9c59a7cf51308b20816500c497380ffbfe25e0b58a93b190002f3",
+        "bytes": 2734928,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/hinata_concern.png",
+        "sha256": "0da01029f6816e636bffe459d46fa9f7badedce6233a0a0645e31d60ef2e971f",
+        "bytes": 2735677,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/hinata_content.png",
+        "sha256": "ba382d6dbbc081963c6357f26a910f0e7b2ac11864887a25ee9368ac312def29",
+        "bytes": 2731625,
+        "producer": "imagegen"
+      }
+    },
+    "yura": {
+      "normal": {
+        "path": "assets/characters/portraits/yura_normal.png",
+        "sha256": "bd95f3764f8aed6988c285b5b15d32a6faa107c9258210a637c14d8d1a2dcdba",
+        "bytes": 3404492,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/yura_joy.png",
+        "sha256": "ab9162c97ff4e327d911fa8461c5dac17fcd99cb565ee3a51650dc5f4612cf5b",
+        "bytes": 3397333,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/yura_anger.png",
+        "sha256": "6a7bd356261be307f43200edd1e69d2c8b216ca69cc80f469242eda9cfd3a932",
+        "bytes": 3395565,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/yura_concern.png",
+        "sha256": "54f0122b4c546a2300d51e26403137bac5d2da8ff08432333d37fc310547a6c6",
+        "bytes": 3398628,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/yura_content.png",
+        "sha256": "c30b01c7f085905b80f2558289d32bed7288e0511103b1e7aea5c50f273d2bb0",
+        "bytes": 3391349,
+        "producer": "imagegen"
+      }
+    },
+    "minho": {
+      "normal": {
+        "path": "assets/characters/portraits/minho_normal.png",
+        "sha256": "4d0e1bc736309b34aa26930e01a0ef63e8ac45b400f4b1f42bca343639613d30",
+        "bytes": 2369107,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/minho_joy.png",
+        "sha256": "fc9e82e0ae114c477bf00a4a158b0a8aac0cece216774cf9a28bcdd9c6bda369",
+        "bytes": 2363979,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/minho_anger.png",
+        "sha256": "b2f619d7199a9975110b085db1140e4439af58b11c051e7e0131030554fc1262",
+        "bytes": 2359519,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/minho_concern.png",
+        "sha256": "c47b32d9f7f00726f0d5b911dc33f5587988c3710dc80172374108b088ce36e9",
+        "bytes": 2360307,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/minho_content.png",
+        "sha256": "5e361fc3b32d2be195daa820806aa7cb3f321ebf81a1f8c8b75fc9c7c0faf9b6",
+        "bytes": 2361863,
+        "producer": "imagegen"
+      }
+    },
+    "yujin": {
+      "normal": {
+        "path": "assets/characters/portraits/yujin_normal.png",
+        "sha256": "62b5b779ad8047e695bf6cc9bea1009902d10d52dd20655a81b39310ef1f48f7",
+        "bytes": 2778707,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/yujin_joy.png",
+        "sha256": "222fd07a0c96eee98168be94675628b2de73e4c1a63e6bd1511e8db73c3e1949",
+        "bytes": 2770704,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/yujin_anger.png",
+        "sha256": "065d51b876cf320a47a7a32c80dba5be7d8a8a035c2060072f54121a0bc44ba8",
+        "bytes": 2767084,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/yujin_concern.png",
+        "sha256": "e18d50f0621cf91d61f9313d348f400a8bdfd375a3a792b0c6b5d2e74c574d1a",
+        "bytes": 2766705,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/yujin_content.png",
+        "sha256": "340d4192208ce9f883870f399e549fc6091e0e864cde11d929ae7b4a4e1bfba3",
+        "bytes": 2767697,
+        "producer": "imagegen"
+      }
+    },
+    "seojin": {
+      "normal": {
+        "path": "assets/characters/portraits/seojin_normal.png",
+        "sha256": "86c5f35fbad5fdd6fb2f8af7906ed3c20d9abeab9cb23fca2eab53d31f1846a3",
+        "bytes": 2368242,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/seojin_joy.png",
+        "sha256": "d14d34bd47c45c95a184378bda65a5d1a69ab34fcb8a65809a17299949cccf6a",
+        "bytes": 2364195,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/seojin_anger.png",
+        "sha256": "6ce48f9efff07a42c17749a08d7370f8330294bb01b1a4b79a7f85eb0e5fe890",
+        "bytes": 2358377,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/seojin_concern.png",
+        "sha256": "01f96a1fe58602d9d6edcc0e8efd6b0fb5eed524eb51935ad917ede35d2660c9",
+        "bytes": 2358622,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/seojin_content.png",
+        "sha256": "896fc6c6a3ccb2f20424a094949ec6a6e8de669308ce89c461f248760cf88098",
+        "bytes": 2358391,
+        "producer": "imagegen"
+      }
+    },
+    "haneul": {
+      "normal": {
+        "path": "assets/characters/portraits/haneul_normal.png",
+        "sha256": "540d4fd9945d1e9db48fca28e571500dab60e6cb6ca56e841285e675fb13cd10",
+        "bytes": 2330202,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/haneul_joy.png",
+        "sha256": "5219f2946e3339ea27e0c5535ee5e7e5fac1f22d32db53011f022d738b40a3b6",
+        "bytes": 2320428,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/haneul_anger.png",
+        "sha256": "a6f411999fa09e2d9c826e42f6802f5404e0c4c52ff09cc3d36636887dde5b14",
+        "bytes": 2314127,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/haneul_concern.png",
+        "sha256": "a90b1ba31bad8610c29968d36ac0c8dd7f1d5181f18901af6f5ad7f488d7678c",
+        "bytes": 2317299,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/haneul_content.png",
+        "sha256": "e5223bf413960aaadafc0aebd154e171075a8e34903d129037d22e4afe403222",
+        "bytes": 2317697,
+        "producer": "imagegen"
+      }
     }
   }
 }

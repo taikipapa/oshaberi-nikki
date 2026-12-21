@@ -53,8 +53,8 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  test('all 71 home scripts pair strong coaching only with the two designated lines', () {
-    expect(homeLines, hasLength(71));
+  test('all 79 home scripts pair strong coaching only with the two designated lines', () {
+    expect(homeLines, hasLength(79));
     final strong = <String>{};
     for (final character in homeLines.entries) {
       for (final kind in HomeLine.values) {

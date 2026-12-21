@@ -2204,6 +2204,10 @@ enum _Genre {
     'chitose',
     'sayuri',
     'reika',
+    'momoka',
+    'rui',
+    'hinata',
+    'yura',
   }),
   men('男性', {
     'leon',
@@ -2224,6 +2228,10 @@ enum _Genre {
     'keisuke',
     'itsuki',
     'souta',
+    'minho',
+    'yujin',
+    'seojin',
+    'haneul',
   }),
   animals('動物', {
     'pochi',

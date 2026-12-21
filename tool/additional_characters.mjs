@@ -1,6 +1,6 @@
 // Authored lines are keyed by stable character IDs. No randomness during export.
 import {readFileSync} from 'node:fs';
-const rows = (file, width, count=51) => {
+const rows = (file, width, count=59) => {
   const result = new Map();
   for (const line of readFileSync(new URL(file, import.meta.url), 'utf8').trim().split('\n')) {
     if (!line || line.startsWith('#')) continue;

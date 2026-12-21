@@ -82,19 +82,23 @@ void main() {
   test(
     'each new reward is independent and expires to the designated character',
     () {
-      expect(additionalFallbacks, hasLength(51));
+      expect(additionalFallbacks, hasLength(59));
       for (final id in [
         'chikage', 'kureha', 'mitsuka', 'ritsu',
         'sae', 'rinka', 'shizuru', 'natsume',
         'suzu', 'iori', 'kasumi', 'akane',
         'chitose', 'sayuri', 'reika',
+        'momoka', 'rui', 'hinata', 'yura',
       ]) {
         expect(additionalFallbacks[id], 'miria');
       }
-      for (final id in ['masato', 'keisuke', 'itsuki', 'souta']) {
+      for (final id in [
+        'masato', 'keisuke', 'itsuki', 'souta',
+        'minho', 'yujin', 'seojin', 'haneul',
+      ]) {
         expect(additionalFallbacks[id], 'leon');
       }
-      expect(catalog.characters, hasLength(71));
+      expect(catalog.characters, hasLength(79));
       final base = DiarySettings({
         'unlockedCharacterIds': ['serina'],
         'unknown': 42,
@@ -1739,15 +1743,17 @@ void main() {
     void check(String selected) {
       final order = gridOrder(t);
       expect(order.first, selected);
-      expect(order.toSet(), hasLength(71));
+      expect(order.toSet(), hasLength(79));
       for (final group in [
         ['sakura', 'serina', 'yui', if (selected != 'miria') 'miria', 'himari'],
         ['nagisa', 'chikage', 'kureha', 'mitsuka', 'ritsu'],
         ['ritsu', 'sae', 'rinka', 'shizuru', 'natsume'],
         ['natsume', 'suzu', 'iori', 'kasumi', 'akane'],
         ['akane', 'chitose', 'sayuri', 'reika'],
+        ['reika', 'momoka', 'rui', 'hinata', 'yura'],
         ['haru', 'genjii', if (selected != 'leon') 'leon', 'kaito'],
         ['okanemochi', 'masato', 'keisuke', 'itsuki', 'souta'],
+        ['souta', 'minho', 'yujin', 'seojin', 'haneul'],
         ['pandamaru', 'pochi', 'nyao'],
         ['lulu', 'pontarou', 'lilith'],
       ]) {
@@ -1857,7 +1863,7 @@ void main() {
 
       void expectTop(String label, List<String> first) {
         final ids = gridOrder(t);
-        expect(ids, hasLength(71));
+        expect(ids, hasLength(79));
         expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
         expect(ids.take(first.length), first);
         expect(

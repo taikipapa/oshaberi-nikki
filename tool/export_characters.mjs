@@ -27,7 +27,7 @@ for (const c of additions) {
   curated[id] = c.speech;
 }
 const ids = characters.map(c=>c.id).sort();
-if (new Set(ids).size !== 71 || new Set(characters.map(c=>c.name)).size !== 71) throw Error('Cast collision');
+if (new Set(ids).size !== 79 || new Set(characters.map(c=>c.name)).size !== 79) throw Error('Cast collision');
 if (JSON.stringify(Object.keys(metadata).sort()) !== JSON.stringify(ids)) throw Error('Character metadata coverage changed');
 for (const character of characters) {
   const override = metadata[character.id];
@@ -65,7 +65,7 @@ for (const id of ids) {
   }
   speech[id] = curated[id];
 }
-if (candidates !== 7171 || speech.kaito.askDiaryContentChoice[0] !== '日記の中身も書いていく？\nゆっくりでいいよ') throw Error('Approved copy contract changed');
+if (candidates !== 7979 || speech.kaito.askDiaryContentChoice[0] !== '日記の中身も書いていく？\nゆっくりでいいよ') throw Error('Approved copy contract changed');
 const target = new URL('../flutter_app/assets/characters.json', import.meta.url);
 const output = JSON.stringify({characters, speech}, null, 2) + '\n';
 // Both the archival PNGs and generated WebP files are pinned by hash.

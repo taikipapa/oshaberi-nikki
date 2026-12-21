@@ -504,7 +504,7 @@ void main() {
         expect(t.getRect(find.byType(DiaryAdBanner)), banner);
         final groups = {
           '女性': 'miria himari chiyobaa serina sakura tsubaki yui emi reina nagisa',
-          '男性': 'leon kaito haru genjii aoi takeru jiiyamaru ryu sora ren gou takumi musashi okanemochi',
+          '男性': 'leon kaito haru genjii aoi takeru jiiyamaru ryu sora ren gou takumi musashi okanemochi masato keisuke itsuki souta minho yujin seojin haneul',
           '動物': 'pochi nyao pandamaru pyoko mochikichi penta nonta kurumi fukuro pukari hiyoko',
           'ファンタジー': 'pontarou lulu lilith shion koharu alice marine eve crow noah maou shiromaru dorabou miirakun yumebaku sennin',
         };
@@ -519,7 +519,7 @@ void main() {
           );
           expect(offset(), 0);
           final ids = gridOrder(t);
-          expect(ids, hasLength(71));
+          expect(ids, hasLength(79));
           expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
           expect(ids.first, 'kotaro');
           expect(ids[1], groups[label]!.split(' ').first);
@@ -581,7 +581,7 @@ void main() {
         await t.pumpAndSettle();
         final reordered = gridOrder(t);
         expect(reordered.take(3), ['miria', 'leon', 'kaito']);
-        expect(reordered, hasLength(71));
+        expect(reordered, hasLength(79));
         expect(reordered.toSet(), initial.toSet());
         expect(t.getTopLeft(card('miria')), origin);
         await t.tap(button('leon'));
@@ -593,7 +593,7 @@ void main() {
         await t.tap(find.text('キャラクター').last);
         await t.pump();
         expect(offset(), 0);
-        expect(gridOrder(t).skip(18).take(3), ['miria', 'himari', 'chiyobaa']);
+        expect(gridOrder(t).skip(groups['男性']!.split(' ').length).take(3), ['miria', 'himari', 'chiyobaa']);
         expect(t.getTopLeft(card('leon')), origin);
         expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
         expect(
