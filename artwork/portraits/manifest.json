@@ -2151,6 +2151,134 @@
         "bytes": 1935389,
         "producer": "imagegen"
       }
+    },
+    "masato": {
+      "normal": {
+        "path": "assets/characters/portraits/masato_normal.png",
+        "sha256": "fb4433658816439781ca2b932e4d84feaf2e07ab2c669232d0d27645b7889bfd",
+        "bytes": 2200185,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/masato_joy.png",
+        "sha256": "470eee829ae11f66bc8e7e9f645bfaf2b5fab0ebb4bc64171118b8504cc4196a",
+        "bytes": 2191574,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/masato_anger.png",
+        "sha256": "c1a2999690aaf66104aabbbbd8704dfe1f090c5d775a38664b29f558b3549104",
+        "bytes": 2188149,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/masato_concern.png",
+        "sha256": "2db176d11d4126158ba6b7979b7d1529211cb9c67967564d0fb539985f515629",
+        "bytes": 2186141,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/masato_content.png",
+        "sha256": "044f582bccf48226fcf8f3f28ee11a76bb0811bc23ea1d3ddb6d40ba226354b7",
+        "bytes": 2184832,
+        "producer": "imagegen"
+      }
+    },
+    "keisuke": {
+      "normal": {
+        "path": "assets/characters/portraits/keisuke_normal.png",
+        "sha256": "a4ee932f459c9f3ffe964f7bc9f70eb1c19590ebb0a749d0fd6a21b5dce23016",
+        "bytes": 2265196,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/keisuke_joy.png",
+        "sha256": "f6478ab550592f0e6ff99663dfa7e426b456010c2fe66c9fea38ec6dc44390d4",
+        "bytes": 2254976,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/keisuke_anger.png",
+        "sha256": "37e3a2c5a5fcd86fb992bd54b979d9c24d11f4361d622f8edfcd69446619205c",
+        "bytes": 2251579,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/keisuke_concern.png",
+        "sha256": "d902d1ebe1471ea005532119b37947f68ab9635f77086f1bd68044124857d096",
+        "bytes": 2252101,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/keisuke_content.png",
+        "sha256": "0ddf8faa1b081d01aa809dd19f0cf157f8f66a412a777e7dc3d193468bdb0c4c",
+        "bytes": 2250454,
+        "producer": "imagegen"
+      }
+    },
+    "itsuki": {
+      "normal": {
+        "path": "assets/characters/portraits/itsuki_normal.png",
+        "sha256": "c447820e0ff15d1a6b853e4f2719570e59d5a82811e80a12029f2dee8e1f75dd",
+        "bytes": 2494726,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/itsuki_joy.png",
+        "sha256": "011b7a552d159552100ac60a2803eb319f9c4c683ae6db02c110cc23db72ae85",
+        "bytes": 2482879,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/itsuki_anger.png",
+        "sha256": "7af960c62ddec43afa08a6c2f24afaa00f5849a18d356e22db4da5a393c1cbb3",
+        "bytes": 2481380,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/itsuki_concern.png",
+        "sha256": "f1dd2591a718d2a9fbaba3aa30d4e3cf786efeffec8bd80ef2e662a6119a2ea6",
+        "bytes": 2482296,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/itsuki_content.png",
+        "sha256": "faa9f535456d3a7984cf15d885b3dfad4e0c0eba36d7c0a192d271d61bf0ad90",
+        "bytes": 2477255,
+        "producer": "imagegen"
+      }
+    },
+    "souta": {
+      "normal": {
+        "path": "assets/characters/portraits/souta_normal.png",
+        "sha256": "a121296d21d13904592faec1e77c3a217664924b4b1a97fa7daf4a2b962cc68d",
+        "bytes": 2264171,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/souta_joy.png",
+        "sha256": "295ba8eab0d6e29936166b5788b0a54ba1fec25efd90ef324408229a79f2f6ed",
+        "bytes": 2264893,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/souta_anger.png",
+        "sha256": "98689c3261b178bf233cbe17bc3b9e03f513594105180af9f2937e35414041e6",
+        "bytes": 2256439,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/souta_concern.png",
+        "sha256": "14912d0005e3db1c072e6cb173879ba1c113897516888e5a4dcc53028a8f65c3",
+        "bytes": 2256386,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/souta_content.png",
+        "sha256": "2750186c4d4c30de56defc231090e8d02fbd749709a2c0f9e185b1d6fce06633",
+        "bytes": 2253391,
+        "producer": "imagegen"
+      }
     }
   }
 }

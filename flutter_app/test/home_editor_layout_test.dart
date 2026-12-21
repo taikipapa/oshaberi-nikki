@@ -519,7 +519,7 @@ void main() {
           );
           expect(offset(), 0);
           final ids = gridOrder(t);
-          expect(ids, hasLength(67));
+          expect(ids, hasLength(71));
           expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
           expect(ids.first, 'kotaro');
           expect(ids[1], groups[label]!.split(' ').first);
@@ -581,7 +581,7 @@ void main() {
         await t.pumpAndSettle();
         final reordered = gridOrder(t);
         expect(reordered.take(3), ['miria', 'leon', 'kaito']);
-        expect(reordered, hasLength(67));
+        expect(reordered, hasLength(71));
         expect(reordered.toSet(), initial.toSet());
         expect(t.getTopLeft(card('miria')), origin);
         await t.tap(button('leon'));
@@ -593,7 +593,7 @@ void main() {
         await t.tap(find.text('キャラクター').last);
         await t.pump();
         expect(offset(), 0);
-        expect(gridOrder(t).skip(14).take(3), ['miria', 'himari', 'chiyobaa']);
+        expect(gridOrder(t).skip(18).take(3), ['miria', 'himari', 'chiyobaa']);
         expect(t.getTopLeft(card('leon')), origin);
         expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
         expect(

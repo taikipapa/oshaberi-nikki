@@ -2220,6 +2220,10 @@ enum _Genre {
     'takumi',
     'musashi',
     'okanemochi',
+    'masato',
+    'keisuke',
+    'itsuki',
+    'souta',
   }),
   animals('動物', {
     'pochi',

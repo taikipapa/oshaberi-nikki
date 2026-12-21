@@ -294,11 +294,11 @@ void main() {
   );
 
   testWidgets(
-    'all 67 scroll-select without permanent unlock and expiry uses hiyoko fallback',
+    'all 71 scroll-select without permanent unlock and expiry uses hiyoko fallback',
     (t) async {
       final store = TestSettingsStore();
       final before = store.state.settings.unlocked;
-      expect(catalog.characters.last['id'], 'reika');
+      expect(catalog.characters.last['id'], 'souta');
       await verifiedMembership();
       await mount(t, store, size: const Size(320, 568), scale: 1.3);
       final footer = t.getRect(find.byType(NavigationBar));
@@ -324,7 +324,7 @@ void main() {
         expect(effectiveSelected(store.state.settings), id);
         final order = gridOrder(t);
         expect(order, ids);
-        expect(order, hasLength(67));
+        expect(order, hasLength(71));
         expect(order.toSet(), ids.toSet());
         expect(store.state.settings.unlocked, before);
         expect(t.getRect(find.byType(NavigationBar)), footer);
