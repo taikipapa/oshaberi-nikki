@@ -26,7 +26,6 @@ Future<void> prepareLaunchIcon() async {
 class _LaunchCover extends StatefulWidget {
   const _LaunchCover({
     required this.elapsed,
-    required this.withBanner,
     required this.foreground,
     required this.homeReady,
     required this.onReady,
@@ -34,7 +33,7 @@ class _LaunchCover extends StatefulWidget {
     required this.hasEntry,
   });
   final Duration Function() elapsed;
-  final bool withBanner, foreground, homeReady, hasEntry;
+  final bool foreground, homeReady, hasEntry;
   final VoidCallback onReady;
   final VoidCallback? onWrite;
 
@@ -111,72 +110,30 @@ class _LaunchCoverState extends State<_LaunchCover>
 
   @override
   Widget build(BuildContext context) {
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final size = MediaQuery.sizeOf(context);
-    final insets = MediaQuery.viewPaddingOf(context);
-    // Symmetric bounds keep the artwork centered even with a cutout.
-    final width =
-        size.width -
-        2 * (insets.left > insets.right ? insets.left : insets.right);
-    final height =
-        size.height -
-        2 * (insets.top > insets.bottom ? insets.top : insets.bottom);
-    final side = ((width < height ? width : height) - 24).clamp(
-      0.0,
-      double.infinity,
-    );
+    // Mirror LaunchScreen.storyboard independently of the home footer and ads.
+    final safe = MediaQuery.viewPaddingOf(context);
     return Theme(
       data: DiaryTheme.light,
       child: Scaffold(
         backgroundColor: DiaryTheme.background,
         resizeToAvoidBottomInset: false,
-        extendBody: true,
-        bottomNavigationBar: Visibility(
-          visible: false,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: DiaryFooter(
-            navigation: DiaryNavigation(selectedIndex: 0, onSelected: (_) {}),
-            banner: widget.withBanner
-                ? const SizedBox(height: DiaryAdBanner.reservedHeight)
-                : null,
-          ),
-        ),
-        body: SafeArea(
-          bottom: false,
+        body: Padding(
+          padding: safe,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final scene = DiarySceneLayout.homeGeometry(
-                context,
-                // The extended body reports the hidden footer as bottom padding.
-                Size(
-                  constraints.maxWidth,
-                  constraints.maxHeight - MediaQuery.paddingOf(context).bottom,
-                ),
-              );
-              final bubbleBottom =
-                  scene.verticalPadding +
-                  scene.portraitHeight +
-                  scene.gap +
-                  scene.bubbleHeight;
-              // Keep the approved size on short screens even if alignment must yield.
-              final iconTop = (bubbleBottom - side).clamp(
-                0.0,
-                (constraints.maxHeight - safeBottom - side).clamp(
-                  0.0,
-                  double.infinity,
-                ),
-              );
+              final side = constraints.biggest.shortestSide;
+              final free = constraints.maxHeight - side;
+              final iconTop = (free - 317).clamp(0.0, free);
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   Positioned(
                     top: iconTop,
-                    left: (size.width - side) / 2 - insets.left,
+                    left: (constraints.maxWidth - side) / 2,
                     child: Image(
                       key: const ValueKey('launch-icon'),
                       image: launchIcon,
+                      fit: BoxFit.contain,
                       frameBuilder: (context, child, frame, _) {
                         if (frame != null) _iconPainted();
                         return child;
@@ -192,8 +149,14 @@ class _LaunchCoverState extends State<_LaunchCover>
                   ),
                   if (_elapsed && widget.onWrite != null)
                     Positioned(
-                      top: iconTop + side,
-                      bottom: safeBottom,
+                      top: (iconTop + side).clamp(
+                        0.0,
+                        (constraints.maxHeight - 64).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
+                      ),
+                      bottom: 0,
                       left: 12,
                       right: 12,
                       child: Center(

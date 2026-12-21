@@ -152,11 +152,12 @@ void main() {
     final original = store.current.settings.stored;
     await mount(t, store);
     expect(key('launch-icon'), findsOneWidget);
-    expect(t.getSize(key('launch-icon')).width, 369);
+    expect(t.getSize(key('launch-icon')), const Size.square(393));
     final icon = t.getRect(key('launch-icon'));
     expect(icon.center.dx, 196.5);
     expect(icon.top, greaterThanOrEqualTo(59));
-    expect(icon.bottom, 493);
+    expect(icon.top, 108);
+    expect(icon.bottom, 501);
     expect(
       t
           .widget<RawImage>(
@@ -179,7 +180,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 1));
     await t.pump();
     expect(key('launch-icon'), findsNothing);
-    expect(icon.bottom, closeTo(t.getRect(key('home-comment')).bottom, .01));
+    expect(
+      icon.bottom,
+      closeTo(t.getRect(key('home-comment')).bottom + 8, .01),
+    );
     expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'miria');
     expect(
       t.widget<CharacterPortrait>(key('home-portrait')).expression,
@@ -288,10 +292,11 @@ void main() {
         );
       await mount(t, store, small: !apple);
       final icon = t.getRect(key('launch-icon'));
-      expect(icon.left, 12);
+      expect(icon.left, 0);
       expect(icon.top, greaterThanOrEqualTo(59));
-      expect(icon.bottom, lessThanOrEqualTo(apple ? 818 : 534));
-      expect(icon.size, Size.square(apple ? 369 : 296));
+      expect(icon.bottom, apple ? 501 : 379);
+      await capture(t, apple ? 'full-width' : 'small-width');
+      expect(icon.size, Size.square(apple ? 393 : 320));
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);
       expect(key('launch-write').hitTestable(), findsOneWidget);

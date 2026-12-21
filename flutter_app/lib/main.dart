@@ -15,6 +15,9 @@ import 'ui/app.dart';
 
 // Only credit a native launch surface that already shows the large artwork.
 Future<Duration Function()> _launchClock() async {
+  // Android starts with a solid window or the OS-masked splash. Neither
+  // displays the full artwork, so its two seconds begin at Flutter's first paint.
+  if (Platform.isAndroid) return () => Duration.zero;
   try {
     final ms = await const MethodChannel('com.daitaina.oshaberi/links')
         .invokeMethod<int>('launchArtworkMillis');

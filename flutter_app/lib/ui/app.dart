@@ -952,7 +952,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         if (_launching)
           _LaunchCover(
             elapsed: widget.launchElapsed!,
-            withBanner: widget.ads is DiaryAds,
             foreground: _accessForeground,
             homeReady: ready,
             onReady: _showHome,
