@@ -120,7 +120,9 @@ class BackupService {
         result.length != bytes.length + (method == 'seal' ? 52 : -52)) {
       throw const FormatException();
     }
-    return result;
+    // The engine can return a read-only view of a platform message. Only
+    // wipe plaintext that we own, both on verification and during restore.
+    return method == 'open' ? Uint8List.fromList(result) : result;
   }
 
   Future<String> save(BackupMode mode, Progress progress) async {
@@ -154,7 +156,7 @@ class BackupService {
         verified.fillRange(0, verified.length, 0);
       }
       if (store.state.revision != original.revision) throw BackupChanged();
-      progress(4, '新しいファイルに保存し、読み直しています');
+      progress(4, '新しいファイルに保存して読み直しています');
       // Both native providers return the created name only after closing the
       // output and comparing every byte read from the new destination.
       final name = await channel.invokeMethod<String>('write', {

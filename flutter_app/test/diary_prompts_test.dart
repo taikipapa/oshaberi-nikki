@@ -268,6 +268,49 @@ void main() {
     );
   }
   testWidgets(
+    'rapid dial changes survive immediate exit and schedule failure rolls back',
+    (t) async {
+      permission = true;
+      await mount(t);
+      await tap(t, 'nav-action-3');
+      await tap(t, 'setting-notifications');
+      await tap(t, 'daily-reminder');
+      final gate = Completer<bool>();
+      var reject = false;
+      messenger.setMockMethodCallHandler(promptChannel, (call) async {
+        calls.add(call);
+        if (call.method == 'schedule') {
+          if (reject) {
+            reject = false;
+            return false;
+          }
+          return gate.future;
+        }
+        return true;
+      });
+      await tap(t, 'tick-8');
+      await tap(t, 'tick-25');
+      await tap(t, 'tick-50');
+      await tap(t, 'nav-action-0');
+      gate.complete(true);
+      await t.pumpAndSettle();
+      int planned() =>
+          (calls.lastWhere((c) => c.method == 'schedule').arguments
+                  as Map)['minute']
+              as int;
+      expect(reminderMinute(store.state.settings), 530);
+      expect(planned(), 530);
+      await tap(t, 'nav-action-3');
+      await tap(t, 'setting-notifications');
+      reject = true;
+      await tap(t, 'tick-9');
+      expect(reminderMinute(store.state.settings), 530);
+      expect(planned(), 530);
+      expect(find.textContaining('通知を更新できませんでした'), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets(
     'notification preference defaults off, asks only on opt in and handles denial',
     (t) async {
       await mount(t);
@@ -275,13 +318,13 @@ void main() {
       await tap(t, 'setting-notifications');
       expect(find.text('通知時刻'), findsOneWidget);
       expect(count('authorize'), 0);
-      final keyboard = find.byIcon(Icons.keyboard_outlined);
-      await t.tap(keyboard, warnIfMissed: false);
-      await t.drag(
-        find.byType(TimePickerDialog),
-        const Offset(30, 40),
-        warnIfMissed: false,
-      );
+      final dial = find.byKey(const ValueKey('reminder-dial'));
+      expect(find.text('OK'), findsNothing);
+      expect(find.text('キャンセル'), findsNothing);
+      for (final label in ['時', '分']) {
+        expect(find.text(label), findsNothing);
+      }
+      await t.drag(dial, const Offset(30, 40), warnIfMissed: false);
       await t.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
       expect(find.bySemanticsLabel('OK'), findsNothing);
@@ -292,20 +335,22 @@ void main() {
       permission = true;
       await tap(t, 'daily-reminder');
       expect(reminderEnabled(store.state.settings), isTrue);
-      await t.tap(keyboard);
-      await t.pumpAndSettle();
-      await t.enterText(find.byType(TextField).first, '08');
-      await t.enterText(find.byType(TextField).last, '35');
-      await t.tap(find.text('OK'));
-      await t.pumpAndSettle();
+      await tap(t, 'tick-8');
+      expect(reminderMinute(store.state.settings), 480);
+      await tap(t, 'tick-35');
       expect(reminderMinute(store.state.settings), 515);
-      expect(find.byType(TimePickerDialog), findsOneWidget);
-      await t.tap(keyboard);
+      expect(dial, findsOneWidget);
+      final countBefore = count('schedule');
+      final drag = await t.startGesture(
+        t.getCenter(find.byKey(const ValueKey('tick-0'))),
+      );
+      await drag.moveTo(t.getCenter(find.byKey(const ValueKey('tick-15'))));
+      await drag.moveTo(t.getCenter(find.byKey(const ValueKey('tick-35'))));
+      await t.pump();
+      expect(count('schedule'), countBefore);
+      await drag.up();
       await t.pumpAndSettle();
-      await t.enterText(find.byType(TextField).first, '10');
-      await t.tap(find.text('キャンセル'));
-      await t.pumpAndSettle();
-      expect(reminderMinute(store.state.settings), 515);
+      expect(count('schedule'), countBefore + 1);
       expect(
         (calls.lastWhere((c) => c.method == 'schedule').arguments
             as Map)['minute'],

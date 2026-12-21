@@ -150,7 +150,7 @@ void main() {
         );
         if (outcome == 'success') {
           expect(buy, findsNothing);
-          expect(find.textContaining('次回更新'), findsOneWidget);
+          expect(find.text('ご加入ありがとうございます'), findsOneWidget);
         } else if (outcome == 'pending' || outcome == 'timeout') {
           expect(session.pending, isTrue);
           expect(session.canBuy, isFalse);
@@ -628,19 +628,29 @@ void main() {
       final bounds = t.getRect(text);
       expect(bounds.left, greaterThanOrEqualTo(0));
       expect(bounds.right, lessThanOrEqualTo(320));
-      expect(bounds.bottom, lessThan(t.getTopLeft(find.text('色を変更')).dy));
+      expect(bounds.bottom, lessThan(t.getTopLeft(find.text('キャラクターを選ぶ')).dy));
       expect(t.takeException(), isNull);
-      for (final trial in [true, false]) {
+      for (final (trial, renews) in [
+        (true, false),
+        (false, false),
+        (false, true),
+      ]) {
         api.current = info(
           apple: apple,
           trial: trial,
-          renews: !trial,
+          renews: renews,
           end: end,
         );
         await c.refresh();
         await t.pumpAndSettle();
         expect(
-          find.text(trial ? '無料体験中  期限 2027/12/31' : '加入中  次回更新 2027/12/31'),
+          find.text(
+            trial
+                ? '無料体験中  期限 2027/12/31'
+                : renews
+                ? 'ご加入ありがとうございます'
+                : '加入中  期限 2027/12/31',
+          ),
           findsOneWidget,
         );
       }

@@ -13,7 +13,7 @@ import 'theme_test.dart' show ThemeStore;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.daitaina.oshaberi/links');
-  const message = 'サイトに移動します。よろしいですか？';
+  const message = 'サイトに移動していいですか？';
   final calls = <MethodCall>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

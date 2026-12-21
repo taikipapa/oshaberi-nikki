@@ -466,6 +466,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           '設定',
           DiarySettingsPage(
             key: _settingsKey,
+            chooseCharacter: () => _selectTab(2),
             active: _tab == 3,
             ads: widget.ads is DiaryAds ? widget.ads as DiaryAds : null,
             clock: widget.clock,
@@ -2252,12 +2253,9 @@ class CharacterPicker extends StatefulWidget {
 }
 
 // Observe pointer travel without competing with GridView's drag recognizer.
-// Both short and held touches use Flutter's tap recognizer on release.
+// A completed hold consumes the contact before the dialog is pushed.
 class _GridPress {
-  _GridPress({this.trackHold = false});
-  final bool trackHold;
   Timer? _timer;
-  bool held = false;
   void dispose() => _timer?.cancel();
 
   static const _limit = 8.0;
@@ -2265,17 +2263,19 @@ class _GridPress {
   Offset _start = Offset.zero;
   bool blocked = false;
 
-  void down(PointerDownEvent event, bool scrolling) {
+  void down(PointerDownEvent event, bool scrolling, [VoidCallback? onHold]) {
     // The card sees the down before Scrollable can hold a ballistic scroll.
     // The grid also observes touches in its gaps and outside visible cards.
     if (!_contacts.add(event.pointer)) return;
     _timer?.cancel();
-    held = false;
     if (_contacts.length == 1) {
       _start = event.position;
-      // Only classify the press. A drag can still win until release.
-      if (trackHold && !scrolling) {
-        _timer = Timer(kLongPressTimeout, () => held = true);
+      if (onHold != null && !scrolling) {
+        _timer = Timer(kLongPressTimeout, () {
+          if (blocked || !_contacts.contains(event.pointer)) return;
+          blocked = true;
+          onHold();
+        });
       }
     }
     blocked = scrolling || _contacts.length != 1;
@@ -2421,11 +2421,12 @@ class _CharacterPickerState extends State<CharacterPicker>
       _pendingRewards.remove(id);
       _retryRewards.remove(id);
       if (!mounted) return false;
-      if (widget.active &&
-          previous != null &&
+      if (previous != null &&
           effectiveSelected(widget.store.state.settings, now: widget.clock()) ==
               id) {
-        _reorder(previous: previous);
+        _lastSelection = id;
+        _previousGenre = previous;
+        if (!widget.active) _prepareHidden();
       }
       widget.onChange();
       return effectiveSelected(
@@ -2446,20 +2447,32 @@ class _CharacterPickerState extends State<CharacterPicker>
   }
 
   // IndexedStack retains this state (including unsaved earned rewards).
-  // Only a committed selection changes the order during an unlock flow.
-  final _press = _GridPress(trackHold: true);
+  // The highlighted card can differ from the first card until sort or reentry.
+  final _press = _GridPress();
+  String? _lastSelection;
+  _Genre? _previousGenre;
+  DiarySettings? _preparedSettings;
+  String get _currentSelection => widget.catalog.displayId(
+    effectiveSelected(widget.store.state.settings, now: widget.clock()),
+  );
+
+  void _prepareHidden() {
+    _open(previous: _previousGenre);
+    _preparedSettings = widget.store.state.settings;
+  }
+
   final _scroll = ScrollController(keepScrollOffset: false);
-  void _down(PointerDownEvent event) => _press.down(
+  void _down(PointerDownEvent event, [VoidCallback? onHold]) => _press.down(
     event,
     _scroll.hasClients && _scroll.position.isScrollingNotifier.value,
+    onHold,
   );
   late _Genre _first;
   late List<Map<String, dynamic>> _order;
 
   void _open({_Genre? first, _Genre? previous}) {
-    final selected = widget.catalog.displayId(
-      effectiveSelected(widget.store.state.settings, now: widget.clock()),
-    );
+    final selected = _currentSelection;
+    _lastSelection = selected;
     _first = first ?? _Genre.of(selected);
     final others = _Genre.values.where((g) => g != _first).toList()..shuffle();
     // The old character's group is independent of any manual sort.
@@ -2494,8 +2507,13 @@ class _CharacterPickerState extends State<CharacterPicker>
     _order = [...pinned, for (final group in groups.values) ...group];
   }
 
-  void _reorder({_Genre? first, _Genre? previous}) {
-    setState(() => _open(first: first, previous: previous));
+  void _reorder({_Genre? first}) {
+    _press.cancelTap();
+    setState(
+      () =>
+          _open(first: first, previous: first == null ? _previousGenre : null),
+    );
+    if (first == null) _previousGenre = null;
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -2546,20 +2564,27 @@ class _CharacterPickerState extends State<CharacterPicker>
   void didUpdateWidget(CharacterPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.active) {
-      if (oldWidget.active) _visit++;
+      if (oldWidget.active) {
+        _visit++;
+        // The hidden build detaches the grid. Its next position starts at zero.
+        _prepareHidden();
+      }
       _press.cancelTap();
       _backgrounded = _interrupted = false;
       return;
     }
     if (!oldWidget.active) {
-      _open();
-    } else if (_order.first['id'] !=
-        widget.catalog.displayId(
-          effectiveSelected(widget.store.state.settings, now: widget.clock()),
-        )) {
+      if (!identical(_preparedSettings, widget.store.state.settings) ||
+          _lastSelection != _currentSelection) {
+        _open(previous: _previousGenre);
+      }
+      _preparedSettings = null;
+      _previousGenre = null;
+    } else if (_lastSelection != _currentSelection) {
       // An expiry or a plan change can replace the selection without a tap.
       _press.cancelTap();
-      _open(previous: _Genre.of(_order.first['id'] as String));
+      _previousGenre = null;
+      _open(previous: _Genre.of(_lastSelection!));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.active && _scroll.hasClients) _scroll.jumpTo(0);
       });
@@ -2633,6 +2658,7 @@ class _CharacterPickerState extends State<CharacterPicker>
         try {
           requested = await showDialog<bool>(
             context: context,
+            barrierColor: const Color(0xA3000000),
             // Dialog routes are outside the grid. Follow the shell's midnight,
             // expiry and resume notifications even while the route stays open.
             builder: (ctx) => Listener(
@@ -2831,7 +2857,9 @@ class _CharacterPickerState extends State<CharacterPicker>
       );
       return Listener(
         key: ValueKey('character-card-$id'),
-        onPointerDown: _down,
+        onPointerDown: (event) => _down(event, () {
+          if (mounted && widget.active) details();
+        }),
         child: Semantics(
           key: ValueKey('character-info-$id'),
           container: true,
@@ -2846,12 +2874,7 @@ class _CharacterPickerState extends State<CharacterPicker>
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             onTap: () {
-              if (_press.blocked) return;
-              if (_press.held) {
-                details();
-              } else {
-                action?.call();
-              }
+              if (!_press.blocked) action?.call();
             },
             child: FocusableActionDetector(
               enabled: action != null,
@@ -2978,12 +3001,18 @@ class _CharacterDetails extends StatelessWidget {
       }
     }
 
-    // Increasing the bottom inset by the same amount as the content growth
-    // moves the top edge up without shifting the bottom on roomy screens.
     final extra = ((height - 540) / 8).clamp(4.0, 12.0);
+    // On full-height screens the sort row starts below the app bar.
+    // Preserve room for the existing scrollable content on short screens.
     final dialog = Dialog(
       key: const ValueKey('character-details'),
-      insetPadding: EdgeInsets.fromLTRB(20, 12, 20, 12 + extra),
+      alignment: Alignment.topCenter,
+      insetPadding: EdgeInsets.fromLTRB(
+        20,
+        compact ? 12 : kToolbarHeight,
+        20,
+        12,
+      ),
       backgroundColor: colors.surface,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
@@ -3140,12 +3169,14 @@ class DiarySettingsPage extends StatefulWidget {
   final bool active;
   const DiarySettingsPage({
     this.active = true,
+    this.chooseCharacter,
     super.key,
     this.ads,
     required this.store,
     required this.onChange,
     this.clock = DateTime.now,
   });
+  final VoidCallback? chooseCharacter;
   final DiaryAds? ads;
   final DateTime Function() clock;
   final DiaryStore store;
@@ -3178,6 +3209,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         store: widget.store,
         onChange: widget.onChange,
         chooseTheme: _chooseTheme,
+        chooseCharacter: widget.chooseCharacter,
       ),
     ),
   );
@@ -3189,6 +3221,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
       pageBuilder: (_, animation, secondary) => ThemeSelectionPage(
         store: widget.store,
         onChange: widget.onChange,
+        chooseCharacter: widget.chooseCharacter,
         onPreview: (kind) => app?._preview(kind),
       ),
     );
@@ -3922,6 +3955,19 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       );
     }
     if (_phase == 'choice') {
+      final colors = Theme.of(context).colorScheme;
+      final color = uiContrast(colors.primary, colors.surface) >= 4.5
+          ? colors.primary
+          : colors.onSurface;
+      final outline = OutlinedButton.styleFrom(
+        foregroundColor: color,
+        backgroundColor: Colors.transparent,
+        side: BorderSide(color: color, width: 1.5),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        textStyle: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -3930,7 +3976,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: FilledButton.icon(
+                  child: OutlinedButton.icon(
+                    style: outline,
                     key: const ValueKey('choose-voice'),
                     onPressed: _busy ? null : _chooseVoice,
                     icon: const Icon(Icons.mic_none),
@@ -3939,7 +3986,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: FilledButton.icon(
+                  child: OutlinedButton.icon(
+                    style: outline,
                     key: const ValueKey('choose-manual'),
                     onPressed: _busy ? null : _manualContent,
                     icon: const Icon(Icons.keyboard_outlined),

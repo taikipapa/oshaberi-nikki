@@ -1,3 +1,5 @@
+import 'settings_divider.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'fixed_pages.dart';
@@ -47,7 +49,10 @@ class GuidePage extends StatelessWidget {
     final colours = DiaryTheme.colours(context);
     final ink = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: Text(_faq ? 'よくある質問' : '使い方')),
+      appBar: AppBar(
+        bottom: const SettingsDivider(),
+        title: Text(_faq ? 'よくある質問' : '使い方'),
+      ),
       body: SafeArea(
         bottom: false,
         child: Center(

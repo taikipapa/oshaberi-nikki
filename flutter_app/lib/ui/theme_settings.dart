@@ -1,3 +1,5 @@
+import 'settings_divider.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
@@ -70,11 +72,13 @@ class PremiumPlanPage extends StatefulWidget {
     required this.store,
     required this.onChange,
     required this.chooseTheme,
+    this.chooseCharacter,
     this.billing,
   });
   final DiaryStore store;
   final VoidCallback onChange;
   final Future<void> Function() chooseTheme;
+  final VoidCallback? chooseCharacter;
   final Subscription? billing;
   @override
   State<PremiumPlanPage> createState() => _PremiumPlanPageState();
@@ -240,13 +244,15 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final status = _billing.status;
     final end = status?.expires?.toLocal();
     final until = end == null ? '' : '${end.year}/${end.month}/${end.day}';
-    final trialRenewal =
-        active && status?.trial == true && status!.renews && end != null;
-    final label = trialRenewal
+    final thanking = active && !status!.trial && status.renews;
+    final label = !active
+        ? ''
+        : thanking
+        ? 'ご加入ありがとうございます'
+        : status!.trial && status.renews && end != null
         ? '無料体験中\n次回更新日 $until'
-        : active
-        ? '${status!.trial ? "無料体験中" : "加入中"}  ${status.renews ? "次回更新" : "期限"} $until'
-        : '';
+        : '${status.trial ? "無料体験中" : "加入中"}  期限 $until';
+    final memberBusy = _locked || _billing.memberActionBusy;
     final pending = live && _billing.pending;
     final retry = live && _billing.problem != null;
     final theme = Theme.of(context);
@@ -261,6 +267,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     );
     return Scaffold(
       appBar: AppBar(
+        bottom: const SettingsDivider(),
         centerTitle: true,
         titleSpacing: 0,
         // Balance the back button so the title stays centred at large text sizes.
@@ -345,54 +352,88 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                 );
                 Widget benefit((IconData, String, String, String) item) {
                   final (icon, title, detail, short) = item;
-                  return Expanded(
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: compact ? 15 : 21,
-                          backgroundColor: colours.selected,
-                          foregroundColor:
-                              uiContrast(
-                                    theme.colorScheme.primary,
-                                    colours.selected,
-                                  ) >=
-                                  3
-                              ? theme.colorScheme.primary
-                              : uiForeground(colours.selected),
-                          child: Icon(icon, size: compact ? 20 : 24),
-                        ),
-                        SizedBox(width: compact ? 10 : 14),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                  final characters = icon == Icons.people_outline;
+                  final interactive =
+                      active &&
+                      (characters || icon == Icons.color_lens_outlined);
+                  final name = interactive
+                      ? (characters ? 'キャラクターを選ぶ' : 'カラーテーマを選ぶ')
+                      : (compact ? short : title);
+                  final row = Row(
+                    children: [
+                      CircleAvatar(
+                        radius: compact ? 15 : 21,
+                        backgroundColor: colours.selected,
+                        foregroundColor:
+                            uiContrast(
+                                  theme.colorScheme.primary,
+                                  colours.selected,
+                                ) >=
+                                3
+                            ? theme.colorScheme.primary
+                            : uiForeground(colours.selected),
+                        child: Icon(icon, size: compact ? 20 : 24),
+                      ),
+                      SizedBox(width: compact ? 10 : 14),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: TextStyle(
+                                  fontSize: compact ? 15 : 17,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.3,
+                                ),
+                              ),
+                              if (!compact && !interactive) ...[
+                                const SizedBox(height: 3),
                                 Text(
-                                  compact ? short : title,
-                                  style: TextStyle(
-                                    fontSize: compact ? 15 : 17,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.3,
+                                  detail,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    height: 1.35,
                                   ),
                                 ),
-                                if (!compact) ...[
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    detail,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                ],
                               ],
-                            ),
+                            ],
                           ),
                         ),
+                      ),
+                      if (interactive) ...[
+                        const SizedBox(width: 8),
+                        const Icon(Icons.chevron_right_rounded, size: 26),
                       ],
+                    ],
+                  );
+                  if (!interactive) return Expanded(child: row);
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      child: InkWell(
+                        key: ValueKey(
+                          characters ? 'premium-character' : 'premium-theme',
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          if (!_billing.active ||
+                              _locked ||
+                              ModalRoute.of(context)?.isCurrent != true) {
+                            return;
+                          }
+                          if (characters) {
+                            widget.chooseCharacter?.call();
+                          } else {
+                            widget.chooseTheme();
+                          }
+                        },
+                        child: SizedBox.expand(child: row),
+                      ),
                     ),
                   );
                 }
@@ -402,18 +443,16 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Divider(height: 1),
                       Expanded(
-                        flex: compact ? 3 : 5,
+                        flex: thanking ? 2 : (compact ? 3 : 5),
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: active
                                 ? Text(
                                     label,
-                                    textAlign: trialRenewal
-                                        ? TextAlign.center
-                                        : null,
+                                    textAlign: TextAlign.center,
+                                    maxLines: thanking ? 1 : null,
                                     style: TextStyle(
                                       fontSize: 23,
                                       fontWeight: FontWeight.bold,
@@ -479,27 +518,10 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                       SizedBox(height: compact ? 6 : 18),
                       if (active) ...[
                         SizedBox(
-                          height: compact ? 48 : 54,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              textStyle: theme.textTheme.labelLarge?.copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            onPressed: _busy ? null : widget.chooseTheme,
-                            icon: const Icon(Icons.palette_outlined),
-                            label: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('色を変更'),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
                           height: 48,
                           child: TextButton(
                             style: linkStyle,
-                            onPressed: _busy ? null : _storeManagement,
+                            onPressed: memberBusy ? null : _storeManagement,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text('ストアで契約管理・解約'),
@@ -674,11 +696,13 @@ class ThemeSelectionPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onPreview,
+    this.chooseCharacter,
     required this.onChange,
   });
   final DiaryStore store;
   final VoidCallback onChange;
   final ValueChanged<UiThemeKind?> onPreview;
+  final VoidCallback? chooseCharacter;
   @override
   State<ThemeSelectionPage> createState() => _ThemeSelectionPageState();
 }
@@ -765,6 +789,11 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
               store: widget.store,
               onChange: widget.onChange,
               chooseTheme: () async => Navigator.of(plan).pop(),
+              chooseCharacter: () {
+                Navigator.of(plan).pop();
+                Navigator.of(context).pop(false);
+                widget.chooseCharacter?.call();
+              },
             ),
           ),
         );

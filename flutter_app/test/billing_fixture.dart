@@ -155,7 +155,7 @@ class Fake implements SubscriptionStore {
   bool eligible = true, offline = false;
   rc.Period period = month;
   rc.PurchasesErrorCode? error, restoreError;
-  Completer<void>? pause;
+  Completer<void>? pause, readGate;
   @override
   Future<void> connect(void Function(rc.CustomerInfo) update) async {
     listener = update;
@@ -163,6 +163,7 @@ class Fake implements SubscriptionStore {
 
   @override
   Future<rc.CustomerInfo> read() async {
+    if (readGate != null) await readGate!.future;
     if (offline) throw StateError('offline');
     return current;
   }

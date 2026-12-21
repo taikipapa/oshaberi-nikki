@@ -142,7 +142,7 @@ void main() {
           expect(find.text('通知時刻'), findsOneWidget);
           expect(find.text('時間の選択'), findsNothing);
           expect(
-            t.getBottomLeft(find.byType(Dialog)).dy,
+            t.getBottomLeft(find.byKey(const ValueKey('reminder-time'))).dy,
             lessThanOrEqualTo(nav.top + .1),
           );
           await capture(small ? 'small' : 'inline');

@@ -578,6 +578,8 @@ void main() {
     final first = await t.startGesture(t.getCenter(portrait('miria')));
     final other = await t.startGesture(t.getCenter(portrait('himari')));
     final unlock = await t.startGesture(t.getCenter(pick('sakura')));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(dialog, findsNothing);
     await first.up();
     await other.up();
     await unlock.up();
@@ -600,7 +602,8 @@ void main() {
     expect(ads.requests, 0);
     await t.tapAt(t.getTopLeft(card('himari')) + const Offset(2, 2));
     await t.pumpAndSettle();
-    expect(gridOrder(t).first, 'himari');
+    expect(gridOrder(t).first, 'miria');
+    expect(store.state.settings.fields['selectedCharacterId'], 'himari');
     await t.tap(pick('miria'));
     await t.pumpAndSettle();
     expect(gridOrder(t).first, 'miria');
@@ -655,7 +658,8 @@ void main() {
     await t.pumpAndSettle();
     await activate('himari', ui.SemanticsAction.tap);
     expect(store.writes, 1);
-    expect(gridOrder(t).first, 'himari');
+    expect(gridOrder(t).first, 'miria');
+    expect(store.state.settings.fields['selectedCharacterId'], 'himari');
     expect(ads.requests, 0);
   });
   testWidgets(
@@ -707,7 +711,7 @@ void main() {
     },
   );
   testWidgets(
-    'release distinguishes jitter from drags, holds, edges and momentum',
+    'hold opens at 500ms while drags, cancel and momentum stay inert',
     (t) async {
       await t.binding.setSurfaceSize(const Size(393, 852));
       addTearDown(() => t.binding.setSurfaceSize(null));
@@ -747,7 +751,12 @@ void main() {
         quiet();
       }
 
-      for (final target in [body, pick('sakura'), pick('himari')]) {
+      for (final target in [
+        body,
+        pick('sakura'),
+        pick('himari'),
+        pick('miria'),
+      ]) {
         for (final delta in [
           const Offset(0, -8),
           const Offset(8.1, 0),
@@ -756,6 +765,8 @@ void main() {
           final g = await t.startGesture(t.getCenter(target));
           await g.moveBy(delta);
           await g.moveBy(-delta);
+          await t.pump(const Duration(milliseconds: 550));
+          quiet();
           await g.up();
           await t.pumpAndSettle();
           quiet();
@@ -763,28 +774,34 @@ void main() {
         final slow = await t.startGesture(t.getCenter(target));
         for (var i = 0; i < 10; i++) {
           await slow.moveBy(const Offset(0, -1));
-          await t.pump(const Duration(milliseconds: 100));
+          await t.pump(const Duration(milliseconds: 45));
           quiet();
         }
         await slow.up();
         await t.pumpAndSettle();
         quiet();
         final held = await t.startGesture(t.getCenter(target));
-        await t.pump(const Duration(milliseconds: 850));
+        await t.pump(const Duration(milliseconds: 499));
         quiet();
-        await held.moveBy(const Offset(0, -32));
-        await t.pump(const Duration(milliseconds: 40));
-        await held.moveBy(const Offset(0, -60));
+        await t.pump(const Duration(milliseconds: 1));
         await t.pump();
-        expect(position.pixels, greaterThan(0));
+        expect(dialog, findsOneWidget);
+        await t.pump(const Duration(seconds: 1));
+        expect(dialog, findsOneWidget);
         await held.up();
         await t.pumpAndSettle();
-        await reset();
+        expect(dialog, findsOneWidget);
+        expect(store.writes, 0);
+        expect(ads.requests, 0);
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+        quiet();
         await t.drag(target, const Offset(0, 75));
         await t.pumpAndSettle();
         quiet();
         final cancelled = await t.startGesture(t.getCenter(target));
         await cancelled.cancel();
+        await t.pump(const Duration(milliseconds: 600));
         await t.pumpAndSettle();
         quiet();
       }
@@ -817,7 +834,8 @@ void main() {
         final g = await t.startGesture(t.getCenter(body));
         await g.moveBy(const Offset(0, 7.9));
         await t.pump(Duration(milliseconds: hold));
-        quiet();
+        await t.pump();
+        expect(dialog, hold >= 500 ? findsOneWidget : findsNothing);
         await g.up();
         await t.pumpAndSettle();
         expect(dialog, hold >= 500 ? findsOneWidget : findsNothing);
@@ -838,7 +856,8 @@ void main() {
       await select.up();
       await t.pumpAndSettle();
       expect(store.writes, 1);
-      expect(gridOrder(t).first, 'himari');
+      expect(gridOrder(t).first, 'miria');
+      expect(store.state.settings.fields['selectedCharacterId'], 'himari');
       expect(ads.requests, 0);
     },
     variant: TargetPlatformVariant({
@@ -961,7 +980,8 @@ void main() {
       await t.pumpAndSettle();
       expect(ads.requests, 2);
       expect(store.writes, 2);
-      expect(gridOrder(t).first, 'sakura');
+      expect(gridOrder(t).first, 'miria');
+      expect(store.state.settings.fields['selectedCharacterId'], 'sakura');
       expect(rewardExpiry(store.state.settings, 'sakura'), end);
       await open('sakura');
       expect(action, findsNothing);
@@ -1068,7 +1088,8 @@ void main() {
         await t.tap(find.byKey(const ValueKey('details-select')));
         await t.pumpAndSettle();
         expect(dialog, findsNothing);
-        expect(gridOrder(t).first, id);
+        expect(gridOrder(t), order);
+        expect(store.state.settings.fields['selectedCharacterId'], id);
         expect(store.writes, 1);
         expect(ads.requests, 0);
         store.writes = 0;
@@ -1136,7 +1157,8 @@ void main() {
       store.settingsGate!.complete();
       await t.pumpAndSettle();
       expect(selectDetails, findsNothing);
-      expect(gridOrder(t).first, 'himari');
+      expect(gridOrder(t).first, 'miria');
+      expect(store.state.settings.fields['selectedCharacterId'], 'himari');
       expect(changes, 1);
       await openInfo(t, 'miria');
       store.settingsGate = Completer<void>();
@@ -1194,7 +1216,7 @@ void main() {
       },
     );
   }
-  testWidgets('details selection pins the new character and returns to top', (
+  testWidgets('details selection keeps the last card and scroll offset', (
     t,
   ) async {
     await verifiedMembership();
@@ -1225,11 +1247,14 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(position.pixels, greaterThan(0));
+    final offset = position.pixels;
+    final order = gridOrder(t);
     await openInfo(t, id);
     await t.tap(selectDetails);
     await t.pumpAndSettle();
-    expect(position.pixels, 0);
-    expect(gridOrder(t).first, id);
+    expect(position.pixels, offset);
+    expect(gridOrder(t), order);
+    expect(store.state.settings.fields['selectedCharacterId'], id);
   });
   testWidgets('details fit narrow large-text displays with reachable actions', (
     t,
@@ -1340,7 +1365,7 @@ void main() {
       expect(changes, 1);
       expect(appearance(t, first), target);
       expect(appearance(t, next), before);
-      expect(gridOrder(t).take(3), ['himari', 'miria', 'chiyobaa']);
+      expect(gridOrder(t).take(3), ['miria', 'himari', 'chiyobaa']);
       expect(
         gridOrder(t).toSet(),
         catalog.characters.map((c) => c['id']).toSet(),
@@ -1422,6 +1447,7 @@ void main() {
           .state<ScrollableState>(find.byType(Scrollable))
           .position;
       final initialOffset = listPosition.pixels;
+      final initialOrder = gridOrder(t);
       final initialRect = t.getRect(button);
       await t.tap(button);
       await t.pumpAndSettle();
@@ -1470,8 +1496,9 @@ void main() {
       await t.pumpAndSettle();
       expect(ads.requests, 2);
       expect(rewardExpiry(store.state.settings, 'kaito'), end);
-      expect(listPosition.pixels, 0);
-      expect(gridOrder(t).first, 'kaito');
+      expect(listPosition.pixels, initialOffset);
+      expect(gridOrder(t), initialOrder);
+      expect(store.state.settings.fields['selectedCharacterId'], 'kaito');
       expect(store.state.settings.unlocked, permanent);
       expect(
         rewardGrants(store.state.settings)['kaito']['grantId'],
@@ -1722,7 +1749,8 @@ void main() {
     expect(gridOrder(t)[1], 'haru');
     await t.tap(pick('leon'));
     await t.pumpAndSettle();
-    check('leon');
+    check('miria');
+    expect(store.state.settings.fields['selectedCharacterId'], 'leon');
     expect(store.state.settings.usageDays('leon'), 0);
     for (final state in [
       AppLifecycleState.inactive,
@@ -1867,8 +1895,7 @@ void main() {
       await t.pump();
       await resume();
       expect(store.state.settings.fields['selectedCharacterId'], 'lilith');
-      expectTop('ファンタジー', ['lilith', 'pontarou', 'lulu']);
-      expect(gridOrder(t).skip(16).take(3), ['pochi', 'nyao', 'pandamaru']);
+      unchanged();
       await sortAndScroll();
       expect(gridOrder(t).take(2), ['lilith', 'miria']);
       pause();

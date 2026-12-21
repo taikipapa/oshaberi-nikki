@@ -562,17 +562,61 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
   private var secure = false
   private var cover: UIView?
   private var authentication: LAContext?
+  private var verified: FlutterResult?
+  private var reading = false
+  private var captured: Bool { UIScreen.main.isCaptured }
+  private func invalidateReveal() {
+    authentication?.invalidate()
+    authentication = nil
+    let reply = verified
+    verified = nil
+    reading = false
+    reply?(nil)
+  }
+  @objc private func backgrounded() {
+    invalidateReveal()
+    coverSecrets()
+  }
+  @objc private func captureChanged() {
+    if captured {
+      backgrounded()
+      channel?.invokeMethod("hideSecret", arguments: nil)
+    } else {
+      uncover()
+    }
+  }
+  private func finishAuthentication() {
+    guard let auth = authentication, let reply = verified, !reading,
+          UIApplication.shared.applicationState == .active, !captured,
+          UIApplication.shared.connectedScenes.contains(where: { $0.activationState == .foregroundActive })
+    else { return }
+    reading = true
+    worker.async {
+      let value = try? BackupVault.load().password
+      DispatchQueue.main.async {
+        guard self.authentication === auth else { return }
+        self.reading = false
+        guard !self.captured, UIApplication.shared.applicationState == .active else { return }
+        self.authentication = nil
+        self.verified = nil
+        if let value = value { reply(value) } else { reply(self.failure()) }
+      }
+    }
+  }
 
   private override init() {
     super.init()
     let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(backgrounded), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    center.addObserver(self, selector: #selector(backgrounded), name: UIScene.didEnterBackgroundNotification, object: nil)
+    center.addObserver(self, selector: #selector(captureChanged), name: UIScreen.capturedDidChangeNotification, object: nil)
     center.addObserver(self, selector: #selector(coverSecrets), name: UIApplication.willResignActiveNotification, object: nil)
     center.addObserver(self, selector: #selector(coverSecrets), name: UIScene.willDeactivateNotification, object: nil)
     center.addObserver(self, selector: #selector(uncover), name: UIApplication.didBecomeActiveNotification, object: nil)
     center.addObserver(self, selector: #selector(uncover), name: UIScene.didActivateNotification, object: nil)
   }
   @objc private func coverSecrets() {
-    guard secure, cover == nil, let window = UIApplication.shared.connectedScenes
+    guard secure, authentication == nil, cover == nil, let window = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene }).flatMap({ $0.windows }).first(where: { $0.isKeyWindow }) else { return }
     let shield = UIView(frame: window.bounds)
     shield.backgroundColor = .systemBackground
@@ -582,8 +626,10 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     cover = shield
   }
   @objc private func uncover() {
+    guard !secure || (!captured && UIApplication.shared.applicationState == .active) else { return }
     cover?.removeFromSuperview()
     cover = nil
+    finishAuthentication()
   }
   private var pending: FlutterResult?
   private var folder = false
@@ -596,34 +642,34 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     bridge.setMethodCallHandler { [self] call, result in
       if call.method == "secureWindow" {
         secure = call.arguments as? Bool == true
-        if !secure { uncover() }
+        if !secure { invalidateReveal(); uncover() } else if captured { coverSecrets() }
         result(nil)
         return
       }
       if call.method == "reveal" {
-        guard authentication == nil, UIApplication.shared.applicationState == .active else { result(failure()); return }
+        guard secure, !captured, authentication == nil, UIApplication.shared.applicationState == .active else { result(failure()); return }
         let auth = LAContext()
         guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
           result(FlutterError(code: "lock", message: "Device authentication unavailable", details: nil))
           return
         }
         authentication = auth
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self, weak auth] in
+          guard let self = self, let auth = auth, self.authentication === auth else { return }
+          self.invalidateReveal()
+        }
         auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "バックアップのパスワードを表示します") { ok, _ in
           DispatchQueue.main.async {
             guard self.authentication === auth else { result(nil); return }
-            self.authentication = nil
-            guard ok else { result(nil); return }
-            self.run(result) {
-              guard let password = try BackupVault.load().password else { throw BackupFailure.unavailable }
-              return password
-            }
+            guard ok, !self.captured else { self.invalidateReveal(); result(nil); return }
+            self.verified = result
+            self.finishAuthentication()
           }
         }
         return
       }
       if call.method == "cancelReveal" {
-        authentication?.invalidate()
-        authentication = nil
+        invalidateReveal()
         result(nil)
         return
       }

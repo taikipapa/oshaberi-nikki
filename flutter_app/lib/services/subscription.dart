@@ -518,7 +518,11 @@ class Subscription extends ChangeNotifier {
   bool get configured => store != null;
   CheckoutStage? _checkout;
   CheckoutStage? get checkout => _checkout;
-  bool busy = false, checked = false, pending = false;
+  bool _working = false, _refreshing = false, _managing = false;
+  bool checked = false, pending = false;
+  bool get busy => _working || _managing;
+  // A passive read does not own the store management sheet.
+  bool get memberActionBusy => _managing || (_working && !_refreshing);
   DateTime? _eventDate;
   bool _ready = false, _disposed = false, _retry = false, _foreground = true;
   DateTime? _observed, _limit;
@@ -560,14 +564,14 @@ class Subscription extends ChangeNotifier {
       problem == null;
   Future<void> confirmDeclined() async {
     if (!canResolvePending) return;
-    busy = true;
+    _working = true;
     _notify();
     try {
       await _clearPending();
     } catch (_) {
       problem = '承認待ちを解除できません。購入を復元して再確認してください。';
     } finally {
-      busy = false;
+      _working = false;
       _notify();
       if (_retry && _foreground && !_disposed) {
         _retry = false;
@@ -769,17 +773,23 @@ class Subscription extends ChangeNotifier {
       _run(PlanAction.buy, stillVisible: stillVisible);
   Future<String?> restore() => _run(PlanAction.restore);
   Future<bool> manage() async {
-    if (!configured || !active || busy || !_foreground) return false;
-    busy = true;
+    if (_disposed ||
+        !configured ||
+        !active ||
+        memberActionBusy ||
+        !_foreground) {
+      return false;
+    }
+    _managing = true;
     _notify();
     try {
       return await store!.manage();
     } catch (_) {
       return false;
     } finally {
-      busy = false;
+      _managing = false;
       _notify();
-      if (_retry && _foreground) {
+      if (_retry && !busy && !_disposed && _foreground) {
         _retry = false;
         unawaited(refresh());
       }
@@ -800,7 +810,8 @@ class Subscription extends ChangeNotifier {
     }
     _verificationRetry?.cancel();
     _verificationRetry = null;
-    busy = true;
+    _working = true;
+    _refreshing = action == PlanAction.refresh;
     problem = null;
     _restoredFree = false;
     if (action == PlanAction.buy) _checkout = CheckoutStage.preparing;
@@ -938,14 +949,15 @@ class Subscription extends ChangeNotifier {
       _scheduleVerification();
     } finally {
       _checkout = null;
-      busy = false;
+      _refreshing = false;
+      _working = false;
       final event = _eventDate;
       _eventDate = null;
       if (event != null && _observed != null && event.isAfter(_observed!)) {
         _retry = true;
       }
       _notify();
-      if (_retry && !_disposed && _foreground) {
+      if (_retry && !busy && !_disposed && _foreground) {
         _retry = false;
         unawaited(refresh());
       }

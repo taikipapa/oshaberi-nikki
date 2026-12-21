@@ -1,3 +1,5 @@
+import 'settings_divider.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'fixed_pages.dart';
@@ -7,53 +9,56 @@ Future<void> openTerms(BuildContext context) =>
         .push(MaterialPageRoute<void>(builder: (_) => const TermsPage()));
 
 const diaryTerms = [
-  ('ご利用にあたって', 'この規約は、西山高弘が提供する「おしゃべり日記」の利用に適用されます。利用前に内容をご確認ください。'),
-  ('日記の権利', 'ご自身が書いた日記の著作権はご本人に帰属します。他の方の文章や個人情報を扱うときは、その方の権利を尊重してください。'),
+  ('ご利用にあたって', 'この規約は西山高弘が提供する\n「おしゃべり日記」に適用されます\nご利用の前にお読みください'),
   (
-    '保存とデータの消失',
-    '日記と設定はこの端末に保存されます。アプリを削除すると消え、端末の故障や機種変更で失うこともあります。日記・下書き・対象設定のバックアップは初期設定で暗号化します。保護をオフにするとファイルを持つ人が内容を読めます。パスワードはこの端末のこのアプリだけに保存します。機種変更・再インストール後や変更前の暗号化ファイルには保存時のパスワードが必要です。購入や広告の利用権は含みません。',
+    '日記の権利と保存',
+    '書いた日記の著作権はあなたにあります\n他の方の文章や個人情報を扱うときは\nその方の権利を尊重してください\n\n日記と設定はこの端末に保存されます\nアプリを削除するとデータも消えます\n端末の故障や機種変更で失うこともあります',
   ),
   (
-    '音声入力',
-    'マイクと端末の音声認識を使います。音声の処理はOSや認識サービスの設定に従います。本アプリは音声を独自に録音・保存・送信しません。手入力も選べます。',
+    'バックアップ',
+    '【保存】\n日記と下書きと一部の設定を保存できます\n購入や広告で得た利用権は含まれません\n\n【パスワード】\n初期設定ではファイルを暗号化します\n保護をオフにするとファイルを持つ人が\n内容を読めるようになります\n\nパスワードはこの端末のアプリ内だけに保存します\n機種変更や再インストールの前に\nパスワードを控えてください\n\n保護ありのファイルを復元するときだけ\n保存したときのパスワードが必要です\n変更前のファイルには以前のパスワードを使います',
   ),
   (
-    '個人情報と広告',
-    '日記本文を運営者に送信しません。広告配信にGoogle AdMobを使い、識別子やIPアドレスなどが収集される場合があります。詳細は設定の「プライバシーポリシー」をご確認ください。',
+    '音声入力と個人情報',
+    '音声入力にはマイクと端末の音声認識を使います\n音声はOSや認識サービスの設定に従って処理されます\nアプリが独自に音声を録音・保存・送信することはありません\n手入力も選べます\n\n日記の本文は運営者に送信しません\n詳しくは設定の「プライバシーポリシー」をご覧ください',
   ),
   (
-    'キャラクターの解放',
-    '解放用の広告を見るかは選べます。新たに解放したキャラクターは、報酬を受け取った日の端末の現地日付を1日目とし、8日目の午前0時に利用期限が切れます。すでに解放済みのキャラクターの期限は変わりません。初めから使えるキャラクターと従来の無期限の解放には期限を設けません。',
+    '広告とキャラクターの解放',
+    '広告の配信にGoogle AdMobを使います\n識別子やIPアドレスなどが収集される場合があります\n\nキャラクターを解放する広告を見るかどうかは選べます\n端末の現地日付で報酬を受け取った日を1日目とし\n8日目の午前0時に利用期限が切れます\n\nすでに解放したキャラクターの期限は変わりません\n初めから使えるキャラクターと期限なしで解放したキャラクターに期限はありません',
   ),
   (
     'プレミアムプラン',
-    '月額プランは広告非表示・全キャラクター・追加配色・月別分析を提供します。月別分析は端末内で記録した点数を集計します。日本での料金は月額300円です。無料体験はストアが対象と判定した場合のみ適用されます。期間と料金は購入前にストアの確認画面でご確認ください。',
+    '日本での料金は月額300円です\n次の4つの特典を利用できます\n\n・広告の非表示\n・すべてのキャラクターの利用\n・追加のカラーテーマの利用\n・端末内の点数を集計する月別分析\n\n無料体験はストアが対象と判定した場合に限ります\n期間と料金は購入前にストアの確認画面でご確認ください',
   ),
   (
-    '自動更新と解約',
-    '無料体験がある場合は終了後、ない場合は購入時から月額料金が発生し、解約まで毎月自動更新されます。更新を希望しない場合は期間終了の24時間以上前に購入したストアで解約してください。アプリの削除では解約されません。利用期限後は無料プランに戻ります。',
+    '自動更新・解約・購入の復元',
+    '無料体験がある場合は体験の終了後から\nない場合は購入時から月額料金がかかります\n解約するまで毎月自動で更新されます\n\n更新しない場合は期間終了の24時間以上前に\n購入したストアで解約してください\nアプリを削除しても解約されません\n利用期限が過ぎると無料プランに戻ります\n\n購入時と同じストアのアカウントで\n「購入を復元」を選んでください\n日記はこの操作では復元されません\n\n購入の確認にはRevenueCatを使い\n匿名の利用者IDや購入情報を処理します\n通信できないと特典を確認できないことがあります',
   ),
   (
-    '購入の復元と確認',
-    '同じストアの購入アカウントで「購入を復元」を選んでください。日記は復元されません。購入確認にはRevenueCatを利用し、匿名の利用者IDや購入情報を処理します。通信できない場合は特典を確認できないことがあります。',
+    '禁止事項と著作権',
+    '次の行為は禁止です\n\n・広告を不正に操作すること\n・報酬を不正に取得すること\n・運営を妨げること\n・他の方の権利を侵害すること\n\nキャラクターや画像などの権利は運営者または各権利者にあります\n法令やライセンスで認められた範囲を超える無断転載はできません',
   ),
   (
-    '禁止事項と知的財産',
-    '不正な広告操作や報酬の取得、運営の妨害、第三者の権利侵害は禁止します。キャラクターや画像などの権利は運営者または各権利者にあります。法令やライセンスで認められた範囲を超える無断転載はできません。',
-  ),
-  (
-    'サービスの変更・終了',
-    '保守や障害のため提供を一時停止することがあります。重要な機能の変更や提供終了は、緊急の場合を除き、事前に公式サイトなどでお知らせします。',
-  ),
-  ('責任について', '端末や通信の状態によって、音声認識や広告を利用できない場合があります。運営者は、消費者契約法などの法令に基づく責任を負います。'),
-  (
-    '規約の変更',
-    '法令に従って規約を変更する場合は、変更内容と適用日を公式サイトなどで事前にお知らせします。同意が必要な場合は、適用前に同意を求めます。',
+    'サービスの変更・責任・規約変更',
+    '保守や障害のため一時的にサービスを停止することがあります\n重要な機能の変更やサービスの終了は\n緊急の場合を除き公式サイトなどで事前にお知らせします\n\n端末や通信の状態によっては音声認識や広告が使えない場合があります\n運営者は消費者契約法などの法令に基づく責任を負います\n\n法令に従って規約を変更するときは\n変更内容と適用日を公式サイトなどで事前にお知らせします\n同意が必要な場合は適用前に同意を求めます',
   ),
   (
     'お問い合わせ',
-    '設定の「問い合わせ」から窓口を開けます。不適切な広告は、表示日時と広告の内容を窓口のメール宛てにお知らせください。日記本文は不要です。',
+    '設定の「問い合わせ」から窓口を開けます\n\n不適切な広告については表示日時と広告の内容を窓口のメール宛てにお知らせください\n日記の本文は不要です',
   ),
+];
+
+const _icons = [
+  Icons.info_outline,
+  Icons.menu_book_outlined,
+  Icons.backup_outlined,
+  Icons.mic_none,
+  Icons.people_outline,
+  Icons.workspace_premium_outlined,
+  Icons.autorenew,
+  Icons.copyright,
+  Icons.gavel_outlined,
+  Icons.mail_outline,
 ];
 
 class TermsPage extends StatefulWidget {
@@ -66,7 +71,7 @@ class _TermsPageState extends State<TermsPage> {
   int _page = 0;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('利用規約')),
+    appBar: AppBar(bottom: const SettingsDivider(), title: const Text('利用規約')),
     body: SafeArea(
       bottom: false,
       child: Padding(
@@ -88,9 +93,9 @@ class _TermsPageState extends State<TermsPage> {
               textScaler: scaler,
               locale: locale,
             );
-            double height(String text, TextStyle style) {
+            double height(String text, TextStyle style, [double inset = 0]) {
               painter.text = TextSpan(text: text, style: style);
-              painter.layout(maxWidth: size.maxWidth);
+              painter.layout(maxWidth: size.maxWidth - inset);
               return painter.height;
             }
 
@@ -99,10 +104,11 @@ class _TermsPageState extends State<TermsPage> {
             for (final (i, section) in diaryTerms.indexed) {
               final (title, content) = section;
               final label = '${i + 1}　$title';
-              final header = height(label, heading) + 4;
+              final header =
+                  height(label, heading, 30).clamp(22.0, double.infinity) + 13;
               final parts = header + height(content, body) <= available
                   ? [content]
-                  : textPages(
+                  : _splitTerms(
                       content,
                       body,
                       size.maxWidth,
@@ -122,8 +128,17 @@ class _TermsPageState extends State<TermsPage> {
                   used += 16;
                 }
                 pages.last.addAll([
-                  Semantics(header: true, child: Text(label, style: heading)),
-                  const SizedBox(height: 4),
+                  Semantics(
+                    header: true,
+                    child: Row(
+                      children: [
+                        Icon(_icons[i], size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(label, style: heading)),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 13),
                   Text(part, key: ValueKey('terms-body-$i'), style: body),
                 ]);
                 used += block;
@@ -151,4 +166,48 @@ class _TermsPageState extends State<TermsPage> {
       ),
     ),
   );
+}
+
+// Keep each paragraph together when possible, including the password subheading.
+List<String> _splitTerms(
+  String source,
+  TextStyle style,
+  double width,
+  double height,
+  TextScaler scaler,
+  TextDirection direction,
+  Locale locale,
+) {
+  final result = <String>[];
+  var rest = source;
+  while (rest.isNotEmpty) {
+    final fit = textPages(
+      rest,
+      style,
+      width,
+      height,
+      scaler,
+      direction,
+      locale,
+    ).first;
+    var end = fit.length;
+    if (end < rest.length) {
+      final paragraph = fit.lastIndexOf('\n\n');
+      final line = fit.lastIndexOf('\n');
+      if (paragraph > fit.length ~/ 3) {
+        end = paragraph + 2;
+      } else if (line > 0) {
+        end = line + 1;
+      }
+      for (final label in ['【保存】', '【パスワード】']) {
+        final index = rest.indexOf(label);
+        if (index > 0 && index < end && end <= index + label.length + 1) {
+          end = index;
+        }
+      }
+    }
+    result.add(rest.substring(0, end));
+    rest = rest.substring(end);
+  }
+  return result;
 }

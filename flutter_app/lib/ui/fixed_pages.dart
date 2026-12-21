@@ -1,3 +1,5 @@
+import 'settings_divider.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show LicenseRegistry;
@@ -268,7 +270,7 @@ class _FixedLicensePageState extends State<FixedLicensePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('ライセンス')),
+    appBar: AppBar(bottom: const SettingsDivider(), title: const Text('ライセンス')),
     body: Padding(
       padding: const EdgeInsets.all(16),
       child: _licenses.isEmpty

@@ -400,7 +400,7 @@ void main() {
     (const Size(390, 844), 1.0, 'regular'),
   ]) {
     testWidgets(
-      'four column grid pins a saved selection and promotes the previous genre ${config.$3}',
+      'four column grid defers pinning and genre promotion until reentry ${config.$3}',
       (t) async {
         final store = await mount(
           t,
@@ -485,9 +485,17 @@ void main() {
         final before = offset();
         expect(before, greaterThan(0));
 
+        final cardBefore = t.getRect(card('kotaro'));
         await t.tap(button('kotaro'));
         await t.pumpAndSettle();
         expect(store.state.settings.fields['selectedCharacterId'], 'kotaro');
+        expect(t.getRect(card('kotaro')), cardBefore);
+        expect(gridOrder(t), initial);
+        expect(offset(), before);
+        await t.tap(find.text('ホーム').last);
+        await t.pumpAndSettle();
+        await t.tap(find.text('キャラクター').last);
+        await t.pump();
         expect(t.getTopLeft(card('kotaro')), origin);
         expect(gridOrder(t).skip(12).take(3), ['pontarou', 'lulu', 'lilith']);
         expect(offset(), 0);
@@ -566,9 +574,8 @@ void main() {
         expect(beforeReselect.take(2), ['kotaro', 'miria']);
         await t.tap(button('miria'));
         await t.pumpAndSettle();
-        expect(gridOrder(t).take(3), ['miria', 'himari', 'chiyobaa']);
-        expect(gridOrder(t).skip(10).take(3), ['pochi', 'nyao', 'pandamaru']);
-        expect(t.getTopLeft(card('miria')), origin);
+        expect(gridOrder(t), beforeReselect);
+        expect(t.getTopLeft(card('kotaro')), origin);
         expect(t.widget<FilledButton>(button('miria')).onPressed, isNull);
         await t.tap(sort);
         await t.pumpAndSettle();
@@ -579,12 +586,14 @@ void main() {
         expect(t.getTopLeft(card('miria')), origin);
         await t.tap(button('leon'));
         await t.pumpAndSettle();
-        expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
-        expect(gridOrder(t).skip(14).take(3), ['miria', 'himari', 'chiyobaa']);
-        expect(t.getTopLeft(card('leon')), origin);
+        expect(gridOrder(t), reordered);
+        expect(t.getTopLeft(card('miria')), origin);
         await t.tap(find.text('設定').last);
         await t.pumpAndSettle();
-        await open();
+        await t.tap(find.text('キャラクター').last);
+        await t.pump();
+        expect(offset(), 0);
+        expect(gridOrder(t).skip(14).take(3), ['miria', 'himari', 'chiyobaa']);
         expect(t.getTopLeft(card('leon')), origin);
         expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
         expect(

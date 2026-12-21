@@ -49,10 +49,10 @@ void main() {
       (t) async {
         t.view.physicalSize = small
             ? const Size(320, 568)
-            : const Size(394, 854);
+            : const Size(393, 852);
         t.view.devicePixelRatio = 1;
         final padding = FakeViewPadding(
-          top: small ? 20 : 58,
+          top: small ? 20 : 59,
           bottom: small ? 0 : 34,
         );
         t.view.padding = padding;
@@ -89,6 +89,7 @@ void main() {
               : dir;
           if (output == null ||
               (small &&
+                  !name.startsWith('terms-') &&
                   !name.startsWith('plan') &&
                   name != 'ios-ad-settings')) {
             return;
@@ -97,7 +98,7 @@ void main() {
             find.byKey(const ValueKey('capture')),
           );
           await t.runAsync(() async {
-            final image = await boundary.toImage(pixelRatio: 2);
+            final image = await boundary.toImage(pixelRatio: 3);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
             );
@@ -131,7 +132,7 @@ void main() {
                 ),
               )
               .map((e) => e.data),
-          unorderedEquals(['サイトに移動します。よろしいですか？', 'キャンセル', '移動']),
+          unorderedEquals(['サイトに移動していいですか？', 'キャンセル', '移動']),
         );
         await capture('contact');
         await t.tap(find.text('キャンセル'));
@@ -238,7 +239,7 @@ void main() {
           expect(find.byType(TermsPage), findsOneWidget);
           expect(find.byType(Scrollable), findsNothing);
           final read = List.filled(diaryTerms.length, '');
-          for (var page = 1; page < 60; page++) {
+          for (var page = 1; page < 100; page++) {
             expect(t.getRect(find.byType(NavigationBar)), nav);
             expect(
               t.getRect(find.byKey(const ValueKey('diary-banner-slot'))),

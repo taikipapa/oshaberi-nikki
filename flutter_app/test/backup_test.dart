@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,7 +17,39 @@ import 'package:oshaberi_nikki/ui/settings_support.dart';
 import 'editor_test.dart' show MemoryStore, NoAds;
 import 'fixtures.dart';
 
+class _ReadOnlyChannel extends MethodChannel {
+  const _ReadOnlyChannel() : super('com.daitaina.oshaberi/backup');
+  @override
+  Future<T?> invokeMethod<T>(String method, [dynamic arguments]) async {
+    final result = await super.invokeMethod<T>(method, arguments);
+    if (result is Uint8List) return result.asUnmodifiableView() as T;
+    return result;
+  }
+}
+
 void main() {
+  test(
+    'backup messages separate manual failure from automatic destination advice',
+    () {
+      const manual = 'バックアップの完了を確認できませんでした\n空き容量と保存先を確認してください';
+      expect(backupFailureMessage(BackupMode.manual), manual);
+      for (final m in [BackupMode.setup, BackupMode.automatic]) {
+        expect(backupFailureMessage(m), '$manual\n自動保存先は選び直してください');
+      }
+      for (final p in [
+        'lib/ui/backup_page.dart',
+        'lib/services/backup_service.dart',
+        'lib/ui/reminder_settings.dart',
+        'lib/ui/terms.dart',
+      ]) {
+        expect(
+          File(p).readAsStringSync(),
+          isNot(matches(RegExp('[、。]'))),
+          reason: p,
+        );
+      }
+    },
+  );
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -61,7 +94,7 @@ void main() {
       );
       await store.open();
       await store.saveDraft(draft);
-      service = BackupService(store);
+      service = BackupService(store, channel: const _ReadOnlyChannel());
       calls = [];
       protect = hasSecret = true;
       vaultError = unreadable = false;
@@ -495,7 +528,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         final warning = find.byKey(const ValueKey('backup-warning'));
-        final button = find.byKey(const ValueKey('backup-set-password'));
+        final button = find.byKey(
+          ValueKey(saved ? 'backup-change-password' : 'backup-set-password'),
+        );
         await tester.scrollUntilVisible(protected ? button : warning, 120);
         await tester.pumpAndSettle();
         expect(
@@ -508,10 +543,10 @@ void main() {
         expect(find.textContaining('保存当時のパスワード'), findsNothing);
         expect(find.textContaining(RegExp('日記[0-9]+件・下書き')), findsNothing);
         final label = tester.getSemantics(warning).getSemanticsData().label;
-        expect(label, startsWith('注意。'));
+        expect(label, startsWith('注意\n'));
         expect(find.bySemanticsLabel(label), findsOneWidget);
         if (protected) {
-          expect(label, contains('機種変更や再インストールの前にパスワードを控えてください'));
+          expect(label, contains('機種変更や再インストールの前に\nパスワードを控えてください'));
           expect(label, contains('保存したパスワードを確認できません'));
           expect(
             find.descendant(
@@ -698,6 +733,53 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+  testWidgets(
+    'late Face ID waits for foreground and never reappears after leaving',
+    (t) async {
+      late Completer<String> result;
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        if (call.method == 'policy') return {'protected': true, 'saved': true};
+        if (call.method == 'reveal') return result.future;
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(backupChannel, null),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: BackupPage(store: MemoryStore(), onRestore: () {}),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> start() async {
+        result = Completer<String>();
+        await t.tap(find.byTooltip('本人確認して表示'));
+        await t.pump();
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await t.pump();
+      }
+
+      await start();
+      result.complete(password);
+      await t.pump();
+      await t.pump(const Duration(seconds: 3));
+      expect(find.byTooltip('パスワードを隠す'), findsNothing);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.byTooltip('パスワードを隠す'), findsOneWidget);
+      await t.pump(const Duration(seconds: 20));
+      await t.pump();
+      expect(find.byTooltip('パスワードを隠す'), findsNothing);
+      await start();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      result.complete(password);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.byTooltip('パスワードを隠す'), findsNothing);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
   testWidgets('password confirmation, cancellation and small-screen settings', (
     tester,
   ) async {
@@ -748,7 +830,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, password);
     await tester.tap(find.text('次へ'));
     await tester.pumpAndSettle();
-    expect(find.text('パスワードが一致しません。'), findsOneWidget);
+    expect(find.text('パスワードが一致しません'), findsOneWidget);
     await tester.tap(find.text('キャンセル'));
     await tester.pumpAndSettle();
     expect(find.text('手動バックアップ'), findsOneWidget);

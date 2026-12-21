@@ -1,4 +1,4 @@
-import 'billing_fixture.dart' show verifiedMembership;
+import 'billing_fixture.dart' show verifiedMembership, Fake, info, start;
 import 'grid_order.dart';
 
 import 'dart:async';
@@ -6,7 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Fake;
+import 'package:oshaberi_nikki/services/subscription.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:google_mobile_ads/src/ad_instance_manager.dart';
@@ -79,6 +80,117 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  for (final apple in [true, false]) {
+    for (final kind in [
+      UiThemeKind.blue,
+      UiThemeKind.purple,
+      UiThemeKind.navy,
+    ]) {
+      testWidgets(
+        'paid plan stable from first frame and reentry $apple $kind',
+        (t) async {
+          final store = TestSettingsStore();
+          await store.updateSettings(
+            (_) => {'uiTheme': uiThemeUpdate(null, kind)},
+          );
+          final old = subscription;
+          final api = Fake(apple)..current = info(apple: apple);
+          final c = Subscription(api, sales: true, clock: () => start);
+          useSubscriptionForTest(c);
+          addTearDown(() {
+            c.dispose();
+            useSubscriptionForTest(old);
+          });
+          await c.refresh();
+          await mount(t, store);
+          await t.tap(find.text('設定').last);
+          await t.pumpAndSettle();
+          for (var visit = 0; visit < 2; visit++) {
+            api.readGate = Completer<void>();
+            await t.tap(find.byKey(const ValueKey('setting-premium')));
+            await t.pump();
+            final change = find.text('カラーテーマを選ぶ');
+            final button = find.byKey(const ValueKey('premium-theme'));
+            Color? surface() => t
+                .widget<CircleAvatar>(
+                  find.descendant(
+                    of: button,
+                    matching: find.byType(CircleAvatar),
+                  ),
+                )
+                .backgroundColor;
+            final first = surface();
+            expect(first, isNotNull);
+            expect(
+              find.descendant(
+                of: find.byType(PremiumPlanPage),
+                matching: find.text('プレミアムプラン'),
+              ),
+              findsOneWidget,
+            );
+            expect(find.text('色を変更'), findsNothing);
+            final thanks = find.text('ご加入ありがとうございます');
+            expect(t.widget<Text>(thanks).textAlign, TextAlign.center);
+            expect(t.widget<Text>(thanks).maxLines, 1);
+            expect(find.textContaining('次回更新'), findsNothing);
+            expect(c.active, isTrue);
+            expect(c.busy, isTrue);
+            await t.pump(const Duration(milliseconds: 16));
+            expect(surface(), first);
+            await t.pump(const Duration(milliseconds: 500));
+            expect(surface(), first);
+            expect(t.widget<InkWell>(button).onTap, isNotNull);
+            expect(change.hitTestable(), findsOneWidget);
+            final manage = find.text('ストアで契約管理・解約');
+            expect(
+              t
+                  .widget<TextButton>(
+                    find.ancestor(
+                      of: manage,
+                      matching: find.byType(TextButton),
+                    ),
+                  )
+                  .onPressed,
+              isNotNull,
+            );
+            final management = c.manage();
+            expect(await c.manage(), false);
+            expect(await management, true);
+            expect(api.manages, visit + 1);
+            expect(c.busy, true);
+            await t.pump();
+            await t.tap(change);
+            await t.pumpAndSettle();
+            expect(find.byType(ThemeSelectionPage), findsOneWidget);
+            await t.binding.handlePopRoute();
+            await t.pumpAndSettle();
+            api.readGate!.complete();
+            await t.pumpAndSettle();
+            expect(c.busy, isFalse);
+            expect(surface(), first);
+            if (visit == 1) {
+              final row = find.byKey(const ValueKey('premium-character'));
+              await t.tapAt(
+                t.getTopRight(row) + Offset(-6, t.getSize(row).height / 2),
+              );
+              await t.pumpAndSettle();
+              expect(
+                find.byKey(const ValueKey('character-list')),
+                findsOneWidget,
+              );
+              expect(find.byType(PremiumPlanPage), findsNothing);
+              expect(find.byType(NavigationBar), findsOneWidget);
+            } else {
+              Navigator.of(t.element(find.byType(PremiumPlanPage))).pop();
+            }
+            await t.pumpAndSettle();
+          }
+          await t.pumpWidget(const SizedBox());
+        },
+      );
+    }
+  }
+
   test('legacy enabled flag survives reopen as inert data', () async {
     final dir = await Directory.systemTemp.createTemp('oshaberi-legacy-');
     try {
@@ -107,6 +219,80 @@ void main() {
       await dir.delete(recursive: true);
     }
   });
+  testWidgets(
+    'bottom consecutive choices stay put until explicit sort or hidden reentry',
+    (t) async {
+      final store = TestSettingsStore();
+      await verifiedMembership();
+      await mount(t, store, size: const Size(320, 568));
+      final tab = find.text('キャラクター').last;
+      await t.tap(tab);
+      await t.pumpAndSettle();
+      final grid = find.byKey(const ValueKey('character-list'));
+      final scroll = find.descendant(
+        of: grid,
+        matching: find.byType(Scrollable),
+      );
+      ScrollPosition position() => t.state<ScrollableState>(scroll).position;
+      Finder card(String id) => find.byKey(ValueKey('character-card-$id'));
+      final sort = find.byKey(const ValueKey('character-sort'));
+      final ids = gridOrder(t);
+      final origin = t.getTopLeft(card(ids.first));
+      final genres = ['女性', '男性', '動物', 'ファンタジー'];
+      final first = genres.indexWhere(
+        (g) => find
+            .descendant(of: sort, matching: find.text(g))
+            .evaluate()
+            .isNotEmpty,
+      );
+      expect(first, isNonNegative);
+      position().jumpTo(position().maxScrollExtent);
+      await t.pumpAndSettle();
+      final offset = position().pixels;
+      expect(offset, greaterThan(0));
+      for (final id in ids.reversed.take(3)) {
+        final bounds = t.getRect(card(id));
+        await t.tap(card(id));
+        await t.pumpAndSettle();
+        expect(effectiveSelected(store.state.settings), id);
+        expect(t.getRect(card(id)), bounds);
+        expect(gridOrder(t), ids);
+        expect(position().pixels, offset);
+        expect(
+          find.descendant(of: card(id), matching: find.text('選択中')),
+          findsOneWidget,
+        );
+      }
+      final chosen = ids[ids.length - 3];
+      await t.tap(sort);
+      await t.pumpAndSettle();
+      expect(gridOrder(t).first, chosen);
+      expect(position().pixels, 0);
+      expect(
+        find.descendant(of: sort, matching: find.text(genres[(first + 1) % 4])),
+        findsOneWidget,
+      );
+      final last = gridOrder(t).last;
+      position().jumpTo(position().maxScrollExtent);
+      await t.pumpAndSettle();
+      await t.tap(card(last));
+      await t.pumpAndSettle();
+      expect(position().pixels, greaterThan(0));
+      await t.tap(find.text('カレンダー').last);
+      await t.pumpAndSettle();
+      expect(grid, findsNothing);
+      await t.tap(tab);
+      await t.pump();
+      expect(position().pixels, 0);
+      expect(gridOrder(t).first, last);
+      expect(t.getTopLeft(card(last)), origin);
+      final prepared = gridOrder(t);
+      await t.pumpAndSettle();
+      expect(gridOrder(t), prepared);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'all 52 scroll-select without permanent unlock and expiry uses hiyoko fallback',
     (t) async {
@@ -137,7 +323,7 @@ void main() {
         await t.pumpAndSettle();
         expect(effectiveSelected(store.state.settings), id);
         final order = gridOrder(t);
-        expect(order.first, id);
+        expect(order, ids);
         expect(order, hasLength(52));
         expect(order.toSet(), ids.toSet());
         expect(store.state.settings.unlocked, before);
@@ -264,7 +450,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('setting-premium')));
       await t.pumpAndSettle();
-      await t.tap(find.text('色を変更'));
+      await t.tap(find.text('カラーテーマを選ぶ'));
       await t.pumpAndSettle();
       expect(find.byType(ThemeSelectionPage), findsOneWidget);
       await t.ensureVisible(find.byKey(const ValueKey('theme-purple')));
