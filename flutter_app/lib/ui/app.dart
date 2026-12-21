@@ -494,13 +494,25 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _open();
   }
 
+  // Only the first access check can defer a greeting. Later refreshes must
+  // never replace a visible home with a loading state.
+  bool _awaitingFirstAccess = false;
+  bool get _checkingAccess =>
+      subscription.configured &&
+      subscription.busy &&
+      !subscription.checked &&
+      !subscription.active;
+
   bool? _previousPaid, _previousAdBlock, _previousVerification;
   void _membership() {
     if (!mounted || !_loaded) return;
     final paid = subscription.active;
     final block = subscription.suppressAds;
     final verifying = subscription.verifyingFree;
-    if (_previousPaid == paid &&
+    final firstDecision = _awaitingFirstAccess && !_checkingAccess;
+    if (firstDecision) _awaitingFirstAccess = false;
+    if (!firstDecision &&
+        _previousPaid == paid &&
         _previousAdBlock == block &&
         _previousVerification == verifying) {
       return;
@@ -595,6 +607,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       await widget.store.open();
       if (mounted) {
         unawaited(subscription.refresh());
+        _awaitingFirstAccess = _checkingAccess;
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
         unawaited(() async {
@@ -940,7 +953,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     );
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
-    final message = _homeMessage(now, id, state);
+    final saved = state.settings.fields['selectedCharacterId'];
+    final waiting =
+        _awaitingFirstAccess &&
+        saved is String &&
+        widget.catalog.displayId(saved) != id;
+    final message = waiting ? '' : _homeMessage(now, id, state);
     final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -957,7 +975,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           scene.portraitHeight,
           MediaQuery.devicePixelRatioOf(context),
         );
-        if (_portraitKey != key) {
+        if (!waiting && _portraitKey != key) {
           _portraitKey = key;
           _portraits = Future.wait([
             for (final face in ['normal', 'happy', 'worry', 'content', 'anger'])
@@ -983,23 +1001,29 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
               children: [
                 SizedBox(
                   height: scene.portraitHeight,
-                  child: CharacterPortrait(
-                    key: const ValueKey('home-portrait'),
-                    expression: _homeFace,
-                    catalog: widget.catalog,
-                    id: id,
-                    height: scene.portraitHeight,
-                  ),
+                  child: waiting
+                      ? const Center(
+                          child: Icon(Icons.menu_book_rounded, size: 72),
+                        )
+                      : CharacterPortrait(
+                          key: const ValueKey('home-portrait'),
+                          expression: _homeFace,
+                          catalog: widget.catalog,
+                          id: id,
+                          height: scene.portraitHeight,
+                        ),
                 ),
                 SizedBox(height: scene.gap),
                 SizedBox(
                   height: scene.bubbleHeight,
-                  child: SpeechBubble(
-                    key: const ValueKey('home-comment'),
-                    compact: scene.compact,
-                    name: widget.catalog.name(id),
-                    text: message,
-                  ),
+                  child: waiting
+                      ? const Center(child: Text('キャラクターを確認中…'))
+                      : SpeechBubble(
+                          key: const ValueKey('home-comment'),
+                          compact: scene.compact,
+                          name: widget.catalog.name(id),
+                          text: message,
+                        ),
                 ),
                 SizedBox(height: scene.gap),
                 SizedBox(
