@@ -182,7 +182,7 @@ void main() {
     expect(key('launch-icon'), findsNothing);
     expect(
       icon.bottom,
-      closeTo(t.getRect(key('home-comment')).bottom + 8, .01),
+      closeTo(t.getRect(key('home-comment')).bottom + 18, .01),
     );
     expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'miria');
     expect(

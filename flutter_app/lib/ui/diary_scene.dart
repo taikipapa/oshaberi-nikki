@@ -53,11 +53,16 @@ class DiarySceneLayout {
       Rect.fromLTWH(horizontalPadding, verticalPadding, width, portraitHeight);
   Rect get relativeBubble => Rect.fromLTWH(
     horizontalPadding,
-    verticalPadding + portraitHeight + gap,
+    verticalPadding + portraitHeight,
     width,
     bubbleHeight,
   );
-  double get controlsTop => relativeBubble.bottom + gap;
+  // Keep the action row anchored. Results give half of the space below the
+  // bubble to the body, leaving the score and body bottom aligned across routes.
+  double controlsGap({bool result = false}) => result ? gap : gap * 2;
+  double controlsHeight({bool result = false}) =>
+      actionHeight + (result ? gap : 0);
+  double get controlsTop => relativeBubble.bottom + controlsGap();
   Rect get portraitRect => relativePortrait.shift(bodyOrigin);
   Rect get bubbleRect => relativeBubble.shift(bodyOrigin);
   DiarySceneLayout atOrigin(Offset origin) => DiarySceneLayout(

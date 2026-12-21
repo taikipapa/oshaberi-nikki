@@ -1114,7 +1114,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                           height: scene.portraitHeight,
                         ),
                 ),
-                SizedBox(height: scene.gap),
                 SizedBox(
                   height: scene.bubbleHeight,
                   child: waiting
@@ -1126,9 +1125,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                           text: message,
                         ),
                 ),
-                SizedBox(height: scene.gap),
+                SizedBox(height: scene.controlsGap()),
                 SizedBox(
-                  height: scene.actionHeight,
+                  height: scene.controlsHeight(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1918,7 +1917,6 @@ class DiarySceneFrame extends StatelessWidget {
                 expression: expression,
               ),
             ),
-            SizedBox(height: scene.gap),
             SizedBox(
               height: scene.bubbleHeight,
               child: SpeechBubble(
@@ -1928,8 +1926,11 @@ class DiarySceneFrame extends StatelessWidget {
                 text: message,
               ),
             ),
-            SizedBox(height: scene.gap),
-            SizedBox(height: scene.actionHeight, child: controls),
+            SizedBox(height: scene.controlsGap(result: complete)),
+            SizedBox(
+              height: scene.controlsHeight(result: complete),
+              child: controls,
+            ),
           ],
         ),
       );

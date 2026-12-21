@@ -240,6 +240,9 @@ void main() {
       expect(view.onDelete, isNull);
       expect(find.byType(Scrollable), findsNothing);
       final frame = find.byKey(const ValueKey('result-content-frame'));
+      expect(comment.top, portrait.bottom);
+      expect(t.getRect(frame).top, comment.bottom + 10 + 48);
+      expect(t.getSize(frame).height, 114);
       final full = view.entry.content;
       final pages = <String>[];
       for (var i = 0; i < 100; i++) {
@@ -288,7 +291,11 @@ void main() {
         date,
       );
       final frame = find.byKey(const ValueKey('result-content-frame'));
-      expect(t.getSize(frame).height, greaterThan(0));
+      final bubble = t.getRect(find.byKey(const ValueKey('saved-comment')));
+      final portrait = t.getRect(find.byKey(const ValueKey('saved-portrait')));
+      expect(bubble.top, portrait.bottom);
+      expect(t.getRect(frame).top, bubble.bottom + 10 + 48);
+      expect(t.getSize(frame).height, 114);
       expect(
         t
             .widget<Text>(

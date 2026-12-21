@@ -215,7 +215,11 @@ void main() {
             expect(portrait.top, 32);
           }
           expect(bubble.height, 130);
+          expect(bubble.top, portrait.bottom);
+          final gap = config.$1.width == 390 ? 10.0 : 5.0;
           final action = rect(t, 'home-write');
+          expect(action.top, bubble.bottom + 2 * gap);
+          expect(action.height, config.$2 == 1.0 ? 152 : 154);
           if (originalPortrait != null) {
             same(originalPortrait, portrait);
             same(originalBubble!, bubble);
@@ -238,6 +242,12 @@ void main() {
           }
           same(portrait, rect(t, 'editor-portrait'));
           same(bubble, rect(t, 'editor-comment'));
+          final frame = rect(t, 'result-content-frame');
+          expect(frame.top, action.top - gap + 48);
+          expect(frame.bottom, action.bottom);
+          expect(frame.height, action.height - 48 + gap);
+          expect(rect(t, 'result-score').center.dy, action.top - gap + 24);
+          expect(t.getRect(find.byType(NavigationBar)), footer);
           expect(find.byKey(const ValueKey('result-home')), findsNothing);
           expect(find.byType(Scrollable), findsNothing);
           expect(t.takeException(), isNull);
