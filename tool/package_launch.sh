@@ -9,10 +9,10 @@ size_icon() {
 for scale in 1 2 3; do
   suffix="@${scale}x"
   if [ "$scale" = 1 ]; then suffix=""; fi
-  size_icon "$((scale*168))" "$ios/LaunchImage$suffix.png"
+  size_icon "$((scale*236))" "$ios/LaunchImage$suffix.png"
 done
-size_icon 672 assets/launch.png
-for spec in mdpi:168 hdpi:252 xhdpi:336 xxhdpi:504 xxxhdpi:672; do
+size_icon 944 assets/launch.png
+for spec in mdpi:236 hdpi:354 xhdpi:472 xxhdpi:708 xxxhdpi:944; do
   path="$android/drawable-${spec%:*}"
   mkdir -p "$path"
   size_icon "${spec#*:}" "$path/launch_mark.png"

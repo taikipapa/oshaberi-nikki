@@ -183,6 +183,8 @@ void main() {
       final original = store.current.settings.stored;
       await mount(t, store);
       expect(key('launch-icon'), findsOneWidget);
+      expect(t.getSize(key('launch-icon')).width, closeTo(393 * .6, .01));
+      expect(t.getCenter(key('launch-icon')), const Offset(196.5, 426));
       expect(
         t
             .widget<RawImage>(
@@ -206,7 +208,10 @@ void main() {
         t.widget<SpeechBubble>(key('launch-comment')).text,
         launchLines['kaito'],
       );
-      expect(t.getRect(key('launch-spinner')).bottom, lessThanOrEqualTo(818));
+      final spinner = t.getRect(key('launch-spinner'));
+      expect(spinner.size, const Size.square(32));
+      expect(spinner.center.dx, 196.5);
+      expect(spinner.center.dy, closeTo((bubble.bottom + 818) / 2, .01));
       expect(key('home-write').hitTestable(), findsNothing);
       await t.pump(const Duration(milliseconds: 499));
       await capture(t, '02-introduction');
@@ -278,6 +283,10 @@ void main() {
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);
       expect(key('launch-write').hitTestable(), findsOneWidget);
+      expect(
+        t.getRect(key('launch-spinner')).bottom,
+        lessThan(t.getRect(key('launch-write')).top),
+      );
       expect(t.widget<SpeechBubble>(key('launch-comment')).name, 'さくら');
       api.gate.complete();
       await t.pump();

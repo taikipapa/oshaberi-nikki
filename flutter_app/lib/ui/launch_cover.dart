@@ -99,6 +99,8 @@ class _LaunchCoverState extends State<_LaunchCover> {
   @override
   Widget build(BuildContext context) {
     final id = widget.id;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final side = MediaQuery.sizeOf(context).shortestSide * .6;
     return Theme(
       data: DiaryTheme.light,
       child: Stack(
@@ -109,6 +111,7 @@ class _LaunchCoverState extends State<_LaunchCover> {
             child: Scaffold(
               backgroundColor: DiaryTheme.background,
               resizeToAvoidBottomInset: false,
+              extendBody: true,
               bottomNavigationBar: Visibility(
                 visible: false,
                 maintainSize: true,
@@ -130,15 +133,22 @@ class _LaunchCoverState extends State<_LaunchCover> {
                   builder: (context, constraints) {
                     final scene = DiarySceneLayout.home(
                       context,
-                      constraints.biggest,
+                      // The extended body reports the hidden footer as bottom padding.
+                      Size(
+                        constraints.maxWidth,
+                        constraints.maxHeight -
+                            MediaQuery.paddingOf(context).bottom,
+                      ),
                       widget.catalog,
                       id,
                       '日記を書く',
                     );
                     return Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: scene.horizontalPadding,
-                        vertical: scene.verticalPadding,
+                      padding: EdgeInsets.fromLTRB(
+                        scene.horizontalPadding,
+                        scene.verticalPadding,
+                        scene.horizontalPadding,
+                        safeBottom,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,18 +173,35 @@ class _LaunchCoverState extends State<_LaunchCover> {
                               text: launchLines[id]!,
                             ),
                           ),
-                          if (_slow && widget.onWrite != null)
-                            Expanded(
-                              child: Center(
-                                child: FilledButton(
-                                  key: const ValueKey('launch-write'),
-                                  onPressed: widget.onWrite,
-                                  child: Text(
-                                    widget.hasEntry ? '書いた日記を見る' : '日記を書く',
-                                  ),
-                                ),
+                          Expanded(
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_visible)
+                                    const SizedBox.square(
+                                      dimension: 32,
+                                      child: CircularProgressIndicator(
+                                        key: ValueKey('launch-spinner'),
+                                        strokeWidth: 3.5,
+                                        color: DiaryTheme.accent,
+                                        semanticsLabel: '読み込み中',
+                                      ),
+                                    ),
+                                  if (_slow && widget.onWrite != null) ...[
+                                    const SizedBox(height: 12),
+                                    FilledButton(
+                                      key: const ValueKey('launch-write'),
+                                      onPressed: widget.onWrite,
+                                      child: Text(
+                                        widget.hasEntry ? '書いた日記を見る' : '日記を書く',
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
+                          ),
                         ],
                       ),
                     );
@@ -183,33 +210,15 @@ class _LaunchCoverState extends State<_LaunchCover> {
               ),
             ),
           ),
-          if (_visible)
-            const SafeArea(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: 16),
-                  child: SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      key: ValueKey('launch-spinner'),
-                      strokeWidth: 2.5,
-                      color: DiaryTheme.accent,
-                      semanticsLabel: '読み込み中',
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else
-            const ColoredBox(
+          if (!_visible)
+            ColoredBox(
               color: DiaryTheme.background,
               child: Center(
                 child: Image(
-                  key: ValueKey('launch-icon'),
+                  key: const ValueKey('launch-icon'),
                   image: launchIcon,
-                  width: 168,
-                  height: 168,
+                  width: side,
+                  height: side,
                   semanticLabel: 'おしゃべり日記帳',
                 ),
               ),
