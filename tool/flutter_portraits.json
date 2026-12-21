@@ -1111,8 +1111,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/takumi_anger.webp",
-        "sha256": "54d7a951aee6e33c6a5235e60e8d90ea5a6c4522c9ff3088409a875df81b93b5",
-        "bytes": 136722,
+        "sha256": "62252e9a18e99cd4dbbe6410ac3c0e2a284e06b6143ad55031d863379f5d606d",
+        "bytes": 137512,
         "producer": "producer02"
       },
       "concern": {
@@ -1687,8 +1687,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/chikage_anger.webp",
-        "sha256": "546e2f521062b2960340043e2300b8d8a50197b5806f95a77c26244a75e32d82",
-        "bytes": 182672,
+        "sha256": "cb635212781d39b2d3ef03ffb4dac96178f4121858cd894948c07b2ed017a134",
+        "bytes": 181706,
         "producer": "imagegen"
       },
       "concern": {
@@ -1719,8 +1719,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/kureha_anger.webp",
-        "sha256": "fcbe6d509d94083a5adc4cdcb88cea2305acdaffd64eedb5f24ad819b3f492fa",
-        "bytes": 203784,
+        "sha256": "38e69382c3610affd23e6f9a6096c57e407a200b69c61dfaec79c40da105e70e",
+        "bytes": 202738,
         "producer": "imagegen"
       },
       "concern": {
@@ -1751,8 +1751,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/mitsuka_anger.webp",
-        "sha256": "5bbf37e97ca9da52eb58398c1df2aad038c90a66a2e0455c474e9c892fb31087",
-        "bytes": 282680,
+        "sha256": "1b1856d1dd5fc698fdda2487daa16e73aba36116e0ddf0f59cef9d844b8888cf",
+        "bytes": 281262,
         "producer": "imagegen"
       },
       "concern": {
@@ -1783,8 +1783,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/ritsu_anger.webp",
-        "sha256": "d1a16475776e41b4736a0bb0714c6e61d36c399e9bfd58aecbbbad48a1d93883",
-        "bytes": 215344,
+        "sha256": "c51828ea6f245608edcf22280451b694391fc06af03c4748270989df4198e1b3",
+        "bytes": 214084,
         "producer": "imagegen"
       },
       "concern": {
@@ -1815,8 +1815,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/sae_anger.webp",
-        "sha256": "b1bbaef41fe2c8edaf160d113b18d6cb7f4e39a47719c079b7d26855b9c60a0c",
-        "bytes": 186732,
+        "sha256": "eb45dc43134e3d1396089f9ec2eb8d366edc982274c51664a31c1e60b5ea044c",
+        "bytes": 185290,
         "producer": "imagegen"
       },
       "concern": {
@@ -1847,8 +1847,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/rinka_anger.webp",
-        "sha256": "b231749a2d192a44e5c90b3b9de4f5256ad5b972d9a8c856841ea374fd958178",
-        "bytes": 313310,
+        "sha256": "8183e816c9e147c36eb2d05d2f52ff8a54df94d220fd996b6032b495f1d6520c",
+        "bytes": 313068,
         "producer": "imagegen"
       },
       "concern": {
@@ -1879,8 +1879,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/shizuru_anger.webp",
-        "sha256": "c4e5cfe0ba9365bbfd8150b8767beec0a8e33dc23317549489c81f5101600578",
-        "bytes": 189914,
+        "sha256": "e788ffd5fa9c1d326445744e9ada5dba7998f284ee8aac92d791a38992798ce9",
+        "bytes": 189686,
         "producer": "imagegen"
       },
       "concern": {
@@ -1911,8 +1911,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/natsume_anger.webp",
-        "sha256": "ab356352aa5214f571eb30447d1c0194f25c7972d6c4efdf38357e0b95f8fc2f",
-        "bytes": 198736,
+        "sha256": "39c8393bfc0a9bb5b4fa667bee024a20bfaa1abfd5defc3d7c47767af419df2f",
+        "bytes": 198220,
         "producer": "imagegen"
       },
       "concern": {
@@ -1943,8 +1943,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/suzu_anger.webp",
-        "sha256": "67a32de83257fdd305a3dc7601ea72ae10b98dc009854e64288735ad6eae1a49",
-        "bytes": 219102,
+        "sha256": "7960eac5d323968556dea0c0a8e94753f8be82800fe52b5eaf805c17a127f9bf",
+        "bytes": 217958,
         "producer": "imagegen"
       },
       "concern": {
@@ -1975,8 +1975,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/iori_anger.webp",
-        "sha256": "0339146151b939b2d373e20688eab5a1b3ad469e678eae67ed10720f41e6ad8f",
-        "bytes": 144282,
+        "sha256": "91e4cb505d7b2c888c9a5a96a1022e9f761b46fad75169bc7ac9a0d5687606b4",
+        "bytes": 144248,
         "producer": "imagegen"
       },
       "concern": {
@@ -2007,8 +2007,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/kasumi_anger.webp",
-        "sha256": "1f3b5546ca99cf74cfff01706c99ca1ede06b5f992de2d53382b1727f7c08d16",
-        "bytes": 302090,
+        "sha256": "524171960e508a4f7da963613e9ae4c2b64c8f2c78a28ac8f3db1b85c6579dac",
+        "bytes": 302016,
         "producer": "imagegen"
       },
       "concern": {
@@ -2039,8 +2039,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/akane_anger.webp",
-        "sha256": "019ad4f29032d5f783cdcaa1438fb1bfbc32577fd4b0e80839e10e3b6dfde062",
-        "bytes": 262364,
+        "sha256": "e085c7b9efc1bde14dc0822db46be5091042ec79baac86f1416da588cd375c66",
+        "bytes": 261442,
         "producer": "imagegen"
       },
       "concern": {
@@ -2071,8 +2071,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/chitose_anger.webp",
-        "sha256": "c1ce1d1874c1f21bb87a18adc1affe2cdcf2b76ba4ccd88ac95ce83425beb7ca",
-        "bytes": 242178,
+        "sha256": "3c034b8e055d1623907267d1ce1041abba011d4230191f99ef5edabdaeaee7b5",
+        "bytes": 241802,
         "producer": "imagegen"
       },
       "concern": {
@@ -2103,8 +2103,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/sayuri_anger.webp",
-        "sha256": "0ae6b704aa17e1cc67963d03e5e1b865960a794a13b8df747d50dd8b3b9fd5eb",
-        "bytes": 199264,
+        "sha256": "e7b7d2eb3dbb6f9795d83843ea20e6ea7816cafcc17d9ccf1e32238b1cb91041",
+        "bytes": 198928,
         "producer": "imagegen"
       },
       "concern": {
@@ -2135,8 +2135,8 @@
       },
       "anger": {
         "path": "assets/characters/portraits/reika_anger.webp",
-        "sha256": "c55a7ee4ebff5e5b2e6a2e3258636691e0985fe189a9ced34b1442f65d2808a2",
-        "bytes": 193970,
+        "sha256": "608370d088fbac723b52c5b2c91ec3d2381488af385760f4719496fef0c031cd",
+        "bytes": 193520,
         "producer": "imagegen"
       },
       "concern": {
