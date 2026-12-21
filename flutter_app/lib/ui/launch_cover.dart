@@ -100,7 +100,19 @@ class _LaunchCoverState extends State<_LaunchCover> {
   Widget build(BuildContext context) {
     final id = widget.id;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final side = MediaQuery.sizeOf(context).shortestSide * .6;
+    final size = MediaQuery.sizeOf(context);
+    final insets = MediaQuery.viewPaddingOf(context);
+    // Symmetric bounds keep the artwork centered even with a cutout.
+    final width =
+        size.width -
+        2 * (insets.left > insets.right ? insets.left : insets.right);
+    final height =
+        size.height -
+        2 * (insets.top > insets.bottom ? insets.top : insets.bottom);
+    final side = ((width < height ? width : height) - 24).clamp(
+      0.0,
+      double.infinity,
+    );
     return Theme(
       data: DiaryTheme.light,
       child: Stack(
@@ -179,13 +191,18 @@ class _LaunchCoverState extends State<_LaunchCover> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (_visible)
-                                    const SizedBox.square(
-                                      dimension: 32,
-                                      child: CircularProgressIndicator(
-                                        key: ValueKey('launch-spinner'),
-                                        strokeWidth: 3.5,
-                                        color: DiaryTheme.accent,
-                                        semanticsLabel: '読み込み中',
+                                    const Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: SizedBox.square(
+                                          dimension: 56,
+                                          child: CircularProgressIndicator(
+                                            key: ValueKey('launch-spinner'),
+                                            strokeWidth: 5,
+                                            color: DiaryTheme.accent,
+                                            semanticsLabel: '読み込み中',
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   if (_slow && widget.onWrite != null) ...[

@@ -183,7 +183,7 @@ void main() {
       final original = store.current.settings.stored;
       await mount(t, store);
       expect(key('launch-icon'), findsOneWidget);
-      expect(t.getSize(key('launch-icon')).width, closeTo(393 * .6, .01));
+      expect(t.getSize(key('launch-icon')).width, 369);
       expect(t.getCenter(key('launch-icon')), const Offset(196.5, 426));
       expect(
         t
@@ -209,7 +209,7 @@ void main() {
         launchLines['kaito'],
       );
       final spinner = t.getRect(key('launch-spinner'));
-      expect(spinner.size, const Size.square(32));
+      expect(spinner.size, const Size.square(56));
       expect(spinner.center.dx, 196.5);
       expect(spinner.center.dy, closeTo((bubble.bottom + 818) / 2, .01));
       expect(key('home-write').hitTestable(), findsNothing);
@@ -278,11 +278,20 @@ void main() {
         ..current = DiaryState(
           settings: DiarySettings({'selectedCharacterId': 'kaito'}),
         );
-      await mount(t, store, id: 'sakura');
+      await mount(t, store, id: 'sakura', small: !apple);
+      expect(t.getRect(key('launch-icon')).left, 12);
       await decode(t, 'launch-portrait');
       await t.pump(const Duration(seconds: 4));
       expect(key('home-portrait'), findsNothing);
       expect(key('launch-write').hitTestable(), findsOneWidget);
+      expect(
+        t.getRect(key('launch-write')).bottom,
+        lessThanOrEqualTo(apple ? 818 : 534),
+      );
+      expect(
+        t.getRect(key('launch-spinner')).top,
+        greaterThan(t.getRect(key('launch-comment')).bottom),
+      );
       expect(
         t.getRect(key('launch-spinner')).bottom,
         lessThan(t.getRect(key('launch-write')).top),
