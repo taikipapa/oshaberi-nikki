@@ -2201,6 +2201,9 @@ enum _Genre {
     'iori',
     'kasumi',
     'akane',
+    'chitose',
+    'sayuri',
+    'reika',
   }),
   men('男性', {
     'leon',

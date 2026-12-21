@@ -2055,6 +2055,102 @@
         "bytes": 2246230,
         "producer": "imagegen"
       }
+    },
+    "chitose": {
+      "normal": {
+        "path": "assets/characters/portraits/chitose_normal.png",
+        "sha256": "b682c2602b3945f5205246beef52bca31c51177ab8b051049c7040e302f4577c",
+        "bytes": 2104464,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/chitose_joy.png",
+        "sha256": "6618c70e1b061ce47b2130e1ca1bcc9a7fb4e540c984f0f26bdc6415c0de8882",
+        "bytes": 2100500,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/chitose_anger.png",
+        "sha256": "9e6c0dd983bc2311fc5374dd161f23bb8c2941e6d2edb9d17905ef176b9da006",
+        "bytes": 2099660,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/chitose_concern.png",
+        "sha256": "704825338a20000dc776011e8f911236600d8a8758735c4de09234b32d516914",
+        "bytes": 2098754,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/chitose_content.png",
+        "sha256": "13e2c612bbc12f9a1de266b758a87a6d9b99ac4103d39d5d55eb7156da0ad251",
+        "bytes": 2096765,
+        "producer": "imagegen"
+      }
+    },
+    "sayuri": {
+      "normal": {
+        "path": "assets/characters/portraits/sayuri_normal.png",
+        "sha256": "a2e4ebe666b75bd73a764446888384781d7f4b559b7756fe6f9a568111af63e2",
+        "bytes": 2191160,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/sayuri_joy.png",
+        "sha256": "c5b8db788b580c77bedfc79b1eccc10f669665d94d7ce2bc47fb28a2ac50effb",
+        "bytes": 2186468,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/sayuri_anger.png",
+        "sha256": "5637805c97ec98bc9038191d2ad95aa3a865be1a659454a3a7f78cebc0b755e0",
+        "bytes": 2186706,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/sayuri_concern.png",
+        "sha256": "0e1321e131e60f9e9d43e79adfadcc1a556a3894965af30f4ae4563190ebba7b",
+        "bytes": 2188148,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/sayuri_content.png",
+        "sha256": "1f62b5641fc58f88129389e48942f378db4f013a531a9e9c900cabf6335bd18f",
+        "bytes": 2184904,
+        "producer": "imagegen"
+      }
+    },
+    "reika": {
+      "normal": {
+        "path": "assets/characters/portraits/reika_normal.png",
+        "sha256": "b169bc4ec905fcb341199b951732f6595abd4a16ef68fc93d9eefdc5ac598777",
+        "bytes": 1951760,
+        "producer": "imagegen"
+      },
+      "joy": {
+        "path": "assets/characters/portraits/reika_joy.png",
+        "sha256": "417591fb59d8848ff7605180d59412aa950053b3e6bf5f5c5daf4d43d7a08ff6",
+        "bytes": 1941814,
+        "producer": "imagegen"
+      },
+      "anger": {
+        "path": "assets/characters/portraits/reika_anger.png",
+        "sha256": "ea47a07d5202a8681e253e588caf3a0d15efca8295c190eceafdb2963705cb3c",
+        "bytes": 1942823,
+        "producer": "imagegen"
+      },
+      "concern": {
+        "path": "assets/characters/portraits/reika_concern.png",
+        "sha256": "0eea60e1ced5ae5c98dbbad5540e5c5ba200a62d6ee5333a9684a13092e02909",
+        "bytes": 1942851,
+        "producer": "imagegen"
+      },
+      "content": {
+        "path": "assets/characters/portraits/reika_content.png",
+        "sha256": "22cae42e9f8c234af432a66c442ac8675427fd7a03a66e2db61f23125778a4b3",
+        "bytes": 1935389,
+        "producer": "imagegen"
+      }
     }
   }
 }

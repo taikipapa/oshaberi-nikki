@@ -82,15 +82,16 @@ void main() {
   test(
     'each new reward is independent and expires to the designated character',
     () {
-      expect(additionalFallbacks, hasLength(44));
+      expect(additionalFallbacks, hasLength(47));
       for (final id in [
         'chikage', 'kureha', 'mitsuka', 'ritsu',
         'sae', 'rinka', 'shizuru', 'natsume',
         'suzu', 'iori', 'kasumi', 'akane',
+        'chitose', 'sayuri', 'reika',
       ]) {
         expect(additionalFallbacks[id], 'miria');
       }
-      expect(catalog.characters, hasLength(64));
+      expect(catalog.characters, hasLength(67));
       final base = DiarySettings({
         'unlockedCharacterIds': ['serina'],
         'unknown': 42,
@@ -1735,12 +1736,13 @@ void main() {
     void check(String selected) {
       final order = gridOrder(t);
       expect(order.first, selected);
-      expect(order.toSet(), hasLength(64));
+      expect(order.toSet(), hasLength(67));
       for (final group in [
         ['sakura', 'serina', 'yui', if (selected != 'miria') 'miria', 'himari'],
         ['nagisa', 'chikage', 'kureha', 'mitsuka', 'ritsu'],
         ['ritsu', 'sae', 'rinka', 'shizuru', 'natsume'],
         ['natsume', 'suzu', 'iori', 'kasumi', 'akane'],
+        ['akane', 'chitose', 'sayuri', 'reika'],
         ['haru', 'genjii', if (selected != 'leon') 'leon', 'kaito'],
         ['pandamaru', 'pochi', 'nyao'],
         ['lulu', 'pontarou', 'lilith'],
@@ -1851,7 +1853,7 @@ void main() {
 
       void expectTop(String label, List<String> first) {
         final ids = gridOrder(t);
-        expect(ids, hasLength(64));
+        expect(ids, hasLength(67));
         expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
         expect(ids.take(first.length), first);
         expect(

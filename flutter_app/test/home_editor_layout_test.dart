@@ -519,7 +519,7 @@ void main() {
           );
           expect(offset(), 0);
           final ids = gridOrder(t);
-          expect(ids, hasLength(64));
+          expect(ids, hasLength(67));
           expect(ids.toSet(), catalog.characters.map((c) => c['id']).toSet());
           expect(ids.first, 'kotaro');
           expect(ids[1], groups[label]!.split(' ').first);
@@ -581,7 +581,7 @@ void main() {
         await t.pumpAndSettle();
         final reordered = gridOrder(t);
         expect(reordered.take(3), ['miria', 'leon', 'kaito']);
-        expect(reordered, hasLength(64));
+        expect(reordered, hasLength(67));
         expect(reordered.toSet(), initial.toSet());
         expect(t.getTopLeft(card('miria')), origin);
         await t.tap(button('leon'));
