@@ -1,6 +1,6 @@
 // Authored lines are keyed by stable character IDs. No randomness during export.
 import {readFileSync} from 'node:fs';
-const rows = (file, width, count=36) => {
+const rows = (file, width, count=44) => {
   const result = new Map();
   for (const line of readFileSync(new URL(file, import.meta.url), 'utf8').trim().split('\n')) {
     if (!line || line.startsWith('#')) continue;
@@ -11,12 +11,15 @@ const rows = (file, width, count=36) => {
   if (result.size !== count) throw Error('Unexpected row count in '+file);
   return result;
 };
-const reactions = rows('reaction_voices.txt',9,11);
+const reactions = rows('reaction_voices.txt',9,14);
 const cast = rows('new_characters.txt',20);
 const prompts = rows('new_character_prompts.txt',9);
 const lines = rows('new_character_lines.txt',11);
 // Each register supplies complete clauses, not suffix substitutions.
 const voices = {
+  sister: 'おはようさん|やあ元気かい？|お疲れさん|だね|何から片付けるんだい？|何が気にかかるんだい？|話せてよかったよ|また顔を見せなよ|読み返してみるかい？|点だけでもいいんだよ|声でも文字でもいいよ',
+  kyoto: 'おはようさん|こんにちは|お疲れさんどす|どすなあ|今朝のお加減はどない？|何が心に残りはった？|ほんまにおおきに|またおいでやす|読み返してみはる？|点だけでもええんよ|声でも文字でもええよ',
+  hakata: 'おはよう！|こんにちは！|お疲れさまやね|やね|今日はどげん過ごすと？|どの話からにすると？|話してくれてありがとね|また寄っていきんしゃい|読み返してみらん？|点だけでもよかよ|声でも文字でもよかよ',
   lady: 'おはよう|こんにちは|お疲れさま|ね|今日はどんな気分かしら？|覚えておきたいことは？|話してくれてありがとう|いつでも会いに来てね|読み返してみる？|どちらでもいいのよ|声でも文字でもいいわよ',
   casual: 'おはよう！|こんにちは！|お疲れさま！|だね|まず何から始めよっか？|どの場面から話したい？|聞かせてくれてありがと！|また気軽に遊びに来てね|読み返すのも楽しいかも！|点数だけでもいいよ！|声でも文字でもいいよ！',
   polite: 'おはようございます|こんにちは|お疲れさまです|でしたね|どうお過ごしになりますか？|お心に残る場面はありますか？|お話をありがとうございます|いつでもお待ちしています|読み返してみませんか？|点数だけでも大丈夫です|声と文字のどちらでもどうぞ',
@@ -38,7 +41,7 @@ for (const [id,fields] of cast) {
   const [hello,hi,thanks,ending,plan,ask,gratitude,again,read,skip,method] = voices[voice].split('|');
   const fallbackCharacterId = {M:'leon',F:'miria'}[sex];
   if (!fallbackCharacterId) throw Error('Missing fallback '+id);
-  const nameCall = name + ({polite:'です',old:'じゃ',samurai:'でござる',lady:'よ',formal:'だよ',coach:'だ！',captain:'だピヨ！',king:'だぞ！',rough:'だぞ！'}[voice] ?? 'だよ');
+  const nameCall = name + ({sister:'だよ',kyoto:'どす',hakata:'ばい',polite:'です',old:'じゃ',samurai:'でござる',lady:'よ',formal:'だよ',coach:'だ！',captain:'だピヨ！',king:'だぞ！',rough:'だぞ！'}[voice] ?? 'だよ');
   const home = {
     morning:[join(hello,am),join(hello,nameCall)],
     noon:[join(hi,pm),join(hi,day)],
@@ -61,6 +64,7 @@ for (const [id,fields] of cast) {
     join(day+'の気持ちを点にすると',points),
   ];
   const emphasis = {
+    sister:'気が向いたらでいいよ', kyoto:'ひと言でもええんよ', hakata:'短くてもよかけんね',
     lady:'決めるのはあなたよ', polite:'ご無理はなさらずに', casual:'ひと言でもいいよ！',
     soft:'ひと言でもいいんだよ', formal:'君の好きにしていいよ', old:'気の向くままでよいのじゃ',
     rough:'ひと言でもいいんだぜ', coach:'一行からでも十分だ！', captain:'一行でも立派ピヨ！',

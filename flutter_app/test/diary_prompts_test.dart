@@ -103,13 +103,13 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  test('all 56 voices are two short lines without diary fields', () {
+  test('all 64 voices are two short lines without diary fields', () {
     expect(
       reminderCopy.keys.toSet(),
       catalog.characters.map((c) => c['id']).toSet(),
     );
-    expect(reminderCopy.length, 56);
-    expect(reminderCopy.values.toSet(), hasLength(56));
+    expect(reminderCopy.length, 64);
+    expect(reminderCopy.values.toSet(), hasLength(64));
     for (final body in reminderCopy.values) {
       final lines = body.split('\n');
       expect(lines, hasLength(2));
