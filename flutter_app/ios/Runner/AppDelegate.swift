@@ -501,14 +501,131 @@ enum BackupCipher {
 
 import LocalAuthentication
 
-// Only an installation identifier lives in the app container. Keychain data
-// is device-only and is never queried without this non-restorable identifier.
+// The local receipt retains only digests and the transaction UUID.
+// No diary content, passwords or destination paths are stored in it.
+// FixedBackup begins
+enum BackupWriteError: String, Error {
+  case conflict, unsupported, verify, interrupted, access, space
+}
+
+struct FixedBackup {
+  static let name = "おしゃべり日記.oshaberi"
+  let directory: URL
+  let records: URL
+  let limit: Int
+  let files = FileManager.default
+
+  private struct Intent: Codable {
+    let id: UUID
+    let old: Data?
+    let new: Data
+    var temporary: String { "Oshaberi-\(id.uuidString).pending" }
+  }
+
+  private func digest(_ url: URL) throws -> Data? {
+    let names = try files.contentsOfDirectory(atPath: directory.path)
+    // An evicted iCloud document may only have a placeholder on disk.
+    if names.contains(".\(url.lastPathComponent).icloud") { throw BackupWriteError.unsupported }
+    let matches = names.filter { $0.lowercased() == url.lastPathComponent.lowercased() }
+    if matches.isEmpty { return nil }
+    guard matches.count == 1, matches[0] == url.lastPathComponent else { throw BackupWriteError.conflict }
+    let meta = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey,
+      .ubiquitousItemHasUnresolvedConflictsKey, .ubiquitousItemDownloadingStatusKey])
+    guard meta.isRegularFile == true, meta.isSymbolicLink != true,
+          meta.ubiquitousItemHasUnresolvedConflicts != true else { throw BackupWriteError.conflict }
+    if let status = meta.ubiquitousItemDownloadingStatus, status != .current {
+      throw BackupWriteError.unsupported
+    }
+    let handle = try FileHandle(forReadingFrom: url)
+    defer { try? handle.close() }
+    var sum = SHA256()
+    var total = 0
+    while let chunk = try handle.read(upToCount: 65536), !chunk.isEmpty {
+      total += chunk.count
+      guard total <= limit else { throw BackupWriteError.conflict }
+      sum.update(data: chunk)
+    }
+    return Data(sum.finalize())
+  }
+
+  private func move(_ source: URL, _ target: URL, swap: Bool) throws {
+    let flags = UInt32(swap ? RENAME_SWAP : RENAME_EXCL)
+    let failure = try source.withUnsafeFileSystemRepresentation { a in
+      try target.withUnsafeFileSystemRepresentation { b -> Int32 in
+        guard let a, let b else { throw BackupWriteError.unsupported }
+        return renamex_np(a, b, flags) == 0 ? 0 : errno
+      }
+    }
+    guard failure == 0 else {
+      switch failure {
+      case EEXIST: throw BackupWriteError.conflict
+      case ENOSPC: throw BackupWriteError.space
+      case EACCES, EPERM, EROFS: throw BackupWriteError.access
+      default: throw BackupWriteError.unsupported
+      }
+    }
+  }
+
+  func save(_ data: Data) throws -> String {
+    let key = SHA256.hash(data: Data(directory.standardizedFileURL.path.utf8))
+      .map { String(format: "%02x", $0) }.joined()
+    let receipt = records.appendingPathComponent("fixed-" + key)
+    let final = directory.appendingPathComponent(Self.name)
+    let last = files.fileExists(atPath: receipt.path)
+      ? try JSONDecoder().decode(Intent.self, from: Data(contentsOf: receipt)) : nil
+    let old = try digest(final)
+    if let old, old != last?.new && old != last?.old { throw BackupWriteError.conflict }
+    if let last {
+      let temp = directory.appendingPathComponent(last.temporary)
+      if let remaining = try digest(temp) {
+        guard (remaining == last.new && old == last.old) ||
+              (remaining == last.old && old == last.new) else { throw BackupWriteError.interrupted }
+        try files.removeItem(at: temp)
+      }
+    }
+    let intent = Intent(id: UUID(), old: old, new: Data(SHA256.hash(data: data)))
+    let stage = directory.appendingPathComponent(intent.temporary)
+    let encoded = try JSONEncoder().encode(intent)
+    try encoded.write(to: receipt, options: [.atomic, .completeFileProtection])
+    guard try Data(contentsOf: receipt) == encoded else { throw BackupWriteError.verify }
+    try data.write(to: stage, options: .withoutOverwriting)
+    var published = false
+    do {
+      let handle = try FileHandle(forWritingTo: stage)
+      try handle.synchronize()
+      try handle.close()
+      guard try digest(stage) == intent.new, try digest(final) == old else { throw BackupWriteError.verify }
+      try move(stage, final, swap: old != nil)
+      published = true
+      guard try digest(final) == intent.new, try digest(stage) == old else { throw BackupWriteError.verify }
+      if old != nil { try files.removeItem(at: stage) }
+      return Self.name
+    } catch let failure {
+      do {
+        if published {
+          if old != nil {
+            guard try digest(stage) == old else { throw BackupWriteError.interrupted }
+            try move(stage, final, swap: true)
+          } else {
+            guard try digest(final) == intent.new else { throw BackupWriteError.interrupted }
+            try move(final, stage, swap: false)
+          }
+        }
+        guard try digest(stage) == intent.new else { throw BackupWriteError.interrupted }
+        try files.removeItem(at: stage)
+      } catch { throw BackupWriteError.interrupted }
+      throw failure
+    }
+  }
+}
+// FixedBackup ends
+
 struct BackupVault: Codable {
   var protected = true
   var password: String?
   var status: [String: Bool] { ["protected": protected, "saved": password != nil] }
 
-  private static func query() throws -> [String: Any] {
+  static func directory() throws -> URL {
     let fm = FileManager.default
     let support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
     var directory = support.appendingPathComponent("BackupInstallation", isDirectory: true)
@@ -516,6 +633,11 @@ struct BackupVault: Codable {
     var values = URLResourceValues()
     values.isExcludedFromBackup = true
     try directory.setResourceValues(values)
+    return directory
+  }
+  private static func query() throws -> [String: Any] {
+    let fm = FileManager.default
+    let directory = try Self.directory()
     let marker = directory.appendingPathComponent("installation")
     if !fm.fileExists(atPath: marker.path) {
       try Data(UUID().uuidString.utf8).write(to: marker, options: [.atomic, .completeFileProtection])
@@ -713,14 +835,10 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
             throw BackupFailure.invalid
           }
           var stale = false
-          let url = try URL(resolvingBookmarkData: bookmark, options: [.withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
-          guard !stale else { throw BackupFailure.unavailable }
+          guard let url = try? URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
+            relativeTo: nil, bookmarkDataIsStale: &stale), !stale else { throw BackupWriteError.access }
           return try self.coordinate(url, writing: true) { directory in
-            let name = "Oshaberi-\(UUID().uuidString).oshaberi"
-            let file = directory.appendingPathComponent(name)
-            try data.write(to: file, options: [.withoutOverwriting])
-            guard try self.read(file) == data else { throw BackupFailure.invalid }
-            return name
+            try FixedBackup(directory: directory, records: BackupVault.directory(), limit: BackupCipher.limit).save(data)
           }
         }
         let supplied = args["password"] as? String
@@ -742,7 +860,18 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
         let value = try action()
         DispatchQueue.main.async { result(value) }
       } catch {
-        DispatchQueue.main.async { result(self.failure()) }
+        let ns = error as NSError
+        var code = (error as? BackupWriteError)?.rawValue ?? "backup"
+        if ns.domain == NSCocoaErrorDomain {
+          switch ns.code {
+          case NSFileWriteOutOfSpaceError: code = "space"
+          case NSFileWriteNoPermissionError, NSFileReadNoPermissionError: code = "access"
+          case NSFileWriteFileExistsError: code = "conflict"
+          default: break
+          }
+        }
+        let failure = FlutterError(code: code, message: "Operation unavailable", details: nil)
+        DispatchQueue.main.async { result(failure) }
       }
     }
   }
@@ -758,7 +887,7 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     return bytes
   }
   private func coordinate(_ url: URL, writing: Bool, _ body: (URL) throws -> Any) throws -> Any {
-    guard url.startAccessingSecurityScopedResource() else { throw BackupFailure.unavailable }
+    guard url.startAccessingSecurityScopedResource() else { throw BackupWriteError.access }
     defer { url.stopAccessingSecurityScopedResource() }
     let coordinator = NSFileCoordinator()
     var error: NSError?
@@ -772,7 +901,8 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
         answer = Result { try body(target) }
       }
     }
-    guard error == nil, let answer = answer else { throw BackupFailure.unavailable }
+    if let error { throw error }
+    guard let answer else { throw BackupWriteError.unsupported }
     return try answer.get()
   }
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -787,7 +917,7 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     run(reply) {
       guard urls.count == 1, let url = urls.first else { throw BackupFailure.invalid }
       if pickingFolder {
-        guard url.startAccessingSecurityScopedResource() else { throw BackupFailure.unavailable }
+        guard url.startAccessingSecurityScopedResource() else { throw BackupWriteError.access }
         defer { url.stopAccessingSecurityScopedResource() }
         return try url.bookmarkData(options: [.minimalBookmark], includingResourceValuesForKeys: nil,
           relativeTo: nil).base64EncodedString()

@@ -18,6 +18,7 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
+    private companion object { val publicationLock = Any() }
     private val worker = Executors.newSingleThreadExecutor()
     private val resolver = activity.contentResolver
     private var pending: MethodChannel.Result? = null
@@ -172,7 +173,18 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
             try {
                 val result = action()
                 activity.runOnUiThread { reply.success(result) }
-            } catch (_: Exception) { activity.runOnUiThread { fail(reply) } }
+            } catch (e: Exception) {
+                val code = when {
+                    e is SaveFailure -> e.reason
+                    e is SecurityException -> "access"
+                    e is UnsupportedOperationException -> "unsupported"
+                    generateSequence<Throwable>(e) { it.cause }.take(8).any {
+                        it is android.system.ErrnoException && it.errno == android.system.OsConstants.ENOSPC
+                    } -> "space"
+                    else -> "backup"
+                }
+                activity.runOnUiThread { reply.error(code, "Operation unavailable", null) }
+            }
         }
     }
     private fun name(uri: Uri): String {
@@ -203,14 +215,106 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
         if (vault.protectedMode) {
             require(vault.password != null && bytes.copyOfRange(0, 4).contentEquals(byteArrayOf(79,83,72,78)))
         } else require(bytes[0].toInt() == 123)
-        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val label = "Oshaberi-${UUID.randomUUID()}.oshaberi"
-        val uri = requireNotNull(DocumentsContract.createDocument(resolver, parent, "application/octet-stream", label))
-        val actual = name(uri)
-        require(actual == label)
-        requireNotNull(resolver.openOutputStream(uri, "w")).use { it.write(bytes); it.flush() }
-        check(read(uri).contentEquals(bytes))
-        return actual
+        // A generic SAF provider does not guarantee same-directory rename,
+        // exact names or read-after-close. Limit writes to local device storage.
+        if (tree.authority != "com.android.externalstorage.documents") throw SaveFailure("unsupported")
+        val root = DocumentsContract.getTreeDocumentId(tree)
+        val parent = DocumentsContract.buildDocumentUriUsingTree(tree, root)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, root)
+        val receipt = android.util.AtomicFile(java.io.File(activity.noBackupFilesDir,
+            "backup-" + digestOf(root.toByteArray())))
+        val store = object : BackupFolder {
+            override fun receipt(): SaveIntent? {
+                if (!receipt.baseFile.exists() && !java.io.File(receipt.baseFile.path + ".bak").exists()) return null
+                val fields = receipt.readFully().decodeToString().split('|')
+                require(fields.size == 3 && UUID.fromString(fields[0]).toString() == fields[0])
+                return SaveIntent(fields[0], fields[1].ifEmpty { null }, fields[2])
+            }
+            override fun remember(value: SaveIntent) {
+                val stream = receipt.startWrite()
+                try {
+                    stream.write(listOf(value.token, value.before.orEmpty(), value.after).joinToString("|").toByteArray())
+                    stream.fd.sync()
+                    receipt.finishWrite(stream)
+                } catch (e: Exception) { receipt.failWrite(stream); throw e }
+                if (receipt() != value) throw SaveFailure("verify")
+            }
+
+            private fun find(label: String): Uri? {
+                var found: Uri? = null
+                val projection = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    OpenableColumns.DISPLAY_NAME, DocumentsContract.Document.COLUMN_FLAGS,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE)
+                val cursor = resolver.query(children, projection, null, null, null) ?: throw SaveFailure("access")
+                cursor.use {
+                    if (it.extras.getBoolean(DocumentsContract.EXTRA_LOADING) ||
+                        it.extras.containsKey(DocumentsContract.EXTRA_ERROR)) throw SaveFailure("unsupported")
+                    while (it.moveToNext()) {
+                        val display = it.getString(1) ?: throw SaveFailure("unsupported")
+                        val normalized = java.text.Normalizer.normalize(display, java.text.Normalizer.Form.NFC)
+                        if (!normalized.equals(label, ignoreCase = true)) continue
+                        if (found != null || display != label || it.getString(3) == DocumentsContract.Document.MIME_TYPE_DIR)
+                            throw SaveFailure("conflict")
+                        val required = DocumentsContract.Document.FLAG_SUPPORTS_RENAME or DocumentsContract.Document.FLAG_SUPPORTS_DELETE
+                        if (it.getInt(2) and required != required) throw SaveFailure("unsupported")
+                        found = DocumentsContract.buildDocumentUriUsingTree(tree, it.getString(0))
+                    }
+                }
+                return found
+            }
+
+            override fun hash(name: String): String? {
+                val uri = find(name) ?: return null
+                val md = java.security.MessageDigest.getInstance("SHA-256")
+                requireNotNull(resolver.openInputStream(uri)).use { input ->
+                    val buffer = ByteArray(65536)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (count == 0 || total + count > BackupCipher.limit) throw SaveFailure("conflict")
+                        total += count
+                        md.update(buffer, 0, count)
+                    }
+                }
+                return md.digest().joinToString("") { "%02x".format(it) }
+            }
+
+            override fun create(name: String, bytes: ByteArray) {
+                val uri = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", name)
+                    ?: throw SaveFailure("unsupported")
+                try {
+                    if (find(name) != uri) throw SaveFailure("unsupported")
+                    val descriptor = resolver.openFileDescriptor(uri, "w") ?: throw SaveFailure("access")
+                    android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use {
+                        it.write(bytes)
+                        it.flush()
+                        it.fd.sync()
+                    }
+                    if (hash(name) != digestOf(bytes)) throw SaveFailure("verify")
+                } catch (e: Exception) {
+                    try {
+                        if (!DocumentsContract.deleteDocument(resolver, uri)) throw SaveFailure("interrupted")
+                    } catch (_: Exception) { throw SaveFailure("interrupted") }
+                    throw e
+                }
+            }
+            override fun rename(from: String, to: String) {
+                val source = find(from) ?: throw SaveFailure("verify")
+                if (find(to) != null) throw SaveFailure("conflict")
+                val moved = DocumentsContract.renameDocument(resolver, source, to) ?: throw SaveFailure("unsupported")
+                if (find(to) != moved) {
+                    // Local SAF may append a suffix if a competing writer won.
+                    if (find(from) == null) DocumentsContract.renameDocument(resolver, moved, from)
+                    throw SaveFailure("conflict")
+                }
+            }
+            override fun remove(name: String) {
+                val target = find(name) ?: throw SaveFailure("verify")
+                if (!DocumentsContract.deleteDocument(resolver, target)) throw SaveFailure("interrupted")
+            }
+        }
+        return synchronized(publicationLock) { BackupTransaction(store).save(bytes) }
     }
     fun dispose() {
         cancelChallenge()

@@ -7,6 +7,7 @@ import '../data/backup_data.dart';
 import '../data/diary_store.dart';
 import '../domain/models.dart';
 
+const backupFileName = 'おしゃべり日記.oshaberi';
 const backupChannel = MethodChannel('com.daitaina.oshaberi/backup');
 
 enum BackupMode { manual, setup, automatic }
@@ -125,8 +126,21 @@ class BackupService {
     return method == 'open' ? Uint8List.fromList(result) : result;
   }
 
+  // All pages share the same destination, including the launch route.
+  static bool _saving = false;
+  static bool _publishing = false;
   Future<String> save(BackupMode mode, Progress progress) async {
-    final settings = await policy();
+    if (_saving || _publishing) throw PlatformException(code: 'busy');
+    _saving = true;
+    try {
+      return await _save(mode, progress);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<String> _save(BackupMode mode, Progress progress) async {
+    final settings = await policy().timeout(const Duration(seconds: 8));
     if (settings.protected && !settings.saved) throw PasswordUnavailable();
     final original = store.state;
     progress(0, '保存先を確認しています');
@@ -136,7 +150,10 @@ class BackupService {
             'folder',
             mode == BackupMode.setup,
           );
-    if (folder == null) throw BackupCancelled();
+    if (folder == null) {
+      if (mode == BackupMode.automatic) throw PlatformException(code: 'access');
+      throw BackupCancelled();
+    }
     if (folder is! String || folder.isEmpty) throw const FormatException();
     progress(1, '日記と下書きを確認しています');
     final clear = await compute(_prepare, original);
@@ -156,15 +173,18 @@ class BackupService {
         verified.fillRange(0, verified.length, 0);
       }
       if (store.state.revision != original.revision) throw BackupChanged();
-      progress(4, '新しいファイルに保存して読み直しています');
-      // Both native providers return the created name only after closing the
+      progress(4, 'バックアップを保存して読み直しています');
+      // Both native providers return the fixed name only after closing the
       // output and comparing every byte read from the new destination.
-      final name = await channel.invokeMethod<String>('write', {
-        'folder': folder,
-        'data': sealed,
-      });
-      if (name == null || !name.endsWith('.oshaberi')) {
-        throw const FormatException();
+      // A stalled provider must not trap the launch page. A late completion
+      // cannot record success or race a second write.
+      _publishing = true;
+      final name = await channel
+          .invokeMethod<String>('write', {'folder': folder, 'data': sealed})
+          .whenComplete(() => _publishing = false)
+          .timeout(const Duration(minutes: 1));
+      if (name != backupFileName) {
+        throw PlatformException(code: 'verify');
       }
       progress(5, '保存結果を記録しています');
       try {
@@ -172,12 +192,16 @@ class BackupService {
           original.revision,
           digest,
           DateTime.now(),
-          folder: mode == BackupMode.manual ? null : folder,
+          folder:
+              mode == BackupMode.manual &&
+                  localBackup(original)['folder'] != folder
+              ? null
+              : folder,
         );
       } on StateError {
         throw BackupChanged();
       }
-      return name;
+      return backupFileName;
     } finally {
       clear.fillRange(0, clear.length, 0);
     }

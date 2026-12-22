@@ -621,10 +621,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             .policy()
             .timeout(const Duration(seconds: 3));
         if (!policy.protected) {
-          notice = 'パスワード保護はオフです。ファイルを持つ人が内容を読めます。\n';
+          notice = 'パスワード保護はオフです\nファイルを持つ人が内容を読めます\n';
         }
       } catch (_) {
-        notice = '保存前に保護設定を再確認します。\n';
+        notice = '保存前に保護設定を再確認します\n';
       }
       if (!mounted ||
           !_accessForeground ||

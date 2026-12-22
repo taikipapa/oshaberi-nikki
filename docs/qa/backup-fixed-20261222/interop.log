@@ -1,0 +1,4 @@
+legacy UUID Android -> iOS OK
+legacy UUID Android -> iOS OK
+legacy iOS -> Android legacy=false OK
+legacy iOS -> Android legacy=true OK

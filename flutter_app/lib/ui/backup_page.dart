@@ -12,7 +12,19 @@ import '../data/diary_store.dart';
 import '../services/backup_service.dart';
 import '../services/banner_guard.dart';
 
-String backupFailureMessage(BackupMode mode) {
+String backupFailureMessage(BackupMode mode, [String? code]) {
+  final reason = switch (code) {
+    'access' => '保存先にアクセスできません\nフォルダの権限を確認して選び直してください',
+    'space' => '空き容量が不足しています\n容量を空けてからもう一度保存してください',
+    'conflict' => '同名のファイルを安全に更新できません\n別の空のフォルダを選んでください',
+    'unsupported' => 'この保存先では安全に更新できません\n端末内の別のフォルダを選んでください',
+    'interrupted' => '前回の処理を確認できません\n保存先のファイルを消さずにアクセスを確認してください',
+    'verify' => '保存した内容を確認できません\n保存先を確認してもう一度お試しください',
+    'timeout' => '処理の完了を確認できません\nしばらく待って保存先を確認してください',
+    'busy' => 'バックアップを実行中です\n完了してからもう一度お試しください',
+    _ => null,
+  };
+  if (reason != null) return reason;
   const common = 'バックアップの完了を確認できませんでした\n空き容量と保存先を確認してください';
   return mode == BackupMode.manual ? common : '$common\n自動保存先は選び直してください';
 }
@@ -349,8 +361,12 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
 
   Future<void> _load() async {
     try {
-      policy = await service.policy();
+      final reading = service.policy();
+      policy = await (widget.start == BackupStart.save
+          ? reading.timeout(const Duration(seconds: 8))
+          : reading);
     } catch (_) {
+      saveFailed = false;
       _lastProtection = policy?.protected ?? _lastProtection;
       policy = null;
       message = '保護設定を確認できません\n端末のロックを解除して再確認してください';
@@ -366,6 +382,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
     }
     setState(() {
       settingsBusy = true;
+      saveFailed = false;
       message = null;
     });
     final epoch = ++_revealEpoch;
@@ -417,6 +434,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
     setState(() {
       _hide();
       settingsBusy = true;
+      saveFailed = false;
       message = null;
     });
     try {
@@ -456,7 +474,8 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   }
 
   late final service = BackupService(widget.store);
-  bool busy = false, cancelled = false;
+  bool busy = false, cancelled = false, restoring = false;
+  bool saveFailed = false;
   String? message;
   String stage = '';
   int step = 0;
@@ -499,11 +518,15 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       cancelled = false;
       message = null;
       step = 0;
+      restoring = mode == null;
+      saveFailed = false;
       stage = mode == null ? 'ファイルを選択してください' : '準備しています';
     });
     try {
       if (mode != null) {
-        final current = await service.policy();
+        final current = await service.policy().timeout(
+          const Duration(seconds: 8),
+        );
         if (!mounted) return;
         policy = current;
         if (current.protected && !current.saved && !await _setPassword()) {
@@ -514,6 +537,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
           context,
           () => service.save(mode, progress),
         );
+        if (!mounted) return;
         widget.onSaved?.call();
         message = 'バックアップが完了しました\n$name';
       } else {
@@ -557,17 +581,31 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       if (cancelled) message = '処理を中断しました\n保存中のファイルが残ることがあります';
       return;
     } on PasswordUnavailable {
+      saveFailed = mode != null;
       message = 'パスワードの設定を確認してください\n保護なしでは保存しません';
     } on BackupTooLarge {
+      saveFailed = mode != null;
       message = '容量の上限（32 MB）を超えています\n保存していません';
     } on BackupChanged {
+      saveFailed = mode != null;
       message = '途中でデータが変わりました\n最新の内容でもう一度保存してください';
     } on StateError {
-      message = 'データが更新されました\n内容を確認し直してください';
-    } catch (_) {
+      saveFailed = mode != null;
+      message = mode == null
+          ? 'データが更新されました\n内容を確認し直してください'
+          : backupFailureMessage(mode);
+    } catch (e) {
+      saveFailed = mode != null;
       message = mode == null
           ? '復元を確認できませんでした\nファイルとパスワードと空き容量を確認してください'
-          : backupFailureMessage(mode);
+          : backupFailureMessage(
+              mode,
+              e is PlatformException
+                  ? e.code
+                  : e is TimeoutException
+                  ? 'timeout'
+                  : null,
+            );
     } finally {
       if (mounted) {
         setState(() => busy = false);
@@ -643,6 +681,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       cancelled = false;
       message = null;
       step = 0;
+      saveFailed = false;
       stage = '設定を保存しています';
     });
     try {
@@ -680,7 +719,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   liveRegion: true,
                   child: Text(stage, textAlign: TextAlign.center),
                 ),
-                if (step > 0 && step < 5)
+                if (step > 0 && step < (restoring ? 5 : 4))
                   TextButton(
                     onPressed: cancelled
                         ? null
@@ -690,9 +729,24 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
               ] else ...[
                 if (message != null)
                   Card(
+                    color: saveFailed
+                        ? Theme.of(context).colorScheme.errorContainer
+                        : null,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Semantics(liveRegion: true, child: Text(message!)),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          saveFailed ? 'バックアップに失敗しました\n$message' : message!,
+                          style: saveFailed
+                              ? TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onErrorContainer,
+                                )
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
                 if (date == null)
@@ -728,7 +782,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   icon: const Icon(Icons.save_outlined),
                   label: const Text('手動バックアップ'),
                 ),
-                const Text('選んだフォルダに .oshaberi ファイルを新しく作ります'),
+                const Text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
                 const SizedBox(height: 12),
                 SwitchListTile(
                   key: const ValueKey('backup-protected'),
@@ -793,7 +847,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   value: enabled,
                   onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
                   title: const Text('自動バックアップ'),
-                  subtitle: const Text('最初に保存先を選び\n次回から起動時に自動保存します'),
+                  subtitle: const Text('最初に保存先を選び\n変更後の起動時に確認して更新します'),
                 ),
                 if (enabled) ...[
                   OutlinedButton(

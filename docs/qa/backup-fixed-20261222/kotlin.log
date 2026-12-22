@@ -1,0 +1,14 @@
+rollback and retry: receipt
+rollback and retry: space
+rollback and retry: access
+rollback and retry: staged
+rollback and retry: rename
+rollback and retry: moved
+rollback and retry: published
+rollback and retry: readback
+rollback and retry: remove
+restart: staged
+restart: moved
+restart: published
+restart: remove
+foreign file and external edit preserved

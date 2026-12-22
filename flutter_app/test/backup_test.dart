@@ -36,6 +36,14 @@ void main() {
       for (final m in [BackupMode.setup, BackupMode.automatic]) {
         expect(backupFailureMessage(m), '$manual\n自動保存先は選び直してください');
       }
+      for (final mode in BackupMode.values) {
+        for (final code in ['space','access','unsupported','interrupted','verify','conflict','busy','timeout']) {
+          final warning = backupFailureMessage(mode, code);
+          expect(warning, contains('\n'));
+          expect(warning, isNot(backupFailureMessage(mode)));
+        }
+        expect(backupFailureMessage(mode,'unknown'), backupFailureMessage(mode));
+      }
       for (final p in [
         'lib/ui/backup_page.dart',
         'lib/services/backup_service.dart',
@@ -86,6 +94,8 @@ void main() {
         vaultError = false,
         unreadable = false;
     bool cancel = false, fail = false, mutate = false, broken = false;
+    String returnedName = backupFileName;
+    String destination = 'test-folder';
     setUp(() async {
       tmp = await Directory.systemTemp.createTemp('oshaberi-backup-');
       store = DiaryStore(
@@ -96,6 +106,8 @@ void main() {
       await store.saveDraft(draft);
       service = BackupService(store, channel: const _ReadOnlyChannel());
       calls = [];
+      returnedName = backupFileName;
+      destination = 'test-folder';
       protect = hasSecret = true;
       vaultError = unreadable = false;
       cancel = fail = mutate = broken = false;
@@ -106,7 +118,7 @@ void main() {
             if (vaultError) throw PlatformException(code: 'unavailable');
             return {'protected': protect, 'saved': hasSecret};
           case 'folder':
-            return cancel ? null : 'test-folder';
+            return cancel ? null : destination;
           case 'seal':
             expect(call.arguments.containsKey('password'), false);
             if (unreadable) throw PlatformException(code: 'key');
@@ -131,7 +143,7 @@ void main() {
             if (fail) throw PlatformException(code: 'read-back failed');
             if (mutate) await store.saveDraft({...draft, 'content': '途中変更'});
             saved = call.arguments['data'] as Uint8List;
-            return 'new.oshaberi';
+            return returnedName;
           case 'read':
             return saved;
         }
@@ -301,6 +313,29 @@ void main() {
         isNot(contains('pendingDates')),
       );
     });
+    test('fixed name, concurrent callers and duplicate provider names', () async {
+      final first = service.save(BackupMode.setup, progress);
+      await expectLater(BackupService(store).save(BackupMode.manual, progress),
+          throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'busy')));
+      expect(await first, 'おしゃべり日記.oshaberi');
+      expect(calls.where((e) => e == 'write'), hasLength(1));
+      final last = localBackup(store.state)['last'];
+      await store.saveDraft({...draft, 'content': '更新後'});
+      returnedName = 'おしゃべり日記 (1).oshaberi';
+      await expectLater(service.save(BackupMode.automatic, progress),
+          throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'verify')));
+      expect(localBackup(store.state)['last'], last);
+      expect(backupDue(store.state), isTrue);
+      returnedName = backupFileName;
+      destination = 'another-folder';
+      expect(await service.save(BackupMode.manual, progress), backupFileName);
+      expect(backupDue(store.state), isTrue);
+      destination = 'test-folder';
+      expect(await service.save(BackupMode.manual, progress), backupFileName);
+      expect(backupDue(store.state), isFalse);
+      expect(await service.save(BackupMode.automatic, progress), backupFileName);
+    });
+
     test('automatic setup, unchanged restart, irrelevant writes, edits, retry and off', () async {
       expect(backupDue(store.state), false);
       expect(localBackup(store.state), isEmpty);
@@ -617,8 +652,8 @@ void main() {
             backed ? findsOneWidget : findsNothing,
           );
           expect(find.textContaining(RegExp('日記[0-9]+件')), findsNothing);
-          expect(find.text('選んだフォルダに .oshaberi ファイルを新しく作ります'), findsOneWidget);
-          expect(find.text('最初に保存先を選び\n次回から起動時に自動保存します'), findsOneWidget);
+          expect(find.text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'), findsOneWidget);
+          expect(find.text('最初に保存先を選び\n変更後の起動時に確認して更新します'), findsOneWidget);
           expect(
             t
                 .widget<SwitchListTile>(
@@ -902,6 +937,53 @@ void main() {
       },
     );
   }
+  for (final automatic in [true, false]) {
+    testWidgets('visible backup failure and return to diary automatic=$automatic', (t) async {
+      final store = MemoryStore();
+      store.current = store.current.copy(settings: DiarySettings({
+        backupKey: {'folder':'test','current':'b','saved': automatic ? 'a' : 'b','last':'2026-12-20T11:30:00'},
+      }));
+      final code = automatic ? 'access' : 'space';
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        if (call.method == 'policy') return {'protected':false, 'saved':false};
+        if (call.method == 'folder') throw PlatformException(code: code);
+        return null;
+      });
+      messenger.setMockMethodCallHandler(promptChannel, (call) async => false);
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(backupChannel, null);
+        messenger.setMockMethodCallHandler(promptChannel, null);
+      });
+      if (automatic) {
+        var reads = 0;
+        messenger.setMockMethodCallHandler(backupChannel, (call) async {
+          if (call.method == 'policy') {
+            if (++reads >= 3) throw PlatformException(code: code);
+            return {'protected':false,'saved':false};
+          }
+          return null;
+        });
+        await t.pumpWidget(DiaryApp(store:store, catalog:catalog, ads:NoAds()));
+        await t.pumpAndSettle();
+        await t.tap(find.text('バックアップする'));
+      } else {
+        await t.pumpWidget(MaterialApp(home: BackupPage(store:store,onRestore:(){})));
+        await t.pumpAndSettle();
+        await t.tap(find.text('手動バックアップ'));
+      }
+      await t.pumpAndSettle();
+      expect(find.textContaining(backupFailureMessage(automatic ? BackupMode.automatic : BackupMode.manual,code)), findsOneWidget);
+      expect(localBackup(store.state)['last'],'2026-12-20T11:30:00');
+      if (automatic) {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(find.byType(BackupPage),findsNothing);
+        expect(find.byKey(const ValueKey('home-write')).hitTestable(),findsOneWidget);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final mode in ['first', 'due', 'unchanged']) {
     testWidgets('startup $mode never exports without confirmation', (
       tester,
