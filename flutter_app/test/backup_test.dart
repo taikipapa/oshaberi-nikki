@@ -1182,14 +1182,17 @@ void main() {
         find.text('今回はしない'),
         mode == 'due' ? findsOneWidget : findsNothing,
       );
-      expect(actions, mode == 'due' ? ['policy'] : isEmpty);
+      expect(actions.where((a) => a != 'secureWindow'), mode == 'due' ? ['policy'] : isEmpty);
       if (mode == 'first') {
         await tester.tap(find.text('引き継ぐ'));
         await tester.pumpAndSettle();
         expect(actions, contains('read'));
         expect(find.byType(BackupPage), findsOneWidget);
-        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
         await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('引き継ぐ'), findsOneWidget);
+        await tester.tap(find.text('新しく始める'));
         await tester.pumpAndSettle();
         expect(find.byType(BackupPage), findsNothing);
       }

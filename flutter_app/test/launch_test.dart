@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/data/backup_data.dart';
+import 'package:oshaberi_nikki/services/backup_service.dart';
 import 'package:oshaberi_nikki/domain/home_speech.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
@@ -44,6 +46,11 @@ class _DelayedHistory extends MemoryHistory {
 }
 
 class _Store extends MemoryStore {
+  @override
+  Future<DiaryState> restoreBackup(
+    RestorePlan plan, {
+    required bool preferences,
+  }) async => current = plan.apply(current, preferences: preferences);
   Completer<void>? gate;
   @override
   Future<DiaryState> open() async {
@@ -693,76 +700,70 @@ void main() {
       final small = scenario == 'small';
       if (scenario == 'paid') api.gate.complete();
       await mount(t, store, small: small);
-      await decode(t, 'home-portrait');
+      final offer = scenario != 'migrated';
+      void hidden() {
+        expect(key('home-portrait'), findsNothing);
+        expect(key('home-write'), findsNothing);
+        expect(key('diary-banner-slot'), findsNothing);
+        expect(find.byType(NavigationBar), findsNothing);
+      }
+
+      if (offer) {
+        await t.pump();
+        await t.pump();
+        hidden();
+      } else {
+        await decode(t, 'home-portrait');
+      }
       await t.pump(const Duration(seconds: 2));
       await t.pumpAndSettle();
       final dialog = find.text('日記を引き継ぎますか？');
       final no = find.text('新しく始める');
       final yes = find.text('引き継ぐ');
-      final offer = scenario != 'migrated';
       expect(dialog, offer ? findsOneWidget : findsNothing);
-      final before = offer ? t.getRect(yes) : null;
+      expect(key('launch-icon'), findsNothing);
+      if (offer) {
+        hidden();
+        await capture(t, 'restore-$scenario');
+        expect(no.hitTestable(), findsOneWidget);
+        expect(yes.hitTestable(), findsOneWidget);
+        expect(key('restore-explanation'), findsOneWidget);
+      }
+      final choosing = offer && scenario != 'dismissed';
       if (scenario == 'dismissed') {
         await t.tap(no);
+        await decode(t, 'home-portrait');
         await t.pumpAndSettle();
+        expect(key('home-write').hitTestable(), findsOneWidget);
       }
       if (!api.gate.isCompleted) {
         expect(session.active, isFalse);
         expect(session.suppressAds, isTrue);
-        expect(key('diary-banner-slot'), findsOneWidget);
         api.gate.complete();
-        await t.pump();
-        if (scenario == 'late' || scenario == 'dismissed') {
-          final heights = <double>[];
-          for (var frame = 0; frame < 18; frame++) {
-            await t.pump(const Duration(milliseconds: 16));
-            heights.add(t.getRect(key('home-portrait')).height);
-            if (scenario == 'late') expect(t.getRect(yes), before);
-          }
-          expect(heights, contains(inExclusiveRange(286, 361)));
-          expect(heights, orderedEquals([...heights]..sort()));
+        for (var frame = 0; frame < 18; frame++) {
+          await t.pump(const Duration(milliseconds: 16));
+          if (choosing) hidden();
         }
         await t.pumpAndSettle();
       }
       final paid = !['free', 'offline'].contains(scenario);
       expect(session.active, paid);
       if (scenario == 'offline') expect(session.suppressAds, isTrue);
-      expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
+      if (choosing) {
+        hidden();
+        await t.tap(no);
+        await t.pump();
+        expect(key('home-write').hitTestable(), findsNothing);
+      }
       await decode(t, 'home-portrait');
       await t.pumpAndSettle();
-      await capture(t, 'restore-$scenario');
+      expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
+      await capture(t, 'home-$scenario');
       if (!small) {
         expect(
           t.getRect(key('home-portrait')).height,
-          paid && offer ? 361 : 286,
+          paid && choosing ? 361 : 286,
         );
-      }
-      if (offer && scenario != 'dismissed') {
-        expect(t.getRect(yes), before);
-        final body = key('restore-explanation');
-        expect(t.widget<Text>(body).data, 'おしゃべりファイルから復元できます\n後で設定からも引き継げます');
-        if (!small) {
-          final paragraph = t.renderObject<RenderParagraph>(body);
-          final boxes = paragraph.getBoxesForSelection(
-            TextSelection(
-              baseOffset: 0,
-              extentOffset: paragraph.text.toPlainText().length,
-            ),
-          );
-          expect(boxes.map((b) => b.top).toSet().length, 2);
-          expect(
-            t
-                .getSize(
-                  find.ancestor(of: yes, matching: find.byType(FilledButton)),
-                )
-                .width,
-            greaterThan(140),
-          );
-        }
-        expect(no.hitTestable(), findsOneWidget);
-        expect(yes.hitTestable(), findsOneWidget);
-        await t.tap(no);
-        await t.pumpAndSettle();
       }
       expect(key('home-write').hitTestable(), findsOneWidget);
       await t.pumpWidget(const SizedBox());
@@ -778,6 +779,94 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
+  for (final prefs in [true, false]) {
+    testWidgets(
+      'first import retries and reveals only final home prefs=$prefs',
+      (t) async {
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        final store = _Store()
+          ..firstLaunch = true
+          ..current = DiaryState(revision: 1);
+        final source = DiaryState(
+          revision: 2,
+          entries: {'2026-12-21': diary('2026-12-21')},
+          settings: DiarySettings({
+            'selectedCharacterId': 'miria',
+            'uiTheme': {'version': 1, 'kind': 'dark'},
+          }),
+        );
+        var reads = 0;
+        messenger.setMockMethodCallHandler(backupChannel, (call) async {
+          if (call.method != 'read') return null;
+          if (++reads == 1) return Uint8List(10);
+          return wrapPlain(backupBytes(source));
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(backupChannel, null),
+        );
+        await mount(t, store);
+        await t.pump();
+        await t.pump();
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpAndSettle();
+        void hidden() {
+          expect(key('home-portrait'), findsNothing);
+          expect(key('diary-banner-slot'), findsNothing);
+          expect(find.byType(NavigationBar), findsNothing);
+          expect(store.state.entries, isEmpty);
+        }
+
+        await t.tap(find.text('引き継ぐ'));
+        await t.pumpAndSettle();
+        hidden();
+        expect(find.text('新しく始める'), findsOneWidget);
+        for (final retry in [false, true]) {
+          await t.tap(find.text('引き継ぐ'));
+          for (
+            var i = 0;
+            i < 100 && find.text('復元する').evaluate().isEmpty;
+            i++
+          ) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 10)),
+            );
+            await t.pump(const Duration(milliseconds: 16));
+            hidden();
+          }
+          await t.pumpAndSettle();
+          hidden();
+          expect(find.text('復元する'), findsOneWidget);
+          if (!retry) {
+            await t.tap(find.text('キャンセル'));
+            await t.pumpAndSettle();
+            hidden();
+          }
+        }
+        if (!prefs) await t.tap(find.text('設定も復元する'));
+        await t.pumpAndSettle();
+        if (prefs) await capture(t, 'import-confirm');
+        await t.tap(find.text('復元する'));
+        await t.pump();
+        await decode(t, 'home-portrait');
+        final id = prefs ? 'miria' : 'leon';
+        for (var i = 0; i < 24; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(t.widget<CharacterPortrait>(key('home-portrait')).id, id);
+          if (key('home-write').hitTestable().evaluate().isNotEmpty) {
+            expect(
+              Theme.of(t.element(key('home-write'))).brightness,
+              prefs ? Brightness.dark : Brightness.light,
+            );
+          }
+        }
+        expect(key('home-write').hitTestable(), findsOneWidget);
+        expect(store.state.entries.length, 1);
+        if (prefs) await capture(t, 'import-home');
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets('first launch offers restore only after the cover', (t) async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -791,15 +880,20 @@ void main() {
       ..firstLaunch = true
       ..current = DiaryState(revision: 1);
     await mount(t, store);
-    await decode(t, 'home-portrait');
+    await t.pump();
+    await t.pump();
+    expect(key('home-portrait'), findsNothing);
     expect(ready, 0);
     expect(find.text('日記を引き継ぎますか？'), findsNothing);
     await t.pump(const Duration(milliseconds: 2000));
     await t.pumpAndSettle();
-    expect(ready, 1);
+    expect(ready, 0);
     expect(find.text('日記を引き継ぎますか？'), findsOneWidget);
     await t.tap(find.text('新しく始める'));
     await t.pumpAndSettle();
+    await decode(t, 'home-portrait');
+    await t.pumpAndSettle();
+    expect(ready, 1);
     expect(key('home-write').hitTestable(), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });

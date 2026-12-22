@@ -64,6 +64,7 @@ void main() {
       }
       await tap(find.text('この点数で次へ'));
       await tap(find.byKey(const ValueKey('choose-voice')));
+      await tap(find.byKey(const ValueKey('voice-start')));
       expect(token, isNotEmpty);
 
       await m.handlePlatformMessage(

@@ -132,7 +132,40 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   (String, bool)? _preparedHome;
   bool _portraitDeadline = false;
   bool _keepInitialSpace = false;
-  bool _releaseRestoreSpace = false;
+  bool _needsChoice = false;
+  bool _choosing = false;
+  bool _preparingFirstHome = false;
+  Timer? _firstHomeDeadline;
+  bool _settlingRestore = false;
+  Timer? _restoreTransition;
+
+  void _finishChoice({required bool restored}) {
+    if (!_choosing) return;
+    _awaitingFirstAccess = _checkingAccess;
+    if (restored) {
+      _restoredBackup();
+      // Let the confirmation route close and the restored theme finish changing
+      // behind the opaque surface, even with an already cached portrait.
+      _settlingRestore = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _restoreTransition = Timer(kThemeAnimationDuration, () {
+          if (mounted) setState(() => _settlingRestore = false);
+        });
+      });
+    }
+    setState(() {
+      _needsChoice = _choosing = false;
+      _preparingFirstHome = true;
+      _preparedHome = null;
+      _portraitDeadline = false;
+    });
+    _firstHomeDeadline = Timer(const Duration(milliseconds: 900), () {
+      if (mounted && _preparingFirstHome) {
+        setState(() => _portraitDeadline = true);
+      }
+    });
+  }
 
   void _endPortraitWait() {
     if (!mounted || !_launching || !_accessForeground) return;
@@ -168,6 +201,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void _showHome() {
     if (!mounted || !_launching || !_accessForeground || !_loaded) return;
     if (!_homeReady) return;
+    if (_needsChoice) {
+      setState(() => _choosing = true);
+      return;
+    }
+    _firstHomeDeadline?.cancel();
+    _preparingFirstHome = false;
     _revealDiary();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _afterLaunch();
@@ -175,7 +214,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   bool get _homeReady {
-    if (!_loaded) return false;
+    if (!_loaded || _settlingRestore) return false;
+    if (_needsChoice) return true;
     final id = _launchHomeId;
     // A pending entitlement uses the real home without a substitute character.
     return id == null ||
@@ -715,56 +755,37 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return;
     }
     final state = widget.store.state;
-    final due = backupDue(state);
-    if (!due &&
-        !(widget.store.firstLaunch &&
-            state.entries.isEmpty &&
-            state.drafts.isEmpty)) {
+    if (!backupDue(state)) return;
+    var notice = '';
+    try {
+      final policy = await BackupService(widget.store)
+          .policy()
+          .timeout(const Duration(seconds: 3));
+      if (!policy.protected) {
+        notice = 'パスワード保護はオフです\nファイルを持つ人が内容を読めます\n';
+      }
+    } catch (_) {
+      notice = '保存前に保護設定を再確認します\n';
+    }
+    if (!mounted ||
+        !_accessForeground ||
+        _noticePending ||
+        _tab != 0 ||
+        _editor != null ||
+        _viewEntry != null ||
+        Navigator.of(context, rootNavigator: true).canPop() ||
+        _navigatorKey.currentState?.canPop() != false) {
       return;
     }
-    var notice = '';
-    if (due) {
-      try {
-        final policy = await BackupService(widget.store)
-            .policy()
-            .timeout(const Duration(seconds: 3));
-        if (!policy.protected) {
-          notice = 'パスワード保護はオフです\nファイルを持つ人が内容を読めます\n';
-        }
-      } catch (_) {
-        notice = '保存前に保護設定を再確認します\n';
-      }
-      if (!mounted ||
-          !_accessForeground ||
-          _noticePending ||
-          _tab != 0 ||
-          _editor != null ||
-          _viewEntry != null ||
-          Navigator.of(context, rootNavigator: true).canPop() ||
-          _navigatorKey.currentState?.canPop() != false) {
-        return;
-      }
-    }
-    // The modal blocks home input. Release the launch-only spacer now so
-    // a late entitlement can expand the scene without moving dialog actions.
-    if (!due && _keepInitialSpace) {
-      setState(() {
-        _keepInitialSpace = false;
-        _releaseRestoreSpace =
-            widget.ads is DiaryAds && !MediaQuery.disableAnimationsOf(context);
-      });
-    }
-    final accept = due
-        ? await confirmBackup(
-            context,
-            '自動バックアップ',
-            '$notice${estimate(state)}',
-            'バックアップする',
-            '今回はしない',
-          )
-        : await confirmInitialRestore(context);
+    final accept = await confirmBackup(
+      context,
+      '自動バックアップ',
+      '$notice${estimate(state)}',
+      'バックアップする',
+      '今回はしない',
+    );
     if (!mounted || !accept) return;
-    await _openBackup(due ? BackupStart.save : BackupStart.restore);
+    await _openBackup(BackupStart.save);
   }
 
   Future<void> _open() async {
@@ -782,6 +803,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         if (!_launching) unawaited(subscription.refresh());
         _awaitingFirstAccess = _checkingAccess;
         widget.onSettingsChanged?.call();
+        final state = widget.store.state;
+        _needsChoice =
+            widget.store.firstLaunch &&
+            state.entries.isEmpty &&
+            state.drafts.isEmpty &&
+            !backupDue(state);
+        if (_needsChoice && !_launching) _launching = _choosing = true;
         setState(() => _loaded = true);
         if (!_launching) _afterLaunch();
         _scheduleHomeBoundary();
@@ -1062,8 +1090,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.launchElapsed == null) return _diary();
+    if (widget.launchElapsed == null && !_launching) return _diary();
     final ready = _launching && _homeReady;
+    if (_preparingFirstHome && ready && _accessForeground) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showHome());
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -1073,13 +1104,24 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             excluding: _launching,
             child: IgnorePointer(
               ignoring: _launching,
-              child: _loaded || !_launching
+              child: !_needsChoice && (_loaded || !_launching)
                   ? _diary()
                   : const SizedBox.expand(),
             ),
           ),
         ),
-        if (_launching)
+        if (_choosing || _preparingFirstHome)
+          ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: _choosing
+                ? BackupPage(
+                    store: widget.store,
+                    onStartFresh: () => _finishChoice(restored: false),
+                    onRestore: () => _finishChoice(restored: true),
+                  )
+                : const SizedBox.expand(),
+          )
+        else if (_launching)
           _LaunchCover(
             elapsed: widget.launchElapsed!,
             foreground: _accessForeground,
@@ -1192,34 +1234,18 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            bottomNavigationBar: _releaseRestoreSpace
-                ? TweenAnimationBuilder<double>(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    tween: Tween(
-                      begin: slot,
-                      end: subscription.active ? 0.0 : slot,
-                    ),
-                    builder: (context, remaining, child) => Padding(
-                      padding: EdgeInsets.only(
-                        bottom: subscription.active ? remaining : 0,
-                      ),
-                      child: child,
-                    ),
-                    child: footer,
-                  )
-                : Padding(
-                    // Keep visible home controls stationary outside first restore.
-                    padding: EdgeInsets.only(
-                      bottom:
-                          _keepInitialSpace &&
-                              subscription.active &&
-                              widget.ads is DiaryAds
-                          ? slot
-                          : 0,
-                    ),
-                    child: footer,
-                  ),
+            bottomNavigationBar: Padding(
+              // Keep visible home controls stationary if verification finishes later.
+              padding: EdgeInsets.only(
+                bottom:
+                    _keepInitialSpace &&
+                        subscription.active &&
+                        widget.ads is DiaryAds
+                    ? slot
+                    : 0,
+              ),
+              child: footer,
+            ),
           ),
         ),
       ),
@@ -1363,6 +1389,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _restoreTransition?.cancel();
+    _firstHomeDeadline?.cancel();
     _endIntro();
     _homeBoundary?.cancel();
     _accessTimer?.cancel();

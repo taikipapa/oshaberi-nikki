@@ -214,62 +214,60 @@ class _PasswordState extends State<_Password> with WidgetsBindingObserver {
   }
 }
 
-Future<bool> confirmInitialRestore(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
-        titlePadding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-        title: const Text('日記を引き継ぎますか？'),
-        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        content: const SingleChildScrollView(
+Widget _initialChoice(
+  BuildContext c,
+  VoidCallback fresh,
+  VoidCallback restore,
+  String? error,
+) => AlertDialog(
+  insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+  constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
+  titlePadding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+  title: const Text('日記を引き継ぎますか？'),
+  contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+  content: error != null
+      ? SingleChildScrollView(
+          child: Semantics(liveRegion: true, child: Text(error)),
+        )
+      : const SingleChildScrollView(
           child: Text(
             'おしゃべりファイルから復元できます\n後で設定からも引き継げます',
             key: ValueKey('restore-explanation'),
           ),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 12,
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(c, false),
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('新しく始める'),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 1,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    textStyle: Theme.of(c).textTheme.labelLarge
-                        ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 14,
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(c, true),
-                  child: const Text('引き継ぐ', textAlign: TextAlign.center),
-                ),
-              ),
-            ],
+  actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+  actions: [
+    Row(
+      children: [
+        Expanded(
+          child: TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+            ),
+            onPressed: () => fresh(),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('新しく始める'),
+            ),
           ),
-        ],
-      ),
-    ) ??
-    false;
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          flex: 1,
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              textStyle: Theme.of(c).textTheme.labelLarge
+                  ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+            ),
+            onPressed: () => restore(),
+            child: const Text('引き継ぐ', textAlign: TextAlign.center),
+          ),
+        ),
+      ],
+    ),
+  ],
+);
 
 Future<bool> confirmBackup(
   BuildContext context,
@@ -339,12 +337,14 @@ class BackupPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onRestore,
+    this.onStartFresh,
     this.onSaved,
     this.start,
     this.damaged,
   });
   final DiaryStore store;
   final VoidCallback onRestore;
+  final VoidCallback? onStartFresh;
   final VoidCallback? onSaved;
   final BackupStart? start;
   final ({int revision, String hash})? damaged;
@@ -549,6 +549,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       if (call.method == 'hideSecret' && mounted) setState(_invalidateReveal);
     });
     unawaited(_notifyNative('secureWindow', true));
+    if (widget.onStartFresh != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _load();
@@ -590,6 +591,11 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       _stopRead = null;
     }
   }
+
+  void _cancelOperation() => setState(() {
+    cancelled = true;
+    _stopRead?.complete();
+  });
 
   Future<void> _run(BackupMode? mode) async {
     if (busy || settingsBusy) return;
@@ -767,6 +773,10 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
               child: const Text('キャンセル'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                textStyle: Theme.of(c).textTheme.labelLarge
+                    ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
               onPressed:
                   ((!prefs || widget.damaged != null) &&
                       plan.additions.isEmpty &&
@@ -812,6 +822,26 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final fresh = widget.onStartFresh;
+    if (fresh != null) {
+      return PopScope(
+        canPop: false,
+        child: SafeArea(
+          child: busy
+              ? AlertDialog(
+                  content: Semantics(liveRegion: true, child: Text(stage)),
+                  actions: [
+                    if (step < 5)
+                      TextButton(
+                        onPressed: cancelled ? null : _cancelOperation,
+                        child: Text(cancelled ? '中断しています' : '中断する'),
+                      ),
+                  ],
+                )
+              : _initialChoice(context, fresh, () => _run(null), message),
+        ),
+      );
+    }
     final state = widget.damaged == null ? widget.store.state : DiaryState(),
         local = localBackup(state);
     final enabled = local['folder'] is String;
@@ -840,12 +870,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                 if ((restoring && step < 5) ||
                     (!restoring && step > 0 && step < 4))
                   TextButton(
-                    onPressed: cancelled
-                        ? null
-                        : () => setState(() {
-                            cancelled = true;
-                            _stopRead?.complete();
-                          }),
+                    onPressed: cancelled ? null : _cancelOperation,
                     child: Text(cancelled ? '中断しています' : '中断する'),
                   ),
               ] else ...[
