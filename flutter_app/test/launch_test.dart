@@ -648,6 +648,136 @@ void main() {
       },
     );
   }
+  for (final scenario in [
+    'late',
+    'paid',
+    'free',
+    'offline',
+    'small',
+    'migrated',
+    'dismissed',
+  ]) {
+    testWidgets('fresh restore geometry $scenario', (t) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(promptChannel, (call) async => false);
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(promptChannel, null),
+      );
+      final original = subscription;
+      final api = DelayedStore(true)
+        ..offline = scenario == 'offline'
+        ..current = info(paid: scenario != 'free');
+      final session = Subscription(
+        api,
+        sales: true,
+        clock: () => start,
+        history: MemoryHistory(),
+        account: () async => 'same-user',
+        uptime: () async => 900000,
+      );
+      useSubscriptionForTest(session);
+      addTearDown(() {
+        session.dispose();
+        useSubscriptionForTest(original);
+      });
+      final store = _Store()..firstLaunch = true;
+      if (scenario != 'migrated') {
+        store.current = DiaryState(revision: 1);
+      } else {
+        store.current = DiaryState(
+          revision: 1,
+          entries: {'2026-12-21': diary('2026-12-21')},
+        );
+      }
+      final small = scenario == 'small';
+      if (scenario == 'paid') api.gate.complete();
+      await mount(t, store, small: small);
+      await decode(t, 'home-portrait');
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      final dialog = find.text('日記を引き継ぎますか？');
+      final no = find.text('新しく始める');
+      final yes = find.text('引き継ぐ');
+      final offer = scenario != 'migrated';
+      expect(dialog, offer ? findsOneWidget : findsNothing);
+      final before = offer ? t.getRect(yes) : null;
+      if (scenario == 'dismissed') {
+        await t.tap(no);
+        await t.pumpAndSettle();
+      }
+      if (!api.gate.isCompleted) {
+        expect(session.active, isFalse);
+        expect(session.suppressAds, isTrue);
+        expect(key('diary-banner-slot'), findsOneWidget);
+        api.gate.complete();
+        await t.pump();
+        if (scenario == 'late' || scenario == 'dismissed') {
+          final heights = <double>[];
+          for (var frame = 0; frame < 18; frame++) {
+            await t.pump(const Duration(milliseconds: 16));
+            heights.add(t.getRect(key('home-portrait')).height);
+            if (scenario == 'late') expect(t.getRect(yes), before);
+          }
+          expect(heights, contains(inExclusiveRange(286, 361)));
+          expect(heights, orderedEquals([...heights]..sort()));
+        }
+        await t.pumpAndSettle();
+      }
+      final paid = !['free', 'offline'].contains(scenario);
+      expect(session.active, paid);
+      if (scenario == 'offline') expect(session.suppressAds, isTrue);
+      expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
+      await decode(t, 'home-portrait');
+      await t.pumpAndSettle();
+      await capture(t, 'restore-$scenario');
+      if (!small) {
+        expect(
+          t.getRect(key('home-portrait')).height,
+          paid && offer ? 361 : 286,
+        );
+      }
+      if (offer && scenario != 'dismissed') {
+        expect(t.getRect(yes), before);
+        final body = key('restore-explanation');
+        expect(t.widget<Text>(body).data, 'おしゃべりファイルから復元できます\n後で設定からも引き継げます');
+        if (!small) {
+          final paragraph = t.renderObject<RenderParagraph>(body);
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(
+              baseOffset: 0,
+              extentOffset: paragraph.text.toPlainText().length,
+            ),
+          );
+          expect(boxes.map((b) => b.top).toSet().length, 2);
+          expect(
+            t
+                .getSize(
+                  find.ancestor(of: yes, matching: find.byType(FilledButton)),
+                )
+                .width,
+            greaterThan(140),
+          );
+        }
+        expect(no.hitTestable(), findsOneWidget);
+        expect(yes.hitTestable(), findsOneWidget);
+        await t.tap(no);
+        await t.pumpAndSettle();
+      }
+      expect(key('home-write').hitTestable(), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      store.firstLaunch = false;
+      await mount(t, store, small: small);
+      await decode(t, 'home-portrait');
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      expect(dialog, findsNothing);
+      if (!small) {
+        expect(t.getRect(key('home-portrait')).height, paid ? 361 : 286);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
   testWidgets('first launch offers restore only after the cover', (t) async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

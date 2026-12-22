@@ -594,7 +594,7 @@ void main() {
 
       await event('途中の本文');
       await t.pump();
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pump();
       await event('確定した本文', done: true);
       await t.pumpAndSettle();
@@ -624,7 +624,7 @@ void main() {
         t.widget<TextField>(find.byType(TextField)).controller!.text,
         '\u78ba\u5b9a\u3057\u305f\u672c\u6587',
       );
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await event('確定した本文', done: true);
       await t.pumpAndSettle();
       expect(find.byType(Scrollable), findsNothing);

@@ -214,6 +214,63 @@ class _PasswordState extends State<_Password> with WidgetsBindingObserver {
   }
 }
 
+Future<bool> confirmInitialRestore(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
+        titlePadding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+        title: const Text('日記を引き継ぎますか？'),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        content: const SingleChildScrollView(
+          child: Text(
+            'おしゃべりファイルから復元できます\n後で設定からも引き継げます',
+            key: ValueKey('restore-explanation'),
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('新しく始める'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 1,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    textStyle: Theme.of(c).textTheme.labelLarge
+                        ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 14,
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('引き継ぐ', textAlign: TextAlign.center),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 Future<bool> confirmBackup(
   BuildContext context,
   String title,

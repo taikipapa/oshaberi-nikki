@@ -514,14 +514,21 @@ void main() {
     await t.pumpAndSettle();
     await event(token!, '途中の文字');
     await t.pump();
-    await t.tap(find.byKey(const ValueKey('input-ok')));
+    expect(find.byKey(const ValueKey('input-ok')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
     await t.pump();
     await event(token!, '最後まで確定した本文', done: true);
+    await t.pumpAndSettle();
+    expect(store.attempts, isEmpty);
+    await t.tap(find.byKey(const ValueKey('input-ok')));
     for (var i = 0; i < 30; i++) {
       await t.pump(const Duration(milliseconds: 16));
       expect(find.byKey(const ValueKey('choose-voice')), findsNothing);
       expect(find.byKey(const ValueKey('result-score')), findsNothing);
-      expect(find.text('最後まで確定した本文'), findsNothing);
+      expect(
+        find.byWidgetPredicate((w) => w is Text && w.data == '最後まで確定した本文'),
+        findsNothing,
+      );
     }
     expect(ads.returns, 1);
     ads.returning!.complete();

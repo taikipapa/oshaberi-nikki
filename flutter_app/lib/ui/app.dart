@@ -132,6 +132,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   (String, bool)? _preparedHome;
   bool _portraitDeadline = false;
   bool _keepInitialSpace = false;
+  bool _releaseRestoreSpace = false;
 
   void _endPortraitWait() {
     if (!mounted || !_launching || !_accessForeground) return;
@@ -744,15 +745,24 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         return;
       }
     }
-    final accept = await confirmBackup(
-      context,
-      due ? '自動バックアップ' : '日記を引き継ぎますか？',
-      due
-          ? '$notice${estimate(state)}'
-          : '以前の .oshaberi ファイルから復元できます。あとで設定からも引き継げます。',
-      due ? 'バックアップする' : '引き継ぐ',
-      due ? '今回はしない' : '新しく始める',
-    );
+    // The modal blocks home input. Release the launch-only spacer now so
+    // a late entitlement can expand the scene without moving dialog actions.
+    if (!due && _keepInitialSpace) {
+      setState(() {
+        _keepInitialSpace = false;
+        _releaseRestoreSpace =
+            widget.ads is DiaryAds && !MediaQuery.disableAnimationsOf(context);
+      });
+    }
+    final accept = due
+        ? await confirmBackup(
+            context,
+            '自動バックアップ',
+            '$notice${estimate(state)}',
+            'バックアップする',
+            '今回はしない',
+          )
+        : await confirmInitialRestore(context);
     if (!mounted || !accept) return;
     await _openBackup(due ? BackupStart.save : BackupStart.restore);
   }
@@ -1145,6 +1155,18 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         ),
       );
     }
+    const slot = DiaryFooter.separatorHeight + DiaryAdBanner.reservedHeight;
+    final footer = DiaryFooter(
+      // Only verified access releases the slot. Ad loading, dialogs and
+      // foreground changes must leave the navigation in place.
+      banner: widget.ads is DiaryAds && !subscription.active
+          ? DiaryAdBanner(
+              ads: widget.ads as DiaryAds,
+              visible: !_launching && !_bannerSuppressed,
+            )
+          : null,
+      navigation: DiaryNavigation(selectedIndex: _tab, onSelected: _selectTab),
+    );
     return ExcludeFocus(
       key: const ValueKey("diary-background-focus"),
       excluding: _inputOverlayActive,
@@ -1170,32 +1192,34 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            bottomNavigationBar: Padding(
-              // A very late paid decision removes ads immediately. Leave the
-              // already-visible controls still until the next navigation.
-              padding: EdgeInsets.only(
-                bottom:
-                    _keepInitialSpace &&
-                        subscription.active &&
-                        widget.ads is DiaryAds
-                    ? DiaryFooter.separatorHeight + DiaryAdBanner.reservedHeight
-                    : 0,
-              ),
-              child: DiaryFooter(
-                // Only verified access releases the slot. Ad loading, dialogs and
-                // foreground changes must leave the navigation in place.
-                banner: widget.ads is DiaryAds && !subscription.active
-                    ? DiaryAdBanner(
-                        ads: widget.ads as DiaryAds,
-                        visible: !_launching && !_bannerSuppressed,
-                      )
-                    : null,
-                navigation: DiaryNavigation(
-                  selectedIndex: _tab,
-                  onSelected: _selectTab,
-                ),
-              ),
-            ),
+            bottomNavigationBar: _releaseRestoreSpace
+                ? TweenAnimationBuilder<double>(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    tween: Tween(
+                      begin: slot,
+                      end: subscription.active ? 0.0 : slot,
+                    ),
+                    builder: (context, remaining, child) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: subscription.active ? remaining : 0,
+                      ),
+                      child: child,
+                    ),
+                    child: footer,
+                  )
+                : Padding(
+                    // Keep visible home controls stationary outside first restore.
+                    padding: EdgeInsets.only(
+                      bottom:
+                          _keepInitialSpace &&
+                              subscription.active &&
+                              widget.ads is DiaryAds
+                          ? slot
+                          : 0,
+                    ),
+                    child: footer,
+                  ),
           ),
         ),
       ),
