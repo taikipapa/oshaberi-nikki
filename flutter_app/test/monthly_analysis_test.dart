@@ -298,6 +298,12 @@ void main() {
           expect(t.getRect(find.byType(NavigationBar)), footer);
           expect(find.textContaining('この本文'), findsNothing);
           if (page.isOdd) {
+            expect(
+              t
+                  .widget<CharacterPortrait>(find.byType(CharacterPortrait))
+                  .aboveComment,
+              isTrue,
+            );
             expect(find.text(small ? 'ポチまる' : 'ミリア'), findsOneWidget);
           } else {
             expect(

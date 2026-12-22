@@ -213,6 +213,7 @@ void main() {
       expect(find.byType(SavedDiaryView), findsOneWidget);
       final savedFace = find.byKey(const ValueKey('saved-portrait'));
       final savedLine = find.byKey(const ValueKey('saved-comment'));
+      expect(t.widget<CharacterPortrait>(savedFace).aboveComment, isTrue);
       final face = t.widget<CharacterPortrait>(savedFace).expression;
       final message = t.widget<SpeechBubble>(savedLine).text;
       await t.pump(const Duration(milliseconds: 2100));

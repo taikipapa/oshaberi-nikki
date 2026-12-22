@@ -485,6 +485,14 @@ void main() {
             findsNothing,
           );
           expect(find.textContaining('\u66f8\u304d\u304b\u3051'), findsNothing);
+          expect(
+            t
+                .widget<CharacterPortrait>(
+                  find.byKey(const ValueKey('home-portrait')),
+                )
+                .aboveComment,
+            isTrue,
+          );
           final portrait = rect(t, 'home-portrait'),
               bubble = rect(t, 'home-comment');
           final footer = t.getRect(find.byType(NavigationBar));
@@ -518,6 +526,14 @@ void main() {
             await t.tap(find.text(action));
             await t.pumpAndSettle();
           }
+          expect(
+            t
+                .widget<CharacterPortrait>(
+                  find.byKey(const ValueKey('editor-portrait')),
+                )
+                .aboveComment,
+            isTrue,
+          );
           same(portrait, rect(t, 'editor-portrait'));
           same(bubble, rect(t, 'editor-comment'));
           final frame = rect(t, 'result-content-frame');

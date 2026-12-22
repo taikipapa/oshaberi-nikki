@@ -37,6 +37,62 @@ void main() {
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
+  testWidgets(
+    'title reads local month at tap time and leaves this month untouched',
+    (t) async {
+      var now = DateTime(2026, 12, 31, 23, 59);
+      DateTime? analyzed;
+      await t.pumpWidget(
+        MaterialApp(
+          home: DiaryCalendar(
+            entries: const {},
+            clock: () => now.toUtc(),
+            onAnalysis: (value) => analyzed = value,
+            onDate: (_) async => fail('title must not open a diary'),
+          ),
+        ),
+      );
+      final title = find.text('カレンダー');
+      final rect = t.getRect(title);
+      final grid = find.byKey(const ValueKey('calendar-grid'));
+      Future<void> noChange() async {
+        final original = t.widget(grid);
+        await t.tap(title);
+        await t.pump();
+        expect(t.widget(grid), same(original));
+        expect(t.binding.hasScheduledFrame, isFalse);
+      }
+
+      await noChange();
+      await t.tap(find.byTooltip('次の月'));
+      await t.pumpAndSettle();
+      expect(find.text('2027年1月'), findsOneWidget);
+      await t.tap(find.text('2027年1月'));
+      await t.pumpAndSettle();
+      expect(find.text('2027年1月'), findsOneWidget);
+      await t.tap(title);
+      await t.pumpAndSettle();
+      expect(find.text('2026年12月'), findsOneWidget);
+      now = DateTime(2027, 1, 1, 0, 1);
+      await t.tap(title);
+      await t.pumpAndSettle();
+      expect(find.text('2027年1月'), findsOneWidget);
+      await noChange();
+      await t.tap(find.byTooltip('前の月'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('calendar-analysis')));
+      await t.pumpAndSettle();
+      expect(analyzed, DateTime(2026, 12));
+      await t.drag(title, const Offset(-140, 0));
+      await t.pumpAndSettle();
+      expect(find.text('2027年1月'), findsOneWidget);
+      expect(t.getRect(title), rect);
+      now = DateTime(2027, 1, 2);
+      await noChange();
+      expect(analyzed, DateTime(2026, 12));
+    },
+  );
+
   Finder item(String type, String date) =>
       find.byKey(ValueKey('calendar-$type-$date'));
   test(

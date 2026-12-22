@@ -1274,6 +1274,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                         )
                       : CharacterPortrait(
                           key: const ValueKey('home-portrait'),
+                          aboveComment: true,
                           onDecoded: _launching
                               ? () => _homeDecoded(id, paid)
                               : null,
@@ -1431,6 +1432,7 @@ class CharacterPortrait extends StatelessWidget {
     this.expression = 'normal',
     this.assetPath,
     this.onDecoded,
+    this.aboveComment = false,
     this.height = 170,
   });
   final CharacterCatalog catalog;
@@ -1439,6 +1441,31 @@ class CharacterPortrait extends StatelessWidget {
   final String? assetPath;
   final VoidCallback? onDecoded;
   final double height;
+
+  final bool aboveComment;
+
+  // Logical pixels, measured against the 3x reference. Keep one baseline
+  // per character across all expressions and leave standalone art untouched.
+  static const _commentOffsets = <String, double>{
+    'alice': 1,
+    'crow': 1,
+    'eve': 1,
+    'koharu': 1,
+    'lilith': 1,
+    'maou': 8 / 3,
+    'musashi': 1,
+    'nagisa': 1,
+    'noah': 1,
+    'nonta': 3,
+    'okanemochi': 3,
+    'pontarou': 16 / 3,
+    'reina': 4 / 3,
+    'ren': 1,
+    'ryu': 1,
+    'shion': 1,
+    'takeru': 13 / 3,
+    'takumi': 1,
+  };
 
   static const _scales = {
     'musashi': 1.165,
@@ -1487,26 +1514,35 @@ class CharacterPortrait extends StatelessWidget {
         );
       },
     );
+    final offset = aboveComment ? _commentOffsets[catalog.displayId(id)] : null;
+    final artwork = scale == null
+        ? image
+        : SizedBox(
+            height: height,
+            child: Center(
+              widthFactor: 1,
+              child: AspectRatio(
+                aspectRatio: 3 / 4,
+                child: ClipRect(
+                  child: Transform.scale(
+                    scale: scale,
+                    alignment: Alignment.bottomCenter,
+                    child: image,
+                  ),
+                ),
+              ),
+            ),
+          );
     return Semantics(
       label: catalog.name(id),
       image: true,
       // Anchor to the contained artwork, not the surrounding letterbox.
-      child: scale == null
-          ? image
-          : SizedBox(
-              height: height,
-              child: Center(
-                widthFactor: 1,
-                child: AspectRatio(
-                  aspectRatio: 3 / 4,
-                  child: ClipRect(
-                    child: Transform.scale(
-                      scale: scale,
-                      alignment: Alignment.bottomCenter,
-                      child: image,
-                    ),
-                  ),
-                ),
+      child: offset == null
+          ? artwork
+          : ClipRect(
+              child: Transform.translate(
+                offset: Offset(0, offset),
+                child: artwork,
               ),
             ),
     );
@@ -1766,6 +1802,17 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
     }
   }
 
+  void _returnToCurrentMonth() {
+    final today = DateUtils.dateOnly(widget.clock().toLocal());
+    if (DateUtils.isSameMonth(month, today)) return;
+    setState(() {
+      _current = today;
+      month = DateTime(today.year, today.month);
+      _weekPage = 0;
+      _swipeStart = null;
+    });
+  }
+
   int _weekPage = 0;
   void _month(int delta) => setState(() {
     month = DateTime(month.year, month.month + delta);
@@ -1796,7 +1843,10 @@ class _DiaryCalendarState extends State<DiaryCalendar> {
       onPointerCancel: (_) => _swipeStart = null,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('カレンダー'),
+          title: GestureDetector(
+            onTap: _returnToCurrentMonth,
+            child: const Text('カレンダー'),
+          ),
           centerTitle: true,
           actions: [
             if (widget.onAnalysis != null)
@@ -2079,6 +2129,7 @@ class DiarySceneFrame extends StatelessWidget {
               height: scene.portraitHeight,
               child: CharacterPortrait(
                 key: ValueKey('$keyPrefix-portrait'),
+                aboveComment: true,
                 catalog: catalog,
                 id: character,
                 height: scene.portraitHeight,

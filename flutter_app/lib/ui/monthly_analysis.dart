@@ -117,6 +117,7 @@ class _AnalysisPageState extends State<_AnalysisPage> {
                         Positioned.fromRect(
                           rect: scene.relativePortrait,
                           child: CharacterPortrait(
+                            aboveComment: true,
                             catalog: widget.catalog,
                             id: widget.id,
                             height: scene.portraitHeight,
