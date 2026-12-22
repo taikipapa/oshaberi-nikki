@@ -1,4 +1,7 @@
 import 'grid_order.dart';
+import 'billing_fixture.dart' as billing;
+
+import 'package:oshaberi_nikki/services/subscription.dart';
 
 import 'package:oshaberi_nikki/services/character_access.dart';
 import 'package:oshaberi_nikki/ui/theme_settings.dart';
@@ -72,11 +75,12 @@ void main() {
     Size size = const Size(390, 844),
     double scale = 1,
     bool capture = false,
+    double safeTop = 24,
   }) async {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
-    tester.view.padding = const FakeViewPadding(top: 48, bottom: 68);
-    tester.view.viewPadding = const FakeViewPadding(top: 48, bottom: 68);
+    tester.view.padding = FakeViewPadding(top: safeTop * 2, bottom: 68);
+    tester.view.viewPadding = FakeViewPadding(top: safeTop * 2, bottom: 68);
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -183,6 +187,90 @@ void main() {
   Future<void> openEditor(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('home-write')));
     await tester.pumpAndSettle();
+  }
+
+  for (final apple in [true, false]) {
+    testWidgets('only active access removes the entire ad slot apple=$apple', (
+      t,
+    ) async {
+      final original = subscription;
+      final api = billing.Fake(apple);
+      final session = Subscription(
+        api,
+        sales: true,
+        clock: () => billing.start,
+      );
+      useSubscriptionForTest(session);
+      addTearDown(() {
+        session.dispose();
+        useSubscriptionForTest(original);
+      });
+      await mount(t, size: const Size(393, 852), safeTop: 59);
+      Rect nav() => t.getRect(find.byType(NavigationBar));
+      final free = nav();
+      final portrait = rect(t, 'home-portrait');
+      final button = rect(t, 'home-write');
+      final comment = rect(t, 'home-comment');
+      expect(find.byType(DiaryAdBanner), findsOneWidget);
+      expect(portrait.height, 286);
+      api.offline = true;
+      await session.refresh();
+      await t.pumpAndSettle();
+      expect(nav(), free);
+      api.offline = false;
+      api.current = billing.info(apple: apple);
+      await session.refresh();
+      await t.pumpAndSettle();
+      expect(session.active, isTrue);
+      expect(find.byType(DiaryAdBanner), findsNothing);
+      const shift = Offset(0, 75);
+      expect(nav(), free.shift(shift));
+      expect(nav().bottom, 852 - 34);
+      expect(rect(t, 'home-write'), button.shift(shift));
+      expect(rect(t, 'home-comment'), comment.shift(shift));
+      final paid = rect(t, 'home-portrait');
+      expect(paid.topLeft, portrait.topLeft);
+      expect(paid.height, 361);
+      api.readGate = Completer<void>();
+      final pending = session.refresh();
+      await t.pump();
+      expect(nav(), free.shift(shift));
+      api.readGate!.complete();
+      await pending;
+      await t.pumpAndSettle();
+      await openEditor(t);
+      same(paid, rect(t, 'editor-portrait'));
+      same(comment.shift(shift), rect(t, 'editor-comment'));
+      api.current = billing.info(apple: apple, paid: false);
+      await session.refresh();
+      await t.pumpAndSettle();
+      expect(session.active, isFalse);
+      expect(nav(), free);
+      same(portrait, rect(t, 'editor-portrait'));
+      expect(find.byType(DiaryAdBanner), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final size in [const Size(320, 568), const Size(430, 932)]) {
+    testWidgets('premium scene and tabs stay above safe area $size', (t) async {
+      await billing.verifiedMembership();
+      await mount(t, size: size, scale: size.width == 320 ? 1.3 : 1);
+      final nav = t.getRect(find.byType(NavigationBar));
+      expect(nav.bottom, size.height - 34);
+      expect(rect(t, 'home-write').bottom, lessThanOrEqualTo(nav.top));
+      expect(rect(t, 'home-portrait').bottom, rect(t, 'home-comment').top);
+      for (final index in [1, 2, 3, 0]) {
+        t
+            .widget<NavigationBar>(find.byType(NavigationBar))
+            .onDestinationSelected!(index);
+        await t.pumpAndSettle();
+        expect(t.getRect(find.byType(NavigationBar)), nav);
+        expect(find.byType(DiaryAdBanner), findsNothing);
+        expect(t.takeException(), isNull);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
   }
 
   for (final config in [
@@ -603,7 +691,11 @@ void main() {
         await t.tap(find.text('キャラクター').last);
         await t.pump();
         expect(offset(), 0);
-        expect(gridOrder(t).skip(groups['男性']!.split(' ').length).take(3), ['miria', 'himari', 'chiyobaa']);
+        expect(gridOrder(t).skip(groups['男性']!.split(' ').length).take(3), [
+          'miria',
+          'himari',
+          'chiyobaa',
+        ]);
         expect(t.getTopLeft(card('leon')), origin);
         expect(gridOrder(t).take(3), ['leon', 'kaito', 'haru']);
         expect(

@@ -1,0 +1,12 @@
+Size(1179.0, 2556.0) 3.0 ViewPadding(left: 0.0, top: 177.0, right: 0.0, bottom: 102.0) 1.0
+home gap=0.0 portrait=Offset(24.0, 67.0) Size(345.0, 361.0) bubble=Offset(24.0, 428.0) Size(345.0, 130.0)
+home-write Offset(24.0, 578.0) Size(345.0, 152.0)
+result gap=0.0 portrait=Offset(24.0, 67.0) Size(345.0, 361.0) bubble=Offset(24.0, 428.0) Size(345.0, 130.0)
+result-score Offset(158.6, 575.5) Size(75.9, 33.0)
+result-content-frame Offset(24.0, 616.0) Size(345.0, 114.0)
+saved gap=0.0 portrait=Offset(24.0, 67.0) Size(345.0, 361.0) bubble=Offset(24.0, 428.0) Size(345.0, 130.0)
+result-score Offset(158.6, 575.5) Size(75.9, 33.0)
+result-content-frame Offset(24.0, 616.0) Size(345.0, 114.0)
+calendar gap=0.0 portrait=Offset(24.0, 67.0) Size(345.0, 361.0) bubble=Offset(24.0, 428.0) Size(345.0, 130.0)
+result-score Offset(158.6, 575.5) Size(75.9, 33.0)
+result-content-frame Offset(24.0, 616.0) Size(345.0, 114.0)

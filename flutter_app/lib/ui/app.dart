@@ -1023,7 +1023,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
               ),
             ),
             bottomNavigationBar: DiaryFooter(
-              banner: widget.ads is DiaryAds
+              // Only verified access releases the slot. Ad loading, dialogs and
+              // foreground changes must leave the navigation in place.
+              banner: widget.ads is DiaryAds && !subscription.active
                   ? DiaryAdBanner(
                       ads: widget.ads as DiaryAds,
                       visible: !_launching && !_bannerSuppressed,

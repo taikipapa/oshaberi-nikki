@@ -519,6 +519,7 @@ void main() {
     t,
   ) async {
     await mount(t);
+    final freeMenu = t.getRect(find.byType(NavigationBar));
     final ads = t.widget<DiaryAdBanner>(find.byType(DiaryAdBanner)).ads;
     final id = loads.single, done = Completer<void>();
     messenger.handlePlatformMessage(
@@ -538,10 +539,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(AdWidget), findsNothing);
     expect(loads.length, 1);
-    expect(
-      t.getSize(find.byKey(const ValueKey('diary-banner-slot'))).height,
-      50,
-    );
+    expect(find.byKey(const ValueKey('diary-banner-slot')), findsNothing);
+    expect(t.getRect(find.byType(NavigationBar)), freeMenu.shift(const Offset(0, 75)));
     await t.pumpWidget(const SizedBox());
   });
   testWidgets('manual OK failure preserves the full candidate for retry', (

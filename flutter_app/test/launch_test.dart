@@ -310,12 +310,18 @@ void main() {
         t.getRect(key('launch-write')).top,
         greaterThanOrEqualTo(icon.bottom),
       );
+      expect(key('diary-banner-slot'), findsOneWidget);
       api.gate.complete();
       await t.pump();
       await t.pump();
       await decode(t, 'home-portrait');
       await t.pump();
       expect(key('launch-icon'), findsNothing);
+      expect(key('diary-banner-slot'), findsNothing);
+      final initial = t.getRect(key('home-portrait'));
+      if (apple) expect(initial.height, 361);
+      await t.pump(const Duration(seconds: 2));
+      expect(t.getRect(key('home-portrait')), initial);
       expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'kaito');
       expect(t.widget<SpeechBubble>(key('home-comment')).name, 'カイト');
       await t.pumpWidget(const SizedBox());
