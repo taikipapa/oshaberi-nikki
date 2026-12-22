@@ -1641,7 +1641,7 @@ void main() {
         jsonEncode(store.state.entries.map((k, v) => MapEntry(k, v.fields))),
         entries,
       );
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(
         t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'theme_catalog.dart';
+import 'theme.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show GestureBinding;
@@ -257,6 +258,13 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   Future<void> _redo() async {
     if (_operation) return;
+    if (!_voiceMode) {
+      // Clear composing text and selection together without touching the saved entry.
+      _buffer.clear();
+      _draftTimer?.cancel();
+      await _persist();
+      return;
+    }
     setState(() => _operation = true);
     _draftTimer?.cancel();
     await _stop();
@@ -268,9 +276,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     await _persist();
     if (!mounted) return;
     setState(() => _operation = false);
-    if (!_voiceMode && _foreground) {
-      _focus.requestFocus();
-    }
   }
 
   @override
@@ -293,6 +298,17 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       await _persist();
     }());
   }
+
+  Widget _back(BuildContext context) => TextButton(
+    key: const ValueKey('input-close'),
+    style: _voiceMode
+        ? null
+        : TextButton.styleFrom(
+            foregroundColor: DiaryTheme.colours(context).muted,
+          ),
+    onPressed: _operation ? null : () => _finish(false),
+    child: const FittedBox(fit: BoxFit.scaleDown, child: Text('戻る')),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -357,39 +373,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!_voiceMode)
-                SizedBox(
-                  height: 48,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '手入力',
-                          maxLines: 1,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      if (_draftFailed)
-                        Flexible(
-                          child: TextButton(
-                            key: const ValueKey('draft-retry'),
-                            onPressed: _operation
-                                ? null
-                                : () => _closingFailed
-                                      ? _finish(false)
-                                      : _persist(),
-                            child: const FittedBox(child: Text('保存失敗・再試行')),
-                          ),
-                        ),
-                      IconButton(
-                        key: const ValueKey('input-close'),
-                        tooltip: '閉じる・書きかけを残す',
-                        onPressed: _operation ? null : () => _finish(false),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-                ),
               if (showMessage)
                 SizedBox(
                   height: 36,
@@ -526,7 +509,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                   ),
                 ),
               ],
-              if (_voiceMode && _draftFailed && !tight && !voice.active)
+              if (_draftFailed && !tight && !voice.active)
                 TextButton(
                   key: const ValueKey('draft-retry'),
                   onPressed: _operation
@@ -541,23 +524,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                   child: Row(
                     children: [
                       Expanded(
-                        child: _voiceMode && undo
-                            ? _HoldRedo(onRedo: _redo)
-                            : TextButton(
-                                key: ValueKey(
-                                  _voiceMode ? 'input-close' : 'input-redo',
-                                ),
-                                onPressed: _operation
-                                    ? null
-                                    : _voiceMode
-                                    ? () => _finish(false)
-                                    : _redo,
-                                child: _voiceMode
-                                    ? const FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text('戻る'),
-                                      )
-                                    : const Text('やり直す'),
+                        child: _voiceMode
+                            ? undo
+                                  ? _HoldRedo(onRedo: _redo)
+                                  : _back(context)
+                            : ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: _buffer,
+                                builder: (context, value, _) =>
+                                    value.text.isEmpty
+                                    ? _back(context)
+                                    : _HoldRedo(onRedo: _redo),
                               ),
                       ),
                       const SizedBox(width: 8),

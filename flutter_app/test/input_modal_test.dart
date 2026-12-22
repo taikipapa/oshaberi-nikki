@@ -273,13 +273,102 @@ void main() {
     }
   }
 
+  for (final small in [true, false]) {
+    testWidgets(
+      'manual clear respects Japanese composing, pointer cancellation and release small=$small',
+      (t) async {
+        final store = await mount(
+          t,
+          size: small ? const Size(320, 568) : const Size(393, 852),
+          scale: small ? 1.8 : 1,
+        );
+        final saved = jsonEncode(
+          store.state.entries.map((k, v) => MapEntry(k, v.fields)),
+        );
+        await open(t, 'manual');
+        final dialog = find.byType(DiaryInputModal);
+        final back = find.byKey(const ValueKey('input-close'));
+        final redo = find.byKey(const ValueKey('input-redo'));
+        expect(
+          find.descendant(of: dialog, matching: find.text('手入力')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.byIcon(Icons.close)),
+          findsNothing,
+        );
+        expect(back.hitTestable(), findsOneWidget);
+        expect(redo, findsNothing);
+        t.view.viewInsets = FakeViewPadding(bottom: small ? 500 : 672);
+        t.view.padding = const FakeViewPadding(top: 48);
+        await t.pumpAndSettle();
+        const composing = TextEditingValue(
+          text: '今日はにっき',
+          selection: TextSelection.collapsed(offset: 6),
+          composing: TextRange(start: 3, end: 6),
+        );
+        t.testTextInput.updateEditingValue(composing);
+        await t.pump();
+        expect(field(t).controller!.value, composing);
+        expect(back, findsNothing);
+        expect(find.text('長押し'), findsNothing);
+        final point = t.getCenter(redo);
+        await t.tapAt(t.getTopRight(redo) + const Offset(12, 2));
+        for (final mode in ['short', 'move', 'cancel', 'second']) {
+          final finger = await t.startGesture(point);
+          await t.pump(const Duration(milliseconds: 249));
+          if (mode == 'short') await finger.up();
+          if (mode == 'move') await finger.moveBy(const Offset(2, 0));
+          if (mode == 'cancel') await finger.cancel();
+          if (mode == 'second') {
+            final other = await t.startGesture(point + const Offset(2, 1));
+            await other.up();
+          }
+          await t.pump(const Duration(milliseconds: 5));
+          if (mode == 'move' || mode == 'second') await finger.up();
+          expect(field(t).controller!.value, composing);
+        }
+        final finger = await t.startGesture(point);
+        await t.pump(const Duration(milliseconds: 249));
+        expect(field(t).controller!.value, composing);
+        await t.pump(const Duration(milliseconds: 1));
+        await t.pump();
+        expect(field(t).controller!.text, isEmpty);
+        expect(field(t).controller!.value.composing, TextRange.empty);
+        expect(back, findsOneWidget);
+        expect(redo, findsNothing);
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(dialog, findsOneWidget);
+        expect(field(t).focusNode!.hasFocus, isTrue);
+        t.testTextInput.updateEditingValue(
+          const TextEditingValue(text: '今日は日記'),
+        );
+        await t.pump();
+        expect(redo, findsOneWidget);
+        t.testTextInput.updateEditingValue(TextEditingValue.empty);
+        await t.pump();
+        expect(back.hitTestable(), findsOneWidget);
+        await t.tap(back);
+        await t.pumpAndSettle();
+        expect(dialog, findsNothing);
+        expect(find.byKey(const ValueKey('choose-manual')), findsOneWidget);
+        expect(store.attempts, isEmpty);
+        expect(
+          jsonEncode(store.state.entries.map((k, v) => MapEntry(k, v.fields))),
+          saved,
+        );
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets(
     'skip asks before discarding pending manual text and cancel retains it',
     (t) async {
       final store = await mount(t);
       await open(t, 'manual');
       await t.enterText(find.byKey(const ValueKey('modal-input')), '未確定の本文');
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       Future<void> skip() async {
         await t.tap(find.byKey(const ValueKey('skip-content')));
@@ -373,7 +462,7 @@ void main() {
         '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
       );
       expect(store.attempts, isEmpty);
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.byType(DiaryInputModal), findsNothing);
       expect(
@@ -390,9 +479,16 @@ void main() {
         '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
       );
       await t.enterText(find.byKey(const ValueKey('modal-input')), '再開後の変更');
-      await t.tap(find.byKey(const ValueKey('input-redo')));
+      final hold = await t.startGesture(
+        t.getCenter(find.byKey(const ValueKey('input-redo'))),
+      );
+      await t.pump(const Duration(milliseconds: 250));
+      await t.pump();
+      expect(field(t).controller!.text, isEmpty);
+      await hold.up();
       await t.pumpAndSettle();
-      expect(field(t).controller!.text, 'まだ確定しない\n新しい候補');
+      expect(find.byType(DiaryInputModal), findsOneWidget);
+      expect(store.attempts, isEmpty);
       await t.tap(find.byKey(const ValueKey('input-close')));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
@@ -411,6 +507,7 @@ void main() {
         find.byKey(const ValueKey('modal-input')),
         List.filled(100, '\u9577\u3044\u672c\u6587\n').join(),
       );
+      await t.pump();
       expect(field(t).controller!.text.length, 500);
       expect(
         find.byKey(const ValueKey('input-ok')).hitTestable(),
@@ -422,7 +519,7 @@ void main() {
       );
       expect(t.takeException(), isNull);
       t.view.viewInsets = const FakeViewPadding();
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       await t.pumpWidget(const SizedBox());
     },
@@ -588,7 +685,7 @@ void main() {
       await t.enterText(find.byKey(const ValueKey('modal-input')), 'a');
       await t.enterText(find.byKey(const ValueKey('modal-input')), 'abc');
       expect(loads.length, 1);
-      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.byType(AdWidget), findsOneWidget);
       expect(loads.length, 1);

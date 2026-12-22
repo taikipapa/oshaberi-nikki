@@ -139,7 +139,8 @@ void main() {
           'TEST-123',
         );
         store.failDraft = true;
-        await tap(find.byKey(const ValueKey('input-close')));
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
         expect(find.byKey(const ValueKey('input-modal')), findsOneWidget);
         expect(
           t.widget<TextField>(find.byType(TextField)).controller!.text,
