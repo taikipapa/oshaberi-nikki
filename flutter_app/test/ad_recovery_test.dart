@@ -190,17 +190,25 @@ void main() {
       expect(shows, isEmpty);
       expect(await ads.initialize(), true);
       expect(shows, isEmpty);
-      final showing = ads.beforeResult();
+      var covers = 0;
+      final showing = ads.beforeResult(onCovered: () => covers++);
       await t.pump();
       expect(shows, [id]);
-      await event(id, 'onAdImpression');
-      await event(id, 'onAdDismissedFullScreenContent');
+      await event(id, 'adWillPresentFullScreenContent');
+      expect(covers, 0);
+      await event(id, 'adDidRecordImpression');
+      await t.pump(const Duration(milliseconds: 250));
+      expect(covers, 0);
+      await event(id, 'adWillDismissFullScreenContent');
+      expect(covers, 1);
+      await event(id, 'adDidDismissFullScreenContent');
       await showing;
       expect(store.marks, 1);
       await ads.beforeResult();
       expect(DiaryAds.reportFor(ads).rows.last.signal, Signal.dailyLimit);
       expect(shows, [id]);
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
   for (final stuck in [false, true]) {
     testWidgets(

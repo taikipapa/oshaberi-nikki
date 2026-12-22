@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
-import 'package:oshaberi_nikki/ui/fixed_pages.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
 
@@ -212,7 +211,7 @@ void main() {
     }
   });
   testWidgets(
-    'idle starts after result, page action without pointer resets it, home and ad entry run once',
+    'idle starts after result, scroll resets it, home and ad entry run once',
     (t) async {
       final ads = NoAds();
       var homes = 0;
@@ -225,12 +224,14 @@ void main() {
       await result(t);
       expect(homes, 0);
       await t.pump(const Duration(milliseconds: 2900));
-      final pager = find.descendant(
-        of: find.byKey(const ValueKey('result-content-frame')),
-        matching: find.byType(PageButtons),
-      );
-      t.widget<PageButtons>(pager).onPage(1);
+      final frame = find.byKey(const ValueKey('result-content-frame'));
+      final drag = await t.startGesture(t.getCenter(frame));
+      await drag.moveBy(const Offset(0, -40));
+      await t.pump(const Duration(seconds: 4));
+      expect(homes, 0);
+      await drag.up();
       await t.pump();
+      expect(homes, 0);
       await t.pump(const Duration(milliseconds: 2900));
       expect(homes, 0);
       await t.pump(const Duration(milliseconds: 110));
@@ -265,6 +266,76 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  for (final early in [false, true]) {
+    testWidgets(
+      'ad cover stages the final scene and dismissal only unlocks it early=$early',
+      (t) async {
+        final ads = NoAds()..returning = Completer<void>();
+        var homes = 0;
+        await mount(
+          t,
+          score: 96,
+          ads: ads,
+          content: early ? '' : '一行目\n二行目',
+          home: () => homes++,
+        );
+        await result(t);
+        final score = find.byKey(const ValueKey('result-score'));
+        final portrait = find.byKey(const ValueKey('editor-portrait'));
+        final comment = find.byKey(const ValueKey('editor-comment'));
+        expect(score, findsNothing);
+        expect(
+          find.byKey(const ValueKey('result-score'), skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text('保存しています…'), findsOneWidget);
+        ads.cover!();
+        if (!early) {
+          await t.pump();
+          expect(score, findsOneWidget);
+          expect(find.text('保存しています…'), findsNothing);
+          expect(find.bySemanticsLabel('96点'), findsNothing);
+          expect(t.widget<CharacterPortrait>(portrait).expression, 'happy');
+          await t.pump(const Duration(seconds: 9));
+          expect(homes, 0);
+        }
+        final prepared = t.element(
+          find.byKey(const ValueKey('result-score'), skipOffstage: false),
+        );
+        ads.returning!.complete();
+        await t.pump();
+        await t.pump();
+        expect(t.element(score), same(prepared));
+        expect(find.text('保存しています…'), findsNothing);
+        expect(t.widget<CharacterPortrait>(portrait).expression, 'happy');
+        final line = t.widget<SpeechBubble>(comment).text;
+        expect(line.split('\n'), hasLength(2));
+        expect(
+          t.widget<Text>(find.byKey(const ValueKey('diary-body-text'))).data,
+          early ? '' : '一行目\n二行目',
+        );
+        for (var i = 0; i < 6; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(t.widget<SpeechBubble>(comment).text, line);
+          expect(t.widget<CharacterPortrait>(portrait).expression, 'happy');
+        }
+        await t.pump(const Duration(milliseconds: 2903));
+        expect(homes, 0);
+        await t.pump(const Duration(milliseconds: 1));
+        expect(homes, 1);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+  testWidgets('a tap on a visible result returns once', (t) async {
+    var homes = 0;
+    await mount(t, home: () => homes++);
+    await result(t);
+    await t.tap(find.byKey(const ValueKey('result-score')));
+    await t.pump(const Duration(seconds: 4));
+    expect(homes, 1);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'disposed editor ignores late ad completion and never returns home',
     (t) async {
@@ -317,6 +388,7 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     expect(ads.returns, 1);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump();
     await t.pump(const Duration(milliseconds: 2990));
     expect(homes, 0);
     await t.pump(const Duration(milliseconds: 20));
@@ -358,6 +430,7 @@ void main() {
       expect(homes, 0);
       expect(ads.returns, 0);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump();
       await t.pump(const Duration(seconds: 3));
       await t.pump();
       expect(homes, 1);

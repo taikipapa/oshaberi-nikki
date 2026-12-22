@@ -1,3 +1,5 @@
+import 'package:oshaberi_nikki/ui/guide.dart';
+
 import 'billing_fixture.dart' show verifiedMembership, Fake, info, start;
 import 'grid_order.dart';
 
@@ -80,6 +82,55 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('plan links slide in from the right like the guide', (t) async {
+    final old = subscription;
+    final c = Subscription(
+      Fake(true)..current = info(apple: true),
+      sales: true,
+      clock: () => start,
+    );
+    useSubscriptionForTest(c);
+    addTearDown(() {
+      c.dispose();
+      useSubscriptionForTest(old);
+    });
+    await c.refresh();
+    await mount(t, TestSettingsStore());
+    await t.tap(find.text('設定').last);
+    await t.pumpAndSettle();
+    Future<void> open(String id) async {
+      final button = find.byKey(ValueKey(id));
+      await t.ensureVisible(button);
+      await t.pumpAndSettle();
+      await t.tap(button);
+      await t.pump();
+    }
+
+    Future<List<double>> measure(String id, Finder page) async {
+      await open(id);
+      await t.pump(const Duration(milliseconds: 80));
+      final x = t.getTopLeft(page).dx;
+      await t.pump(const Duration(milliseconds: 100));
+      final y = t.getTopLeft(page).dx;
+      expect(x, greaterThan(y));
+      expect(y, greaterThan(0));
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(page).dx, 0);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      return [x, y];
+    }
+
+    final guide = await measure('setting-guide', find.byType(GuidePage));
+    await open('setting-premium');
+    await t.pumpAndSettle();
+    for (final id in ['character', 'theme']) {
+      expect(
+        await measure('premium-$id', find.byKey(ValueKey('plan-$id-page'))),
+        guide,
+      );
+    }
+  });
   for (final apple in [true, false]) {
     for (final kind in [
       UiThemeKind.blue,

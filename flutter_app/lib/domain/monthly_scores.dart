@@ -128,7 +128,7 @@ const _voices =
         intro: '先輩！',
         ending: 'です！',
         question: '何があったんですか？',
-        finish: 'また聞かせてくださいね',
+        finish: 'また一緒に振り返りましょう',
       ),
       'chiyobaa': (
         intro: '一緒に振り返ろうかね',
@@ -152,7 +152,7 @@ const _voices =
         intro: '心静かに振り返りましょう',
         ending: 'でした',
         question: '思い浮かぶ景色はありますか',
-        finish: 'またお話ししましょうね',
+        finish: 'また一緒に見ましょうね',
       ),
       'yui': (
         intro: '一緒に見てみようか',
@@ -176,7 +176,7 @@ const _voices =
         intro: '一緒に見るニャ',
         ending: 'だニャ',
         question: 'どんな日だったニャ？',
-        finish: 'またお話ししようニャ',
+        finish: 'また会おうニャ',
       ),
       'pandamaru': (
         intro: 'のんびり見てみるパン',
@@ -200,7 +200,7 @@ const _voices =
         intro: 'さっそく見てみよか！',
         ending: 'やね',
         question: 'なんか覚えてる？',
-        finish: 'また聞かせてな！',
+        finish: 'また一緒に振り返ろな！',
       ),
       'lulu': (
         intro: 'キミの記録を観測するよ',
@@ -230,6 +230,6 @@ const _voices =
         intro: 'ほなゆっくり見てみよなぁ',
         ending: 'やねぇ',
         question: 'どんな日やったかなぁ',
-        finish: 'またお話ししよなぁ',
+        finish: 'また会おうなぁ',
       ),
     };

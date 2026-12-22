@@ -29,7 +29,10 @@ class FixedLayoutAds extends DiaryAds {
   @override
   Future<void> preloadInterstitial() async {}
   @override
-  Future<void> beforeResult({bool Function()? canPresent}) async {}
+  Future<void> beforeResult({
+    bool Function()? canPresent,
+    void Function()? onCovered,
+  }) async {}
 }
 
 void main() {
@@ -189,6 +192,193 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('short and empty diary bodies stay still without a hint', (
+    t,
+  ) async {
+    for (final value in ['', '朝の散歩\n気持ちよかった']) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: DiaryTheme.light,
+          home: Scaffold(
+            body: SizedBox(
+              width: 345,
+              height: 162,
+              child: DiaryResultPanel(score: 50, content: value),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final scroll = find.byKey(const ValueKey('diary-body-scroll'));
+      if (value.isEmpty) {
+        expect(scroll, findsNothing);
+        expect(find.byKey(const ValueKey('diary-body-hint')), findsNothing);
+        expect(
+          t.widget<Text>(find.byKey(const ValueKey('diary-body-text'))).data,
+          '',
+        );
+        continue;
+      }
+      await t.drag(scroll, const Offset(0, -50));
+      await t.pumpAndSettle();
+      final position = t
+          .state<ScrollableState>(
+            find.descendant(of: scroll, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(position.maxScrollExtent, 0);
+      expect(position.pixels, 0);
+      expect(find.byType(Scrollbar), findsNothing);
+      final painter =
+          t
+                  .widget<CustomPaint>(
+                    find.byKey(const ValueKey('diary-body-hint')),
+                  )
+                  .painter
+              as dynamic;
+      expect(painter.visible, false);
+      expect(
+        t.widget<Text>(find.byKey(const ValueKey('diary-body-text'))).data,
+        value,
+      );
+    }
+  });
+  for (final paid in [false, true]) {
+    for (final small in [false, true]) {
+      testWidgets('continuous diary body paid=$paid small=$small', (t) async {
+        await billing.verifiedMembership(paid: paid);
+        await mount(
+          t,
+          capture: true,
+          size: small ? const Size(320, 568) : const Size(393, 852),
+          safeTop: 59,
+          scale: small ? 1.6 : 1,
+        );
+        final lines = [
+          '朝は少し早く目が覚めた',
+          '窓からやわらかな光が差していた',
+          '久しぶりに近くの公園まで歩いた',
+          '池のそばで白い鳥を見かけた',
+          '帰りに小さなパン屋に寄った',
+          '焼きたての香りがうれしかった',
+          '午後は読みかけの本を開いた',
+          '気づけばもう夕方だった',
+          '夕食のあと家族と電話した',
+          '週末にまた会う約束をした',
+          '明日は少しゆっくりしたい',
+          '最後に温かいお茶を飲んだ',
+        ];
+        final text = lines.join('\n');
+        await openEditor(t);
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('choose-manual')));
+        await t.pumpAndSettle();
+        await t.enterText(find.byKey(const ValueKey('modal-input')), text);
+        await t.tap(find.byKey(const ValueKey('input-ok')));
+        await t.pumpAndSettle();
+        final frame = find.byKey(const ValueKey('result-content-frame'));
+        final viewport = find.byKey(const ValueKey('diary-body-scroll'));
+        final body = find.byKey(const ValueKey('diary-body-text'));
+        final hint = find.byKey(const ValueKey('diary-body-hint'));
+        bool visible() =>
+            (t.widget<CustomPaint>(hint).painter as dynamic).visible as bool;
+        final box = t.getRect(frame);
+        final view = t.getRect(viewport);
+        final menu = t.getRect(find.byType(NavigationBar));
+        final score = t.getRect(find.byKey(const ValueKey('result-score')));
+        expect(t.widget<Text>(body).data, text);
+        expect(view.right, lessThan(t.getRect(hint).left));
+        expect(find.byType(Scrollbar), findsNothing);
+        expect(find.byTooltip('次のページ'), findsNothing);
+        final rich = find.descendant(of: body, matching: find.byType(RichText));
+        final paragraph = t.renderObject<RenderParagraph>(rich);
+        final top = t.getTopLeft(body).dy;
+        final offsets = [
+          0,
+          for (final m in RegExp('\n').allMatches(text)) m.end,
+        ];
+        int full = 0;
+        for (final start in offsets) {
+          final line = paragraph
+              .getBoxesForSelection(
+                TextSelection(baseOffset: start, extentOffset: start + 1),
+                boxHeightStyle: ui.BoxHeightStyle.max,
+              )
+              .first;
+          if (top + line.bottom <= view.bottom + .01) full++;
+        }
+        final out = Platform.environment['BODY_QA'];
+        final label = '${paid ? "premium" : "free"}${small ? "-small" : ""}';
+        Future<void> capture(String name) async {
+          if (out == null) return;
+          final face = find.byType(CharacterPortrait);
+          final image = t.widget<Image>(
+            find.descendant(of: face, matching: find.byType(Image)),
+          );
+          await t.runAsync(() => precacheImage(image.image, t.element(face)));
+          await t.pumpAndSettle();
+          final boundary = t.renderObject<RenderRepaintBoundary>(
+            find.byKey(const ValueKey('fixed-layout-screen')),
+          );
+          await t.runAsync(() async {
+            final image = await boundary.toImage(pixelRatio: 3);
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
+            await File('$out/$label-$name.png')
+                .writeAsBytes(data!.buffer.asUint8List());
+            image.dispose();
+          });
+        }
+
+        final scroll = t
+            .state<ScrollableState>(
+              find.descendant(of: viewport, matching: find.byType(Scrollable)),
+            )
+            .position;
+        debugPrint(
+          'BODY $label frame=$box view=$view full=$full textHeight=${paragraph.size.height} max=${scroll.maxScrollExtent}',
+        );
+        if (!small) {
+          expect(full, 4);
+          expect(box.size, const Size(345, 114));
+          expect(view.size, const Size(313, 96));
+          expect(paragraph.size.height, 264);
+        }
+        expect(visible(), isTrue);
+        await capture('start');
+        await t.drag(viewport, const Offset(0, -60));
+        await t.pumpAndSettle();
+        expect(scroll.pixels, greaterThan(0));
+        scroll.jumpTo(scroll.maxScrollExtent);
+        await t.pump();
+        expect(visible(), isFalse);
+        expect(t.getBottomLeft(body).dy, closeTo(view.bottom, .1));
+        await capture('end');
+        expect(t.getRect(frame), box);
+        expect(t.getRect(viewport), view);
+        expect(t.getRect(find.byType(NavigationBar)), menu);
+        expect(t.getRect(find.byKey(const ValueKey('result-score'))), score);
+        await t.drag(viewport, const Offset(0, 65));
+        await t.pumpAndSettle();
+        expect(visible(), isTrue);
+        await t.tap(find.byKey(const ValueKey('result-score')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('home-write')));
+        await t.pumpAndSettle();
+        expect(find.byType(SavedDiaryView), findsOneWidget);
+        expect(find.byTooltip('戻る'), findsNothing);
+        expect(t.getRect(frame), box);
+        await t.tapAt(const Offset(24, 82));
+        await t.pumpAndSettle();
+        expect(find.byType(SavedDiaryView), findsOneWidget);
+        await capture('read');
+        await t.tap(find.byKey(const ValueKey('nav-action-0')));
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+  }
   for (final apple in [true, false]) {
     testWidgets('only active access removes the entire ad slot apple=$apple', (
       t,
@@ -452,6 +642,53 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  for (final small in [false, true]) {
+    testWidgets(
+      'Nagisa and Emi show the approved introductions in one line small=$small',
+      (t) async {
+        await mount(
+          t,
+          size: small ? const Size(320, 568) : const Size(393, 852),
+          scale: small ? 1.3 : 1,
+        );
+        await t.tap(find.text('キャラクター').last);
+        await t.pumpAndSettle();
+        const copy = {'nagisa': '太陽みたいに明るいギャル', 'emi': '姉御肌で優しい関西人'};
+        for (final id in gridOrder(t).where(copy.containsKey)) {
+          final card = find.byKey(ValueKey('character-info-$id'));
+          await t.scrollUntilVisible(
+            card,
+            180,
+            scrollable: find.descendant(
+              of: find.byKey(const ValueKey('character-list')),
+              matching: find.byType(Scrollable),
+            ),
+          );
+          await t.pumpAndSettle();
+          await t.longPress(card);
+          await t.pumpAndSettle();
+          final text = find.text(copy[id]!);
+          final paragraph = t.renderObject<RenderParagraph>(
+            find.descendant(of: text, matching: find.byType(RichText)),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: copy[id]!.length),
+          );
+          expect(boxes.map((b) => b.top).toSet(), hasLength(1), reason: id);
+          expect(
+            t
+                .getRect(find.byKey(const ValueKey('character-details')))
+                .contains(t.getCenter(text)),
+            isTrue,
+          );
+          await t.binding.handlePopRoute();
+          await t.pumpAndSettle();
+        }
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets(
     'scrolling character selection reaches all characters and fixed settings reach 30 themes',
     (t) async {

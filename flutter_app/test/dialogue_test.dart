@@ -1,3 +1,8 @@
+import 'package:oshaberi_nikki/domain/diary_speech.dart';
+import 'package:oshaberi_nikki/domain/reminder_copy.dart';
+
+import 'fixtures.dart' show entryFields;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,6 +43,8 @@ void main() {
     expect(curated.length, 20);
     for (final c in data['characters']) {
       final description = c['description'] as String;
+      if (c['id'] == 'emi') expect(description, '姉御肌で優しい関西人');
+      if (c['id'] == 'nagisa') expect(description, '太陽みたいに明るいギャル');
       expect(description.characters.length, lessThanOrEqualTo(12));
       expect(description.contains(RegExp('[、。！？!?\r\n]')), false);
       expect(description.endsWith('キャラクター'), false);
@@ -51,35 +58,16 @@ void main() {
       data['characters'].firstWhere((c) => c['id'] == 'miria')['description'],
       '優しくて温かい',
     );
-    final baseline = jsonMap(
-      jsonDecode(
-        File('../docs/qa/input-modal-20261217/dialogue-base-740.json')
-            .readAsStringSync(),
-      ),
-    );
     var total = 0;
     for (final c in data['characters']) {
       final id = c['id'];
       final speech = jsonMap(data['speech'][id]);
       if (curated.containsKey(id)) expect(speech, curated[id]);
-      for (final item in jsonMap(baseline[id] ?? {}).entries) {
-        // The audit replaces dated and post-save prompts, not legacy data.
-        if (item.key.endsWith('Reactions') || item.key.startsWith('ask')) {
-          continue;
-        }
-        if (item.key == 'morningGreetings') {
-          for (final line in [
-            ...speech[item.key],
-            ...speech['askTodayScore'],
-          ]) {
-            expect(line, isNot(matches(RegExp('昨日|きのう|昨夜|ゆうべ'))));
-          }
-          continue;
-        }
-        for (final (i, line) in (item.value as List).indexed) {
-          if ((line as String).contains(RegExp('！.'))) continue;
-          expect(speech[item.key][i], line);
-        }
+      for (final line in [
+        ...speech['morningGreetings'],
+        ...speech['askTodayScore'],
+      ]) {
+        expect(line, isNot(matches(RegExp('昨日|きのう|昨夜|ゆうべ'))));
       }
       expect(speech.length, 13);
       for (final item in speech.entries) {
@@ -114,11 +102,11 @@ void main() {
     expect(total, 8282);
     expect(
       data['speech']['gou']['askDiaryContentChoice'],
-      contains('本文はどうする？\n自分で選べ！'),
+      contains('点数で日記は完成だ！\n本文はどうする？'),
     );
     expect(
       data['speech']['maou']['askDiaryContentChoice'],
-      contains('続きを書くか？\nそなたが決めよ'),
+      contains('点数で日記は完成だぞ\n本文はどうするのだ？'),
     );
     final catalog = CharacterCatalog(data);
     for (final example in {
@@ -150,6 +138,112 @@ void main() {
       '日記の中身も書いていく？\nゆっくりでいいよ',
     );
     expect(data['speech'].containsKey('hana'), true);
+  });
+  test('82 speakers use date-safe prompts, optional body and complete score-only diaries', () {
+    final catalog = CharacterCatalog(data);
+    final unsafe = RegExp(
+      '言葉が浮かぶまで|言葉がなくても|言葉が出るまで|一行だけでも|一行書|一筆したため|一筆残|一言だけでも|ひと言だけでも|続きをお待ち|朝の目標を宣言|灯りを落と|明かりを落と|照明を落と|窓を開けて風を入れ|音を消して|灯りをつけて|灯籠に火を入れ',
+    );
+    for (final character in catalog.characters) {
+      final id = character['id'] as String;
+      final pools = jsonMap(catalog.speech[id]);
+      for (final line in [
+        ...pools.values.expand((v) => (v as List).cast<String>()),
+        ...homeLines[id]!.values.expand((v) => v),
+        reminderCopy[id]!,
+      ]) {
+        expect(line, isNot(matches(unsafe)), reason: '$id $line');
+        expect(line.split('\n').length, lessThanOrEqualTo(2));
+        for (final part in line.split('\n')) {
+          expect(
+            part.characters.length,
+            lessThanOrEqualTo(18),
+            reason: '$id $line',
+          );
+        }
+      }
+      for (final hour in [0, 5, 11, 17]) {
+        final now = DateTime(2026, 12, 22, hour);
+        final date = dateKey(now);
+        final missing = DiarySpeech.forDay(id, now, null);
+        expect(missing.record, DiaryRecord.missing);
+        expect(missing.homeKind(DiaryMoment.greeting, {}), homeGreeting(now));
+        expect(missing.homeKind(DiaryMoment.home, {}), isNot(HomeLine.comfort));
+        for (final score in [0, 30, 40, 41, 69, 70, 79, 80, 90, 100]) {
+          for (final content in ['', '本文あり']) {
+            final entry = DiaryEntry(
+              entryFields(date: date, score: score, text: content),
+            );
+            final context = DiarySpeech.forDay(id, now, entry);
+            expect(
+              context.record,
+              content.isEmpty ? DiaryRecord.scoreOnly : DiaryRecord.withBody,
+            );
+            expect(
+              context.homeKind(DiaryMoment.home, {date: entry}),
+              isIn([null, HomeLine.comfort]),
+            );
+            expect(context.promptPool(DiaryMoment.score), 'askTodayScore');
+            final past = DiarySpeech.forDay(
+              id,
+              now.add(const Duration(days: 1)),
+              entry,
+            );
+            expect(past.promptPool(DiaryMoment.score), 'askYesterdayScore');
+            for (final moment in [
+              DiaryMoment.score,
+              DiaryMoment.choice,
+              DiaryMoment.input,
+            ]) {
+              expect(
+                (pools[past.promptPool(moment)] as List).join(),
+                isNot(matches(RegExp('今日|昨日|きのう|今夜|本日'))),
+              );
+            }
+            final key = score >= 80
+                ? 'highScoreReactions'
+                : score > 40
+                ? 'normalScoreReactions'
+                : 'lowScoreReactions';
+            final result = context.response(catalog, DiaryMoment.saved);
+            expect(pools[key], contains(result));
+            expect(
+              pools[key],
+              contains(past.response(catalog, DiaryMoment.reading)),
+            );
+            expect(
+              context.response(
+                catalog,
+                DiaryMoment.returning,
+                retained: result,
+              ),
+              result,
+            );
+            expect(
+              past.response(
+                catalog,
+                DiaryMoment.returning,
+                retained: 'invalid',
+              ),
+              isNot('invalid'),
+            );
+          }
+        }
+      }
+    }
+    expect(
+      homeLines['shizuru']![HomeLine.night],
+      contains('お疲れさまです\n夜の静けさが好きです'),
+    );
+    expect(
+      homeLines['yura']![HomeLine.night]!.join(),
+      contains('夜はリボンをほどく時間だよ'),
+    );
+    expect(homeLines['yura']![HomeLine.comfort], contains('無理に結び直さなくていいよ'));
+    expect(
+      jsonMap(catalog.speech['shizuru'])['lowScoreReactions'],
+      contains('ご自分をいたわってください\nそっと寄り添わせてください'),
+    );
   });
   test('all greeting transitions avoid repeating a self-introduction', () {
     final catalog = CharacterCatalog(data);
@@ -183,8 +277,8 @@ void main() {
     'approved questions and reactions render with the authored line break',
     (t) async {
       for (final message in [
-        '本文はどうする？\n自分で選べ！',
-        '続きを書くか？\nそなたが決めよ',
+        '点数で日記は完成だ！\n本文はどうする？',
+        '点数で日記は完成だぞ\n本文はどうするのだ？',
         '素敵な一日でしたね\n私もうれしいです',
         'いろいろなことがあった中で\nよく頑張りましたね',
         '大変な一日でしたね\nゆっくり休んでくださいね',

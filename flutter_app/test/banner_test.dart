@@ -135,7 +135,8 @@ void main() {
       final rect = t.getRect(ad), fixed = slot(t), bar = nav(t);
       expect(fixed.contains(rect.center), isTrue);
       Future<void> frames() async {
-        for (var i = 0; i < 32; i++) {
+        // Include the first 0 ms frame and the full 500 ms guide transition.
+        for (var i = 0; i < 34; i++) {
           await t.pump(const Duration(milliseconds: 16));
           expect(ad.evaluate().single, same(original));
           expect(t.getRect(ad), rect);

@@ -42,7 +42,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も笑顔になれる瞬間が\nたくさんあるといいね！', '今日も君に\nうれしい風が吹きますように'],
     HomeLine.morningChat: ['朝の空は何色かな？', '今日の楽しみを\nひとつ探してみようか'],
     HomeLine.breakTime: ['ちょっと肩を回してみない？', '水をひと口どう？\n僕も一緒に休むよ'],
-    HomeLine.invitation: ['今日のハイライトを\n日記に残してみない？', 'どんな一日だった？\nひと言だけでも聞きたいな'],
+    HomeLine.invitation: ['今日は何点かな？', '僕とひと息つこう\n今日は何点かな？'],
     HomeLine.comfort: ['今夜は力を抜いていいよ', '明日のことは明日の僕らに\n任せちゃおう！'],
   },
   'miria': {
@@ -53,10 +53,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も素敵な時間が\n訪れますように', '今日も心が弾む出来事に\n出会えるといいですね'],
     HomeLine.morningChat: ['朝の空気を感じながら\nゆっくり始めましょう', '今朝のお目覚めは\nいかがですか？'],
     HomeLine.breakTime: ['お茶をひと口いかがですか？', '少し目を休めて\n遠くを眺めてみませんか？'],
-    HomeLine.invitation: [
-      '今日のことを少しだけ\n日記に綴ってみませんか？',
-      '心に残ったひとこまを\nよければお聞かせください',
-    ],
+    HomeLine.invitation: ['今日は何点でしたか？', 'ゆっくりなさってくださいね\n今日は何点でしたか？'],
     HomeLine.comfort: ['今夜はご自分に\n優しい時間をあげてください', 'ここではどうぞ\n肩の力を抜いてくださいね'],
   },
   'himari': {
@@ -67,10 +64,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も先輩に\nいいことがありますように！', '今日もわくわくする発見が\nあるといいですね！'],
     HomeLine.morningChat: ['今日の楽しみは何ですか？', '先輩は朝ごはんに\n何を選びますか？'],
     HomeLine.breakTime: ['先輩もひと休みしませんか？', '背伸びすると気持ちいいですよ\n一緒にどうですか？'],
-    HomeLine.invitation: [
-      '先輩の今日の一枚を\n言葉で残してみませんか？',
-      '今日はどんな日でした？\n日記で聞けたらうれしいです',
-    ],
+    HomeLine.invitation: ['先輩は今日に何点つけますか？', '先輩もひと休みですよ！\n先輩は今日に何点つけますか？'],
     HomeLine.comfort: ['先輩の休憩時間は\n私が見張っておきます！', '今夜は好きなことをして\nのんびりしてくださいね'],
   },
   'chiyobaa': {
@@ -81,10 +75,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もうれしいことが\nひょっこり顔を出すとええね', '今日もにっこりできる日に\nなりますようにねぇ'],
     HomeLine.morningChat: ['朝のお茶でもいれようかね', '今朝はどんな音で\n目が覚めたんかねぇ'],
     HomeLine.breakTime: ['おなかはすいとらんかい？', '腰をおろして\nお茶でも飲みなされ'],
-    HomeLine.invitation: [
-      '今日のお話をひとつ\n日記にしまっておくかい？',
-      'ばあちゃんに聞かせるように\nひと言書いてみんかね？',
-    ],
+    HomeLine.invitation: ['今日は何点だったかねぇ？', 'お茶でもどうだい？\n今日は何点だったかねぇ？'],
     HomeLine.comfort: ['あとはぬくぬくして\nおやすみなさいねぇ', '今日はもう急がんでええよ\nここでひと息つこうかね'],
   },
   'genjii': {
@@ -95,7 +86,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もええ日に\nなりますようにのう', '小さな喜びが今日も\n芽を出すとええな'],
     HomeLine.morningChat: ['今朝は何から始めるかの？', '朝の光を少し浴びて\nゆるりといこうぞ'],
     HomeLine.breakTime: ['遠くの緑を眺めるのも\nよい休みになるぞ', 'お昼のひと休みも\n大切な用事じゃよ'],
-    HomeLine.invitation: ['今日のひとこまを\n日記に残すのはどうじゃ？', '今日に題をつけるなら\n何にするかのう？'],
+    HomeLine.invitation: ['今日は何点じゃったかのう？', 'のんびりが一番じゃ\n今日は何点じゃったかのう？'],
     HomeLine.comfort: ['今宵はのんびりが一番じゃ', '気がかりは少し脇に置いて\nひと息ついてもよいぞ'],
   },
   'aoi': {
@@ -106,7 +97,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もよい巡り合わせが\nありますように', '本日も心に残る喜びが\n訪れることを願います'],
     HomeLine.morningChat: ['今朝のご気分はいかがですか', '本日もご自身の歩幅で\nお進みください'],
     HomeLine.breakTime: ['目を閉じてひと息\nいかがでしょうか', 'お手元にお飲み物は\nございますか？'],
-    HomeLine.invitation: ['一日の覚え書きを\n少し残しておきますか？', '本日の出来事を\n一緒に振り返りましょうか'],
+    HomeLine.invitation: ['今日を何点にしましょうか？', '心を休める時間も大切です\n今日を何点にしましょうか？'],
     HomeLine.comfort: ['休む時間も大切に\nなさってください', '今夜はどうぞごゆっくり\n私はここにおります'],
   },
   'tsubaki': {
@@ -117,7 +108,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もよいご縁が\n結ばれますように', '今日も喜びの花が\nひらきますように'],
     HomeLine.morningChat: ['今朝の空にどんな願いを\n託しましょうか', 'ひと呼吸ずつ\n心を整えてまいりましょう'],
     HomeLine.breakTime: ['掌をそっと重ねて\n静かな時間を取りませんか', '風の音に耳を澄ませて\n少し休みましょう'],
-    HomeLine.invitation: ['今日の心の移ろいを\n日記に綴りませんか', '胸に留まる一場面を\n言葉にしてみましょうか'],
+    HomeLine.invitation: ['今日は何点の一日でしたか？', '静かなひとときをどうぞ\n今日は何点の一日でしたか？'],
     HomeLine.comfort: ['心をほどいて\n静かな夜をお迎えください', '今宵はご自身のために\n安らぐ時間をどうぞ'],
   },
   'yui': {
@@ -128,7 +119,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も好きなことに出会える\n一日になるといいね', '今日も笑みがこぼれる時間が\nありますように'],
     HomeLine.morningChat: ['どんな朝でも\nここから始められるよ', '今の気持ちに合う色は\n何色かな？'],
     HomeLine.breakTime: ['ちょっと手を止めて\n深呼吸してみようか', 'お昼は自分のための時間も\n少し取れるといいね'],
-    HomeLine.invitation: ['今日の自分にひと言\n日記で届けてみない？', 'どんな気持ちもそのままで\n少し書いてみようか'],
+    HomeLine.invitation: ['今日は何点くらいかな？', 'ひと息ついていいんだよ\n今日は何点くらいかな？'],
     HomeLine.comfort: ['今日はここまでで十分だよ', '正解を探さなくて大丈夫\n今夜はゆっくりしようね'],
   },
   'jiiyamaru': {
@@ -139,7 +130,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['本日も殿に幸あれ！', '今日もよき知らせが\n舞い込みますように'],
     HomeLine.morningChat: ['本日のご気分は\nいかがでござるか？', '殿のお出ましに\nじいや丸も張り切りますぞ'],
     HomeLine.breakTime: ['殿もしばしご休憩を！', 'お茶の支度をいたしましょうか\n一服なされませ'],
-    HomeLine.invitation: ['本日の一幕を\n日記にしたためますかな？', '殿の今日のお話を\n一筆いかがでござる？'],
+    HomeLine.invitation: ['殿の本日は何点ですか？', '殿もどうぞごゆるりと\n殿の本日は何点ですか？'],
     HomeLine.comfort: ['今宵の見張りはこのじいやに\nお任せくだされ', 'どうぞお心安く\nお休みくだされませ'],
   },
   'pochi': {
@@ -150,7 +141,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もしっぽを振りたくなる\nいい日になりますように！', '今日も楽しいことに\n出会えるといいワン！'],
     HomeLine.morningChat: ['今朝はどんなにおいがする？', '今日はどの道を歩こうワン？'],
     HomeLine.breakTime: ['お水をひと口どうだワン？', 'お昼の散歩で\n気分転換しないワン？'],
-    HomeLine.invitation: ['今日の足あとを\n日記に残すワン？', 'どんな一日だったワン？\nぼくに聞かせてほしいな'],
+    HomeLine.invitation: ['今日は何点だワン？', 'のんびりするワン！\n今日は何点だワン？'],
     HomeLine.comfort: ['今夜はそばで丸くなるワン', 'なでなでの時間だワン\n一緒に休もうよ'],
   },
   'nyao': {
@@ -161,10 +152,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もごきげんな時間が\nたっぷりあるといいニャ', '今日もいいことが\n足音を立てて来ますように'],
     HomeLine.morningChat: ['朝の窓辺をのぞいてみるニャ？', '今朝はどんな夢を見たニャ？'],
     HomeLine.breakTime: ['一緒にぐーっと伸びるニャ', 'お昼寝の席を\n空けておいたニャ'],
-    HomeLine.invitation: [
-      '今日のことをひとつだけ\n日記に書いてみるニャ？',
-      '今日の話を聞きたいニャ\nちょっとだけでもいいよ',
-    ],
+    HomeLine.invitation: ['今日は何点かニャ？', 'ごろごろしようニャ\n今日は何点かニャ？'],
     HomeLine.comfort: ['今夜はごろごろしていいニャ', '毛布のすみで\n一緒にぬくぬくしようニャ'],
   },
   'pandamaru': {
@@ -175,7 +163,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もうれしいことが\nころんと来ますようにパン', '今日もにこにこの種が\n見つかるといいパン'],
     HomeLine.morningChat: ['今朝の楽しみは何だパン？', 'ゆっくり起き上がるのも\nいいものだパン'],
     HomeLine.breakTime: ['おやつでひと休みするパン？', 'ちょこんと座って\n肩の力を抜くパン'],
-    HomeLine.invitation: ['今日の思い出をひとつ\n日記に包んでみるパン？', 'どんな日だったか\n少しお話ししないパン？'],
+    HomeLine.invitation: ['今日は何点だったパン？', 'ひと休みするパン？\n今日は何点だったパン？'],
     HomeLine.comfort: ['ふかふかの夜をどうぞだパン', 'のんびりする時間を\nぼくと半分こするパン'],
   },
   'pontarou': {
@@ -186,10 +174,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も楽しい発見が\nありますように！', '本日もよい一日を\nポンタロウからの願いです'],
     HomeLine.morningChat: ['今朝の元気はどのくらい？', '起動はゆっくりでも大丈夫\nまずはひと呼吸です'],
     HomeLine.breakTime: ['休憩モードはいかがですか？', '水分補給の時間を\n少し取りませんか？'],
-    HomeLine.invitation: [
-      '今日の一場面を選んで\n日記に残してみますか？',
-      '本日の気分にひと言添えて\n振り返ってみませんか？',
-    ],
+    HomeLine.invitation: ['本日は何点デスカ？', '休憩も大切デス\n本日は何点デスカ？'],
     HomeLine.comfort: ['そろそろ省エネモードも\nおすすめです', '今夜は充電を優先して\nゆっくり休んでください'],
   },
   'takeru': {
@@ -200,7 +185,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もええことに\n出会えますように！', '今日も心が弾むような\n一日やとええな！'],
     HomeLine.morningChat: ['朝の空気はどないや？', '今日は何からいこか！'],
     HomeLine.breakTime: ['ひと息ついて肩回そか？', 'ちょっと寄り道して\n休んでいくんもアリやで'],
-    HomeLine.invitation: ['今日のこと日記に\nちょこっと書いてみいひん？', 'どんな日やった？\nオチはなくてもええで！'],
+    HomeLine.invitation: ['今日は何点やった？', '力抜いていこか\n今日は何点やった？'],
     HomeLine.comfort: ['今夜はゆっくりしときや', 'もうひと踏ん張りは\n明日にとっとこか'],
   },
   'emi': {
@@ -211,7 +196,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もうれしいことが\nひょいと来たらええね', '今日も笑える場面が\nぎょうさんありますように！'],
     HomeLine.morningChat: ['朝ごはんは何にしよか？', '今日はぼちぼちいこな'],
     HomeLine.breakTime: ['お昼はちゃんと座れそう？', '今のうちにお茶でも飲もか'],
-    HomeLine.invitation: ['今日のひと言だけでも\n日記につけとく？', '何があったか聞かせてや\n短くてもかまへんよ'],
+    HomeLine.invitation: ['今日は何点にしよか？', 'ゆっくりしよな\n今日は何点にしよか？'],
     HomeLine.comfort: ['今日はもう花丸にしとこ！', '今夜はあんたの時間やで\n好きにくつろぎや'],
   },
   'lulu': {
@@ -222,7 +207,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もキラッと光る瞬間に\n出会えますように！', '今日も楽しい発見が\n軌道に乗るといいな'],
     HomeLine.morningChat: ['今朝の地球はどんな色？', 'キミの朝の音を\nちょっと聞いてみたいな'],
     HomeLine.breakTime: ['少し無重力の気分で\n肩をふわっと浮かせてみて', '雲の観測をしながら\nひと休みしない？'],
-    HomeLine.invitation: ['今日の地球の思い出を\n日記にしてみない？', 'キミの一日をひとつだけ\nルルにも聞かせてくれる？'],
+    HomeLine.invitation: ['地球の今日は何点かな？', '星を眺める気分でいこう\n地球の今日は何点かな？'],
     HomeLine.comfort: ['今夜は星に任せて\nキミはゆっくり休んでね', 'ここはキミの休憩惑星だよ'],
   },
   'serina': {
@@ -233,7 +218,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も幸せなひとこまに\n巡り会えますように', '今日も素敵な一日を\n心から願っていますわ'],
     HomeLine.morningChat: ['今朝はどんなお花が\nお似合いかしら？', '朝の紅茶をご一緒に\nいかがですか？'],
     HomeLine.breakTime: ['午後に向けてひと休み\nいたしましょうか', 'ひと口のお菓子で\n気分転換はいかがかしら'],
-    HomeLine.invitation: ['今日の一ページを\n日記に綴ってみませんこと？', 'どんな一日でしたの？\n少しお聞きしたいですわ'],
+    HomeLine.invitation: ['本日は何点でしたの？', 'どうぞおくつろぎくださいな\n本日は何点でしたの？'],
     HomeLine.comfort: ['どうぞ今夜はごゆるりと\nお過ごしくださいませ', '優しい夢があなたを\n包んでくれますように'],
   },
   'kaito': {
@@ -244,7 +229,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日も君の好きな瞬間が\n増えるといいな！', '今日もいい日になるように\n俺からもエールを送るよ'],
     HomeLine.morningChat: ['今朝の君はどんな感じ？', '今日のペースは君が決めてね'],
     HomeLine.breakTime: ['ちょっと俺と休んでいかない？', '首と肩を楽にしてみて\n今はひと息つこうよ'],
-    HomeLine.invitation: ['今日の君にひと言\n日記で贈ってみない？', '君の一日が気になるな\n少し話してくれる？'],
+    HomeLine.invitation: ['今日の自分に何点つける？', 'ちょっと肩の力を抜こうぜ\n今日の自分に何点つける？'],
     HomeLine.comfort: ['今夜くらいは自分のこと\n甘やかしてもいいんだよ', '君のための時間を\nたっぷり取ってね'],
   },
   'haru': {
@@ -255,11 +240,8 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もいい時間が\nそっと続いていくといいね', '今日も心地よい一日に\nなりますように'],
     HomeLine.morningChat: ['朝の匂いってどんな感じ？', '今朝はどんな気分で\n一日を始めようか'],
     HomeLine.breakTime: ['深呼吸をひとつ\n僕と一緒にどうかな', 'たまには窓の外を見て\nぼんやりするのもいいよ'],
-    HomeLine.invitation: [
-      '今日のことを日記に\n少しだけ書いてみようか',
-      '思い浮かんだことからでいいよ\n今日の話をしない？',
-    ],
-    HomeLine.comfort: ['無理に言葉にしなくても\nここでくつろいでいいよ', '今夜はゆっくり\n温かくして過ごしてね'],
+    HomeLine.invitation: ['今日は何点にしようか？', '自分のペースでいいんだよ\n今日は何点にしようか？'],
+    HomeLine.comfort: ['ゆっくり深呼吸して\nここでくつろいでいいよ', '今夜はゆっくり\n温かくして過ごしてね'],
   },
   'sakura': {
     HomeLine.morning: ['おはようなぁ', 'おはようねぇ\nさくらだよぉ'],
@@ -269,10 +251,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.bright: ['今日もしあわせのつぼみが\n開くといいねぇ', '今日もいいことがふわりと\n舞い込みますように'],
     HomeLine.morningChat: ['今朝はどんな風が吹いてる？', 'ゆっくり朝を味わおうねぇ'],
     HomeLine.breakTime: ['お茶でほっこりしない？', '少し目を閉じて\nひと息つこうよぉ'],
-    HomeLine.invitation: [
-      '今日の思い出にひと言\n日記を添えてみる？',
-      '今日のことを少しずつ\n聞かせてくれたらうれしいなぁ',
-    ],
+    HomeLine.invitation: ['今日は何点だったかなぁ？', 'のんびりいこうねぇ\n今日は何点だったかなぁ？'],
     HomeLine.comfort: ['今夜はふわふわの毛布で\nゆっくりしようねぇ', '好きな香りに包まれて\nのんびりできるといいなぁ'],
   },
 };

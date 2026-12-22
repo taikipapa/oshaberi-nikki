@@ -21,7 +21,10 @@ part 'ad_stock.dart';
 abstract interface class AdsGateway {
   Future<bool> reward({bool Function()? canPresent});
   Future<void> preloadInterstitial();
-  Future<void> beforeResult({bool Function()? canPresent});
+  Future<void> beforeResult({
+    bool Function()? canPresent,
+    void Function()? onCovered,
+  });
   void dispose();
 }
 
@@ -648,7 +651,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   Future<void> preloadInterstitial() => _inter.prepare();
 
   @override
-  Future<void> beforeResult({bool Function()? canPresent}) async {
+  Future<void> beforeResult({
+    bool Function()? canPresent,
+    void Function()? onCovered,
+  }) async {
     final foreground = _foregroundEpoch, epoch = _entitlementEpoch;
     var capped = false;
     bool ownsSave() {
@@ -727,8 +733,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     _log(Area.interstitial, Signal.display);
     _presenting = true;
     final complete = Completer<void>();
+    Timer? fadeGuard;
     void close() {
       if (complete.isCompleted) return;
+      fadeGuard?.cancel();
       complete.complete();
       _sinceAd
         ..reset()
@@ -748,9 +756,31 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
       unawaited(store.markInterstitial(date).catchError((_) => store.state));
     }
 
+    // iOS maps "showed" to willPresent, before the transition covers Flutter.
+    // Keep billing/daily accounting independent from the visual hand-off.
+    var covered = false;
+    void cover() {
+      if (covered || complete.isCompleted) return;
+      covered = true;
+      onCovered?.call();
+    }
+
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdShowedFullScreenContent: (_) => shown(),
-      onAdImpression: (_) => shown(),
+      onAdShowedFullScreenContent: (_) {
+        shown();
+        if (!ios) cover();
+      },
+      onAdImpression: (_) {
+        shown();
+        // iOS Test Ads report impressions while the entrance is translucent.
+        // Only defer the backing layer swap. An early dismissal bypasses this.
+        if (ios && !complete.isCompleted && !covered) {
+          fadeGuard ??= Timer(const Duration(milliseconds: 500), cover);
+        } else {
+          cover();
+        }
+      },
+      onAdWillDismissFullScreenContent: (_) => cover(),
       onAdDismissedFullScreenContent: (_) {
         shown();
         _log(Area.interstitial, Signal.close);

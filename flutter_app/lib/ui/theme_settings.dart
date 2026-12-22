@@ -696,12 +696,14 @@ class ThemeSelectionPage extends StatefulWidget {
     super.key,
     required this.store,
     required this.onPreview,
+    this.inPlanRoute = false,
     this.chooseCharacter,
     required this.onChange,
   });
   final DiaryStore store;
   final VoidCallback onChange;
   final ValueChanged<UiThemeKind?> onPreview;
+  final bool inPlanRoute;
   final VoidCallback? chooseCharacter;
   @override
   State<ThemeSelectionPage> createState() => _ThemeSelectionPageState();
@@ -902,11 +904,11 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       canPop: !_saving,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             8,
             8,
             8,
-            DiaryAdBanner.reservedHeight + 8,
+            widget.inPlanRoute ? 8 : DiaryAdBanner.reservedHeight + 8,
           ),
           child: Align(
             alignment: Alignment.bottomCenter,

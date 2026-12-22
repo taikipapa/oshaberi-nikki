@@ -118,10 +118,10 @@ void main() {
         expect(RegExp(r'[、。，．,.]|[？！].').hasMatch(line), isFalse, reason: line);
       }
     }
-    expect(reminderCopy['miria'], '今日もお疲れさまです\n少しお話ししませんか？');
+    expect(reminderCopy['miria'], 'ゆっくりなさってくださいね\n今日は何点でしたか？');
     expect(reminderCopy['kaito'], '今日もお疲れ！\nどんな一日だった？');
     expect(reminderCopy['gou'], '今日もよく頑張ったな！\n一日を振り返るぞ！');
-    expect(reminderCopy['maou'], 'よくぞ今日も生き抜いた！\n今日の出来事を聞かせよ！');
+    expect(reminderCopy['maou'], 'しばしの休憩を命ずる！\nそなたの一日は何点だ？');
   });
   test('only local day flag and fixed copy leave Dart, deletion and midnight reset skip', () async {
     expect(reminderPlan(store.state, now), {'enabled': false});

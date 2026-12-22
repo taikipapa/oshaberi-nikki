@@ -244,30 +244,28 @@ void main() {
       expect(find.byKey(const ValueKey('view-delete')), findsNothing);
       expect(view.onEdit, isNull);
       expect(view.onDelete, isNull);
-      expect(find.byType(Scrollable), findsNothing);
       final frame = find.byKey(const ValueKey('result-content-frame'));
       expect(comment.top, portrait.bottom);
       expect(t.getRect(frame).top, comment.bottom + 10 + 48);
       expect(t.getSize(frame).height, 114);
       final full = view.entry.content;
-      final pages = <String>[];
-      for (var i = 0; i < 100; i++) {
-        final texts = find.descendant(of: frame, matching: find.byType(Text));
-        pages.add(t.widget<Text>(texts.first).data!);
-        final next = find.descendant(
-          of: frame,
-          matching: find.byWidgetPredicate(
-            (w) => w is IconButton && w.tooltip == '次のページ',
-          ),
-        );
-        if (next.evaluate().isEmpty ||
-            t.widget<IconButton>(next).onPressed == null) {
-          break;
-        }
-        await t.tap(next);
-        await t.pump();
-      }
-      expect(pages.join(), full);
+      final body = find.byKey(const ValueKey('diary-body-text'));
+      expect(t.widget<Text>(body).data, full);
+      expect(find.byTooltip('次のページ'), findsNothing);
+      final scroll = t
+          .state<ScrollableState>(
+            find.descendant(of: frame, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(scroll.maxScrollExtent, greaterThan(0));
+      await t.drag(frame, const Offset(0, -70));
+      await t.pumpAndSettle();
+      expect(scroll.pixels, greaterThan(0));
+      scroll.jumpTo(scroll.maxScrollExtent);
+      await t.pump();
+      expect(scroll.extentAfter, 0);
+      expect(t.getRect(find.byKey(const ValueKey('saved-portrait'))), portrait);
+      expect(t.getRect(find.byType(NavigationBar)), footer);
       await t.pump(const Duration(seconds: 10));
       expect(find.byType(SavedDiaryView), findsOneWidget);
       expect(store.attempts, isEmpty);

@@ -16,14 +16,19 @@ import 'package:oshaberi_nikki/data/migration.dart';
 
 class NoAds implements AdsGateway {
   int returns = 0;
+  void Function()? cover;
   Completer<void>? returning;
   @override
   Future<bool> reward({bool Function()? canPresent}) async => false;
   @override
   Future<void> preloadInterstitial() async {}
   @override
-  Future<void> beforeResult({bool Function()? canPresent}) async {
+  Future<void> beforeResult({
+    bool Function()? canPresent,
+    void Function()? onCovered,
+  }) async {
     returns++;
+    cover = onCovered;
     await returning?.future;
   }
 

@@ -85,7 +85,7 @@ void main() {
         }
       }
     }
-    expect(strong, {'gou:一行だけでも日記に挑め！', 'hiyoko:朝の目標を宣言ピヨ！'});
+    expect(strong, isEmpty);
   });
   testWidgets('greeting and expression change together only after decode', (
     t,
@@ -191,7 +191,10 @@ void main() {
       await t.pump(const Duration(milliseconds: 1000));
       expect(line(t), copy);
       await t.pump(const Duration(milliseconds: 1000));
-      expectLine(t, HomeLine.morningChat);
+      expect(
+        line(t),
+        isIn(jsonMap(catalog.speech['serina'])['normalScoreReactions'] as List),
+      );
       await t.pumpAndSettle();
       final next = line(t);
       expect(t.getRect(bubble), bounds);
@@ -261,15 +264,19 @@ void main() {
       await t.pump(const Duration(seconds: 10));
       expectLine(t, HomeLine.noon);
       await settleGreeting(t);
-      expectLine(t, HomeLine.breakTime);
+      final savedLine = line(t);
+      expect(
+        savedLine,
+        isIn(jsonMap(catalog.speech['serina'])['normalScoreReactions'] as List),
+      );
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await t.pump();
       now = DateTime(2026, 12, 16, 23, 59, 50);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
-      expectLine(t, HomeLine.night);
+      expect(line(t), savedLine);
       await settleGreeting(t);
-      expectLine(t, HomeLine.comfort);
+      expect(line(t), savedLine);
       now = DateTime(2026, 12, 17);
       await t.pump(const Duration(seconds: 10));
       expectLine(t, HomeLine.night);
@@ -307,9 +314,12 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('skip-content')));
       await t.pumpAndSettle();
+      final actual = t
+          .widget<SpeechBubble>(find.byKey(const ValueKey('editor-comment')))
+          .text;
       await t.pump(const Duration(seconds: 4));
       await t.pumpAndSettle();
-      expectLine(t, HomeLine.comfort);
+      expect(line(t), actual);
       final copy = line(t);
       await settleGreeting(t);
       expect(line(t), copy);
@@ -403,6 +413,98 @@ void main() {
             '2026-12-17',
           );
         }
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+  for (final content in ['', '静かな夜に散歩した']) {
+    testWidgets(
+      'Shizuru 30 points survives return, greeting race and restart body=${content.isNotEmpty}',
+      (t) async {
+        final date = DateTime(2026, 12, 22, 20);
+        final day = dateKey(date);
+        final store = MemoryStore();
+        final entry = DiaryEntry(
+          entryFields(date: day, text: content, score: 30),
+        );
+        store.current = DiaryState(
+          settings: DiarySettings({
+            'selectedCharacterId': 'shizuru',
+            'unlockedCharacterIds': ['shizuru'],
+          }),
+          entries: {day: entry},
+        );
+        Future<void> open() async {
+          await t.pumpWidget(
+            DiaryApp(
+              store: store,
+              catalog: catalog,
+              ads: NoAds(),
+              clock: () => date,
+            ),
+          );
+          await t.pumpAndSettle();
+          expectLine(t, HomeLine.night, 'shizuru');
+        }
+
+        await open();
+        await tapHome(t);
+        final reply = t
+            .widget<SpeechBubble>(find.byKey(const ValueKey('saved-comment')))
+            .text;
+        expect(
+          jsonMap(catalog.speech['shizuru'])['lowScoreReactions'],
+          contains(reply),
+        );
+        expect(find.byTooltip('戻る'), findsNothing);
+        await t.tap(find.byKey(const ValueKey('nav-action-0')));
+        await t.pumpAndSettle();
+        expect(line(t), reply);
+        await t.pump(const Duration(seconds: 5));
+        expect(line(t), reply);
+        await t.pumpWidget(const SizedBox());
+        await open();
+        await settleGreeting(t);
+        expectLine(t, HomeLine.comfort, 'shizuru');
+        expect(line(t), isNot(matches(RegExp('言葉が|待ちます'))));
+        expect(
+          t
+              .widget<CharacterPortrait>(
+                find.byKey(const ValueKey('home-portrait')),
+              )
+              .expression,
+          'worry',
+        );
+        await tapHome(t);
+        final last = t
+            .widget<SpeechBubble>(find.byKey(const ValueKey('saved-comment')))
+            .text;
+        store.current = store.current.copy(
+          entries: {
+            day: DiaryEntry({
+              ...entry.fields,
+              'score': 95,
+              'updatedAt': '2026-12-22T11:01:00.000Z',
+            }),
+          },
+        );
+        await t.tap(find.byKey(const ValueKey('nav-action-0')));
+        await t.pumpAndSettle();
+        expect(line(t), isNot(last));
+        expect(
+          t
+              .widget<CharacterPortrait>(
+                find.byKey(const ValueKey('home-portrait')),
+              )
+              .expression,
+          'happy',
+        );
+        store.current = store.current.copy(entries: {});
+        await t.tap(find.text('カレンダー').last);
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('nav-action-0')));
+        await t.pumpAndSettle();
+        expectLine(t, HomeLine.invitation, 'shizuru');
         await t.pumpWidget(const SizedBox());
       },
     );
