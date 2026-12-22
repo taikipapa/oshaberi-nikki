@@ -829,7 +829,7 @@ void main() {
         await t.pumpAndSettle();
         expect(field(t).focusNode!.hasFocus, isTrue);
         expect(pen, findsNothing);
-        final inset = small ? 270.0 : 320.0;
+        final inset = small ? 270.0 : 336.0;
         keyboardFixture.value = inset;
         t.view.viewInsets = FakeViewPadding(bottom: inset * 2);
         await t.pumpAndSettle();
@@ -841,10 +841,54 @@ void main() {
         expect(field(t).controller!.text, corrected);
         expect(ok, findsNothing);
         expect(t.getRect(portrait), originalRect);
-        expect(find.byKey(const ValueKey('voice-shade')), findsOneWidget);
+        final shade = find.byKey(const ValueKey('voice-shade'));
+        expect(t.widget<ColoredBox>(shade).color, Colors.black54);
+        final screen = t.view.physicalSize / t.view.devicePixelRatio;
+        expect(t.getRect(shade), Offset.zero & screen);
+        final card = find
+            .ancestor(
+              of: f,
+              matching: find.byWidgetPredicate(
+                (w) => w is Material && w.type == MaterialType.card,
+              ),
+            )
+            .first;
+        final outer = t.getRect(card);
+        expect(outer.bottom, screen.height - inset - 8);
+        expect(t.getRect(f), outer.deflate(10));
+        expect(
+          (t.widget<Material>(card).shape! as RoundedRectangleBorder)
+              .borderRadius,
+          BorderRadius.circular(28),
+        );
+        final decorator = t.widget<InputDecorator>(
+          find.descendant(of: f, matching: find.byType(InputDecorator)),
+        );
+        expect(
+          (decorator.decoration.border! as OutlineInputBorder).borderRadius,
+          BorderRadius.circular(18),
+        );
         expect(find.byType(FilledButton), findsWidgets);
         await capture(t, '$name-edit');
         expect(find.byKey(const ValueKey('voice-edit-ok')), findsNothing);
+        if (!small) {
+          t.view.viewInsets = const FakeViewPadding(bottom: 790);
+          await t.pumpAndSettle();
+          expect(t.getRect(portrait), originalRect);
+          final clip = find
+              .ancestor(of: portrait, matching: find.byType(ClipRect))
+              .first;
+          final visible = t
+              .widget<ClipRect>(clip)
+              .clipper!
+              .getClip(t.getSize(clip));
+          expect(
+            t.getTopLeft(clip).dy + visible.bottom,
+            t.getRect(card).bottom,
+          );
+          t.view.viewInsets = FakeViewPadding(bottom: inset * 2);
+          await t.pumpAndSettle();
+        }
         await t.tapAt(const Offset(25, 52));
         await t.pump();
         expect(field(t).focusNode!.hasFocus, isFalse);

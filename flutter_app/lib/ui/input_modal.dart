@@ -311,6 +311,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         : '停止中';
     final tight =
         _voiceMode && (_editing || MediaQuery.viewInsetsOf(context).bottom > 0);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
     final enlarged = MediaQuery.textScalerOf(context).scale(16) > 20;
     final showMessage =
         _voiceMode &&
@@ -351,9 +353,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         width: 520,
         height: _voiceMode ? panelHeight : 440,
         child: Padding(
-          padding: tight
-              ? const EdgeInsets.symmetric(horizontal: 10, vertical: 4)
-              : const EdgeInsets.all(12),
+          padding: tight ? const EdgeInsets.all(10) : const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -596,41 +596,56 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           ? dialog
           : ColoredBox(
               color: Theme.of(context).scaffoldBackgroundColor,
-              child: SafeArea(
-                maintainBottomViewPadding: true,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final bottom = normalHeight + 8;
-                    final available = math.max(0.0, box.maxHeight - bottom - 4);
-                    final height = math.min(
-                      available,
-                      math.min(390.0, (box.maxWidth - 24) * 4 / 3),
-                    );
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (height > 0)
-                          Positioned(
-                            bottom: bottom,
-                            left: 12,
-                            right: 12,
-                            height: height,
-                            child: ExcludeSemantics(
-                              child: widget.portrait(height),
-                            ),
-                          ),
-                        if (tight)
-                          const IgnorePointer(
-                            child: ColoredBox(
-                              key: ValueKey('voice-shade'),
-                              color: Color(0x33000000),
-                            ),
-                          ),
-                        dialog,
-                      ],
-                    );
-                  },
-                ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SafeArea(
+                    maintainBottomViewPadding: true,
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final bottom = normalHeight + 8;
+                        final height = math.min(
+                          math.max(0.0, box.maxHeight - bottom - 4),
+                          math.min(390.0, (box.maxWidth - 24) * 4 / 3),
+                        );
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (height > 0)
+                              Positioned(
+                                bottom: bottom,
+                                left: 12,
+                                right: 12,
+                                height: height,
+                                child: ClipRect(
+                                  // A tall keyboard can lift the panel above the
+                                  // portrait baseline. Keep the image fixed.
+                                  clipper: _PortraitClip(
+                                    math.max(
+                                      0.0,
+                                      keyboard - safeBottom - normalHeight,
+                                    ),
+                                  ),
+                                  child: ExcludeSemantics(
+                                    child: widget.portrait(height),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  if (tight)
+                    const IgnorePointer(
+                      child: ColoredBox(
+                        key: ValueKey('voice-shade'),
+                        color: Colors.black54,
+                      ),
+                    ),
+                  // Dialog already accounts for the IME, including the home indicator.
+                  SafeArea(bottom: keyboard == 0, child: dialog),
+                ],
               ),
             ),
     );
@@ -846,4 +861,14 @@ class _HoldRedoState extends State<_HoldRedo> with WidgetsBindingObserver {
       ),
     ),
   );
+}
+
+class _PortraitClip extends CustomClipper<Rect> {
+  const _PortraitClip(this.trim);
+  final double trim;
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width, math.max(0.0, size.height - trim));
+  @override
+  bool shouldReclip(_PortraitClip oldClipper) => trim != oldClipper.trim;
 }

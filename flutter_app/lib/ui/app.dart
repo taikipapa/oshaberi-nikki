@@ -777,12 +777,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         _navigatorKey.currentState?.canPop() != false) {
       return;
     }
-    final accept = await confirmBackup(
+    final accept = await confirmAutomaticBackup(
       context,
-      '自動バックアップ',
       '$notice${estimate(state)}',
-      'バックアップする',
-      '今回はしない',
     );
     if (!mounted || !accept) return;
     await _openBackup(BackupStart.save);
