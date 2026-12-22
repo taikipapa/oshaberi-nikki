@@ -1,7 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:oshaberi_nikki/domain/models.dart';
-import 'package:oshaberi_nikki/ui/app.dart';
-
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -9,11 +6,17 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide Fake;
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
 import 'package:oshaberi_nikki/services/backup_service.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/theme.dart';
+import 'package:oshaberi_nikki/ui/theme_catalog.dart' show uiContrast;
 
 import 'billing_fixture.dart' show verifiedMembership;
 import 'editor_test.dart' show NoAds, MemoryStore;
+import 'theme_test.dart' show PreviewAds;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -54,6 +57,126 @@ void main() {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       await File('$out/$file.png').writeAsBytes(data!.buffer.asUint8List());
       image.dispose();
+    });
+  }
+
+  for (final paid in [false, true]) {
+    testWidgets('choice colors, geometry and save lock paid=$paid', (t) async {
+      await verifiedMembership(paid: paid);
+      t.view.devicePixelRatio = 3;
+      t.view.physicalSize = const Size(1179, 2556);
+      t.view.padding = t.view.viewPadding = const FakeViewPadding(
+        top: 177,
+        bottom: 102,
+      );
+      addTearDown(() {
+        t.view.resetPhysicalSize();
+        t.view.resetDevicePixelRatio();
+        t.view.resetPadding();
+        t.view.resetViewPadding();
+      });
+      for (final kind in <UiThemeKind?>[null, ...UiThemeKind.values]) {
+        if (!paid && kind?.premium == true) continue;
+        final store = MemoryStore();
+        await store.updateSettings(
+          (_) => {
+            'uiTheme': uiThemeUpdate(null, kind),
+            'selectedCharacterId': 'miria',
+          },
+        );
+        await t.pumpWidget(
+          RepaintBoundary(
+            key: const ValueKey('screen'),
+            child: DiaryApp(
+              store: store,
+              catalog: catalog,
+              ads: PreviewAds(store),
+              clock: () => DateTime(2026, 12, 22, 14),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        await t.tap(key('home-write'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+        final skip = key('skip-content');
+        final left = t.getRect(key('choose-voice')),
+            right = t.getRect(key('choose-manual')),
+            bottom = t.getRect(skip);
+        expect(bottom.left, left.left);
+        expect(bottom.right, right.right);
+        expect(bottom.top, left.bottom + 8);
+        expect(bottom.height, closeTo(left.height, 0.01));
+        expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
+        final theme = Theme.of(t.element(skip));
+        expect(
+          theme.colorScheme.primary,
+          DiaryTheme.forKind(kind).colorScheme.primary,
+        );
+        for (final id in ['choose-voice', 'choose-manual']) {
+          final style = t.widget<OutlinedButton>(key(id)).style!;
+          expect(style.backgroundColor!.resolve({}), Colors.transparent);
+          expect(style.side!.resolve({})!.width, 1.5);
+          expect(
+            uiContrast(
+              style.foregroundColor!.resolve({})!,
+              theme.colorScheme.surface,
+            ),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+        final button = t.widget<FilledButton>(skip);
+        expect(button.onPressed, isNotNull);
+        final fill = t
+            .widget<Material>(
+              find.descendant(of: skip, matching: find.byType(Material)),
+            )
+            .color!;
+        final ink = DefaultTextStyle.of(t.element(find.text('日記は書かない')))
+            .style
+            .color!;
+        expect(
+          fill,
+          theme.filledButtonTheme.style!.backgroundColor!.resolve({}),
+        );
+        expect(fill.a, 1);
+        final contrast = uiContrast(ink, fill);
+        expect(contrast, greaterThanOrEqualTo(4.5));
+        debugPrint(
+          'CONTRAST paid=$paid theme=${kind?.name ?? "classic"} ratio=${contrast.toStringAsFixed(3)}',
+        );
+        debugPrint(
+          'CHOICE paid=$paid theme=${kind?.name ?? "classic"} top=$left right=$right bottom=$bottom',
+        );
+        if (out != null &&
+            (kind == UiThemeKind.blue ||
+                kind == UiThemeKind.blackGold ||
+                kind == UiThemeKind.dark)) {
+          for (final e in find.byType(CharacterPortrait).evaluate()) {
+            final provider = (e.widget as CharacterPortrait).provider(e);
+            await t.runAsync(() => precacheImage(provider, e));
+          }
+          await t.pumpAndSettle();
+          await capture(t, '${paid ? "premium" : "free"}-${kind!.name}');
+        }
+        if (kind == UiThemeKind.blue) {
+          final saving = store.saving = Completer<void>();
+          await t.tap(skip);
+          await t.pump();
+          expect(skip, findsNothing);
+          expect(find.text('保存しています…'), findsOneWidget);
+          await t.tapAt(bottom.center);
+          await t.pump();
+          expect(store.attempts, hasLength(1));
+          saving.complete();
+          await t.pumpAndSettle();
+          expect(store.attempts.single.content, isEmpty);
+        }
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox.shrink());
+        await t.pumpAndSettle();
+      }
     });
   }
 
@@ -145,36 +268,8 @@ void main() {
           Colors.transparent,
         );
       }
+      expect(t.widget<FilledButton>(key('skip-content')).enabled, isTrue);
       await scene('choice');
-      if (out != null && !small) {
-        // Preview only. The shipped skip action remains outlined.
-        final button = key('skip-content');
-        final element = t.element(button);
-        final rect = t.getRect(button);
-        final overlay = Overlay.of(element, rootOverlay: true);
-        final theme = Theme.of(element);
-        final entry = OverlayEntry(
-          builder: (_) => Positioned.fromRect(
-            rect: rect,
-            child: Theme(
-              data: theme,
-              child: ColoredBox(
-                color: theme.scaffoldBackgroundColor,
-                child: FilledButton(
-                  onPressed: () {},
-                  child: const Text('日記は書かない'),
-                ),
-              ),
-            ),
-          ),
-        );
-        overlay.insert(entry);
-        await t.pumpAndSettle();
-        await shot('choice-alternative');
-        entry.remove();
-        entry.dispose();
-        await t.pumpAndSettle();
-      }
       await open('home');
       await tap(key('nav-action-2'));
       final sort = t.getTopLeft(key('character-sort')).dy;

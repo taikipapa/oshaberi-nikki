@@ -19,7 +19,7 @@
 
 [標準iPhone 16の測定](../character-simulator-20261219/README.md)に合わせた393×852 pt・3倍・上59／下34／左右0 pt・文字1倍のWidgetテスト描画。上記の本人確認2枚を除きSimulatorや実機の撮影ではない。小画面は320×568・文字1.6倍の負荷試験。入力中はOSキーボードの領域だけを確保し、広告・加入・保存先の応答を模擬した。
 
-- [ホーム](home.png)　[入力選択](choice.png)　[下段も塗った比較案](choice-alternative.png)。下段の塗りは見本限定。
+- [ホーム](home.png)　[変更前](choice.png)　[採用見本](choice-alternative.png)　[実装後](../choice-filled-20261222/choice.png)
 - [詳細の変更前](details-before.png)　[変更後](details.png)　[小画面](details-small.png)。上端149.7 → 115 pt。暗幕54 → 約64％。500ミリ秒時点の表示と指を離した後の維持、移動・複数指の取消、通常・詳細・報酬・保存再試行、選択後の順序と再入場を検証。
 - [プレミアム](premium.png)　[小画面](premium-small.png)。初回フレーム後の購読再照会を購入処理と同じ操作中状態で扱い、青のボタンが約16ミリ秒後に灰色へ切り替わる現象を修正。両OSの模擬応答と青・紫・紺で再入場も検証。契約管理の二重起動は抑止。
 - [Appleの審査ガイドライン](https://developer.apple.com/app-store/review/guidelines/#subscriptions)と[Google Play定期購入ポリシー](https://support.google.com/googleplay/android-developer/answer/9900533?hl=ja)でこの欄への更新日の常時表示義務は確認できなかった。[Appleのデザイン指針](https://developer.apple.com/design/human-interface-guidelines/apple-in-app-purchase)は見つけやすい更新日を推奨する。通常の自動更新中はお礼とストア管理導線を表示。無料体験・解約後の期限と購入前の条件を維持した。
@@ -31,4 +31,4 @@
 
 Flutterの静的解析は指摘なし。全482件合格。通知見本の追加試験も合格。通常の lib/main.dart を起動先にiOS Simulatorのデバッグビルドが成功し、生成したアプリに一時起動ファイルが含まれないことを確認した。TestFlight・ストアへの送信は行っていない。
 
-再現用の環境変数は next_ui_test.dart が PICKER_PREVIEW、reminder_preview.dart が REMINDER_QA、terms_test.dart が TERMS_QA。既存の書き込み可能な出力先を指定する。比較用に下段だけを塗った見本はテスト時のオーバーレイで表示する。
+再現用の環境変数は next_ui_test.dart が PICKER_PREVIEW、reminder_preview.dart が REMINDER_QA、terms_test.dart が TERMS_QA。既存の書き込み可能な出力先を指定する。当時の見本はテスト用の重ね描きで作成した。採用後は実際の入力画面を撮影する。

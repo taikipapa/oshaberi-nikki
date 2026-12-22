@@ -1,0 +1,71 @@
+8ec3a41 before == after (35/35)
+CHOICE paid=false theme=classic top=Rect.fromLTRB(24.0, 503.0, 192.5, 575.0) right=Rect.fromLTRB(200.5, 503.0, 369.0, 575.0) bottom=Rect.fromLTRB(24.0, 583.0, 369.0, 655.0)
+CHOICE paid=false theme=mint top=Rect.fromLTRB(24.0, 503.0, 192.5, 575.0) right=Rect.fromLTRB(200.5, 503.0, 369.0, 575.0) bottom=Rect.fromLTRB(24.0, 583.0, 369.0, 655.0)
+CHOICE paid=false theme=blue top=Rect.fromLTRB(24.0, 503.0, 192.5, 575.0) right=Rect.fromLTRB(200.5, 503.0, 369.0, 575.0) bottom=Rect.fromLTRB(24.0, 583.0, 369.0, 655.0)
+CHOICE paid=false theme=pink top=Rect.fromLTRB(24.0, 503.0, 192.5, 575.0) right=Rect.fromLTRB(200.5, 503.0, 369.0, 575.0) bottom=Rect.fromLTRB(24.0, 583.0, 369.0, 655.0)
+CHOICE paid=false theme=dark top=Rect.fromLTRB(24.0, 503.0, 192.5, 575.0) right=Rect.fromLTRB(200.5, 503.0, 369.0, 575.0) bottom=Rect.fromLTRB(24.0, 583.0, 369.0, 655.0)
+CHOICE paid=true theme=classic top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=mint top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=blue top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=pink top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=dark top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=purple top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=orange top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=beige top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=monochrome top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=retroGreen top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=lemon top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=coral top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=sky top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=matcha top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=wineRed top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=navy top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=chocolate top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=blackGold top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=aqua top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=mochaPink top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=lime top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=midnightPurple top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=khaki top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=darkTeal top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=bordeaux top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=darkForest top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=slate top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=darkTerracotta top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=dustyMauve top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CHOICE paid=true theme=oliveBrown top=Rect.fromLTRB(24.0, 578.0, 192.5, 650.0) right=Rect.fromLTRB(200.5, 578.0, 369.0, 650.0) bottom=Rect.fromLTRB(24.0, 658.0, 369.0, 730.0)
+CONTRAST paid=false theme=classic ratio=10.361
+CONTRAST paid=false theme=mint ratio=6.493
+CONTRAST paid=false theme=blue ratio=6.754
+CONTRAST paid=false theme=pink ratio=5.552
+CONTRAST paid=false theme=dark ratio=5.454
+CONTRAST paid=true theme=classic ratio=10.361
+CONTRAST paid=true theme=mint ratio=6.493
+CONTRAST paid=true theme=blue ratio=6.754
+CONTRAST paid=true theme=pink ratio=5.552
+CONTRAST paid=true theme=dark ratio=5.454
+CONTRAST paid=true theme=purple ratio=6.073
+CONTRAST paid=true theme=orange ratio=5.083
+CONTRAST paid=true theme=beige ratio=5.536
+CONTRAST paid=true theme=monochrome ratio=11.904
+CONTRAST paid=true theme=retroGreen ratio=5.789
+CONTRAST paid=true theme=lemon ratio=4.675
+CONTRAST paid=true theme=coral ratio=5.014
+CONTRAST paid=true theme=sky ratio=4.619
+CONTRAST paid=true theme=matcha ratio=4.774
+CONTRAST paid=true theme=wineRed ratio=9.154
+CONTRAST paid=true theme=navy ratio=5.802
+CONTRAST paid=true theme=chocolate ratio=5.181
+CONTRAST paid=true theme=blackGold ratio=6.173
+CONTRAST paid=true theme=aqua ratio=4.968
+CONTRAST paid=true theme=mochaPink ratio=4.735
+CONTRAST paid=true theme=lime ratio=4.608
+CONTRAST paid=true theme=midnightPurple ratio=4.598
+CONTRAST paid=true theme=khaki ratio=5.412
+CONTRAST paid=true theme=darkTeal ratio=4.946
+CONTRAST paid=true theme=bordeaux ratio=5.254
+CONTRAST paid=true theme=darkForest ratio=5.213
+CONTRAST paid=true theme=slate ratio=5.215
+CONTRAST paid=true theme=darkTerracotta ratio=5.598
+CONTRAST paid=true theme=dustyMauve ratio=5.247
+CONTRAST paid=true theme=oliveBrown ratio=5.813

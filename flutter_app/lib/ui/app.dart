@@ -4133,8 +4133,11 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 8),
           Expanded(
-            child: OutlinedButton(
+            child: FilledButton(
               key: const ValueKey('skip-content'),
+              style: FilledButton.styleFrom(
+                foregroundColor: uiForeground(DiaryTheme.colours(context).accent),
+              ),
               onPressed: _busy ? null : _skipContent,
               child: const Text('日記は書かない'),
             ),
