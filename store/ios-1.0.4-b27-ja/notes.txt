@@ -1,0 +1,5 @@
+No account or login is required. On first launch, choose 新しく始める to start without importing data. Tap 日記を書く, select a score, then この点数で次へ. 日記は書かない saves the score alone. 音声入力 uses the microphone and speech recognition for dictation. 手入力 lets you type instead. Saved entries can be reviewed in カレンダー.
+
+キャラクター lists the other characters in the 82-character cast. Long press a card to preview expressions. Some characters can be unlocked with optional rewarded ads for seven calendar days. Free users may see a banner or an interstitial after saving, subject to availability.
+
+設定 > プレミアムプラン offers the monthly subscription and purchase restoration. It removes ads, unlocks all characters, adds color themes and enables monthly analysis in カレンダー. 設定 > バックアップ allows manual export and restore, optional automatic backup and password protection. No sample account or existing backup is needed.
