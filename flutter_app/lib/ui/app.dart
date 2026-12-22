@@ -126,16 +126,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   (String, double, double)? _portraitKey;
   late bool _launching = widget.launchElapsed != null;
   (String, bool)? _preparedHome;
-  bool _layoutDeadline = false;
+  bool _portraitDeadline = false;
   bool _keepInitialSpace = false;
 
-  // Geometry alone can be held. Never use it to grant access or request ads.
-  bool get _waitingForLayout =>
-      widget.ads is DiaryAds && _awaitingFirstAccess && !_layoutDeadline;
-
-  void _endLayoutWait() {
+  void _endPortraitWait() {
     if (!mounted || !_launching || !_accessForeground) return;
-    setState(() => _layoutDeadline = true);
+    setState(() => _portraitDeadline = true);
   }
 
   void _revealDiary() {
@@ -174,11 +170,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   }
 
   bool get _homeReady {
-    if (!_loaded || _waitingForLayout) return false;
+    if (!_loaded) return false;
     final id = _launchHomeId;
-    // A still-restricted selection gets the neutral, writable diary surface.
-    if (id == null) return _layoutDeadline;
-    return _preparedHome == (id, subscription.active);
+    // A pending entitlement uses the real home without a substitute character.
+    return id == null ||
+        _preparedHome == (id, subscription.active) ||
+        _portraitDeadline;
   }
 
   String? get _launchHomeId {
@@ -997,25 +994,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             foreground: _accessForeground,
             homeReady: ready,
             onReady: _showHome,
-            onLayoutDeadline: _endLayoutWait,
-            onWrite: _loaded && (_waitingForLayout || _launchHomeId == null)
-                ? _openDuringCheck
-                : null,
-            hasEntry:
-                _loaded &&
-                widget.store.state.entries.containsKey(
-                  targetDate(widget.clock()),
-                ),
+            onPortraitDeadline: _endPortraitWait,
           ),
       ],
     );
-  }
-
-  void _openDuringCheck() {
-    if (!_launching || !_loaded || !_accessForeground) return;
-    _revealDiary();
-    unawaited(_openToday());
-    _afterLaunch();
   }
 
   Future<void> _recoverDiary() async {
@@ -1156,9 +1138,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
     final waiting = _waitingForSelection(state.settings, id);
-    if (waiting && _launching && !_layoutDeadline) {
-      return const SizedBox.expand();
-    }
     final paid = subscription.active;
     final message = waiting ? '' : _homeMessage(now, id, state);
     final action = exists ? '書いた日記を見る' : '日記を書く';
@@ -1204,8 +1183,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 SizedBox(
                   height: scene.portraitHeight,
                   child: waiting
-                      ? const Center(
-                          child: Icon(Icons.menu_book_rounded, size: 72),
+                      ? Center(
+                          child: scene.portraitHeight < 24
+                              ? const SizedBox.shrink()
+                              : Icon(
+                                  Icons.menu_book_rounded,
+                                  size: scene.portraitHeight.clamp(24.0, 72.0),
+                                ),
                         )
                       : CharacterPortrait(
                           key: const ValueKey('home-portrait'),
@@ -1221,7 +1205,14 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 SizedBox(
                   height: scene.bubbleHeight,
                   child: waiting
-                      ? const Center(child: Text('点数だけでも日記を残せます'))
+                      ? Center(
+                          child: Text(
+                            scene.compact
+                                ? '点数だけでも\n日記を残せます'
+                                : '点数だけでも日記を残せます',
+                            textAlign: TextAlign.center,
+                          ),
+                        )
                       : SpeechBubble(
                           key: const ValueKey('home-comment'),
                           compact: scene.compact,

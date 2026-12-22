@@ -14,11 +14,25 @@ import 'package:oshaberi_nikki/services/diary_prompts.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/diary_navigation.dart';
 
+import 'fixtures.dart' show diary;
 import 'billing_fixture.dart' show Fake, info, start;
 import 'entry_recovery_test.dart' show MemoryHistory;
 import 'editor_test.dart' show MemoryStore;
 import 'theme_test.dart' show PreviewAds;
 import 'startup_character_test.dart' show DelayedStore;
+
+class _SlowPortraitBundle extends CachingAssetBundle {
+  final gate = Completer<void>();
+  bool requested = false;
+  @override
+  Future<ByteData> load(String key) async {
+    if (key.startsWith('assets/characters/') && key.endsWith('.webp')) {
+      requested = true;
+      await gate.future;
+    }
+    return rootBundle.load(key);
+  }
+}
 
 class _DelayedHistory extends MemoryHistory {
   Completer<void>? gate;
@@ -101,6 +115,7 @@ void main() {
     _Store store, {
     Duration native = Duration.zero,
     bool small = false,
+    AssetBundle? bundle,
   }) async {
     t.view.devicePixelRatio = 3;
     t.view.physicalSize = small
@@ -122,12 +137,15 @@ void main() {
     await t.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('screen'),
-        child: DiaryApp(
-          store: store,
-          catalog: catalog,
-          ads: PreviewAds(store),
-          launchElapsed: () => native,
-          clock: () => DateTime(2026, 12, 21, 14),
+        child: DefaultAssetBundle(
+          bundle: bundle ?? rootBundle,
+          child: DiaryApp(
+            store: store,
+            catalog: catalog,
+            ads: PreviewAds(store),
+            launchElapsed: () => native,
+            clock: () => DateTime(2026, 12, 21, 14),
+          ),
         ),
       ),
     );
@@ -229,6 +247,32 @@ void main() {
     expect(key('launch-icon'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets('portrait stall cannot indefinitely cover a readable diary', (
+    t,
+  ) async {
+    final bundle = _SlowPortraitBundle();
+    await mount(t, _Store(), bundle: bundle);
+    await decode(t, 'launch-icon');
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(seconds: 2));
+    expect(bundle.requested, isTrue);
+    expect(key('launch-icon'), findsOneWidget);
+    expect(key('launch-write'), findsNothing);
+    expect(key('home-write').hitTestable(), findsNothing);
+    await t.pump(const Duration(milliseconds: 2999));
+    expect(key('launch-icon'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 1));
+    await t.pump();
+    await t.pump();
+    expect(key('launch-icon'), findsNothing);
+    expect(key('home-write').hitTestable(), findsOneWidget);
+    final button = t.getRect(key('home-write'));
+    bundle.gate.complete();
+    await decode(t, 'home-portrait');
+    expect(t.getRect(key('home-write')), button);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'slow diary read keeps the icon and reveals home as soon as ready',
     (t) async {
@@ -323,8 +367,21 @@ void main() {
         expect(behind.first.height, scenario == 'cached' ? 361 : 286);
         final frames = <List<Rect>>[];
         var sampling = true;
+        addTearDown(() => sampling = false);
         void sample(Duration _) {
           if (!sampling) return;
+          expect(key('launch-write'), findsNothing);
+          expect(
+            find.byWidgetPredicate((w) => w is ProgressIndicator),
+            findsNothing,
+          );
+          if (key('launch-icon').evaluate().isNotEmpty) {
+            expect(key('home-write').hitTestable(), findsNothing);
+            expect(
+              find.bySemanticsLabel(RegExp('日記を書く|書いた日記を見る')),
+              findsNothing,
+            );
+          }
           if (key('launch-icon').evaluate().isEmpty &&
               key('home-write').hitTestable().evaluate().isNotEmpty) {
             frames.add(positions());
@@ -337,21 +394,17 @@ void main() {
           api.gate.complete();
           await decode(t, 'home-portrait');
         }
-        await t.pump(Duration(milliseconds: apple ? 701 : 2001));
+        await t.pump(Duration(milliseconds: apple ? 699 : 1999));
+        expect(key('launch-icon'), findsOneWidget);
+        await t.pump(const Duration(milliseconds: 1));
         await t.pump();
         final visible = key('home-write').hitTestable().evaluate().isNotEmpty;
         final first = positions();
-        if (!visible) {
-          expect(key('launch-write').hitTestable(), findsOneWidget);
-          expect(sub.active, isFalse);
-          expect(sub.suppressAds, isTrue);
-        }
+        expect(visible, isTrue);
+        expect(key('launch-write'), findsNothing);
+        expect(key('launch-icon'), findsNothing);
         if (scenario == 'late') {
-          await t.pump(const Duration(milliseconds: 2999));
-          expect(key('launch-icon'), findsOneWidget);
-          await t.pump(const Duration(milliseconds: 1));
-          await t.pump();
-          await t.pump();
+          await t.pump(const Duration(seconds: 4));
           expect(key('home-write').hitTestable(), findsOneWidget);
           expect(sub.suppressAds, isTrue);
         }
@@ -369,7 +422,6 @@ void main() {
         await t.pump();
         final after = positions();
 
-        expect(visible, scenario == 'cached' || scenario == 'fast');
         expect(key('launch-icon'), findsNothing);
         expect(key('home-write').hitTestable(), findsOneWidget);
         final paid = [
@@ -382,10 +434,16 @@ void main() {
         expect(sub.active, paid);
         if (paid || scenario == 'offline') expect(sub.suppressAds, isTrue);
         if (scenario == 'free') expect(sub.freeForAds, isTrue);
-        if (scenario == 'late' || visible) expect(after, first);
+        expect(after, first);
         expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
-        expect(after.first.height, paid && scenario != 'late' ? 361 : 286);
-        expect(after.last.top, paid && scenario != 'late' ? 738 : 663);
+        expect(
+          after.first.height,
+          ['cached', 'fast'].contains(scenario) ? 361 : 286,
+        );
+        expect(
+          after.last.top,
+          ['cached', 'fast'].contains(scenario) ? 738 : 663,
+        );
         for (final ms in [16, 16, 100, 300, 1600, 300]) {
           await t.pump(Duration(milliseconds: ms));
           expect(positions(), after);
@@ -490,19 +548,29 @@ void main() {
       expect(icon.bottom, apple ? 501 : 379);
       await capture(t, apple ? 'full-width' : 'small-width');
       expect(icon.size, Size.square(apple ? 393 : 320));
-      await t.pump(const Duration(seconds: 4));
-      expect(key('home-portrait'), findsNothing);
-      expect(key('launch-write').hitTestable(), findsOneWidget);
-      expect(
-        t.getRect(key('launch-write')).bottom,
-        lessThanOrEqualTo(apple ? 818 : 534),
-      );
-      expect(key('launch-spinner'), findsNothing);
+      await t.pump(const Duration(milliseconds: 1999));
       expect(key('launch-icon'), findsOneWidget);
-      expect(
-        t.getRect(key('launch-write')).top,
-        greaterThanOrEqualTo(icon.bottom),
-      );
+      expect(key('home-write').hitTestable(), findsNothing);
+      expect(key('launch-write'), findsNothing);
+      await t.pump(const Duration(milliseconds: 1));
+      await t.pump();
+      expect(key('home-portrait'), findsNothing);
+      expect(key('launch-icon'), findsNothing);
+      expect(key('home-write').hitTestable(), findsOneWidget);
+      final button = t.getRect(key('home-write'));
+      final nav = t.getRect(find.byType(DiaryNavigation));
+      final book = find.byIcon(Icons.menu_book_rounded);
+      final hint = find.text(apple ? '点数だけでも日記を残せます' : '点数だけでも\n日記を残せます');
+      expect(hint, findsOneWidget);
+      if (apple) {
+        expect(
+          t.getBottomLeft(book).dy,
+          lessThanOrEqualTo(t.getTopLeft(hint).dy),
+        );
+      } else {
+        expect(book, findsNothing);
+      }
+      await capture(t, apple ? 'pending-ios' : 'pending-small');
       expect(key('diary-banner-slot'), findsOneWidget);
       api.gate.complete();
       await t.pump();
@@ -512,13 +580,73 @@ void main() {
       expect(key('launch-icon'), findsNothing);
       expect(key('diary-banner-slot'), findsNothing);
       final initial = t.getRect(key('home-portrait'));
-      if (apple) expect(initial.height, 361);
+      if (apple) expect(initial.height, 286);
+      expect(t.getRect(key('home-write')), button);
+      expect(t.getRect(find.byType(DiaryNavigation)), nav);
+      await capture(t, apple ? 'resolved-ios' : 'resolved-small');
       await t.pump(const Duration(seconds: 2));
       expect(t.getRect(key('home-portrait')), initial);
       expect(t.widget<CharacterPortrait>(key('home-portrait')).id, 'kaito');
       expect(t.widget<SpeechBubble>(key('home-comment')).name, 'カイト');
       await t.pumpWidget(const SizedBox());
     });
+  }
+  for (final apple in [true, false]) {
+    testWidgets(
+      'saved diary remains available during verification apple=$apple',
+      (t) async {
+        final original = subscription;
+        final api = DelayedStore(apple)..current = info(apple: apple);
+        final session = Subscription(api, sales: true, clock: () => start);
+        useSubscriptionForTest(session);
+        addTearDown(() {
+          session.dispose();
+          useSubscriptionForTest(original);
+        });
+        const date = '2026-12-21';
+        final entry = diary(date);
+        final store = _Store()
+          ..current = DiaryState(
+            settings: DiarySettings({'selectedCharacterId': 'kaito'}),
+            entries: {date: entry},
+          );
+        await mount(
+          t,
+          store,
+          native: apple ? const Duration(milliseconds: 1300) : Duration.zero,
+        );
+        await t.pump();
+        await t.pump(Duration(milliseconds: apple ? 699 : 1999));
+        expect(key('launch-icon'), findsOneWidget);
+        expect(key('launch-write'), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('日記を書く|書いた日記を見る')), findsNothing);
+        expect(key('home-write').hitTestable(), findsNothing);
+        await t.tapAt(const Offset(196.5, 659.5));
+        await t.pump();
+        expect(key('launch-icon'), findsOneWidget);
+        await t.pump(const Duration(milliseconds: 1));
+        for (var frame = 0; frame < 6; frame++) {
+          expect(key('launch-write'), findsNothing);
+          expect(key('launch-icon'), findsNothing);
+          expect(
+            find.byWidgetPredicate((w) => w is ProgressIndicator),
+            findsNothing,
+          );
+          expect(key('home-portrait'), findsNothing);
+          expect(key('home-write').hitTestable(), findsOneWidget);
+          expect(find.bySemanticsLabel('書いた日記を見る'), findsOneWidget);
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        await t.tap(key('home-write'));
+        await t.pumpAndSettle();
+        expect(key('home-write'), findsNothing);
+        expect(session.busy, isTrue);
+        expect(store.state.entries[date], same(entry));
+        api.gate.complete();
+        await t.pumpAndSettle();
+        await t.pumpWidget(const SizedBox());
+      },
+    );
   }
   testWidgets('first launch offers restore only after the cover', (t) async {
     final messenger =
@@ -564,8 +692,12 @@ void main() {
         }),
       );
     await mount(t, store);
-    await t.pump(const Duration(seconds: 4));
-    await t.tap(key('launch-write'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    expect(key('home-write').hitTestable(), findsOneWidget);
+    expect(key('launch-write'), findsNothing);
+    await t.tap(key('home-write'));
     await t.pumpAndSettle();
     expect(key('launch-spinner'), findsNothing);
     expect(key('home-write'), findsNothing);

@@ -21,22 +21,18 @@ Future<void> prepareLaunchIcon() async {
   binding.addPostFrameCallback((_) => stream.removeListener(listener));
 }
 
-/// Both scenes are laid out at full size. The opaque layers are removed only
-/// after the image underneath has painted a frame, never on a network timer.
+/// The cover contains only the artwork. The diary prepares underneath it.
 class _LaunchCover extends StatefulWidget {
   const _LaunchCover({
     required this.elapsed,
     required this.foreground,
     required this.homeReady,
     required this.onReady,
-    required this.onLayoutDeadline,
-    required this.onWrite,
-    required this.hasEntry,
+    required this.onPortraitDeadline,
   });
   final Duration Function() elapsed;
-  final bool foreground, homeReady, hasEntry;
-  final VoidCallback onReady, onLayoutDeadline;
-  final VoidCallback? onWrite;
+  final bool foreground, homeReady;
+  final VoidCallback onReady, onPortraitDeadline;
 
   @override
   State<_LaunchCover> createState() => _LaunchCoverState();
@@ -44,7 +40,7 @@ class _LaunchCover extends StatefulWidget {
 
 class _LaunchCoverState extends State<_LaunchCover>
     with WidgetsBindingObserver {
-  Timer? _timer, _layoutTimer;
+  Timer? _timer, _portraitTimer;
   bool _elapsed = false, _interrupted = false;
 
   void _iconPainted() {
@@ -67,10 +63,10 @@ class _LaunchCoverState extends State<_LaunchCover>
     if (widget.homeReady) {
       widget.onReady();
     } else {
-      // The write action is live now. Only an unresolved initial layout
-      // uses this bounded grace period, never a second fixed splash.
-      _layoutTimer = Timer(const Duration(seconds: 3), () {
-        if (mounted && widget.foreground) widget.onLayoutDeadline();
+      // A stalled portrait must not block an already readable diary.
+      // The store itself must finish opening before any diary is exposed.
+      _portraitTimer = Timer(const Duration(seconds: 3), () {
+        if (mounted && widget.foreground) widget.onPortraitDeadline();
       });
     }
   }
@@ -93,7 +89,7 @@ class _LaunchCoverState extends State<_LaunchCover>
 
   void _cancelHolds() {
     _interrupted = true;
-    _layoutTimer?.cancel();
+    _portraitTimer?.cancel();
     _timer?.cancel();
     _timer = null;
     _elapsed = false;
@@ -114,7 +110,7 @@ class _LaunchCoverState extends State<_LaunchCover>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _layoutTimer?.cancel();
+    _portraitTimer?.cancel();
     _timer?.cancel();
     super.dispose();
   }
@@ -158,26 +154,6 @@ class _LaunchCoverState extends State<_LaunchCover>
                       semanticLabel: 'おしゃべり日記帳',
                     ),
                   ),
-                  if (_elapsed && widget.onWrite != null)
-                    Positioned(
-                      top: (iconTop + side).clamp(
-                        0.0,
-                        (constraints.maxHeight - 64).clamp(
-                          0.0,
-                          double.infinity,
-                        ),
-                      ),
-                      bottom: 0,
-                      left: 12,
-                      right: 12,
-                      child: Center(
-                        child: FilledButton(
-                          key: const ValueKey('launch-write'),
-                          onPressed: widget.onWrite,
-                          child: Text(widget.hasEntry ? '書いた日記を見る' : '日記を書く'),
-                        ),
-                      ),
-                    ),
                 ],
               );
             },
