@@ -169,7 +169,12 @@ class DiaryStore {
         final match = RegExp(r'/state-(\d{12})\.json$').firstMatch(old.path);
         if (old is! File || match == null) continue;
         final number = int.parse(match[1]!);
-        if (number <= 1 || number >= revision - 1) continue;
+        final fence = next.extensions['preserveThrough'];
+        if (number <= 1 ||
+            number >= revision - 1 ||
+            (fence is int && number <= fence)) {
+          continue;
+        }
         if ((await _read(old)).revision == number) await old.delete();
       }
     } catch (_) {
@@ -264,13 +269,120 @@ class DiaryStore {
     required bool preferences,
   }) => _change((current) => plan.apply(current, preferences: preferences));
 
+  // Only a damaged latest envelope may enter recovery. Never substitute an
+  // earlier generation or prune any file from before the explicit recovery.
+  Future<({int revision, String hash})> damagedGeneration() =>
+      _exclusive(_damaged);
+  Future<({int revision, String hash})> _damaged() async {
+    final files = await directory
+        .list(followLinks: false)
+        .where((e) => RegExp(r'/state-\d{12}\.json$').hasMatch(e.path))
+        .toList();
+    files.sort((a, b) => a.path.compareTo(b.path));
+    if (files.isEmpty || files.last is! File) throw StateError('No generation');
+    final file = files.last as File;
+    final revision = int.parse(file.uri.pathSegments.last.substring(6, 18));
+    final hash = (await sha256.bind(file.openRead()).first).toString();
+    try {
+      final current = await _read(file, recover: true);
+      if (current.revision == revision) throw StateError('Healthy generation');
+    } on FormatException catch (error) {
+      if (error.message == 'Unknown storage schema') rethrow;
+      // The caller must authenticate and explicitly accept the preview.
+    }
+    return (revision: revision, hash: hash);
+  }
+
+  Future<DiaryState> recoverDamaged(
+    ({int revision, String hash}) expected,
+    RestorePlan plan, {
+    required bool preferences,
+  }) => _exclusive(() async {
+    if (await _damaged() != expected ||
+        expected.revision >= 999999999999 ||
+        plan.base.revision != 0 ||
+        (plan.additions.isEmpty && plan.newDrafts.isEmpty)) {
+      throw StateError('Recovery source changed or empty');
+    }
+    final base = DiaryState(extensions: {'preserveThrough': expected.revision});
+    return _publish(
+      plan.apply(base, preferences: preferences),
+      expected.revision + 1,
+    );
+  });
+
+  Future<DiaryState> protectionChanging() => _change((s) {
+    final meta = localBackup(s);
+    if (meta['last'] == null && meta['folder'] == null) return s;
+    return s.copy(
+      settings: DiarySettings({
+        ...s.settings.fields,
+        backupKey: {
+          ...meta,
+          'policyPending': true,
+          if (meta['folder'] != null) 'autoPolicyPending': true,
+        },
+      }),
+    );
+  });
+
+  Future<DiaryState> beginBackup(int revision, String request, String folder) =>
+      _change((s) {
+        final meta = localBackup(s);
+        final pending = backupTransactions(s);
+        if (s.revision != revision ||
+            pending.any((t) => t['folder'] == folder)) {
+          throw StateError('Backup changed');
+        }
+        return s.copy(
+          settings: DiarySettings({
+            ...s.settings.fields,
+            backupKey: {
+              ...meta,
+              if (pending.isNotEmpty) 'deferred': pending,
+              'transaction': {
+                'request': request,
+                'folder': folder,
+                'committed': false,
+              },
+            },
+          }),
+        );
+      });
+
+  Future<DiaryState> finishBackup(String request) => _change((s) {
+    final meta = localBackup(s);
+    final pending = backupTransactions(s);
+    if (!pending.any((t) => t['request'] == request)) return s;
+    pending.removeWhere((t) => t['request'] == request);
+    meta.remove('deferred');
+    meta.remove('transaction');
+    if (pending.isNotEmpty) meta['transaction'] = pending.removeLast();
+    if (pending.isNotEmpty) meta['deferred'] = pending;
+    return s.copy(
+      settings: DiarySettings({...s.settings.fields, backupKey: meta}),
+    );
+  });
+
+  Future<DiaryState> rereadBackup() => _exclusive(() async {
+    final current = await _latest();
+    if (current == null ||
+        settingsRecovered && localBackup(current)['transaction'] == null) {
+      throw StateError('Cannot establish commit');
+    }
+    return _state = current;
+  });
+
   Future<DiaryState> recordBackup(
     int revision,
     String digest,
     DateTime when, {
     String? folder,
+    String? request,
   }) => _change((current) {
-    if (current.revision != revision ||
+    if ((request != null &&
+            localBackup(current)['transaction']?['request'] != request) ||
+        current.revision != revision ||
         fingerprint(backupBytes(current)) != digest) {
       throw StateError('Changed during backup');
     }
@@ -280,11 +392,18 @@ class DiaryStore {
         ...current.settings.fields,
         backupKey: {
           ...local,
+          if (request != null)
+            'transaction': {
+              ...jsonMap(local['transaction']),
+              'committed': true,
+            },
+          'policyPending': false,
           'last': when.toUtc().toIso8601String(),
           'pendingDates': <String>[],
           if (folder != null) ...{
             'folder': folder,
             'saved': digest,
+            'autoPolicyPending': false,
             'autoLast': when.toUtc().toIso8601String(),
           },
         },

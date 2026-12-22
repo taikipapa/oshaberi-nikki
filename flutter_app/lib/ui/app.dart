@@ -658,6 +658,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     });
     try {
       await widget.store.open();
+      unawaited(BackupService(widget.store).reconcile());
       if (mounted) {
         unawaited(subscription.refresh());
         _awaitingFirstAccess = _checkingAccess;
@@ -889,9 +890,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('日記を削除しますか？'),
         content: Text(
-          preserve
-              ? '編集中の下書きは残ります\n削除した日記は元に戻せません'
-              : 'この操作は元に戻せません',
+          preserve ? '編集中の下書きは残ります\n削除した日記は元に戻せません' : 'この操作は元に戻せません',
         ),
         actions: [
           TextButton(
@@ -974,6 +973,39 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _afterLaunch();
   }
 
+  Future<void> _recoverDiary() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    var restored = false;
+    try {
+      final damaged = await widget.store.damagedGeneration();
+      if (!mounted) return;
+      final ok = await backupChannel
+          .invokeMethod<bool>('authenticateRecovery')
+          .timeout(const Duration(minutes: 1));
+      if (!mounted || ok != true) return;
+      restored =
+          await Navigator.of(context, rootNavigator: true).push<bool>(
+            MaterialPageRoute(
+              builder: (route) => BackupPage(
+                store: widget.store,
+                start: BackupStart.restore,
+                damaged: damaged,
+                onRestore: () => Navigator.of(route).pop(true),
+              ),
+            ),
+          ) ==
+          true;
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'データと端末の本人確認を確認してください\n元のファイルは保全されます');
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+    if (mounted && restored) await _open();
+  }
+
   Widget _diary() {
     if (!_loaded) {
       return Scaffold(
@@ -983,16 +1015,23 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(24),
             child: _error == null
                 ? const CircularProgressIndicator()
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _opening ? null : _open,
-                        child: const Text('もう一度確認する'),
-                      ),
-                    ],
+                : SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _opening ? null : _open,
+                          child: const Text('もう一度確認する'),
+                        ),
+                        if (widget.store.openStage == 'D11')
+                          OutlinedButton(
+                            onPressed: _opening ? null : _recoverDiary,
+                            child: const Text('本人確認してバックアップから復元'),
+                          ),
+                      ],
+                    ),
                   ),
           ),
         ),

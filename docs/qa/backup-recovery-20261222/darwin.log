@@ -1,0 +1,10 @@
+journal restart and retry: partial
+journal restart and retry: late
+journal restart and retry: committed
+journal restart and retry: first
+previous intact, retry and external edit: space
+previous intact, retry and external edit: unsupported
+previous intact, retry and external edit: verify
+previous intact, retry and external edit: access
+previous intact, retry and external edit: restart
+foreign file preserved

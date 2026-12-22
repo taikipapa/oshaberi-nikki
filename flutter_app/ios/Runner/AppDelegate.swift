@@ -519,6 +519,7 @@ struct FixedBackup {
     let id: UUID
     let old: Data?
     let new: Data
+    var request: String? = nil
     var temporary: String { "Oshaberi-\(id.uuidString).pending" }
   }
 
@@ -566,7 +567,45 @@ struct FixedBackup {
     }
   }
 
-  func save(_ data: Data) throws -> String {
+  func settle(_ request: String, committed: Bool) throws -> String {
+    let key = SHA256.hash(data: Data(directory.standardizedFileURL.path.utf8))
+      .map { String(format: "%02x", $0) }.joined()
+    let receipt = records.appendingPathComponent("fixed-" + key)
+    guard files.fileExists(atPath: receipt.path) else {
+      if committed { throw BackupWriteError.verify }
+      return Self.name
+    }
+    let intent = try JSONDecoder().decode(Intent.self, from: Data(contentsOf: receipt))
+    let final = directory.appendingPathComponent(Self.name)
+    let stage = directory.appendingPathComponent(intent.temporary)
+    let current = try digest(final)
+    if committed && intent.request == "+" + request && current == intent.new { return Self.name }
+    guard intent.request == request else {
+      if committed { throw BackupWriteError.verify }
+      return Self.name
+    }
+    if committed {
+      guard current == intent.new else { throw BackupWriteError.verify }
+      if let previous = try digest(stage) {
+        guard previous == intent.old else { throw BackupWriteError.conflict }
+        try files.removeItem(at: stage)
+      }
+    } else {
+      if current == intent.new && current != intent.old {
+        guard try digest(stage) == intent.old else { throw BackupWriteError.conflict }
+        if intent.old == nil { try move(final, stage, swap: false) }
+        else { try move(stage, final, swap: true) }
+      }
+      guard try digest(final) == intent.old else { throw BackupWriteError.conflict }
+      if try digest(stage) == intent.new { try files.removeItem(at: stage) }
+    }
+    let kept = Intent(id: UUID(), old: nil, new: committed ? intent.new : (intent.old ?? Data()),
+                      request: committed ? "+" + request : nil)
+    try JSONEncoder().encode(kept).write(to: receipt, options: [.atomic, .completeFileProtection])
+    return Self.name
+  }
+
+  func save(_ data: Data, request: String? = nil) throws -> String {
     let key = SHA256.hash(data: Data(directory.standardizedFileURL.path.utf8))
       .map { String(format: "%02x", $0) }.joined()
     let receipt = records.appendingPathComponent("fixed-" + key)
@@ -576,14 +615,16 @@ struct FixedBackup {
     let old = try digest(final)
     if let old, old != last?.new && old != last?.old { throw BackupWriteError.conflict }
     if let last {
+      if let pending = last.request, !pending.hasPrefix("+") { throw BackupWriteError.interrupted }
       let temp = directory.appendingPathComponent(last.temporary)
       if let remaining = try digest(temp) {
-        guard (remaining == last.new && old == last.old) ||
-              (remaining == last.old && old == last.new) else { throw BackupWriteError.interrupted }
-        try files.removeItem(at: temp)
+        if (remaining == last.new && old == last.old) ||
+           (remaining == last.old && old == last.new) {
+          try files.removeItem(at: temp)
+        } // Leave unrelated or partial data untouched and choose a fresh UUID.
       }
     }
-    let intent = Intent(id: UUID(), old: old, new: Data(SHA256.hash(data: data)))
+    let intent = Intent(id: UUID(), old: old, new: Data(SHA256.hash(data: data)), request: request)
     let stage = directory.appendingPathComponent(intent.temporary)
     let encoded = try JSONEncoder().encode(intent)
     try encoded.write(to: receipt, options: [.atomic, .completeFileProtection])
@@ -598,7 +639,7 @@ struct FixedBackup {
       try move(stage, final, swap: old != nil)
       published = true
       guard try digest(final) == intent.new, try digest(stage) == old else { throw BackupWriteError.verify }
-      if old != nil { try files.removeItem(at: stage) }
+      if old != nil && request == nil { try files.removeItem(at: stage) }
       return Self.name
     } catch let failure {
       do {
@@ -685,6 +726,7 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
   private var cover: UIView?
   private var authentication: LAContext?
   private var verified: FlutterResult?
+  private var readCoordinator: NSFileCoordinator?
   private var reading = false
   private var captured: Bool { UIScreen.main.isCaptured }
   private func invalidateReveal() {
@@ -768,7 +810,8 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
         result(nil)
         return
       }
-      if call.method == "reveal" {
+      if call.method == "reveal" || call.method == "authenticateRecovery" {
+        let recovery = call.method == "authenticateRecovery"
         guard secure, !captured, authentication == nil, UIApplication.shared.applicationState == .active else { result(failure()); return }
         let auth = LAContext()
         guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
@@ -780,14 +823,26 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
           guard let self = self, let auth = auth, self.authentication === auth else { return }
           self.invalidateReveal()
         }
-        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "バックアップのパスワードを表示します") { ok, _ in
+        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: recovery ? "日記を復元します" : "バックアップのパスワードを表示します") { ok, _ in
           DispatchQueue.main.async {
             guard self.authentication === auth else { result(nil); return }
             guard ok, !self.captured else { self.invalidateReveal(); result(nil); return }
+            if recovery {
+              self.authentication = nil
+              result(true)
+              return
+            }
             self.verified = result
             self.finishAuthentication()
           }
         }
+        return
+      }
+      if call.method == "cancelRead" {
+        let coordinator = readCoordinator
+        readCoordinator = nil
+        readers.async { coordinator?.cancel() }
+        result(nil)
         return
       }
       if call.method == "cancelReveal" {
@@ -825,9 +880,20 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
         root.present(picker, animated: true)
         return
       }
-      guard let args = call.arguments as? [String: Any],
-            let data = (args["data"] as? FlutterStandardTypedData)?.data else { result(failure()); return }
+      guard let args = call.arguments as? [String: Any] else { result(failure()); return }
       run(result) {
+        if call.method == "settle", let token = args["folder"] as? String,
+           let bookmark = Data(base64Encoded: token), let request = args["request"] as? String,
+           let committed = args["committed"] as? Bool {
+          var stale = false
+          guard let url = try? URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
+            relativeTo: nil, bookmarkDataIsStale: &stale), !stale else { throw BackupWriteError.access }
+          return try self.coordinate(url, writing: true) { directory in
+            try FixedBackup(directory: directory, records: BackupVault.directory(), limit: BackupCipher.limit)
+              .settle(request, committed: committed)
+          }
+        }
+        guard let data = (args["data"] as? FlutterStandardTypedData)?.data else { throw BackupFailure.invalid }
         if call.method == "write", let token = args["folder"] as? String,
            let bookmark = Data(base64Encoded: token), data.count <= BackupCipher.limit {
           let policy = try BackupVault.load()
@@ -838,7 +904,7 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
           guard let url = try? URL(resolvingBookmarkData: bookmark, options: [.withoutUI],
             relativeTo: nil, bookmarkDataIsStale: &stale), !stale else { throw BackupWriteError.access }
           return try self.coordinate(url, writing: true) { directory in
-            try FixedBackup(directory: directory, records: BackupVault.directory(), limit: BackupCipher.limit).save(data)
+            try FixedBackup(directory: directory, records: BackupVault.directory(), limit: BackupCipher.limit).save(data, request: args["request"] as? String)
           }
         }
         let supplied = args["password"] as? String
@@ -854,8 +920,9 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
   private func failure() -> FlutterError {
     FlutterError(code: "backup", message: "Operation unavailable", details: nil)
   }
-  private func run(_ result: @escaping FlutterResult, _ action: @escaping () throws -> Any) {
-    worker.async {
+  private let readers = DispatchQueue(label: "oshaberi.restore", attributes: .concurrent)
+  private func run(_ result: @escaping FlutterResult, reading: Bool = false, _ action: @escaping () throws -> Any) {
+    (reading ? readers : worker).async {
       do {
         let value = try action()
         DispatchQueue.main.async { result(value) }
@@ -886,10 +953,9 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     }
     return bytes
   }
-  private func coordinate(_ url: URL, writing: Bool, _ body: (URL) throws -> Any) throws -> Any {
+  private func coordinate(_ url: URL, writing: Bool, using coordinator: NSFileCoordinator = NSFileCoordinator(), _ body: (URL) throws -> Any) throws -> Any {
     guard url.startAccessingSecurityScopedResource() else { throw BackupWriteError.access }
     defer { url.stopAccessingSecurityScopedResource() }
-    let coordinator = NSFileCoordinator()
     var error: NSError?
     var answer: Result<Any, Error>?
     if writing {
@@ -914,7 +980,9 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
     guard let reply = pending else { return }
     pending = nil
     let pickingFolder = folder
-    run(reply) {
+    let coordinator = NSFileCoordinator()
+    if !pickingFolder { readCoordinator = coordinator }
+    run(reply, reading: !pickingFolder) {
       guard urls.count == 1, let url = urls.first else { throw BackupFailure.invalid }
       if pickingFolder {
         guard url.startAccessingSecurityScopedResource() else { throw BackupWriteError.access }
@@ -922,7 +990,7 @@ final class BackupBridge: NSObject, UIDocumentPickerDelegate {
         return try url.bookmarkData(options: [.minimalBookmark], includingResourceValuesForKeys: nil,
           relativeTo: nil).base64EncodedString()
       }
-      return try self.coordinate(url, writing: false) { FlutterStandardTypedData(bytes: try self.read($0)) }
+      return try self.coordinate(url, writing: false, using: coordinator) { FlutterStandardTypedData(bytes: try self.read($0)) }
     }
   }
 }

@@ -9,7 +9,7 @@ for statement, point in [
     ("try handle.synchronize()", "space"),
     ("try move(stage, final, swap: old != nil)", "unsupported"),
     ("published = true", "verify"),
-    ("if old != nil { try files.removeItem(at: stage) }", "access"),
+    ("if old != nil && request == nil { try files.removeItem(at: stage) }", "access"),
 ]:
     assert source.count(statement) == 1
     fault = f'if inject == "{point}" {{ throw BackupWriteError.{point} }}'
@@ -22,6 +22,27 @@ let old = Data(repeating: 1, count: 1024)
 let next = Data(repeating: 2, count: 3072)
 let receipts = root.appendingPathComponent("receipts")
 try fm.createDirectory(at: receipts, withIntermediateDirectories: true)
+for point in ["partial","late","committed","first"] {
+  let dir = root.appendingPathComponent(point)
+  try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+  let tx=FixedBackup(directory:dir,records:receipts,limit:4096)
+  let target=dir.appendingPathComponent(FixedBackup.name)
+  if point != "first" { _ = try tx.save(old) }
+  _ = try tx.save(next,request:"tx")
+  let pending = try fm.contentsOfDirectory(at:dir,includingPropertiesForKeys:nil).first { $0.pathExtension == "pending" }
+  if point == "partial" {
+    try old.write(to:target)
+    try next.prefix(7).write(to:pending!)
+  }
+  let restart=FixedBackup(directory:dir,records:receipts,limit:4096)
+  for _ in 1...2 { _ = try restart.settle("tx",committed:point=="committed") }
+  if point=="first" { precondition(!fm.fileExists(atPath:target.path)) }
+  else { let data=try Data(contentsOf:target); precondition(data == (point=="committed" ? next : old)) }
+  _ = try restart.save(next,request:"retry")
+  _ = try restart.settle("retry",committed:true)
+  if point=="partial" { let partial=try Data(contentsOf:pending!); precondition(partial.count==7) }
+  print("journal restart and retry: " + point)
+}
 for point in ["space", "unsupported", "verify", "access", "restart", "conflict"] {
   let dir = root.appendingPathComponent(point)
   try fm.createDirectory(at: dir, withIntermediateDirectories: true)

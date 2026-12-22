@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/backup_data.dart';
+import '../domain/models.dart' show DiaryState;
 import '../data/diary_store.dart';
 import '../services/backup_service.dart';
 import '../services/banner_guard.dart';
@@ -283,17 +284,20 @@ class BackupPage extends StatefulWidget {
     required this.onRestore,
     this.onSaved,
     this.start,
+    this.damaged,
   });
   final DiaryStore store;
   final VoidCallback onRestore;
   final VoidCallback? onSaved;
   final BackupStart? start;
+  final ({int revision, String hash})? damaged;
   @override
   State<BackupPage> createState() => BackupPageState();
 }
 
 class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   final _scroll = ScrollController();
+  final _closed = Completer<void>();
   bool get blocked => busy || settingsBusy || _launchPending;
   late bool _launchPending = widget.start != null;
   BackupPolicy? policy;
@@ -353,6 +357,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _invalidateReveal();
+    _closed.complete();
     _scroll.dispose();
     backupChannel.setMethodCallHandler(null);
     unawaited(_notifyNative('secureWindow', false));
@@ -361,10 +366,10 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
 
   Future<void> _load() async {
     try {
-      final reading = service.policy();
-      policy = await (widget.start == BackupStart.save
-          ? reading.timeout(const Duration(seconds: 8))
-          : reading);
+      policy = await Future.any<BackupPolicy?>([
+        service.policy(),
+        _closed.future.then((_) => null),
+      ]).timeout(const Duration(seconds: 8));
     } catch (_) {
       saveFailed = false;
       _lastProtection = policy?.protected ?? _lastProtection;
@@ -509,6 +514,26 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
     }
   }
 
+  int _attempt = 0;
+  Completer<void>? _stopRead;
+  Future<T> _read<T>(Future<T> operation) async {
+    final stop = _stopRead = Completer<void>();
+    try {
+      return await Future.any<T>([
+        operation,
+        stop.future.then<T>((_) => throw BackupCancelled()),
+      ]).timeout(const Duration(minutes: 1));
+    } on BackupCancelled {
+      unawaited(_notifyNative('cancelRead'));
+      rethrow;
+    } on TimeoutException {
+      unawaited(_notifyNative('cancelRead'));
+      rethrow;
+    } finally {
+      _stopRead = null;
+    }
+  }
+
   Future<void> _run(BackupMode? mode) async {
     if (busy || settingsBusy) return;
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -541,15 +566,30 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
         widget.onSaved?.call();
         message = 'バックアップが完了しました\n$name';
       } else {
-        final bytes = await BannerScope.system(context, service.pick);
+        final bytes = await BannerScope.system(
+          context,
+          () => _read(service.pick()),
+        );
         if (!mounted || bytes == null) return;
+        final base = widget.damaged == null ? null : DiaryState();
+        Future<RestorePlan> inspect(String? password) {
+          // A cancelled read must never advance a later attempt's UI.
+          final generation = ++_attempt;
+          return _read(
+            service.inspect(bytes, password, (n, label) {
+              if (generation != _attempt || !busy) throw BackupCancelled();
+              progress(n, label);
+            }, base: base),
+          );
+        }
+
         RestorePlan? plan;
         if (!encryptedBackup(bytes)) {
-          plan = await service.inspect(bytes, null, progress);
+          plan = await inspect(null);
         } else {
           if (policy?.saved == true) {
             try {
-              plan = await service.inspect(bytes, null, progress);
+              plan = await inspect(null);
             } on PlatformException {
               /* An older file may use a different password. */
             }
@@ -558,7 +598,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
             if (!mounted || cancelled) return;
             final password = await _password(context, false);
             if (password == null || !mounted) return;
-            plan = await service.inspect(bytes, password, progress);
+            plan = await inspect(password);
           }
         }
         if (!mounted) return;
@@ -571,14 +611,26 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
         final restoreSettings = await _preview(plan);
         if (!mounted || restoreSettings == null) return;
         progress(5, 'まとめて復元しています');
-        await widget.store.restoreBackup(plan, preferences: restoreSettings);
+        if (widget.damaged != null) {
+          await widget.store.recoverDamaged(
+            widget.damaged!,
+            plan,
+            preferences: restoreSettings,
+          );
+        } else {
+          await widget.store.restoreBackup(plan, preferences: restoreSettings);
+        }
         if (!mounted) return;
         widget.onRestore();
         message =
             '復元が完了しました\n日記${plan.additions.length}件・下書き${plan.newDrafts.length}件を追加しました';
       }
     } on BackupCancelled {
-      if (cancelled) message = '処理を中断しました\n保存中のファイルが残ることがあります';
+      if (cancelled) {
+        message = restoring
+            ? '読み込みを中断しました\nもう一度ファイルを選べます'
+            : '処理を中断しました\n保存中のファイルが残ることがあります';
+      }
       return;
     } on PasswordUnavailable {
       saveFailed = mode != null;
@@ -597,7 +649,9 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
     } catch (e) {
       saveFailed = mode != null;
       message = mode == null
-          ? '復元を確認できませんでした\nファイルとパスワードと空き容量を確認してください'
+          ? e is TimeoutException
+                ? '読み込みに時間がかかっています\nもう一度ファイルを選んでください'
+                : '復元を確認できませんでした\nファイルとパスワードと空き容量を確認してください'
           : backupFailureMessage(
               mode,
               e is PlatformException
@@ -607,6 +661,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   : null,
             );
     } finally {
+      _attempt++;
       if (mounted) {
         setState(() => busy = false);
         if (message != null) {
@@ -633,7 +688,10 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                 Text(
                   '追加する日記 ${plan.additions.length}件\n追加する下書き ${plan.newDrafts.length}件\n同じ内容のため除外 ${plan.duplicates}件',
                 ),
-                const Text('現在の日記と下書きは残ります\n購入や広告の利用権は変更しません'),
+                if (widget.damaged != null)
+                  const Text('元のデータを保全して新しい日記を作成します\nバックアップにない記録は表示されません')
+                else
+                  const Text('現在の日記と下書きは残ります\n購入や広告の利用権は変更しません'),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: prefs,
@@ -653,7 +711,9 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
             ),
             FilledButton(
               onPressed:
-                  (!prefs && plan.additions.isEmpty && plan.newDrafts.isEmpty)
+                  ((!prefs || widget.damaged != null) &&
+                      plan.additions.isEmpty &&
+                      plan.newDrafts.isEmpty)
                   ? null
                   : () => Navigator.pop(c, prefs),
               child: const Text('復元する'),
@@ -695,7 +755,8 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.store.state, local = localBackup(state);
+    final state = widget.damaged == null ? widget.store.state : DiaryState(),
+        local = localBackup(state);
     final enabled = local['folder'] is String;
     final date = DateTime.tryParse(local['last']?.toString() ?? '')?.toLocal();
     return PopScope(
@@ -719,11 +780,15 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   liveRegion: true,
                   child: Text(stage, textAlign: TextAlign.center),
                 ),
-                if (step > 0 && step < (restoring ? 5 : 4))
+                if ((restoring && step < 5) ||
+                    (!restoring && step > 0 && step < 4))
                   TextButton(
                     onPressed: cancelled
                         ? null
-                        : () => setState(() => cancelled = true),
+                        : () => setState(() {
+                            cancelled = true;
+                            _stopRead?.complete();
+                          }),
                     child: Text(cancelled ? '中断しています' : '中断する'),
                   ),
               ] else ...[
@@ -749,117 +814,134 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
-                if (date == null)
-                  const ColoredBox(
-                    color: Color(0xfffff3bd),
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          Icon(Icons.warning_rounded, color: Color(0xffab7200)),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'まだバックアップしていません',
-                              style: TextStyle(
-                                color: Color(0xff543900),
-                                fontWeight: FontWeight.bold,
+                if (widget.damaged != null)
+                  const Text(
+                    '元のデータは残ります\n選んだバックアップから新しい日記を作成します\n保存後の変更は反映されません',
+                  )
+                else ...[
+                  if (local['transaction'] != null)
+                    const Text('保存先を確認中です\n次の保存時にも確認します')
+                  else if (local['policyPending'] == true ||
+                      local['autoPolicyPending'] == true && enabled)
+                    const Text('保護設定の変更がバックアップに反映されていません\n再保存するまで以前の設定が適用されます'),
+                  if (date == null)
+                    const ColoredBox(
+                      color: Color(0xfffff3bd),
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_rounded,
+                              color: Color(0xffab7200),
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'まだバックアップしていません',
+                                style: TextStyle(
+                                  color: Color(0xff543900),
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  Text(
-                    '最終保存　${date.toString().substring(0, 16)}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () => _run(BackupMode.manual),
-                  icon: const Icon(Icons.save_outlined),
-                  label: const Text('手動バックアップ'),
-                ),
-                const Text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
-                const SizedBox(height: 12),
-                SwitchListTile(
-                  key: const ValueKey('backup-protected'),
-                  contentPadding: EdgeInsets.zero,
-                  value: policy?.protected ?? _lastProtection,
-                  title: const Text('パスワード保護'),
-                  subtitle: policy == null
-                      ? const Text('設定を確認してください')
-                      : policy!.protected
-                      ? const Text('暗号化して保存します')
-                      : null,
-                  onChanged: settingsBusy || policy == null
-                      ? null
-                      : (v) => _configure(enable: v),
-                ),
-                if (policy == null)
-                  TextButton(onPressed: _load, child: const Text('再確認')),
-                if (policy?.saved == true)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: revealed == null
-                            ? const Text('保存済み　••••••••')
-                            : ExcludeSemantics(
-                                child: Text(revealed!, softWrap: true),
-                              ),
-                      ),
-                      IconButton(
-                        tooltip: revealed == null ? '本人確認して表示' : 'パスワードを隠す',
-                        onPressed: settingsBusy ? null : _showSecret,
-                        icon: Icon(
-                          revealed == null
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                if (policy?.protected == true)
-                  TextButton(
-                    key: ValueKey(
-                      policy!.saved
-                          ? 'backup-change-password'
-                          : 'backup-set-password',
+                    )
+                  else
+                    Text(
+                      '最終保存　${date.toString().substring(0, 16)}',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    style: TextButton.styleFrom(
-                      textStyle: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
-                      minimumSize: const Size(48, 48),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => _run(BackupMode.manual),
+                    icon: const Icon(Icons.save_outlined),
+                    label: const Text('手動バックアップ'),
+                  ),
+                  const Text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    key: const ValueKey('backup-protected'),
+                    contentPadding: EdgeInsets.zero,
+                    value: policy?.protected ?? _lastProtection,
+                    title: const Text('パスワード保護'),
+                    subtitle: policy == null
+                        ? const Text('設定を確認してください')
+                        : policy!.protected
+                        ? const Text('暗号化して保存します')
+                        : null,
+                    onChanged: settingsBusy || policy == null
+                        ? null
+                        : (v) => _configure(enable: v),
+                  ),
+                  if (policy == null)
+                    TextButton(onPressed: _load, child: const Text('再確認')),
+                  if (policy?.saved == true)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: revealed == null
+                              ? const Text('保存済み　••••••••')
+                              : ExcludeSemantics(
+                                  child: Text(revealed!, softWrap: true),
+                                ),
+                        ),
+                        IconButton(
+                          tooltip: revealed == null ? '本人確認して表示' : 'パスワードを隠す',
+                          onPressed: settingsBusy ? null : _showSecret,
+                          icon: Icon(
+                            revealed == null
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      ],
                     ),
-                    onPressed: settingsBusy ? null : () => _configure(),
-                    child: Text(
-                      policy?.saved == true ? 'パスワードを変更' : 'パスワードを設定',
+                  if (policy?.protected == true)
+                    TextButton(
+                      key: ValueKey(
+                        policy!.saved
+                            ? 'backup-change-password'
+                            : 'backup-set-password',
+                      ),
+                      style: TextButton.styleFrom(
+                        textStyle: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: settingsBusy ? null : () => _configure(),
+                      child: Text(
+                        policy?.saved == true ? 'パスワードを変更' : 'パスワードを設定',
+                      ),
                     ),
+                  if (policy != null)
+                    _BackupWarning(protected: policy!.protected),
+                  const Divider(height: 32),
+                  SwitchListTile(
+                    key: const ValueKey('backup-auto'),
+                    contentPadding: EdgeInsets.zero,
+                    value: enabled,
+                    onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
+                    title: const Text('自動バックアップ'),
+                    subtitle: const Text('最初に保存先を選び\n変更後の起動時に確認して更新します'),
                   ),
-                if (policy != null)
-                  _BackupWarning(protected: policy!.protected),
-                const Divider(height: 32),
-                SwitchListTile(
-                  key: const ValueKey('backup-auto'),
-                  contentPadding: EdgeInsets.zero,
-                  value: enabled,
-                  onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
-                  title: const Text('自動バックアップ'),
-                  subtitle: const Text('最初に保存先を選び\n変更後の起動時に確認して更新します'),
-                ),
-                if (enabled) ...[
-                  OutlinedButton(
-                    onPressed: () => _run(BackupMode.automatic),
-                    child: const Text('今すぐバックアップ'),
-                  ),
-                  TextButton(
-                    onPressed: () => _run(BackupMode.setup),
-                    child: const Text('保存先を選び直す'),
-                  ),
+                  if (enabled) ...[
+                    OutlinedButton(
+                      onPressed: () => _run(BackupMode.automatic),
+                      child: const Text('今すぐバックアップ'),
+                    ),
+                    TextButton(
+                      onPressed: () => _run(BackupMode.setup),
+                      child: const Text('保存先を選び直す'),
+                    ),
+                  ],
+                  const Divider(height: 32),
                 ],
-                const Divider(height: 32),
                 OutlinedButton.icon(
                   onPressed: () => _run(null),
                   icon: const Icon(Icons.folder_open),

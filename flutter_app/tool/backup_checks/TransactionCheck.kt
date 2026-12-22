@@ -66,6 +66,28 @@ fun main() {
         check(tree.files.size == 1 && tree.files[title]!!.contentEquals(next))
         println("restart: $point")
     }
+    for (point in listOf("staged","moved","published","partial","committed","late","first")) {
+        val disk=Tree()
+        val initial=BackupTransaction(disk)
+        if (point!="first") initial.save(old)
+        disk.crash=point
+        runCatching { initial.save(next,"test") }
+        disk.crash=""
+        val plan=checkNotNull(disk.journal)
+        if(point=="partial") {
+            disk.files[title]=checkNotNull(disk.files.remove(plan.previous))
+            disk.files[plan.stage]=next.copyOf(7)
+        }
+        val restart=BackupTransaction(disk)
+        repeat(2) { restart.settle("test",point=="committed") }
+        if(point=="first") check(title !in disk.files)
+        else check(disk.files[title]!!.contentEquals(if(point=="committed") next else old))
+        restart.save(next,"retry")
+        restart.settle("retry",true)
+        check(disk.files[title]!!.contentEquals(next))
+        if(point=="partial") check(disk.files[plan.stage]!!.size==7)
+        println("journal restart and retry: $point")
+    }
     val tree = Tree()
     tree.files[title] = old
     check(runCatching { BackupTransaction(tree).save(next) }.isFailure)

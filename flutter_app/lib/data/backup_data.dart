@@ -94,6 +94,15 @@ Fields localBackup(DiaryState state) {
   return v is Map ? jsonMap(v) : {};
 }
 
+List<Fields> backupTransactions(DiaryState state) {
+  final meta = localBackup(state);
+  return [
+    if (meta['deferred'] is List)
+      for (final tx in meta['deferred']) jsonMap(tx),
+    if (meta['transaction'] is Map) jsonMap(meta['transaction']),
+  ];
+}
+
 Fields _draft(Fields d) {
   final clean = _only(d, draftKeys);
   if (d['pendingInput'] is Map) {
@@ -157,7 +166,9 @@ DiaryState trackBackup(DiaryState s) {
 
 bool backupDue(DiaryState s) {
   final local = localBackup(s);
-  return local['folder'] is String && local['current'] != local['saved'];
+  return local['folder'] is String &&
+      (local['autoPolicyPending'] == true ||
+          local['current'] != local['saved']);
 }
 
 class BackupData {

@@ -19,6 +19,8 @@ import java.util.concurrent.Executors
 
 class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     private companion object { val publicationLock = Any() }
+    private var readSignal: CancellationSignal? = null
+    private val readers = Executors.newFixedThreadPool(2)
     private val worker = Executors.newSingleThreadExecutor()
     private val resolver = activity.contentResolver
     private var pending: MethodChannel.Result? = null
@@ -26,6 +28,7 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     private val folder = 13741
     private val file = 13742
     private val unlockCode = 13743
+    private var recovery: MethodChannel.Result? = null
     private var challenge: MethodChannel.Result? = null
     private var signal: CancellationSignal? = null
     private var secureAdded = false
@@ -44,37 +47,41 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
     private fun finishChallenge(reply: MethodChannel.Result, success: Boolean) {
         if (challenge !== reply) return
         challenge = null
+        val verifying = recovery === reply
+        recovery = null
         signal = null
         if (!success || activity.isFinishing || activity.isDestroyed ||
             !activity.getSystemService(KeyguardManager::class.java).isDeviceSecure) {
             reply.success(null)
             return
         }
-        run(reply) { requireNotNull(BackupVault.load(activity).password) }
+        if (verifying) reply.success(true) else run(reply) { requireNotNull(BackupVault.load(activity).password) }
     }
 
     private fun cancelChallenge() {
         val reply = challenge
         challenge = null
+        recovery = null
         signal?.cancel()
         signal = null
         reply?.success(null)
     }
 
     @Suppress("DEPRECATION")
-    private fun reveal(reply: MethodChannel.Result) {
+    private fun reveal(reply: MethodChannel.Result, verify: Boolean) {
         val lock = activity.getSystemService(KeyguardManager::class.java)
         if (challenge != null || !lock.isDeviceSecure) {
             reply.error("lock", "Device authentication unavailable", null)
             return
         }
         challenge = reply
+        recovery = if (verify) reply else null
         try {
             if (Build.VERSION.SDK_INT >= 30) {
                 val cancel = CancellationSignal()
                 signal = cancel
                 BiometricPrompt.Builder(activity)
-                    .setTitle("バックアップのパスワードを表示")
+                    .setTitle(if (verify) "日記を復元" else "バックアップのパスワードを表示")
                     .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or
                         BiometricManager.Authenticators.DEVICE_CREDENTIAL)
                     .build().authenticate(cancel, activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
@@ -85,7 +92,7 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
                     })
             } else {
                 val intent = requireNotNull(lock.createConfirmDeviceCredentialIntent(
-                    "本人確認", "バックアップのパスワードを表示します"))
+                    "本人確認", if (verify) "日記を復元します" else "バックアップのパスワードを表示します"))
                 activity.startActivityForResult(intent, unlockCode)
             }
         } catch (_: Exception) { finishChallenge(reply, false) }
@@ -96,8 +103,13 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
 
     init {
         channel.setMethodCallHandler { call, reply ->
-            if (call.method == "reveal") {
-                reveal(reply)
+            if (call.method == "reveal" || call.method == "authenticateRecovery") {
+                reveal(reply, call.method == "authenticateRecovery")
+            } else if (call.method == "cancelRead") {
+                val old = readSignal
+                readSignal = null
+                if (old != null) worker.execute { old.cancel() }
+                reply.success(null)
             } else if (call.method == "cancelReveal") {
                 cancelChallenge()
                 reply.success(null)
@@ -134,11 +146,13 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
                 try { activity.startActivityForResult(intent, if (directory) folder else file) }
                 catch (_: Exception) { pending = null; fail(reply) }
             } else run(reply) {
+                if (call.method == "settle") return@run write(Uri.parse(requireNotNull(call.argument<String>("folder"))),
+                    null, requireNotNull(call.argument<String>("request")), requireNotNull(call.argument<Boolean>("committed")))
                 val bytes = requireNotNull(call.argument<ByteArray>("data"))
                 when (call.method) {
                     "seal", "open" -> BackupCipher.transform(bytes, requireNotNull(call.argument<String>("password") ?: BackupVault.load(activity).password),
                         call.method == "seal", android.os.Build.VERSION.SDK_INT < 26)
-                    "write" -> write(Uri.parse(requireNotNull(call.argument<String>("folder"))), bytes)
+                    "write" -> write(Uri.parse(requireNotNull(call.argument<String>("folder"))), bytes, call.argument<String>("request"))
                     else -> throw IllegalArgumentException()
                 }
             }
@@ -156,20 +170,21 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
         val uri = data?.data
         if (result != Activity.RESULT_OK || uri == null) { reply.success(null); return true }
         val remember = persist
-        run(reply) {
+        val cancellation = if (code == file) CancellationSignal().also { readSignal = it } else null
+        run(reply, code == file) {
             require(uri.scheme == "content")
             if (code == folder) {
                 require(DocumentsContract.isTreeUri(uri))
                 if (remember) resolver.takePersistableUriPermission(uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 uri.toString()
-            } else read(uri)
+            } else read(uri, requireNotNull(cancellation))
         }
         return true
     }
 
-    private fun run(reply: MethodChannel.Result, action: () -> Any) {
-        worker.execute {
+    private fun run(reply: MethodChannel.Result, reading: Boolean = false, action: () -> Any) {
+        (if (reading) readers else worker).execute {
             try {
                 val result = action()
                 activity.runOnUiThread { reply.success(result) }
@@ -187,34 +202,42 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
             }
         }
     }
-    private fun name(uri: Uri): String {
-        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+    private fun name(uri: Uri, cancellation: CancellationSignal): String {
+        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, cancellation)?.use {
             require(it.moveToFirst())
             it.getString(0)
         }
         require(name != null && name.endsWith(".oshaberi", true))
         return name
     }
-    private fun read(uri: Uri): ByteArray {
-        name(uri)
-        return requireNotNull(resolver.openInputStream(uri)).use { input ->
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(65536)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                require(count > 0 && out.size() + count <= BackupCipher.limit)
-                out.write(buffer, 0, count)
-            }
-            out.toByteArray()
-        }
+    private fun read(uri: Uri, cancellation: CancellationSignal): ByteArray {
+        name(uri, cancellation)
+        val descriptor = requireNotNull(resolver.openAssetFileDescriptor(uri, "r", cancellation))
+        return descriptor.use { asset -> asset.createInputStream().use { input ->
+            cancellation.setOnCancelListener { runCatching { input.close() } }
+            try {
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(count > 0 && out.size() + count <= BackupCipher.limit)
+                    out.write(buffer, 0, count)
+                }
+                cancellation.throwIfCanceled()
+                out.toByteArray()
+            } finally { cancellation.setOnCancelListener(null) }
+        } }
     }
-    private fun write(tree: Uri, bytes: ByteArray): String {
-        require(tree.scheme == "content" && DocumentsContract.isTreeUri(tree) && bytes.size in 53..BackupCipher.limit)
-        val vault = BackupVault.load(activity)
-        if (vault.protectedMode) {
-            require(vault.password != null && bytes.copyOfRange(0, 4).contentEquals(byteArrayOf(79,83,72,78)))
-        } else require(bytes[0].toInt() == 123)
+    private fun write(tree: Uri, bytes: ByteArray?, request: String?, committed: Boolean = false): String {
+        require(tree.scheme == "content" && DocumentsContract.isTreeUri(tree))
+        if (bytes != null) {
+            require(bytes.size in 53..BackupCipher.limit)
+            val vault = BackupVault.load(activity)
+            if (vault.protectedMode) {
+                require(vault.password != null && bytes.copyOfRange(0, 4).contentEquals(byteArrayOf(79,83,72,78)))
+            } else require(bytes[0].toInt() == 123)
+        }
         // A generic SAF provider does not guarantee same-directory rename,
         // exact names or read-after-close. Limit writes to local device storage.
         if (tree.authority != "com.android.externalstorage.documents") throw SaveFailure("unsupported")
@@ -227,13 +250,13 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
             override fun receipt(): SaveIntent? {
                 if (!receipt.baseFile.exists() && !java.io.File(receipt.baseFile.path + ".bak").exists()) return null
                 val fields = receipt.readFully().decodeToString().split('|')
-                require(fields.size == 3 && UUID.fromString(fields[0]).toString() == fields[0])
-                return SaveIntent(fields[0], fields[1].ifEmpty { null }, fields[2])
+                require(fields.size in 3..4 && UUID.fromString(fields[0]).toString() == fields[0])
+                return SaveIntent(fields[0], fields[1].ifEmpty { null }, fields[2], fields.getOrNull(3)?.ifEmpty { null })
             }
             override fun remember(value: SaveIntent) {
                 val stream = receipt.startWrite()
                 try {
-                    stream.write(listOf(value.token, value.before.orEmpty(), value.after).joinToString("|").toByteArray())
+                    stream.write(listOf(value.token, value.before.orEmpty(), value.after, value.request.orEmpty()).joinToString("|").toByteArray())
                     stream.fd.sync()
                     receipt.finishWrite(stream)
                 } catch (e: Exception) { receipt.failWrite(stream); throw e }
@@ -293,9 +316,7 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
                     }
                     if (hash(name) != digestOf(bytes)) throw SaveFailure("verify")
                 } catch (e: Exception) {
-                    try {
-                        if (!DocumentsContract.deleteDocument(resolver, uri)) throw SaveFailure("interrupted")
-                    } catch (_: Exception) { throw SaveFailure("interrupted") }
+                    // Leave an unverified partial document untouched. A retry uses a new UUID.
                     throw e
                 }
             }
@@ -314,7 +335,13 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
                 if (!DocumentsContract.deleteDocument(resolver, target)) throw SaveFailure("interrupted")
             }
         }
-        return synchronized(publicationLock) { BackupTransaction(store).save(bytes) }
+        return synchronized(publicationLock) {
+            val tx = BackupTransaction(store)
+            if (bytes == null) {
+                tx.settle(requireNotNull(request), committed)
+                BackupTransaction.title
+            } else tx.save(bytes, request)
+        }
     }
     fun dispose() {
         cancelChallenge()
@@ -322,6 +349,7 @@ class BackupBridge(private val activity: Activity, messenger: BinaryMessenger) {
         channel.setMethodCallHandler(null)
         pending?.success(null)
         pending = null
+        readers.shutdownNow()
         worker.shutdown()
     }
 }

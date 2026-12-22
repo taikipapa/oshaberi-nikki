@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -85,13 +87,24 @@ Uint8List unwrapPlain(Uint8List file) {
 }
 
 class BackupService {
-  BackupService(this.store, {this.channel = backupChannel});
+  BackupService(
+    this.store, {
+    this.channel = backupChannel,
+    this.writeLimit = const Duration(minutes: 1),
+  });
+  final Duration writeLimit;
   final DiaryStore store;
   final MethodChannel channel;
   Future<BackupPolicy> policy([
     String method = 'policy',
     Object? argument,
   ]) async {
+    if (method == 'setPassword' || method == 'setProtection') {
+      final local = localBackup(store.state);
+      if (local['last'] != null || local['folder'] != null) {
+        await store.protectionChanging();
+      }
+    }
     final record = await channel.invokeMapMethod<String, bool>(
       method,
       argument,
@@ -128,9 +141,34 @@ class BackupService {
 
   // All pages share the same destination, including the launch route.
   static bool _saving = false;
-  static bool _publishing = false;
+  Future<void> _settle([Map<String, dynamic>? pending]) async {
+    final tx = pending ?? localBackup(store.state)['transaction'];
+    if (tx == null) return;
+    final name = await channel
+        .invokeMethod<String>('settle', tx)
+        .timeout(const Duration(seconds: 8));
+    if (name != backupFileName) throw PlatformException(code: 'interrupted');
+    await store.finishBackup(tx['request'] as String);
+  }
+
+  Future<void> reconcile() async {
+    if (_saving || localBackup(store.state)['transaction'] == null) return;
+    _saving = true;
+    try {
+      for (final pending in backupTransactions(store.state)) {
+        try {
+          await _settle(pending);
+        } catch (_) {
+          // An offline folder must not prevent recovery at another destination.
+        }
+      }
+    } finally {
+      _saving = false;
+    }
+  }
+
   Future<String> save(BackupMode mode, Progress progress) async {
-    if (_saving || _publishing) throw PlatformException(code: 'busy');
+    if (_saving) throw PlatformException(code: 'busy');
     _saving = true;
     try {
       return await _save(mode, progress);
@@ -142,7 +180,7 @@ class BackupService {
   Future<String> _save(BackupMode mode, Progress progress) async {
     final settings = await policy().timeout(const Duration(seconds: 8));
     if (settings.protected && !settings.saved) throw PasswordUnavailable();
-    final original = store.state;
+    var original = store.state;
     progress(0, '保存先を確認しています');
     final folder = mode == BackupMode.automatic
         ? localBackup(original)['folder']
@@ -155,6 +193,12 @@ class BackupService {
       throw BackupCancelled();
     }
     if (folder is! String || folder.isEmpty) throw const FormatException();
+    for (final pending in backupTransactions(original)) {
+      if (pending['folder'] == folder) {
+        await _settle(pending);
+        original = store.state;
+      }
+    }
     progress(1, '日記と下書きを確認しています');
     final clear = await compute(_prepare, original);
     final digest = fingerprint(clear);
@@ -174,33 +218,54 @@ class BackupService {
       }
       if (store.state.revision != original.revision) throw BackupChanged();
       progress(4, 'バックアップを保存して読み直しています');
-      // Both native providers return the fixed name only after closing the
-      // output and comparing every byte read from the new destination.
-      // A stalled provider must not trap the launch page. A late completion
-      // cannot record success or race a second write.
-      _publishing = true;
-      final name = await channel
-          .invokeMethod<String>('write', {'folder': folder, 'data': sealed})
-          .whenComplete(() => _publishing = false)
-          .timeout(const Duration(minutes: 1));
-      if (name != backupFileName) {
-        throw PlatformException(code: 'verify');
-      }
-      progress(5, '保存結果を記録しています');
+      final random = Random.secure();
+      final request = base64Url.encode(
+        List.generate(24, (_) => random.nextInt(256)),
+      );
       try {
-        await store.recordBackup(
+        final prepared = await store.beginBackup(
           original.revision,
+          request,
+          folder,
+        );
+        final name = await channel
+            .invokeMethod<String>('write', {
+              'folder': folder,
+              'data': sealed,
+              'request': request,
+            })
+            .timeout(writeLimit);
+        if (name != backupFileName) throw PlatformException(code: 'verify');
+        progress(5, '保存結果を記録しています');
+        await store.recordBackup(
+          prepared.revision,
           digest,
           DateTime.now(),
+          request: request,
           folder:
               mode == BackupMode.manual &&
                   localBackup(original)['folder'] != folder
               ? null
               : folder,
         );
-      } on StateError {
-        throw BackupChanged();
+      } catch (error) {
+        // A rename can succeed even if the caller never saw its return.
+        // Read the durable generation before deciding which file to keep.
+        final disk = await store.rereadBackup();
+        final tx = localBackup(disk)['transaction'];
+        if (tx?['request'] != request || tx?['committed'] != true) {
+          if (tx?['request'] == request) {
+            try {
+              await _settle();
+            } catch (_) {
+              throw PlatformException(code: 'interrupted');
+            }
+          }
+          if (error is StateError) throw BackupChanged();
+          rethrow;
+        }
       }
+      await _settle();
       return backupFileName;
     } finally {
       clear.fillRange(0, clear.length, 0);
@@ -218,8 +283,9 @@ class BackupService {
   Future<RestorePlan> inspect(
     Uint8List sealed,
     String? password,
-    Progress progress,
-  ) async {
+    Progress progress, {
+    DiaryState? base,
+  }) async {
     progress(1, 'ファイルを確認しています');
     final clear = encryptedBackup(sealed)
         ? await _transform('open', sealed, password)
@@ -227,7 +293,7 @@ class BackupService {
     try {
       progress(3, '日記・下書き・設定を検証しています');
       final data = await compute(BackupData.decode, clear);
-      return RestorePlan(store.state, data);
+      return RestorePlan(base ?? store.state, data);
     } finally {
       clear.fillRange(0, clear.length, 0);
     }
