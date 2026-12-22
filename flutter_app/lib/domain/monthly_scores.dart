@@ -94,6 +94,10 @@ class MonthlyScores {
     if (count == 0) return '${month.month}月はまだ記録がないようです\n${voice.finish}';
     final single = count == 1;
     return switch (page) {
+      1 when id == 'himari' =>
+        '${voice.intro}\n${month.month}月の$count日分を一緒に見ましょう',
+      1 when id == 'jiiyamaru' =>
+        '${voice.intro}\n${month.month}月の$count日分を見てまいりましょう',
       1 => '${month.month}月は$count日分の記録\n${voice.intro}',
       3 when single => '$commentOnDay\n${voice.question}',
       3 => '平均は$average点${voice.ending}\n$commentOnDay',
@@ -121,7 +125,7 @@ const _voices =
         finish: 'また一緒に振り返りましょうね',
       ),
       'himari': (
-        intro: '先輩！一緒に見ましょう',
+        intro: '先輩！',
         ending: 'です！',
         question: '何があったんですか？',
         finish: 'また聞かせてくださいね',
@@ -157,7 +161,7 @@ const _voices =
         finish: '自分のペースで続けようね',
       ),
       'jiiyamaru': (
-        intro: '殿！記録を見てまいりましょう',
+        intro: '殿！',
         ending: 'でござる',
         question: '何か覚えておられますか',
         finish: 'またお供いたしますぞ',

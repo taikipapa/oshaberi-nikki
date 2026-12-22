@@ -840,7 +840,19 @@ class Subscription extends ChangeNotifier {
       if (_disposed) return null;
       if (action == PlanAction.restore) {
         if (!_foreground) return null;
-        final result = await api.restore();
+        // Bound the SDK call itself so a late result cannot enter _apply
+        // after this action has released the UI or a retry has started.
+        final rc.CustomerInfo result;
+        try {
+          result = await api.restore().timeout(const Duration(minutes: 1));
+        } on TimeoutException {
+          if (_disposed) return null;
+          // This is not a free receipt or a rejection of a pending order.
+          checked = false;
+          problem = '購入の復元を確認できませんでした\nもう一度お試しください';
+          _scheduleVerification();
+          return problem;
+        }
         if (!await _apply(result, start)) throw const FormatException();
         if (active && pending) await _clearPending();
         _restoredFree = pending && status?.expires == null;

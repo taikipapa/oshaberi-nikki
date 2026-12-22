@@ -758,7 +758,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         context: context,
         builder: (dialog) => AlertDialog(
           title: const Text('以前の下書きがあります'),
-          content: const Text('削除した日記の下書きを使いますか？ 新しく書くとこの下書きは消えます。'),
+          content: const Text('削除した日記の下書きを使いますか？\n新しく書くとこの下書きは消えます'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog),
@@ -889,7 +889,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('日記を削除しますか？'),
         content: Text(
-          preserve ? '編集中の下書きは残ります。保存済みの日記の削除は元に戻せません。' : 'この操作は元に戻せません。',
+          preserve
+              ? '編集中の下書きは残ります\n削除した日記は元に戻せません'
+              : 'この操作は元に戻せません',
         ),
         actions: [
           TextButton(

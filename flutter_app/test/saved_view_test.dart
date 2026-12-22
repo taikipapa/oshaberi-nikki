@@ -147,6 +147,9 @@ void main() {
       await tap(find.text('カレンダー').last);
       final day = find.byKey(ValueKey('calendar-date-$date'));
       await tap(day);
+      const prompt = '削除した日記の下書きを使いますか？\n新しく書くとこの下書きは消えます';
+      expect(find.text(prompt), findsOneWidget);
+      expect(find.bySemanticsLabel(prompt), findsOneWidget);
       await tap(find.text('キャンセル'));
       expect(store.state.drafts[date]!['baseUpdatedAt'], original.updatedAt);
       await tap(day);
@@ -183,6 +186,9 @@ void main() {
       );
       await calendar();
       await key('view-delete');
+      const warning = 'この操作は元に戻せません';
+      expect(find.text(warning), findsOneWidget);
+      expect(find.bySemanticsLabel(warning), findsOneWidget);
       await tap(find.text('削除する'));
       expect(store.state.drafts.containsKey(date), false);
       await key('calendar-date-$date');
@@ -388,6 +394,39 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('modified draft deletion warning is readable at enlarged text', (
+    t,
+  ) async {
+    final (store, _) = await mount(t, size: const Size(320, 568), scale: 1.6);
+    final now = DateTime.now();
+    final date = dateKey(DateTime(now.year, now.month, 1));
+    store.current = store.current.copy(
+      draft: {
+        'targetDate': date,
+        'baseUpdatedAt': store.state.entries[date]!.updatedAt,
+        'content': '編集中',
+        'score': '55',
+      },
+    );
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(ValueKey('calendar-date-$date')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('view-delete')));
+    await t.pumpAndSettle();
+    const warning = '編集中の下書きは残ります\n削除した日記は元に戻せません';
+    expect(find.text(warning), findsOneWidget);
+    expect(find.bySemanticsLabel(warning), findsOneWidget);
+    expect(find.text('キャンセル').hitTestable(), findsOneWidget);
+    expect(find.text('削除する').hitTestable(), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.tap(find.text('キャンセル'));
+    await t.pumpAndSettle();
+    expect(store.deletes, 0);
+    expect(store.state.drafts[date]!['content'], '編集中');
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'Calendar deletion conflict keeps original and passes selected date token',
     (t) async {

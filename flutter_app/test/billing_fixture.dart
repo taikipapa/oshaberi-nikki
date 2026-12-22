@@ -156,6 +156,7 @@ class Fake implements SubscriptionStore {
   rc.Period period = month;
   rc.PurchasesErrorCode? error, restoreError;
   Completer<void>? pause, readGate;
+  Completer<rc.CustomerInfo>? restoreGate;
   @override
   Future<void> connect(void Function(rc.CustomerInfo) update) async {
     listener = update;
@@ -192,6 +193,7 @@ class Fake implements SubscriptionStore {
   @override
   Future<rc.CustomerInfo> restore() async {
     restores++;
+    if (restoreGate != null) return restoreGate!.future;
     if (restoreError != null) {
       throw PlatformException(code: restoreError!.index.toString());
     }

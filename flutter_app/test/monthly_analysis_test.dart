@@ -157,6 +157,15 @@ void main() {
     expect(b.difference, -1);
     expect(b.conclusion, contains('1点低め'));
   });
+  test('monthly greetings keep the address and record count on two lines', () {
+    final month = MonthlyScores(
+      dec,
+      entries({for (int i = 1; i <= 31; i++) i: 100}),
+      DateTime(2026, 12, 31),
+    );
+    expect(month.speech(1, 'himari'), '先輩！\n12月の31日分を一緒に見ましょう');
+    expect(month.speech(1, 'jiiyamaru'), '殿！\n12月の31日分を見てまいりましょう');
+  });
   test('all character lines fit two lines of 18 without punctuation', () {
     for (final e in [
       records,
@@ -178,6 +187,11 @@ void main() {
           expect(message.split('\n').length, 2);
           expect(message.contains(RegExp('[、。]')), false);
           for (final line in message.split('\n')) {
+            expect(
+              line,
+              isNot(matches(RegExp(r'[！？].'))),
+              reason: '$id page $page',
+            );
             expect(line.characters.length, lessThanOrEqualTo(18), reason: line);
           }
         }

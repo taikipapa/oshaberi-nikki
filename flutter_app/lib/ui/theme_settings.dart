@@ -505,13 +505,13 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             !purchasing && _billing.pending
-                                ? 'お支払いの承認を待っています。'
+                                ? 'お支払いの承認を待っています'
                                 : _billing.problem ??
                                       (offer?.trialPeriod != null
-                                          ? '無料体験後は月額${offer!.price}で自動更新。\n解約はストアの定期購入管理から行えます。'
+                                          ? '無料体験後は月額${offer!.price}で自動更新\n解約はストアの定期購入管理から行えます'
                                           : offer == null
-                                          ? '購入条件はストアで確認します。'
-                                          : '毎月自動更新。解約はストアで行えます。'),
+                                          ? '購入条件はストアで確認します'
+                                          : '毎月自動更新\n解約はストアで行えます'),
                             textAlign: TextAlign.center,
                           ),
                         ),

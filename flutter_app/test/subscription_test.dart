@@ -36,6 +36,124 @@ void main() {
   });
 
   for (final apple in [true, false]) {
+    testWidgets(
+      'restore timeout releases the banner and ignores late access apple=$apple',
+      (t) async {
+        final late = Completer<rc.CustomerInfo>();
+        final api = Fake(apple)..restoreGate = late;
+        final session = Subscription(api, sales: true, clock: () => start);
+        addTearDown(session.dispose);
+        final guard = BannerGuard();
+        addTearDown(guard.dispose);
+        await t.pumpWidget(
+          MaterialApp(
+            home: BannerScope(
+              guard: guard,
+              child: PremiumPlanPage(
+                store: ThemeStore(),
+                onChange: () {},
+                chooseTheme: () async {},
+                billing: session,
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final restore = find.byKey(const ValueKey('premium-restore'));
+        final tap = t.widget<TextButton>(restore).onPressed!;
+        tap();
+        tap();
+        await t.pump();
+        await t.pump(const Duration(seconds: 59));
+        expect(guard.value, isTrue);
+        expect(session.busy, isTrue);
+        expect(api.restores, 1);
+        expect(t.widget<TextButton>(restore).onPressed, isNull);
+        await session.restore();
+        await session.buy();
+        expect(api.restores, 1);
+        expect(api.orders, 0);
+        await t.pump(const Duration(seconds: 1));
+        await t.pumpAndSettle();
+        expect(guard.value, isFalse);
+        expect(session.busy, isFalse);
+        expect(session.checked, isFalse);
+        expect(session.canBuy, isFalse);
+        expect(session.canPersistFallback, isFalse);
+        expect(session.suppressAds, isTrue);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.textContaining('購入の復元を確認できませんでした'),
+          ),
+          findsOneWidget,
+        );
+        await t.tap(find.text('閉じる').last);
+        await t.pumpAndSettle();
+        expect(t.widget<TextButton>(restore).onPressed, isNotNull);
+        late.complete(info(apple: apple));
+        await t.pump();
+        expect(session.active, isFalse);
+        expect(session.checked, isFalse);
+        expect(session.suppressAds, isTrue);
+        await t.pump(const Duration(seconds: 30));
+        await t.pumpAndSettle();
+        expect(session.freeForAds, isTrue);
+        expect(session.canBuy, isTrue);
+        api.restoreGate = null;
+        api.current = info(apple: apple);
+        t.widget<TextButton>(restore).onPressed!();
+        await t.pumpAndSettle();
+        expect(api.restores, 2);
+        expect(session.active, isTrue);
+        expect(guard.value, isFalse);
+        expect(find.text('購入を復元しました'), findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+
+    for (final paid in [false, true]) {
+      testWidgets(
+        'restore timeout keeps verified access or pending order apple=$apple paid=$paid',
+        (t) async {
+          final late = Completer<rc.CustomerInfo>();
+          final api = Fake(apple)
+            ..current = info(apple: apple, paid: paid)
+            ..restoreGate = late;
+          final session = Subscription(api, sales: true, clock: () => start);
+          addTearDown(session.dispose);
+          await session.refresh();
+          if (!paid) {
+            api.error = rc.PurchasesErrorCode.paymentPendingError;
+            await session.buy();
+          }
+          final attempt = session.restore();
+          await t.pump();
+          await t.pump(const Duration(minutes: 1));
+          expect(await attempt, contains('購入の復元を確認できませんでした'));
+          expect(session.active, paid);
+          expect(session.pending, !paid);
+          expect(session.canResolvePending, isFalse);
+          expect(session.canBuy, isFalse);
+          expect(session.suppressAds, isTrue);
+          final retry = api.restoreGate = Completer<rc.CustomerInfo>();
+          final second = session.restore();
+          await t.pump();
+          late.complete(info(apple: apple, paid: !paid));
+          await t.pump();
+          expect(session.busy, isTrue);
+          expect(session.active, paid);
+          expect(session.pending, !paid);
+          retry.complete(info(apple: apple));
+          expect(await second, '購入を復元しました');
+          expect(api.restores, 2);
+          expect(session.pending, isFalse);
+          expect(session.active, isTrue);
+          expect(session.suppressAds, isTrue);
+        },
+      );
+    }
+
     for (final outcome in [
       'success',
       'cancel',
@@ -688,7 +806,9 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('月額￥300'), findsOneWidget);
-      expect(find.textContaining('自動更新'), findsOneWidget);
+      final terms = '無料体験後は月額${c.quote!.price}で自動更新\n解約はストアの定期購入管理から行えます';
+      expect(find.text(terms), findsOneWidget);
+      expect(find.bySemanticsLabel(terms), findsOneWidget);
       if (ownerStoreTest) {
         expect(find.byType(Switch), findsNothing);
         expect(c.active, false);
@@ -835,6 +955,9 @@ void main() {
           ),
         ),
       );
+      const checking = '購入条件はストアで確認します';
+      expect(find.text(checking), findsOneWidget);
+      expect(find.bySemanticsLabel(checking), findsOneWidget);
       await t.pumpAndSettle();
       expect(find.text('初回7日間無料'), findsOneWidget);
       api.period = month;
@@ -845,6 +968,9 @@ void main() {
       await c.refresh();
       await t.pumpAndSettle();
       expect(find.textContaining('無料'), findsNothing);
+      const recurring = '毎月自動更新\n解約はストアで行えます';
+      expect(find.text(recurring), findsOneWidget);
+      expect(find.bySemanticsLabel(recurring), findsOneWidget);
       expect(c.canBuy, isTrue);
       api.eligible = true;
       api.period = const rc.Period(rc.PeriodUnit.unknown, 0, 'invalid');
@@ -1037,6 +1163,9 @@ void main() {
       await tap(ownerStoreTest ? 'ストアでテスト購入' : '購入する');
       if (ownerStoreTest) await tap('決済画面へ');
       await tap('閉じる');
+      const waiting = 'お支払いの承認を待っています';
+      expect(find.text(waiting), findsOneWidget);
+      expect(find.bySemanticsLabel(waiting), findsOneWidget);
       expect(c.pending, true);
       await c.refresh();
       await t.pumpAndSettle();
