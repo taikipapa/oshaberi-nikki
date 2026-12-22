@@ -332,11 +332,7 @@ void main() {
           await capture(t, page, small);
           expect(t.takeException(), isNull);
           await t.tapAt(
-            page == 3
-                ? footer.centerLeft + const Offset(30, 0)
-                : page.isOdd
-                ? const Offset(2, 50)
-                : const Offset(140, 215),
+            page.isOdd ? const Offset(2, 50) : const Offset(140, 215),
           );
           await t.pumpAndSettle();
         }
@@ -402,6 +398,103 @@ void main() {
       },
     );
   }
+  for (var tab = 0; tab < 4; tab++) {
+    for (final small in [false, true]) {
+      testWidgets('analysis exits to tab $tab from every stage small=$small', (
+        t,
+      ) async {
+        await mount(t, small: small);
+        if (small) {
+          await t.tap(find.byTooltip('前の月'));
+          await t.pumpAndSettle();
+        }
+        for (var stage = 1; stage <= 7; stage++) {
+          await t.tap(icon);
+          await t.pumpAndSettle();
+          for (var page = 1; page < stage; page++) {
+            expect(find.byKey(ValueKey('analysis-page-$page')), findsOneWidget);
+            await t.tapAt(const Offset(110, 185));
+            await t.pumpAndSettle();
+          }
+          expect(find.byKey(ValueKey('analysis-page-$stage')), findsOneWidget);
+          final target = t.getCenter(find.byKey(ValueKey('nav-surface-$tab')));
+          await t.tapAt(target);
+          if (small) {
+            await t.tapAt(const Offset(110, 185));
+            await t.tapAt(target);
+          }
+          final current = find.byKey(ValueKey('analysis-page-$stage'));
+          double previous = 0;
+          for (var frame = 0; frame <= 26; frame++) {
+            await t.pump(
+              frame == 0 ? Duration.zero : const Duration(milliseconds: 16),
+            );
+            if (tab == 1) {
+              if (current.evaluate().isNotEmpty) {
+                final x = t.getTopLeft(current).dx;
+                expect(x, greaterThanOrEqualTo(previous));
+                previous = x;
+              }
+            } else {
+              expect(current, findsNothing);
+              expect(find.byKey(const ValueKey('calendar-grid')), findsNothing);
+              expect(
+                t
+                    .widget<NavigationBar>(find.byType(NavigationBar))
+                    .selectedIndex,
+                tab,
+              );
+              expect(t.getTopLeft(find.byType(NavigationBar)).dx, 0);
+            }
+          }
+          if (tab == 1) expect(previous, greaterThan(200));
+          await t.pumpAndSettle();
+          expect(
+            t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+            tab,
+          );
+          for (var page = 1; page <= 7; page++) {
+            expect(
+              find.byKey(ValueKey('analysis-page-$page'), skipOffstage: false),
+              findsNothing,
+            );
+          }
+          if (tab != 1) {
+            await t.tap(find.byKey(const ValueKey('nav-surface-1')));
+            await t.pumpAndSettle();
+          }
+          expect(find.text(small ? '2026年11月' : '2026年12月'), findsOneWidget);
+          expect(t.takeException(), isNull);
+        }
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+  }
+  testWidgets('empty month also exits directly through each tab', (t) async {
+    await mount(t, empty: true);
+    for (var tab = 0; tab < 4; tab++) {
+      await t.tap(icon);
+      await t.pumpAndSettle();
+      expect(find.textContaining('まだ記録が'), findsOneWidget);
+      await t.tap(find.byKey(ValueKey('nav-surface-$tab')));
+      await t.pumpAndSettle();
+      expect(
+        t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        tab,
+      );
+      expect(
+        find.byKey(const ValueKey('analysis-page-1'), skipOffstage: false),
+        findsNothing,
+      );
+      if (tab != 1) {
+        await t.tap(find.byKey(const ValueKey('nav-surface-1')));
+        await t.pumpAndSettle();
+      }
+      expect(icon, findsOneWidget);
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('empty returns on first tap and free cannot read the analysis', (
     t,
   ) async {

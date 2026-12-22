@@ -6,11 +6,13 @@ class _AnalysisPage extends StatefulWidget {
     required this.catalog,
     required this.id,
     required this.store,
+    required this.selectTab,
   });
   final MonthlyScores scores;
   final CharacterCatalog catalog;
   final String id;
   final DiaryStore store;
+  final Future<bool> Function(int) selectTab;
   @override
   State<_AnalysisPage> createState() => _AnalysisPageState();
 }
@@ -33,6 +35,27 @@ class _AnalysisPageState extends State<_AnalysisPage> {
 
   void _check() {
     if (!hasPremium(widget.store.state.settings)) _close();
+  }
+
+  Future<void> _navigate(int index) async {
+    if (closing || !mounted) return;
+    if (index == 1) {
+      _close();
+      return;
+    }
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isCurrent) return;
+    closing = true;
+    // Switch the underlying IndexedStack first. Reversing the analysis
+    // transition here would expose the calendar during a normal tab change.
+    final moved = await widget.selectTab(index);
+    if (!mounted) return;
+    if (!moved) {
+      closing = false;
+      _check();
+      return;
+    }
+    if (route.isActive) Navigator.of(context).removeRoute(route);
   }
 
   void _close() {
@@ -63,14 +86,13 @@ class _AnalysisPageState extends State<_AnalysisPage> {
     final classic = colours == DiaryTheme.classicColours;
     final tone = chart ? Colors.white : colours.muted;
     final hint = page == last ? 'タップでカレンダーに戻る' : '画面をタップして次へ';
-    // One gesture surface, including the fixed premium navigation.
-    return GestureDetector(
-      key: ValueKey('analysis-page-$page'),
-      behavior: HitTestBehavior.opaque,
-      onTap: _advance,
-      child: AbsorbPointer(
-        child: Scaffold(
-          body: ColoredBox(
+    return Scaffold(
+      body: GestureDetector(
+        key: ValueKey('analysis-page-$page'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _advance,
+        child: AbsorbPointer(
+          child: ColoredBox(
             color: chart
                 ? (classic
                       ? const Color(0xff796b5d)
@@ -180,12 +202,10 @@ class _AnalysisPageState extends State<_AnalysisPage> {
               ),
             ),
           ),
-          bottomNavigationBar: ExcludeSemantics(
-            child: DiaryFooter(
-              navigation: DiaryNavigation(selectedIndex: 1, onSelected: (_) {}),
-            ),
-          ),
         ),
+      ),
+      bottomNavigationBar: DiaryFooter(
+        navigation: DiaryNavigation(selectedIndex: 1, onSelected: _navigate),
       ),
     );
   }

@@ -491,16 +491,20 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       final id = widget.catalog.displayId(
         effectiveSelected(state.settings, now: now),
       );
-      await Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          builder: (_) => _AnalysisPage(
-            scores: scores,
-            catalog: widget.catalog,
-            id: id,
-            store: widget.store,
-          ),
+      final route = CupertinoPageRoute<void>(
+        builder: (_) => _AnalysisPage(
+          scores: scores,
+          catalog: widget.catalog,
+          id: id,
+          store: widget.store,
+          selectTab: (index) async {
+            await _selectTab(index);
+            return mounted && _tab == index;
+          },
         ),
       );
+      await Navigator.of(context, rootNavigator: true).push(route);
+      await route.completed;
     } finally {
       _showingAnalysis = false;
     }
