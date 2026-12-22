@@ -414,7 +414,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             catalog: widget.catalog,
             id: id,
             store: widget.store,
-            showSlot: widget.ads is DiaryAds,
           ),
         ),
       );

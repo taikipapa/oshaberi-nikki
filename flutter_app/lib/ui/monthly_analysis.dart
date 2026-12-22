@@ -6,13 +6,11 @@ class _AnalysisPage extends StatefulWidget {
     required this.catalog,
     required this.id,
     required this.store,
-    required this.showSlot,
   });
   final MonthlyScores scores;
   final CharacterCatalog catalog;
   final String id;
   final DiaryStore store;
-  final bool showSlot;
   @override
   State<_AnalysisPage> createState() => _AnalysisPageState();
 }
@@ -65,7 +63,7 @@ class _AnalysisPageState extends State<_AnalysisPage> {
     final classic = colours == DiaryTheme.classicColours;
     final tone = chart ? Colors.white : colours.muted;
     final hint = page == last ? 'タップでカレンダーに戻る' : '画面をタップして次へ';
-    // One gesture surface, including the fixed navigation and reserved ad slot.
+    // One gesture surface, including the fixed premium navigation.
     return GestureDetector(
       key: ValueKey('analysis-page-$page'),
       behavior: HitTestBehavior.opaque,
@@ -185,7 +183,6 @@ class _AnalysisPageState extends State<_AnalysisPage> {
           bottomNavigationBar: ExcludeSemantics(
             child: DiaryFooter(
               navigation: DiaryNavigation(selectedIndex: 1, onSelected: (_) {}),
-              banner: widget.showSlot ? const SizedBox(height: 50) : null,
             ),
           ),
         ),
