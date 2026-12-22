@@ -779,10 +779,27 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
-  for (final prefs in [true, false]) {
+  for (final (selected, prefs, paid, id) in [
+    ('miria', true, null, 'miria'),
+    ('miria', false, null, 'leon'),
+    ('serina', true, false, 'miria'),
+    ('serina', true, true, 'serina'),
+    ('nyao', true, false, 'miria'),
+    ('kaito', true, false, 'leon'),
+  ]) {
     testWidgets(
-      'first import retries and reveals only final home prefs=$prefs',
+      'first import retries and reveals only final home $selected prefs=$prefs paid=$paid',
       (t) async {
+        final api = DelayedStore(true)..current = info(paid: paid ?? false);
+        if (paid != null) {
+          final original = subscription;
+          final session = Subscription(api, sales: true, clock: () => start);
+          useSubscriptionForTest(session);
+          addTearDown(() {
+            session.dispose();
+            useSubscriptionForTest(original);
+          });
+        }
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         final store = _Store()
@@ -792,7 +809,8 @@ void main() {
           revision: 2,
           entries: {'2026-12-21': diary('2026-12-21')},
           settings: DiarySettings({
-            'selectedCharacterId': 'miria',
+            'selectedCharacterId': selected,
+            'unlockedCharacterIds': [selected],
             'uiTheme': {'version': 1, 'kind': 'dark'},
           }),
         );
@@ -845,11 +863,24 @@ void main() {
         }
         if (!prefs) await t.tap(find.text('設定も復元する'));
         await t.pumpAndSettle();
-        if (prefs) await capture(t, 'import-confirm');
+        if (prefs && paid == null) await capture(t, 'import-confirm');
         await t.tap(find.text('復元する'));
         await t.pump();
+        if (paid != null) {
+          for (var i = 0; i < 20; i++) {
+            await t.pump(const Duration(milliseconds: 16));
+            expect(key('home-portrait'), findsNothing);
+            expect(
+              store.state.settings.fields['selectedCharacterId'],
+              selected,
+            );
+            expect(store.state.settings.unlocked, isNot(contains(selected)));
+          }
+          expect(key('home-write').hitTestable(), findsOneWidget);
+          api.gate.complete();
+          await t.pumpAndSettle();
+        }
         await decode(t, 'home-portrait');
-        final id = prefs ? 'miria' : 'leon';
         for (var i = 0; i < 24; i++) {
           await t.pump(const Duration(milliseconds: 16));
           expect(t.widget<CharacterPortrait>(key('home-portrait')).id, id);
@@ -862,7 +893,24 @@ void main() {
         }
         expect(key('home-write').hitTestable(), findsOneWidget);
         expect(store.state.entries.length, 1);
-        if (prefs) await capture(t, 'import-home');
+        if (prefs && paid == null) await capture(t, 'import-home');
+        await t.pumpWidget(const SizedBox());
+        final reopened = _Store()
+          ..current = DiaryState.fromJson(
+            jsonMap(jsonDecode(jsonEncode(store.state.toJson()))),
+          );
+        await mount(t, reopened);
+        await decode(t, 'home-portrait');
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpAndSettle();
+        expect(find.text('日記を引き継ぎますか？'), findsNothing);
+        expect(t.widget<CharacterPortrait>(key('home-portrait')).id, id);
+        if (prefs) {
+          expect(
+            reopened.state.settings.fields['selectedCharacterId'],
+            selected,
+          );
+        }
         await t.pumpWidget(const SizedBox());
       },
     );

@@ -115,11 +115,8 @@ String regularSelected(DiarySettings settings, {DateTime? now}) {
   final id = settings.fields['selectedCharacterId'];
   if (id is! String) return 'leon';
   if (regularCharacterAvailable(settings, id, now: now)) return id;
-  if (additionalFallbacks.containsKey(id) ||
-      selectedRewardExpired(settings, now: now)) {
-    return characterFallbacks[id] ?? 'leon';
-  }
-  return settings.selected;
+  // A restored selection can be locked without any local grant history.
+  return characterFallbacks[id] ?? settings.selected;
 }
 
 DateTime? nextRewardExpiry(DiarySettings settings, DateTime now) {
