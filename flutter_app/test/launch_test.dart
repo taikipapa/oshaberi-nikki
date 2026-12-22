@@ -12,11 +12,22 @@ import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
 import 'package:oshaberi_nikki/services/diary_prompts.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/diary_navigation.dart';
 
 import 'billing_fixture.dart' show Fake, info, start;
+import 'entry_recovery_test.dart' show MemoryHistory;
 import 'editor_test.dart' show MemoryStore;
 import 'theme_test.dart' show PreviewAds;
 import 'startup_character_test.dart' show DelayedStore;
+
+class _DelayedHistory extends MemoryHistory {
+  Completer<void>? gate;
+  @override
+  Future<String?> load() async {
+    await gate?.future;
+    return super.load();
+  }
+}
 
 class _Store extends MemoryStore {
   Completer<void>? gate;
@@ -242,6 +253,188 @@ void main() {
     },
   );
   for (final apple in [true, false]) {
+    for (final scenario in [
+      'paid',
+      'free',
+      'expired',
+      'offline',
+      'cached',
+      'slowHistory',
+      'stale',
+      'late',
+      'fast',
+    ]) {
+      testWidgets('first frame membership $scenario apple=$apple', (t) async {
+        final original = subscription;
+        final history = _DelayedHistory();
+        Subscription session(Fake api) => Subscription(
+          api,
+          sales: true,
+          clock: () => start,
+          history: history,
+          account: () async => 'same-user',
+          uptime: () async => 900000,
+        );
+        if (['cached', 'stale', 'slowHistory'].contains(scenario)) {
+          final seed = session(Fake(apple)..current = info(apple: apple));
+          await seed.refresh();
+          expect(seed.active, isTrue);
+          seed.dispose();
+          if (scenario == 'slowHistory') history.gate = Completer<void>();
+          if (scenario == 'stale') {
+            final old = jsonDecode(history.value!) as Map<String, dynamic>;
+            old['observed'] = start
+                .subtract(const Duration(hours: 73))
+                .toIso8601String();
+            history.value = jsonEncode(old);
+          }
+        }
+        final api = DelayedStore(apple)
+          ..offline = ['offline', 'cached', 'stale'].contains(scenario)
+          ..current = info(
+            apple: apple,
+            paid: !['free', 'expired'].contains(scenario),
+            end: scenario == 'expired'
+                ? start.subtract(const Duration(hours: 1))
+                : null,
+          );
+        final sub = session(api);
+        useSubscriptionForTest(sub);
+        addTearDown(() {
+          sub.dispose();
+          useSubscriptionForTest(original);
+        });
+        final store = _Store()
+          ..current = DiaryState(
+            settings: DiarySettings({'selectedCharacterId': 'miria'}),
+          );
+        await mount(
+          t,
+          store,
+          native: apple ? const Duration(milliseconds: 1300) : Duration.zero,
+        );
+        await decode(t, 'home-portrait');
+        List<Rect> positions() => [
+          for (final name in ['home-portrait', 'home-comment', 'home-write'])
+            t.getRect(key(name)),
+          t.getRect(find.byType(DiaryNavigation)),
+        ];
+        final behind = positions();
+        expect(behind.first.height, scenario == 'cached' ? 361 : 286);
+        final frames = <List<Rect>>[];
+        var sampling = true;
+        void sample(Duration _) {
+          if (!sampling) return;
+          if (key('launch-icon').evaluate().isEmpty &&
+              key('home-write').hitTestable().evaluate().isNotEmpty) {
+            frames.add(positions());
+          }
+          t.binding.addPostFrameCallback(sample);
+        }
+
+        t.binding.addPostFrameCallback(sample);
+        if (scenario == 'fast') {
+          api.gate.complete();
+          await decode(t, 'home-portrait');
+        }
+        await t.pump(Duration(milliseconds: apple ? 701 : 2001));
+        await t.pump();
+        final visible = key('home-write').hitTestable().evaluate().isNotEmpty;
+        final first = positions();
+        if (!visible) {
+          expect(key('launch-write').hitTestable(), findsOneWidget);
+          expect(sub.active, isFalse);
+          expect(sub.suppressAds, isTrue);
+        }
+        if (scenario == 'late') {
+          await t.pump(const Duration(milliseconds: 2999));
+          expect(key('launch-icon'), findsOneWidget);
+          await t.pump(const Duration(milliseconds: 1));
+          await t.pump();
+          await t.pump();
+          expect(key('home-write').hitTestable(), findsOneWidget);
+          expect(sub.suppressAds, isTrue);
+        }
+        if (scenario == 'slowHistory') {
+          history.gate!.complete();
+          await decode(t, 'home-portrait');
+          await t.pump();
+          expect(sub.active, isTrue);
+          expect(sub.checked, isFalse);
+          expect(key('home-write').hitTestable(), findsOneWidget);
+        }
+        if (!api.gate.isCompleted) api.gate.complete();
+        await decode(t, 'home-portrait');
+        await t.pump();
+        await t.pump();
+        final after = positions();
+
+        expect(visible, scenario == 'cached' || scenario == 'fast');
+        expect(key('launch-icon'), findsNothing);
+        expect(key('home-write').hitTestable(), findsOneWidget);
+        final paid = [
+          'paid',
+          'cached',
+          'slowHistory',
+          'fast',
+          'late',
+        ].contains(scenario);
+        expect(sub.active, paid);
+        if (paid || scenario == 'offline') expect(sub.suppressAds, isTrue);
+        if (scenario == 'free') expect(sub.freeForAds, isTrue);
+        if (scenario == 'late' || visible) expect(after, first);
+        expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
+        expect(after.first.height, paid && scenario != 'late' ? 361 : 286);
+        expect(after.last.top, paid && scenario != 'late' ? 738 : 663);
+        for (final ms in [16, 16, 100, 300, 1600, 300]) {
+          await t.pump(Duration(milliseconds: ms));
+          expect(positions(), after);
+        }
+        sampling = false;
+        expect(frames, isNotEmpty);
+        expect(frames, everyElement(equals(after)));
+        debugPrint(
+          'FRAME $scenario apple=$apple visibleAtHold=$visible samples=${frames.length} firstVisible=${frames.first} last=${frames.last}',
+        );
+        if (scenario == 'late') {
+          await t.tap(find.text('カレンダー'));
+          await t.pumpAndSettle();
+          await t.tap(find.text('ホーム'));
+          await t.pumpAndSettle();
+          expect(positions().first.height, 361);
+          expect(positions().last.top, 738);
+        }
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+    testWidgets('membership resolves during diary migration apple=$apple', (
+      t,
+    ) async {
+      final original = subscription;
+      final api = DelayedStore(apple)..current = info(apple: apple);
+      final sub = Subscription(api, sales: true, clock: () => start);
+      useSubscriptionForTest(sub);
+      addTearDown(() {
+        sub.dispose();
+        useSubscriptionForTest(original);
+      });
+      final store = _Store()..gate = Completer<void>();
+      await mount(t, store);
+      await t.pump();
+      expect(sub.busy, isTrue);
+      expect(key('home-portrait'), findsNothing);
+      api.gate.complete();
+      await t.pump();
+      expect(sub.active, isTrue);
+      store.gate!.complete();
+      await decode(t, 'home-portrait');
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(key('launch-icon'), findsNothing);
+      expect(t.getRect(key('home-portrait')).height, 361);
+      expect(key('diary-banner-slot'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    });
     testWidgets('unavailable offers never hold the diary home apple=$apple', (
       t,
     ) async {

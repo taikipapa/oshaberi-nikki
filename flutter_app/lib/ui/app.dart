@@ -125,25 +125,60 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   Future<void>? _portraits;
   (String, double, double)? _portraitKey;
   late bool _launching = widget.launchElapsed != null;
-  String? _preparedHome;
+  (String, bool)? _preparedHome;
+  bool _layoutDeadline = false;
+  bool _keepInitialSpace = false;
+
+  // Geometry alone can be held. Never use it to grant access or request ads.
+  bool get _waitingForLayout =>
+      widget.ads is DiaryAds && _awaitingFirstAccess && !_layoutDeadline;
+
+  void _endLayoutWait() {
+    if (!mounted || !_launching || !_accessForeground) return;
+    setState(() => _layoutDeadline = true);
+  }
+
+  void _revealDiary() {
+    setState(() {
+      _keepInitialSpace =
+          subscription.configured &&
+          !subscription.checked &&
+          !subscription.active;
+      _launching = false;
+    });
+  }
+
   bool _startGreeting = false;
 
-  void _homeDecoded(String id) {
-    if (!_launching || _preparedHome == id) return;
+  void _homeDecoded(String id, bool paid) {
+    final frame = (id, paid);
+    if (!_launching || _preparedHome == frame) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _launching && _preparedHome != id && _visit?.$2 == id) {
-        setState(() => _preparedHome = id);
+      if (mounted &&
+          _launching &&
+          _preparedHome != frame &&
+          _visit?.$2 == id &&
+          subscription.active == paid) {
+        setState(() => _preparedHome = frame);
       }
     });
   }
 
   void _showHome() {
     if (!mounted || !_launching || !_accessForeground || !_loaded) return;
-    if (_launchHomeId != _preparedHome || _preparedHome == null) return;
-    setState(() => _launching = false);
+    if (!_homeReady) return;
+    _revealDiary();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _afterLaunch();
     });
+  }
+
+  bool get _homeReady {
+    if (!_loaded || _waitingForLayout) return false;
+    final id = _launchHomeId;
+    // A still-restricted selection gets the neutral, writable diary surface.
+    if (id == null) return _layoutDeadline;
+    return _preparedHome == (id, subscription.active);
   }
 
   String? get _launchHomeId {
@@ -519,6 +554,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _navigatorKey.currentState?.popUntil((r) => r.isFirst);
       if (mounted) {
         setState(() {
+          if (tab != 0 || _editor != null || _viewEntry != null) {
+            _keepInitialSpace = false;
+          }
           if (tab != 0) _endIntro();
           _tab = tab;
           _viewEntry = null;
@@ -657,10 +695,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _error = null;
     });
     try {
+      // Overlap account/history verification with migration and diary IO.
+      if (_launching) unawaited(subscription.refresh());
       await widget.store.open();
       unawaited(BackupService(widget.store).reconcile());
       if (mounted) {
-        unawaited(subscription.refresh());
+        if (!_launching) unawaited(subscription.refresh());
         _awaitingFirstAccess = _checkingAccess;
         widget.onSettingsChanged?.call();
         setState(() => _loaded = true);
@@ -790,6 +830,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       _tab = 0;
       _viewEntry = null;
       _viewCanManage = false;
+      if (subscription.active) _keepInitialSpace = false;
       _editorKey = GlobalKey<_DiaryEditorState>();
       final restored = draft ?? widget.store.state.drafts[date];
       final todayAtStart = targetDate(widget.clock());
@@ -830,6 +871,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             _noticePending = false;
             setState(() {
               _editor = null;
+              _keepInitialSpace = false;
               _tab = 0;
             });
           }
@@ -853,6 +895,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _editor = null;
+      _keepInitialSpace = false;
       _tab = 0;
       _viewEntry = entry;
       _viewReaction = null;
@@ -932,8 +975,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (widget.launchElapsed == null) return _diary();
-    final ready =
-        _launching && _preparedHome != null && _preparedHome == _launchHomeId;
+    final ready = _launching && _homeReady;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -955,7 +997,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             foreground: _accessForeground,
             homeReady: ready,
             onReady: _showHome,
-            onWrite: _loaded && _launchHomeId == null ? _openDuringCheck : null,
+            onLayoutDeadline: _endLayoutWait,
+            onWrite: _loaded && (_waitingForLayout || _launchHomeId == null)
+                ? _openDuringCheck
+                : null,
             hasEntry:
                 _loaded &&
                 widget.store.state.entries.containsKey(
@@ -968,7 +1013,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   void _openDuringCheck() {
     if (!_launching || !_loaded || !_accessForeground) return;
-    setState(() => _launching = false);
+    _revealDiary();
     unawaited(_openToday());
     _afterLaunch();
   }
@@ -1062,18 +1107,30 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            bottomNavigationBar: DiaryFooter(
-              // Only verified access releases the slot. Ad loading, dialogs and
-              // foreground changes must leave the navigation in place.
-              banner: widget.ads is DiaryAds && !subscription.active
-                  ? DiaryAdBanner(
-                      ads: widget.ads as DiaryAds,
-                      visible: !_launching && !_bannerSuppressed,
-                    )
-                  : null,
-              navigation: DiaryNavigation(
-                selectedIndex: _tab,
-                onSelected: _selectTab,
+            bottomNavigationBar: Padding(
+              // A very late paid decision removes ads immediately. Leave the
+              // already-visible controls still until the next navigation.
+              padding: EdgeInsets.only(
+                bottom:
+                    _keepInitialSpace &&
+                        subscription.active &&
+                        widget.ads is DiaryAds
+                    ? DiaryFooter.separatorHeight + DiaryAdBanner.reservedHeight
+                    : 0,
+              ),
+              child: DiaryFooter(
+                // Only verified access releases the slot. Ad loading, dialogs and
+                // foreground changes must leave the navigation in place.
+                banner: widget.ads is DiaryAds && !subscription.active
+                    ? DiaryAdBanner(
+                        ads: widget.ads as DiaryAds,
+                        visible: !_launching && !_bannerSuppressed,
+                      )
+                    : null,
+                navigation: DiaryNavigation(
+                  selectedIndex: _tab,
+                  onSelected: _selectTab,
+                ),
               ),
             ),
           ),
@@ -1099,7 +1156,10 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     final date = targetDate(now);
     final exists = state.entries.containsKey(date);
     final waiting = _waitingForSelection(state.settings, id);
-    if (waiting && _launching) return const SizedBox.expand();
+    if (waiting && _launching && !_layoutDeadline) {
+      return const SizedBox.expand();
+    }
+    final paid = subscription.active;
     final message = waiting ? '' : _homeMessage(now, id, state);
     final action = exists ? '書いた日記を見る' : '日記を書く';
     return LayoutBuilder(
@@ -1149,7 +1209,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                         )
                       : CharacterPortrait(
                           key: const ValueKey('home-portrait'),
-                          onDecoded: _launching ? () => _homeDecoded(id) : null,
+                          onDecoded: _launching
+                              ? () => _homeDecoded(id, paid)
+                              : null,
                           expression: _homeFace,
                           catalog: widget.catalog,
                           id: id,

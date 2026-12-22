@@ -29,12 +29,13 @@ class _LaunchCover extends StatefulWidget {
     required this.foreground,
     required this.homeReady,
     required this.onReady,
+    required this.onLayoutDeadline,
     required this.onWrite,
     required this.hasEntry,
   });
   final Duration Function() elapsed;
   final bool foreground, homeReady, hasEntry;
-  final VoidCallback onReady;
+  final VoidCallback onReady, onLayoutDeadline;
   final VoidCallback? onWrite;
 
   @override
@@ -43,7 +44,7 @@ class _LaunchCover extends StatefulWidget {
 
 class _LaunchCoverState extends State<_LaunchCover>
     with WidgetsBindingObserver {
-  Timer? _timer;
+  Timer? _timer, _layoutTimer;
   bool _elapsed = false, _interrupted = false;
 
   void _iconPainted() {
@@ -63,7 +64,15 @@ class _LaunchCoverState extends State<_LaunchCover>
   void _finishHold() {
     if (!mounted || !widget.foreground) return;
     setState(() => _elapsed = true);
-    if (widget.homeReady) widget.onReady();
+    if (widget.homeReady) {
+      widget.onReady();
+    } else {
+      // The write action is live now. Only an unresolved initial layout
+      // uses this bounded grace period, never a second fixed splash.
+      _layoutTimer = Timer(const Duration(seconds: 3), () {
+        if (mounted && widget.foreground) widget.onLayoutDeadline();
+      });
+    }
   }
 
   @override
@@ -84,6 +93,7 @@ class _LaunchCoverState extends State<_LaunchCover>
 
   void _cancelHolds() {
     _interrupted = true;
+    _layoutTimer?.cancel();
     _timer?.cancel();
     _timer = null;
     _elapsed = false;
@@ -104,6 +114,7 @@ class _LaunchCoverState extends State<_LaunchCover>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _layoutTimer?.cancel();
     _timer?.cancel();
     super.dispose();
   }
