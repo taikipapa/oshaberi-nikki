@@ -57,7 +57,7 @@ Future<void> corner(
   ][index];
   final g = await t.startGesture(pos);
   if (move) {
-    await g.moveBy(const Offset(8, 0));
+    await g.moveBy(const Offset(21, 0));
     await g.moveTo(pos);
   }
   if (multi) {
@@ -335,7 +335,7 @@ void main() {
     expect(find.text('合計'), findsOneWidget);
     await t.tap(find.byIcon(Icons.copy));
     await t.pumpAndSettle();
-    expect(jsonDecode(copied.single)['schema'], 'oshaberi.codex.ads.v2');
+    expect(jsonDecode(copied.single)['schema'], 'oshaberi.codex.ads.v3');
     expect(copied.single, isNot(contains('SECRET')));
     expect(copied.single, isNot(contains(diagnosticDigest)));
     await t.tap(find.text('閉じる'));

@@ -10,6 +10,8 @@ import 'package:purchases_flutter/purchases_flutter.dart' as rc;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'access_history.dart';
+import 'trial_snapshot.dart';
+export 'trial_snapshot.dart' show trialDuration;
 
 const appleMonthly = 'oshaberi_premium_monthly';
 const monthlyId = 'premium_monthly';
@@ -23,19 +25,6 @@ typedef Quote = ({
   String optionId,
   rc.PurchaseParams params,
 });
-
-String? trialDuration(String? iso) {
-  final match = RegExp(r'^P([1-9][0-9]{0,3})([DWMY])$').firstMatch(iso ?? '');
-  if (match == null) return null;
-  final count = int.parse(match[1]!);
-  return switch (match[2]) {
-    'D' => '$count日間',
-    'W' => '${count * 7}日間',
-    'M' => '$countか月',
-    'Y' => '$count年間',
-    _ => null,
-  };
-}
 
 typedef Access = ({
   DateTime observed,
@@ -143,16 +132,25 @@ Access? verifyAccess(
 }
 
 // Eligibility only affects the invitation. StoreKit applies the offer itself.
-Future<bool> trialEligibility(
+Future<TrialEligibility> readTrialEligibility(
   Future<rc.IntroEligibilityStatus?> Function() read,
 ) async {
   try {
-    return await read().timeout(const Duration(seconds: 2)) ==
-        rc.IntroEligibilityStatus.introEligibilityStatusEligible;
+    return switch (await read().timeout(const Duration(seconds: 2))) {
+      rc.IntroEligibilityStatus.introEligibilityStatusEligible =>
+        TrialEligibility.eligible,
+      rc.IntroEligibilityStatus.introEligibilityStatusIneligible =>
+        TrialEligibility.ineligible,
+      _ => TrialEligibility.unknown,
+    };
   } catch (_) {
-    return false;
+    return TrialEligibility.failed;
   }
 }
+
+Future<bool> trialEligibility(
+  Future<rc.IntroEligibilityStatus?> Function() read,
+) async => await readTrialEligibility(read) == TrialEligibility.eligible;
 
 Quote? monthlyQuote(
   rc.Package package, {
@@ -242,6 +240,45 @@ Quote? monthlyQuote(
   );
 }
 
+/// Keep the offer separate from the invitation shown at checkout.
+TrialSnapshot trialFacts(
+  rc.Package item, {
+  required bool apple,
+  required TrialEligibility eligibility,
+  required Quote? validated,
+}) {
+  if (validated == null) return const TrialSnapshot(PeriodState.unknown);
+  if (apple) {
+    final intro = item.storeProduct.introductoryPrice;
+    if (intro == null) return const TrialSnapshot(PeriodState.none);
+    if (intro.cycles != 1) {
+      return TrialSnapshot(PeriodState.unknown, eligibility);
+    }
+    return TrialSnapshot.period(intro.period, eligibility);
+  }
+  // Play filters offers for the current account. A base plan alone cannot
+  // establish that the store has no trial or that the person used one.
+  if (validated.optionId == 'monthly') {
+    return const TrialSnapshot(PeriodState.notOffered);
+  }
+  return TrialSnapshot.period(
+    validated
+        .params
+        .subscriptionOption
+        ?.pricingPhases
+        .first
+        .billingPeriod
+        ?.iso8601,
+    TrialEligibility.eligible,
+  );
+}
+
+abstract interface class TrialReader {
+  TrialSnapshot get latestTrial;
+  Future<TrialSnapshot> inspectTrial();
+  void clearTrial({bool failed = false});
+}
+
 abstract interface class SubscriptionStore {
   bool get apple;
   Future<void> connect(void Function(rc.CustomerInfo) update);
@@ -253,7 +290,7 @@ abstract interface class SubscriptionStore {
   void close();
 }
 
-class RevenueCatStore implements SubscriptionStore {
+class RevenueCatStore implements SubscriptionStore, TrialReader {
   RevenueCatStore._(this.apple, this._key);
   @override
   final bool apple;
@@ -328,20 +365,56 @@ class RevenueCatStore implements SubscriptionStore {
   }
 
   @override
-  Future<Quote?> quote() async {
+  TrialSnapshot latestTrial = const TrialSnapshot(PeriodState.notFetched);
+  int _trialEpoch = 0;
+  @override
+  void clearTrial({bool failed = false}) {
+    _trialEpoch++;
+    latestTrial = TrialSnapshot(
+      failed ? PeriodState.failed : PeriodState.notFetched,
+    );
+  }
+
+  Future<(Quote?, TrialSnapshot)> _offer() async {
     final offering = (await rc.Purchases.getOfferings()).all['default'];
     final item = offering?.monthly;
-    if (item == null || offering?.identifier != 'default') return null;
-    var eligible = false;
+    if (item == null || offering?.identifier != 'default') {
+      return (null, const TrialSnapshot(PeriodState.failed));
+    }
+    var eligibility = TrialEligibility.unknown;
     if (apple && item.storeProduct.introductoryPrice != null) {
-      eligible = await trialEligibility(
+      eligibility = await readTrialEligibility(
         () async =>
             (await rc.Purchases.checkTrialOrIntroductoryPriceEligibility([
               appleMonthly,
             ]))[appleMonthly]?.status,
       );
     }
-    return monthlyQuote(item, apple: apple, eligible: eligible);
+    final q = monthlyQuote(
+      item,
+      apple: apple,
+      eligible: eligibility == TrialEligibility.eligible,
+    );
+    return (
+      q,
+      trialFacts(item, apple: apple, eligibility: eligibility, validated: q),
+    );
+  }
+
+  @override
+  Future<Quote?> quote() async {
+    final epoch = ++_trialEpoch;
+    final (quote, facts) = await _offer();
+    if (!_closed && epoch == _trialEpoch) latestTrial = facts;
+    return quote;
+  }
+
+  @override
+  Future<TrialSnapshot> inspectTrial() async {
+    await _identity();
+    final result = await _offer();
+    await _identity();
+    return result.$2;
   }
 
   @override
@@ -406,6 +479,29 @@ class Subscription extends ChangeNotifier {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
   final SubscriptionStore? store;
+  TrialSnapshot get latestTrial {
+    final api = store;
+    if (api is! TrialReader) return const TrialSnapshot(PeriodState.notFetched);
+    final last = (api as TrialReader).latestTrial;
+    // Never reuse a pre-purchase eligibility decision as a current one.
+    return active || !checked || pending || busy || offline
+        ? last.withoutEligibility()
+        : last;
+  }
+
+  bool get canInspectTrial =>
+      store is TrialReader && _ready && !_disposed && _foreground && !busy;
+  Future<TrialSnapshot> inspectTrial() async {
+    if (!canInspectTrial) return const TrialSnapshot(PeriodState.notFetched);
+    try {
+      final facts = await (store as TrialReader).inspectTrial().timeout(
+        const Duration(seconds: 8),
+      );
+      if (canInspectTrial) return facts;
+    } catch (_) {}
+    return const TrialSnapshot(PeriodState.failed);
+  }
+
   final bool sales;
   final bool sandbox;
   final bool sampleAds;
@@ -873,6 +969,7 @@ class Subscription extends ChangeNotifier {
       } on AccountChanged {
         rethrow;
       } catch (_) {
+        if (api is TrialReader) (api as TrialReader).clearTrial(failed: true);
         problem = '購入条件を取得できません。再試行してください。';
         return problem;
       }
@@ -935,6 +1032,7 @@ class Subscription extends ChangeNotifier {
       status = null;
       checked = false;
       quote = null;
+      if (api is TrialReader) (api as TrialReader).clearTrial();
       problem = 'アカウントが変わりました。アプリを開き直してください。';
     } on PlatformException catch (error) {
       final code = rc.PurchasesErrorHelper.getErrorCode(error);

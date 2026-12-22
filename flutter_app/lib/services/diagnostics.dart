@@ -4,6 +4,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 
+import 'trial_snapshot.dart';
+
 // Only the ad gateway owns this buffer. No routes, raw SDK strings or identifiers.
 enum Area { subscription, tracking, sdk, banner, interstitial, rewarded }
 
@@ -134,7 +136,16 @@ class AdHistory {
 const _channel = MethodChannel('com.daitaina.oshaberi/links');
 
 class DiagnosticReport {
-  DiagnosticReport(this.rows, this.state);
+  DiagnosticReport(
+    this.rows,
+    this.state, {
+    this.trial = const TrialSnapshot(PeriodState.notFetched),
+    this.checkTrial,
+  });
+  final TrialSnapshot trial;
+  final Future<TrialSnapshot> Function()? checkTrial;
+  DiagnosticReport withTrial(TrialSnapshot result) =>
+      DiagnosticReport(rows, state, trial: result, checkTrial: checkTrial);
   final List<AdEvent> rows;
   final DeviceState state;
   int count(Level level, [Area? area]) => rows
@@ -167,7 +178,8 @@ class DiagnosticReport {
     final app = RegExp(r'^(\d{1,4}\.\d{1,4}\.\d{1,4}) \((\d{1,10})\)$')
         .firstMatch(version ?? '');
     return jsonEncode({
-      'schema': 'oshaberi.codex.ads.v2',
+      'schema': 'oshaberi.codex.ads.v3',
+      'freeTrial': trial.toJson(),
       'generatedUTC': DateTime.now().toUtc().toIso8601String(),
       'app': app?.group(1) ?? 'unknown',
       'build': app?.group(2) ?? 'unknown',

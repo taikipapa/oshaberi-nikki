@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/diagnostic_digest.dart';
 import '../services/diagnostics.dart';
+import '../services/trial_snapshot.dart';
 import 'settings_support.dart';
 
 bool matchesDiagnosticKey(String text, String digest) {
@@ -61,7 +62,7 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
   }
 
   int _corner(Offset p, Size size) {
-    const edge = 32.0;
+    const edge = 56.0;
     if (!(Offset.zero & size).contains(p)) return -1;
     if (p.dx < edge) {
       if (p.dy < edge) return 0;
@@ -85,21 +86,20 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
     _origin = e.localPosition;
     _hold = Timer(const Duration(seconds: 3), () {
       _complete = true;
-      _idle = Timer(const Duration(seconds: 10), _reset);
     });
   }
 
-  void _move(PointerEvent e, Size size) {
-    if (_origin != null &&
-        ((e.localPosition - _origin!).distance >= 8 ||
-            _corner(e.localPosition, size) != _step)) {
+  // Only the initial contact has to be in the corner. Keep the same
+  // pointer through small excursions outside it, including on release.
+  void _move(PointerEvent e) {
+    if (_origin != null && (e.localPosition - _origin!).distance > 20) {
       _reset();
     }
   }
 
-  void _up(PointerUpEvent e, Size size) {
+  void _up(PointerUpEvent e) {
     _pointers.remove(e.pointer);
-    _move(e, size);
+    _move(e);
     if (!_complete || _origin == null || _pointers.isNotEmpty) {
       _reset();
       return;
@@ -139,6 +139,12 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => Dialog(
+    // The visual material is rounded. Its rectangular parent also receives
+    // input in the small transparent wedges at the four corners.
+    backgroundColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    shape: const RoundedRectangleBorder(),
     child: Builder(
       builder: (inner) {
         Size size() => (inner.findRenderObject()! as RenderBox).size;
@@ -146,13 +152,23 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
           key: const ValueKey('about-surface'),
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) => _down(e, size()),
-          onPointerMove: (e) => _move(e, size()),
+          onPointerMove: _move,
           onPointerCancel: (e) {
             _pointers.remove(e.pointer);
             _reset();
           },
-          onPointerUp: (e) => _up(e, size()),
-          child: const SizedBox(width: 280, child: _AboutContent()),
+          onPointerUp: _up,
+          child: Material(
+            color:
+                DialogTheme.of(inner).backgroundColor ??
+                Theme.of(inner).colorScheme.surfaceContainerHigh,
+            shape:
+                DialogTheme.of(inner).shape ??
+                const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(28)),
+                ),
+            child: const SizedBox(width: 280, child: _AboutContent()),
+          ),
         );
       },
     ),
@@ -176,7 +192,8 @@ class _AboutContent extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Padding(
-              padding: const EdgeInsets.only(right: 10),
+              // Keep the tap target outside the 56-point bottom-right corner.
+              padding: const EdgeInsets.only(right: 34),
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('閉じる'),
@@ -278,12 +295,31 @@ class DiagnosticSummary extends StatefulWidget {
 
 class _SummaryState extends State<DiagnosticSummary>
     with WidgetsBindingObserver, _PrivateDialog {
+  late DiagnosticReport _report = widget.report;
+  bool _checking = false;
+  Future<void> _check() async {
+    final read = _report.checkTrial;
+    if (read == null || _checking || _copying) return;
+    setState(() => _checking = true);
+    TrialSnapshot result;
+    try {
+      result = await read();
+    } catch (_) {
+      result = const TrialSnapshot(PeriodState.failed);
+    }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    setState(() {
+      _report = _report.withTrial(result);
+      _checking = false;
+    });
+  }
+
   bool _copying = false;
   Future<void> _copy() async {
     if (_copying) return;
     _copying = true;
     try {
-      final text = await widget.report.export();
+      final text = await _report.export();
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       await Clipboard.setData(ClipboardData(text: text));
     } catch (_) {
@@ -319,9 +355,9 @@ class _SummaryState extends State<DiagnosticSummary>
     return AlertDialog(
       title: Row(
         children: [
-          const Expanded(child: Text('広告診断')),
+          const Expanded(child: Text('広告・無料体験診断')),
           IconButton(
-            onPressed: _copy,
+            onPressed: _checking ? null : _copy,
             tooltip: 'コピー',
             icon: const Icon(Icons.copy),
           ),
@@ -333,6 +369,28 @@ class _SummaryState extends State<DiagnosticSummary>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('ストアの無料体験期間　${_report.trial.state.label}'),
+              ),
+              if (_report.trial.duration != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _report.trial.duration!,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('本人の対象可否　${_report.trial.eligibility.label}'),
+              ),
+              if (_report.checkTrial != null)
+                TextButton(
+                  onPressed: _checking ? null : _check,
+                  child: Text(_checking ? '確認中…' : '商品情報を確認'),
+                ),
+              const Divider(),
               const Row(
                 children: [
                   Spacer(flex: 2),

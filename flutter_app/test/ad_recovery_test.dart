@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:oshaberi_nikki/services/diagnostics.dart';
 
 import 'dart:convert';
@@ -595,6 +596,94 @@ void main() {
       expect(DiaryAds.reportFor(ads).rows, isEmpty);
     },
   );
+  for (final small in [false, true]) {
+    testWidgets(
+      'settings about accepts rounded corners and drift but not normal gestures small=$small',
+      (t) async {
+        resume(t);
+        await t.binding.setSurfaceSize(
+          small ? const Size(320, 568) : const Size(393, 852),
+        );
+        addTearDown(() => t.binding.setSurfaceSize(null));
+        t.platformDispatcher.textScaleFactorTestValue = small ? 1.3 : 1;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        final store = MemoryStore();
+        ads.dispose();
+        ads = DiaryAds(store, ios: defaultTargetPlatform == TargetPlatform.iOS);
+        await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+        await t.pumpAndSettle();
+        await t.tap(find.text('設定').last);
+        await t.pumpAndSettle();
+        final about = find.byKey(const ValueKey('setting-about'));
+        await t.scrollUntilVisible(
+          about,
+          220,
+          scrollable: find.byType(Scrollable).hitTestable().last,
+        );
+        await t.tap(about);
+        await t.pumpAndSettle();
+        final surface = find.byKey(const ValueKey('about-surface'));
+        final rect = t.getRect(surface);
+        final close = t.getRect(find.widgetWithText(TextButton, '閉じる'));
+        debugPrint('ABOUT surface=$rect close=$close');
+        final prompt = find.byType(TextField);
+        Future<void> press(int index, double inset, Offset drift) async {
+          final bounds = rect.deflate(inset);
+          final point = [
+            bounds.topLeft,
+            bounds.bottomLeft,
+            bounds.bottomRight,
+            bounds.topRight,
+          ][index];
+          final g = await t.startGesture(point);
+          await t.pump(const Duration(milliseconds: 900));
+          await g.moveBy(drift);
+          await t.pump(const Duration(milliseconds: 2100));
+          expect(prompt, findsNothing);
+          await g.up();
+          await t.pumpAndSettle();
+          expect(surface, findsOneWidget);
+        }
+
+        await t.tapAt(rect.center);
+        await t.tapAt(rect.topLeft + const Offset(26, 26));
+        for (final index in [1, 2, 3]) {
+          await press(index, 24, Offset.zero);
+        }
+        expect(prompt, findsNothing);
+        // A start outside the zone, a wrong order and an excessive drift
+        // cannot be repaired by completing the remaining three corners.
+        for (final invalid in ['outside', 'order', 'drift']) {
+          await press(
+            0,
+            invalid == 'outside' ? 57 : 24,
+            invalid == 'drift' ? const Offset(21, 0) : Offset.zero,
+          );
+          if (invalid == 'order') await press(2, 24, Offset.zero);
+          for (final index in [1, 2, 3]) {
+            await press(index, 24, Offset.zero);
+          }
+          expect(prompt, findsNothing, reason: invalid);
+        }
+        for (final inset in [1.0, 55.0]) {
+          for (final index in [0, 1, 2, 3]) {
+            await press(index, inset, Offset(index < 2 ? 20 : -20, 0));
+          }
+          expect(prompt, findsOneWidget);
+          expect(t.widget<TextField>(prompt).obscureText, true);
+          await t.tap(find.text('キャンセル'));
+          await t.pumpAndSettle();
+        }
+        expect(close.right, lessThanOrEqualTo(rect.right - 56));
+        await t.tap(find.text('閉じる'));
+        await t.pumpAndSettle();
+        expect(surface, findsNothing);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+      },
+      variant: TargetPlatformVariant.mobile(),
+    );
+  }
   testWidgets('app info omits public diagnostics and SDK errors', (t) async {
     resume(t);
     final store = MemoryStore();

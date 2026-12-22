@@ -100,24 +100,31 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
   }
 
   static DiagnosticReport reportFor(DiaryAds? ads) {
-    return DiagnosticReport(ads?._history.snapshot() ?? const [], (
-      att: ads == null
-          ? Signal.unknown
-          : ads.ios
-          ? ads._att
-          : Signal.notApplicable,
-      sdk: ads == null
-          ? Signal.unknown
-          : ads._initialized
-          ? Signal.ready
-          : ads._sdk != null
-          ? Signal.loading
-          : Signal.unavailable,
-      banner: ads?._bannerInventory ?? Signal.unknown,
-      interstitial: ads?._inter.inventory ?? Signal.unknown,
-      rewarded: ads?._reward.inventory ?? Signal.unknown,
-      subscription: _gate,
-    ));
+    return DiagnosticReport(
+      ads?._history.snapshot() ?? const [],
+      (
+        att: ads == null
+            ? Signal.unknown
+            : ads.ios
+            ? ads._att
+            : Signal.notApplicable,
+        sdk: ads == null
+            ? Signal.unknown
+            : ads._initialized
+            ? Signal.ready
+            : ads._sdk != null
+            ? Signal.loading
+            : Signal.unavailable,
+        banner: ads?._bannerInventory ?? Signal.unknown,
+        interstitial: ads?._inter.inventory ?? Signal.unknown,
+        rewarded: ads?._reward.inventory ?? Signal.unknown,
+        subscription: _gate,
+      ),
+      trial: subscription.latestTrial,
+      checkTrial: subscription.canInspectTrial
+          ? subscription.inspectTrial
+          : null,
+    );
   }
 
   void _log(Area area, Signal signal, {int? retrySeconds}) {
