@@ -47,6 +47,13 @@ Color uiForeground(Color background) =>
     ? Colors.black
     : Colors.white;
 
+Color premiumThanksInk(Color background) => _actionInk(
+  uiForeground(background) == Colors.white
+      ? const Color(0xffffd76b)
+      : const Color(0xffa87900),
+  [background],
+);
+
 Color? calendarInk(int weekday, Color surface, {bool holiday = false}) {
   final red = holiday || weekday == DateTime.sunday;
   if (!red && weekday != DateTime.saturday) return null;

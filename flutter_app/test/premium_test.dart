@@ -180,9 +180,9 @@ void main() {
               findsOneWidget,
             );
             expect(find.text('色を変更'), findsNothing);
-            final thanks = find.text('ご加入ありがとうございます');
+            final thanks = find.text('ご加入いただき\nありがとうございます');
             expect(t.widget<Text>(thanks).textAlign, TextAlign.center);
-            expect(t.widget<Text>(thanks).maxLines, 1);
+            expect(t.widget<Text>(thanks).maxLines, 2);
             expect(find.textContaining('次回更新'), findsNothing);
             expect(c.active, isTrue);
             expect(c.busy, isTrue);

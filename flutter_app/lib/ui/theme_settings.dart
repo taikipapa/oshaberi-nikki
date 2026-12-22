@@ -244,14 +244,14 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final status = _billing.status;
     final end = status?.expires?.toLocal();
     final until = end == null ? '' : '${end.year}/${end.month}/${end.day}';
-    final thanking = active && !status!.trial && status.renews;
+    final thanking = active && !status!.trial;
     final label = !active
         ? ''
         : thanking
-        ? 'ご加入ありがとうございます'
-        : status!.trial && status.renews && end != null
+        ? 'ご加入いただき\nありがとうございます'
+        : status!.renews && end != null
         ? '無料体験中\n次回更新日 $until'
-        : '${status.trial ? "無料体験中" : "加入中"}  期限 $until';
+        : '無料体験中  期限 $until';
     final memberBusy = _locked || _billing.memberActionBusy;
     final pending = live && _billing.pending;
     final retry = live && _billing.problem != null;
@@ -444,18 +444,29 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        flex: thanking ? 2 : (compact ? 3 : 5),
+                        flex: thanking || compact ? 3 : 5,
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: active
-                                ? Text(
-                                    label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: thanking ? 1 : null,
-                                    style: TextStyle(
-                                      fontSize: 23,
-                                      fontWeight: FontWeight.bold,
+                                ? Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: thanking ? 7 : 0,
+                                    ),
+                                    child: Text(
+                                      label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: thanking ? 2 : null,
+                                      style: TextStyle(
+                                        color: thanking
+                                            ? premiumThanksInk(
+                                                theme.scaffoldBackgroundColor,
+                                              )
+                                            : null,
+                                        height: thanking ? 1.35 : null,
+                                        fontSize: 23,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   )
                                 : compact

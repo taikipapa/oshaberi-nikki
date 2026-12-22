@@ -268,7 +268,7 @@ void main() {
         );
         if (outcome == 'success') {
           expect(buy, findsNothing);
-          expect(find.text('ご加入ありがとうございます'), findsOneWidget);
+          expect(find.text('ご加入いただき\nありがとうございます'), findsOneWidget);
         } else if (outcome == 'pending' || outcome == 'timeout') {
           expect(session.pending, isTrue);
           expect(session.canBuy, isFalse);
@@ -762,13 +762,7 @@ void main() {
         await c.refresh();
         await t.pumpAndSettle();
         expect(
-          find.text(
-            trial
-                ? '無料体験中  期限 2027/12/31'
-                : renews
-                ? 'ご加入ありがとうございます'
-                : '加入中  期限 2027/12/31',
-          ),
+          find.text(trial ? '無料体験中  期限 2027/12/31' : 'ご加入いただき\nありがとうございます'),
           findsOneWidget,
         );
       }

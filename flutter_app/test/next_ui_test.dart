@@ -289,7 +289,7 @@ void main() {
       if (!small) expect(bounds.top, closeTo(sort, 1));
       await scene('details');
       await open('premium');
-      expect(find.text('ご加入ありがとうございます'), findsOneWidget);
+      expect(find.text('ご加入いただき\nありがとうございます'), findsOneWidget);
       await shot('premium');
       await open('backup');
       final toggle = key('backup-protected');
