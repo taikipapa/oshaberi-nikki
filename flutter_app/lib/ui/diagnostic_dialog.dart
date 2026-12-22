@@ -33,7 +33,8 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
   final _pointers = <int>{};
   int _step = 0;
   Offset? _origin;
-  Timer? _hold, _idle;
+  Timer? _hold, _idle, _feedback;
+  final _hideCloseLabel = ValueNotifier(false);
   bool _complete = false, _busy = false;
   @override
   void initState() {
@@ -45,6 +46,7 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _reset();
+    _hideCloseLabel.dispose();
     super.dispose();
   }
 
@@ -53,7 +55,13 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed) _reset();
   }
 
+  void _stopFeedback() {
+    _feedback?.cancel();
+    _hideCloseLabel.value = false;
+  }
+
   void _reset() {
+    _stopFeedback();
     _hold?.cancel();
     _idle?.cancel();
     _origin = null;
@@ -84,7 +92,11 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
     }
     _idle?.cancel();
     _origin = e.localPosition;
+    _feedback = Timer(const Duration(milliseconds: 500), () {
+      _hideCloseLabel.value = true;
+    });
     _hold = Timer(const Duration(seconds: 3), () {
+      _stopFeedback();
       _complete = true;
     });
   }
@@ -167,7 +179,7 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
                 const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(28)),
                 ),
-            child: const SizedBox(width: 280, child: _AboutContent()),
+            child: SizedBox(width: 280, child: _AboutContent(_hideCloseLabel)),
           ),
         );
       },
@@ -176,7 +188,8 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
 }
 
 class _AboutContent extends StatelessWidget {
-  const _AboutContent();
+  const _AboutContent(this.hideCloseLabel);
+  final ValueNotifier<bool> hideCloseLabel;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     child: Padding(
@@ -196,7 +209,16 @@ class _AboutContent extends StatelessWidget {
               padding: const EdgeInsets.only(right: 34),
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('閉じる'),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: hideCloseLabel,
+                  child: const Text('閉じる'),
+                  builder: (_, hidden, label) => Opacity(
+                    key: const ValueKey('about-close-label'),
+                    opacity: hidden ? 0 : 1,
+                    alwaysIncludeSemantics: true,
+                    child: label,
+                  ),
+                ),
               ),
             ),
           ),

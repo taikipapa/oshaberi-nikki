@@ -627,7 +627,76 @@ void main() {
         final close = t.getRect(find.widgetWithText(TextButton, '閉じる'));
         debugPrint('ABOUT surface=$rect close=$close');
         final prompt = find.byType(TextField);
-        Future<void> press(int index, double inset, Offset drift) async {
+        final label = find.byKey(const ValueKey('about-close-label'));
+        void feedback(bool hidden) {
+          expect(t.widget<Opacity>(label).opacity, hidden ? 0 : 1);
+          expect(t.getRect(surface), rect);
+          expect(t.getRect(find.widgetWithText(TextButton, '閉じる')), close);
+          expect(
+            find.descendant(
+              of: surface,
+              matching: find.bySemanticsLabel('閉じる'),
+            ),
+            findsOneWidget,
+          );
+        }
+
+        for (final mode in [
+          'short',
+          'wrong',
+          'up',
+          'cancel',
+          'move',
+          'multi',
+          'background',
+        ]) {
+          final g = await t.startGesture(
+            (mode == 'wrong'
+                ? rect.topRight + const Offset(-24, 24)
+                : rect.topLeft + const Offset(24, 24)),
+          );
+          await t.pump(const Duration(milliseconds: 499));
+          feedback(false);
+          if (mode == 'short') await g.up();
+          await t.pump(const Duration(milliseconds: 1));
+          feedback(mode != 'short' && mode != 'wrong');
+          switch (mode) {
+            case 'short':
+              break;
+            case 'cancel':
+              await g.cancel();
+              break;
+            case 'multi':
+              final other = await t.startGesture(rect.center);
+              await other.up();
+              break;
+            case 'move':
+              await g.moveBy(const Offset(21, 0));
+              break;
+            case 'background':
+              t.binding.handleAppLifecycleStateChanged(
+                AppLifecycleState.inactive,
+              );
+              t.binding.handleAppLifecycleStateChanged(
+                AppLifecycleState.resumed,
+              );
+              break;
+            default:
+              await g.up();
+          }
+          await t.pump();
+          feedback(false);
+          if (['multi', 'move', 'background'].contains(mode)) await g.up();
+          await t.pump(const Duration(seconds: 3));
+          feedback(false);
+          expect(prompt, findsNothing);
+        }
+        Future<void> press(
+          int index,
+          double inset,
+          Offset drift, {
+          bool valid = false,
+        }) async {
           final bounds = rect.deflate(inset);
           final point = [
             bounds.topLeft,
@@ -636,9 +705,15 @@ void main() {
             bounds.topRight,
           ][index];
           final g = await t.startGesture(point);
-          await t.pump(const Duration(milliseconds: 900));
+          await t.pump(const Duration(milliseconds: 499));
+          feedback(false);
+          await t.pump(const Duration(milliseconds: 1));
+          if (valid) feedback(true);
           await g.moveBy(drift);
-          await t.pump(const Duration(milliseconds: 2100));
+          await t.pump(const Duration(milliseconds: 2499));
+          if (valid) feedback(true);
+          await t.pump(const Duration(milliseconds: 1));
+          feedback(false);
           expect(prompt, findsNothing);
           await g.up();
           await t.pumpAndSettle();
@@ -667,7 +742,12 @@ void main() {
         }
         for (final inset in [1.0, 55.0]) {
           for (final index in [0, 1, 2, 3]) {
-            await press(index, inset, Offset(index < 2 ? 20 : -20, 0));
+            await press(
+              index,
+              inset,
+              Offset(index < 2 ? 20 : -20, 0),
+              valid: true,
+            );
           }
           expect(prompt, findsOneWidget);
           expect(t.widget<TextField>(prompt).obscureText, true);
