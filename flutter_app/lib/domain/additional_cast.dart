@@ -736,7 +736,7 @@ const additionalHome = <String,Map<HomeLine,List<String>>>{
     HomeLine.bright: ["狙いどおりに決まりそうだね","いい緊張感があるね"],
     HomeLine.morningChat: ["朝の段取りは決めたかい？","ジュンだよ\n今日はどう過ごすつもりかな？"],
     HomeLine.breakTime: ["イヤモニを外してひと休みだ","一度鏡から離れようか"],
-    HomeLine.invitation: ["君自身の採点は何点だい？","何点なら納得できそう？"],
+    HomeLine.invitation: ["君自身の採点は何点だい？","おかえり\n今日はどんな一日だった？"],
     HomeLine.comfort: ["完璧じゃない君も好きだよ","弱さを隠す必要はないよ"],
   },
   "riku": {

@@ -23,11 +23,16 @@ class VoiceInput extends ChangeNotifier {
   bool _disposed = false;
   bool _finalReceived = false;
   bool _ready = false;
+  bool _speaking = false;
+  bool _ending = false;
+  bool get ending => active && _ending;
+  bool get speaking => recognizing && _speaking;
+
   String? message;
   Completer<void>? _terminal;
   Future<void>? _stopping;
   bool get active => draft.active;
-  bool get recognizing => active && _ready;
+  bool get recognizing => active && _ready && !_ending;
   bool get busy => _busy || _stopping != null;
   bool get preparing => _busy && _stopping == null && active;
   String get text => draft.visible;
@@ -42,18 +47,20 @@ class VoiceInput extends ChangeNotifier {
     final token = _draftToken;
     if (token == null) return;
     if (args['ready'] == true) _ready = true;
+    if (args['speaking'] is bool) _speaking = args['speaking'] == true;
+    if (args['ending'] == true) _ending = true;
     if (args['text'] is String) {
       final words = args['text'] as String;
-      if (words.isNotEmpty) _ready = true;
-      if (words.isNotEmpty || draft.preview.isEmpty) {
+      if (words.trim().isNotEmpty) _ready = true;
+      if (words.trim().isNotEmpty || draft.preview.isEmpty) {
         draft.result(token, words);
       }
-      _finalReceived = args['final'] == true && words.isNotEmpty;
+      _finalReceived = args['final'] == true && words.trim().isNotEmpty;
     }
-    if (args['error'] == true) message = '音声入力を停止しました。文字入力でも続けられます。';
+    if (args['error'] == true) message = '音声入力を停止しました\n文字入力でも続けられます';
     if (args['done'] == true) {
       if (!_finalReceived && draft.preview.isNotEmpty) {
-        message = '途中の文字を残しました。内容を確認して続けてください。';
+        message = '途中の文字を残しました\n内容を確認してください';
       }
       draft.finish(token);
       _draftToken = null;
@@ -65,6 +72,8 @@ class VoiceInput extends ChangeNotifier {
 
   Future<void> start(
     String baseline, {
+    int remainingMs = 60000,
+    bool longForm = false,
     int? selectionStart,
     int? selectionEnd,
   }) async {
@@ -73,6 +82,7 @@ class VoiceInput extends ChangeNotifier {
     message = null;
     _finalReceived = false;
     _ready = false;
+    _speaking = _ending = false;
     draft.replace(baseline);
     final token = draft.begin(
       selectionStart: selectionStart,
@@ -87,20 +97,22 @@ class VoiceInput extends ChangeNotifier {
       final started = await channel.invokeMethod<bool>('start', {
         'token': nativeToken,
         'locale': 'ja-JP',
+        'remainingMs': remainingMs,
+        'longForm': longForm,
       });
       if (_disposed || _nativeToken != nativeToken) return;
       if (started != true) {
         draft.finish(token);
         _draftToken = null;
         _nativeToken = null;
-        message = 'マイクまたは音声認識を利用できません。文字入力で続けられます。';
+        message = 'マイクまたは音声認識を利用できません\n文字入力で続けられます';
       }
     } catch (_) {
       if (_nativeToken == nativeToken) {
         draft.finish(token);
         _draftToken = null;
         _nativeToken = null;
-        message = '音声入力を利用できません。入力内容は残っています。';
+        message = '音声入力を利用できません\n入力内容は残っています';
       }
     } finally {
       if (_nativeToken == nativeToken || _nativeToken == null) _busy = false;
@@ -113,24 +125,27 @@ class VoiceInput extends ChangeNotifier {
     if (current != null) return current;
     final future = _stop();
     _stopping = future;
-    return future.whenComplete(() => _stopping = null);
+    return future.whenComplete(() {
+      _stopping = null;
+      _notify();
+    });
   }
 
   Future<void> _stop() async {
     final nativeToken = _nativeToken;
     final token = _draftToken;
     if (nativeToken == null || token == null) return;
-    _busy = true;
+    _busy = _ending = true;
     _notify();
     try {
       await channel
           .invokeMethod<void>('stop', {'token': nativeToken})
           .timeout(const Duration(seconds: 1));
       if (!(_terminal?.isCompleted ?? true)) {
-        await _terminal!.future.timeout(const Duration(seconds: 2));
+        await _terminal!.future.timeout(const Duration(seconds: 5));
       }
     } catch (_) {
-      if (draft.preview.isNotEmpty) message = '途中の文字を残しました。内容を確認して続けてください。';
+      if (draft.preview.isNotEmpty) message = '途中の文字を残しました\n内容を確認してください';
     } finally {
       // Invalidate before cancel; its callbacks cannot alter this or a new draft.
       if (_nativeToken == nativeToken) {

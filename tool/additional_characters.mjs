@@ -48,7 +48,7 @@ for (const [id,fields] of cast) {
     night:[join(thanks,night),join(thanks,eve)],
     gentle:[gentle,wish], bright:[bright,luck],
     morningChat:[topic,join(nameCall,plan)],
-    breakTime:[rest,pause], invitation:[invite,talk], comfort:[comfort,calm],
+    breakTime:[rest,pause], invitation:[invite,talk.replaceAll('\\n','\n')], comfort:[comfort,calm],
   };
   // Prompts use distinct observations and questions for the same situation.
   const pair=(lead,reply)=>lead.map((line,i)=>join(line,reply[i%reply.length]));

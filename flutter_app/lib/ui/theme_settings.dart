@@ -217,6 +217,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
 
   static const _benefits = [
     (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
+    (Icons.mic_none, '音声入力の延長と再開', '途中で止めても続きから話せます', '音声入力の延長と再開'),
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
     (
       Icons.people_outline,

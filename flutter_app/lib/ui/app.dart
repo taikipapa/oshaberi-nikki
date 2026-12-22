@@ -4394,11 +4394,20 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (!mounted) return;
     final pendingText = _pendingInput?['text'];
     final initial = pendingText is String ? pendingText : _content.text;
+    final face = resultExpression(parseJapaneseScore(_score.text) ?? 50);
     final route = DialogRoute<DiaryInputResult>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black54,
+      useSafeArea: mode != 'voice',
+      barrierColor: mode == 'voice' ? Colors.transparent : Colors.black54,
       builder: (_) => DiaryInputModal(
+        portrait: (height) => CharacterPortrait(
+          key: const ValueKey('voice-portrait'),
+          catalog: widget.catalog,
+          id: _character,
+          expression: face,
+          height: height,
+        ),
         mode: mode,
         baseline: initial,
         initialText: initial,

@@ -26,7 +26,7 @@ class GuidePage extends StatelessWidget {
     ),
     (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '解放日を含む7日間です。8日目の午前0時に終了します'),
     (Icons.history, '書きかけの続きは？', '同じ日を開き本文の入力を選択'),
-    (Icons.replay, '音声をやり直すには？', '「やり直す」で入力前に戻り再録音'),
+    (Icons.replay, '音声をやり直すには？', '「やり直す」で直前の音声入力を取り消せます'),
   ];
 
   static const _tips = [

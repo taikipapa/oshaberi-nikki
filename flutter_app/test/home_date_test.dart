@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'billing_fixture.dart' show verifiedMembership;
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -52,6 +55,45 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
   }
+
+  testWidgets('Jun invites only on a missing local night', (t) async {
+    await verifiedMembership();
+    const greeting = 'おかえり\n今日はどんな一日だった？';
+    final lines = homeLines['jun']![HomeLine.invitation]!;
+    expect(lines, contains(greeting));
+    expect(lines, isNot(contains('何点なら納得できそう？')));
+    for (final entry in homeLines['jun']!.entries) {
+      if (entry.key != HomeLine.invitation) {
+        expect(entry.value, isNot(contains(greeting)));
+      }
+    }
+    expect(jsonEncode(catalog.speech['jun']), isNot(contains('今日はどんな一日だった？')));
+    for (final day in [16, 17]) {
+      final store = MemoryStore();
+      await store.updateSettings((_) => {'selectedCharacterId': 'jun'});
+      final local = DateTime(2026, 12, day, 21);
+      if (day == 17) {
+        catalog.pick('jun', 'home-${HomeLine.invitation}', [lines.first]);
+      }
+      await t.pumpWidget(
+        DiaryApp(
+          store: store,
+          catalog: catalog,
+          ads: NoAds(),
+          clock: () => local,
+        ),
+      );
+      await t.pumpAndSettle();
+      await settleGreeting(t);
+      expect(find.text('ジュン'), findsOneWidget);
+      if (day == 17) {
+        expect(line(t), greeting);
+      } else {
+        expect(line(t), isNot(greeting));
+      }
+      await t.pumpWidget(const SizedBox());
+    }
+  });
 
   test('all 82 home scripts pair strong coaching only with the two designated lines', () {
     expect(homeLines, hasLength(82));

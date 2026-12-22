@@ -1,3 +1,7 @@
+import 'billing_fixture.dart' as fixture show Fake, info, start;
+
+import 'package:oshaberi_nikki/services/subscription.dart';
+
 import 'billing_fixture.dart' show verifiedMembership;
 
 import 'dart:async';
@@ -27,6 +31,7 @@ void main() {
   late CharacterCatalog catalog;
   final tokens = <String>[], loads = <int>[];
   final keyboardFixture = ValueNotifier<double>(0);
+  final capacities = <int>[], longForms = <bool>[];
   String finalText = '';
   Completer<bool>? permission;
   Future<void> event(
@@ -34,6 +39,7 @@ void main() {
     String text, {
     bool done = false,
     bool ready = false,
+    bool? speaking,
   }) async {
     final complete = Completer<void>();
     messenger.handlePlatformMessage(
@@ -45,6 +51,7 @@ void main() {
           'done': done,
           'final': done,
           'ready': ready,
+          'speaking': speaking,
         }),
       ),
       (_) => complete.complete(),
@@ -73,6 +80,8 @@ void main() {
   });
   setUp(() {
     tokens.clear();
+    capacities.clear();
+    longForms.clear();
     loads.clear();
     finalText = '';
     permission = null;
@@ -80,6 +89,8 @@ void main() {
       final token = (call.arguments as Map)['token'] as String;
       if (call.method == 'start') {
         tokens.add(token);
+        capacities.add((call.arguments as Map)['remainingMs'] as int);
+        longForms.add((call.arguments as Map)['longForm'] as bool);
         return permission?.future ?? true;
       }
       if (call.method == 'stop') await event(token, finalText, done: true);
@@ -110,6 +121,7 @@ void main() {
   Future<MemoryStore> mount(
     WidgetTester t, {
     String baseline = '',
+    int score = 50,
     Size size = const Size(390, 844),
     double scale = 1,
   }) async {
@@ -136,7 +148,7 @@ void main() {
         date: {
           'targetDate': date,
           'phase': 'choice',
-          'score': '50',
+          'score': score.toString(),
           'content': baseline,
           'characterId': 'miria',
         },
@@ -219,15 +231,25 @@ void main() {
 
   TextField field(WidgetTester t) =>
       t.widget<TextField>(find.byKey(const ValueKey('modal-input')));
-  Future<void> capture(WidgetTester t, String name) async {
+  Future<void> capture(
+    WidgetTester t,
+    String name, {
+    bool settle = true,
+  }) async {
     final dir = Platform.environment['INPUT_MODAL_QA'];
     if (dir == null) return;
-    final portrait = find.byKey(const ValueKey('editor-portrait'));
+    final portrait = find.byKey(
+      ValueKey(
+        find.byKey(const ValueKey('voice-portrait')).evaluate().isEmpty
+            ? 'editor-portrait'
+            : 'voice-portrait',
+      ),
+    );
     final asset = t.widget<Image>(
       find.descendant(of: portrait, matching: find.byType(Image)),
     );
     await t.runAsync(() => precacheImage(asset.image, t.element(portrait)));
-    await t.pumpAndSettle();
+    if (settle) await t.pumpAndSettle();
     final boundary = t.renderObject<RenderRepaintBoundary>(
       find.byKey(const ValueKey('modal-screen')),
     );
@@ -396,6 +418,7 @@ void main() {
   testWidgets(
     'voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once',
     (t) async {
+      await verifiedMembership();
       final store = await mount(t, baseline: '\u5143\u306e\u672c\u6587\n');
       await open(t, 'voice');
       expect(tokens.length, 1);
@@ -419,6 +442,9 @@ void main() {
         '\u5143\u306e\u672c\u6587\n\u4eca\u65e5\u306f\u516c\u5712\u3078',
       );
       await t.tap(find.byKey(const ValueKey('input-redo')));
+      await t.pumpAndSettle();
+      expect(tokens.length, 1);
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
       await t.pumpAndSettle();
       expect(tokens.length, 2);
       expect(field(t).controller!.text, '\u5143\u306e\u672c\u6587\n');
@@ -540,7 +566,10 @@ void main() {
     expect(find.byType(AdWidget), findsNothing);
     expect(loads.length, 1);
     expect(find.byKey(const ValueKey('diary-banner-slot')), findsNothing);
-    expect(t.getRect(find.byType(NavigationBar)), freeMenu.shift(const Offset(0, 75)));
+    expect(
+      t.getRect(find.byType(NavigationBar)),
+      freeMenu.shift(const Offset(0, 75)),
+    );
     await t.pumpWidget(const SizedBox());
   });
   testWidgets('manual OK failure preserves the full candidate for retry', (
@@ -631,4 +660,226 @@ void main() {
     await capture(t, 'result-widget');
     await t.pumpWidget(const SizedBox());
   });
+  for (final paid in [false, true]) {
+    for (final small in [false, true]) {
+      testWidgets('voice stop edit and budget paid=$paid small=$small', (
+        t,
+      ) async {
+        await verifiedMembership(paid: paid);
+        final store = await mount(
+          t,
+          baseline: '今日は久しぶりに',
+          size: small ? const Size(320, 568) : const Size(393, 852),
+          scale: small ? 1.6 : 1,
+          score: 92,
+        );
+        if (!small) {
+          t.view.padding = t.view.viewPadding = const FakeViewPadding(
+            top: 118,
+            bottom: 68,
+          );
+          await t.pumpAndSettle();
+        }
+        await open(t, 'voice');
+        final original = tokens.single;
+        expect(capacities.single, paid ? 300000 : 60000);
+        expect(longForms.single, paid);
+        final f = find.byKey(const ValueKey('modal-input'));
+        final stop = find.byKey(const ValueKey('voice-stop'));
+        final resume = find.byKey(const ValueKey('voice-continue'));
+        final ok = find.byKey(const ValueKey('input-ok'));
+        final portrait = find.byKey(const ValueKey('voice-portrait'));
+        expect(t.widget<CharacterPortrait>(portrait).expression, 'happy');
+        expect(
+          t
+              .widget<ExcludeSemantics>(
+                find.byKey(const ValueKey('diary-background-semantics')),
+              )
+              .excluding,
+          isTrue,
+        );
+        expect(
+          t
+              .widget<IgnorePointer>(
+                find.byKey(const ValueKey('diary-background-input-block')),
+              )
+              .ignoring,
+          isTrue,
+        );
+        expect(t.getRect(portrait).bottom, lessThan(t.getRect(f).top));
+        await t.pump(const Duration(seconds: 8));
+        expect(find.textContaining(paid ? '5:00' : '1:00'), findsOneWidget);
+        const part = '海まで散歩した。\n風が気持ちよくて、帰りに駅前のカフェに寄った。';
+        await event(original, part, ready: true);
+        await t.pump(const Duration(seconds: 12));
+        await t.pumpAndSettle();
+        expect(find.textContaining(paid ? '4:48' : '0:48'), findsOneWidget);
+        final name = '${paid ? "premium" : "free"}${small ? "-small" : ""}';
+        await capture(t, '$name-listen');
+        final motion = find.byKey(const ValueKey('voice-motion'));
+        bool moving() => !t.widget<Transform>(motion).transform.isIdentity();
+        expect(moving(), isFalse);
+        await event(original, part, speaking: true);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 130));
+        expect(moving(), isTrue);
+        if (paid && !small && Platform.environment['VOICE_FRAMES'] != null) {
+          for (int frame = 0; frame < 12; frame++) {
+            await capture(t, 'motion-$frame', settle: false);
+            await t.pump(const Duration(milliseconds: 47));
+          }
+        }
+        t.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        await t.pumpAndSettle();
+        expect(moving(), isFalse);
+        await event(original, part, speaking: false);
+        await t.pumpAndSettle();
+        finalText = '$part\nまた行こう。';
+        if (small) {
+          await t.tap(stop);
+        } else {
+          await t.tapAt(t.getTopLeft(f) + const Offset(50, 36));
+        }
+        await t.pumpAndSettle();
+        expect(field(t).readOnly, isFalse);
+        expect(field(t).controller!.text, '今日は久しぶりに$finalText');
+        expect(store.attempts, isEmpty);
+        expect(resume, paid ? findsOneWidget : findsNothing);
+        if (small) await t.tap(f);
+        await t.pumpAndSettle();
+        expect(field(t).focusNode!.hasFocus, isTrue);
+        final inset = small ? 270.0 : 320.0;
+        keyboardFixture.value = inset;
+        t.view.viewInsets = FakeViewPadding(bottom: inset * 2);
+        await t.pumpAndSettle();
+        const corrected = '今日は友達と海まで散歩した。\n風が気持ちよかった。';
+        await t.enterText(f, corrected);
+        await t.pumpAndSettle();
+        await event(original, '古いセッションの結果', done: true);
+        await t.pump(const Duration(seconds: 30));
+        expect(field(t).controller!.text, corrected);
+        expect(ok.hitTestable(), findsOneWidget);
+        await capture(t, '$name-edit');
+        t.view.resetViewInsets();
+        keyboardFixture.value = 0;
+        field(t).focusNode!.unfocus();
+        await t.pumpAndSettle();
+        await capture(t, '$name-stopped');
+        if (paid) {
+          await t.tap(resume);
+          await t.pumpAndSettle();
+          expect(capacities.last, inInclusiveRange(285000, 288000));
+          final second = tokens.last;
+          expect(second, isNot(original));
+          await event(second, '夕日もきれい', ready: true);
+          await event(original, '上書き禁止', done: true);
+          await t.pumpAndSettle();
+          expect(field(t).controller!.text, '$corrected夕日もきれい');
+          finalText = '夕日もきれいだった。';
+          await t.tap(stop);
+          await t.pumpAndSettle();
+          expect(store.attempts, isEmpty);
+          expect(field(t).controller!.text, '$corrected$finalText');
+          expect(resume.hitTestable(), findsOneWidget);
+        }
+        await t.tap(ok);
+        await t.pumpAndSettle();
+        expect(
+          store.attempts.single.content,
+          paid ? '$corrected$finalText' : corrected,
+        );
+        await t.pumpWidget(const SizedBox());
+      });
+    }
+    testWidgets('voice session limit and OS completion paid=$paid', (t) async {
+      await verifiedMembership(paid: paid);
+      final store = await mount(t);
+      await open(t, 'voice');
+      await event(tokens.single, '最初の言葉', ready: true);
+      await t.pump();
+      final resume = find.byKey(const ValueKey('voice-continue'));
+      if (paid) {
+        await t.pump(const Duration(minutes: 3));
+        await event(tokens.single, '最初の言葉', done: true);
+        await t.pumpAndSettle();
+        expect(find.textContaining('2:00'), findsOneWidget);
+        await t.tap(resume);
+        await t.pumpAndSettle();
+        expect(capacities.last, 120000);
+        await event(tokens.last, '最後の言葉', ready: true);
+      }
+      await t.pump(Duration(seconds: paid ? 120 : 60));
+      await t.pumpAndSettle();
+      expect(resume, findsNothing);
+      expect(find.text('上限に達しました'), findsOneWidget);
+      expect(field(t).controller!.text, paid ? '最初の言葉最後の言葉' : '最初の言葉');
+      expect(field(t).readOnly, isFalse);
+      expect(store.attempts, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('expiry stops a long take and never restarts automatically', (
+    t,
+  ) async {
+    var now = fixture.start;
+    final api = fixture.Fake(true)
+      ..current = fixture.info(end: now.add(const Duration(minutes: 1)));
+    final session = Subscription(api, sales: false, clock: () => now);
+    final original = subscription;
+    useSubscriptionForTest(session);
+    addTearDown(() {
+      session.dispose();
+      useSubscriptionForTest(original);
+    });
+    await session.refresh();
+    session.foreground(false);
+    final store = await mount(t);
+    await open(t, 'voice');
+    await event(tokens.single, '残す本文', ready: true);
+    await t.pump();
+    expect(longForms.single, isTrue);
+    now = now.add(const Duration(minutes: 2));
+    api.current = fixture.info(paid: false, at: now);
+    await session.refresh();
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(field(t).readOnly, isFalse);
+    expect(find.byKey(const ValueKey('voice-continue')), findsNothing);
+    expect(field(t).controller!.text, '残す本文');
+    expect(store.attempts, isEmpty);
+    expect(tokens, hasLength(1));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'long voice draft follows the tail and allows a middle correction',
+    (t) async {
+      await verifiedMembership();
+      final store = await mount(t);
+      await open(t, 'voice');
+      final draft = List.generate(25, (i) => '散歩の記録$i').join('\n');
+      await event(tokens.single, draft, ready: true);
+      await t.pumpAndSettle();
+      expect(find.bySemanticsLabel('停止'), findsOneWidget);
+      final scroll = field(t).scrollController!;
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      expect(scroll.offset, scroll.position.maxScrollExtent);
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      expect(find.bySemanticsLabel('続けて話す'), findsOneWidget);
+      final edited = draft.replaceFirst('記録12', '記録を修正');
+      await t.enterText(find.byKey(const ValueKey('modal-input')), edited);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
+      await t.pumpAndSettle();
+      await event(tokens.last, '帰宅', ready: true);
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, '$edited帰宅');
+      expect(store.attempts, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
 }
