@@ -779,7 +779,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
     final accept = await confirmAutomaticBackup(
       context,
-      '$notice${estimate(state)}',
+      estimate(state),
+      notice: notice.trimRight(),
     );
     if (!mounted || !accept) return;
     await _openBackup(BackupStart.save);

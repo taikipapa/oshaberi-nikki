@@ -459,7 +459,9 @@ void main() {
       expect(backupDue(reopen.state), false);
       await reopen.saveDraft({...draft, 'score': '25'});
       expect(backupDue(reopen.state), true);
-      expect(estimate(reopen.state), contains('下書き1件'));
+      expect(reopen.state.drafts, hasLength(1));
+      final kb = ((backupBytes(reopen.state).length + 52) / 1024).ceil();
+      expect(estimate(reopen.state), '日記${reopen.state.entries.length}件　約${kb}KB');
       fail = true;
       await expectLater(
         BackupService(reopen).save(BackupMode.automatic, progress),

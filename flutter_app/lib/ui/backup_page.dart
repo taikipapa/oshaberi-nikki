@@ -271,67 +271,67 @@ Widget _initialChoice(
 
 Future<bool> confirmAutomaticBackup(
   BuildContext context,
-  String message,
-) async =>
+  String summary, {
+  String notice = '',
+}) async =>
     await showDialog<bool>(
       context: context,
-      builder: (c) {
-        final stacked =
-            MediaQuery.sizeOf(c).width < 370 ||
-            MediaQuery.textScalerOf(c).scale(16) > 17;
-        final skip = TextButton(
-          style: TextButton.styleFrom(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-          ),
-          onPressed: () => Navigator.pop(c, false),
-          child: const Text('今回はしない', textAlign: TextAlign.left),
-        );
-        final save = FilledButton(
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            textStyle: Theme.of(c).textTheme.labelLarge
-                ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          onPressed: () => Navigator.pop(c, true),
-          child: const Text('バックアップする', textAlign: TextAlign.center),
-        );
-        return AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 16,
-          ),
-          constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
-          title: const Text('自動バックアップ'),
-          content: SingleChildScrollView(child: Text(message)),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          actions: [
-            if (stacked)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  skip,
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 24),
-                    child: Align(alignment: Alignment.centerRight, child: save),
-                  ),
-                ],
-              )
-            else
-              Row(
-                children: [
-                  Expanded(child: skip),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    flex: 2,
-                    child: Align(alignment: Alignment.centerRight, child: save),
-                  ),
-                ],
+      builder: (c) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
+        title: const Text('自動バックアップ', textAlign: TextAlign.center),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (notice.isNotEmpty) ...[
+                Text(notice),
+                const SizedBox(height: 12),
+              ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(summary, maxLines: 1, softWrap: false),
               ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+        // The entire space before the filled button belongs to the skip action.
+        actionsPadding: const EdgeInsets.only(right: 16, bottom: 16),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                flex: 44,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 12,
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const Text('今回はしない', textAlign: TextAlign.center),
+                ),
+              ),
+              Expanded(
+                flex: 56,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 14,
+                    ),
+                    textStyle: Theme.of(c).textTheme.labelLarge
+                        ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('バックアップする', textAlign: TextAlign.center),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     ) ??
     false;
 

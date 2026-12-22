@@ -29,11 +29,12 @@ bool validPassword(String s) =>
 
 String estimate(DiaryState s) {
   final bytes = localBackup(s)['bytes'];
-  final n = bytes is int ? bytes : 0;
+  // Older automatic destinations may predate the cached envelope size.
+  final n = bytes is int && bytes > 0 ? bytes : backupBytes(s).length + 52;
   final size = n >= 1048576
-      ? '${(n / 1048576).toStringAsFixed(1)} MB'
-      : '${(n / 1024).ceil()} KB';
-  return '日記${s.entries.length}件・下書き${s.drafts.length}件\n約$size・目安${5 + (n / 1048576).ceil() * 2}秒\n保存先や通信状況により時間がかかることがあります';
+      ? '${(n / 1048576).toStringAsFixed(1)}MB'
+      : '${(n / 1024).ceil()}KB';
+  return '日記${s.entries.length}件　約$size';
 }
 
 Uint8List _prepare(DiaryState state) {
