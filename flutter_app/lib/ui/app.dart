@@ -67,6 +67,157 @@ class DiaryApp extends StatefulWidget {
   State<DiaryApp> createState() => _DiaryAppState();
 }
 
+class _ConnectionNotice extends StatelessWidget {
+  const _ConnectionNotice(this.access);
+  final DiaryConnection access;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = DiaryTheme.colours(context);
+    return Material(
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final compact = bounds.maxHeight < 580;
+            final gap = compact ? 10.0 : 18.0;
+            Widget fit(Widget child) =>
+                FittedBox(fit: BoxFit.scaleDown, child: child);
+            Widget plan(bool premium, String title, String detail) => Expanded(
+              flex: premium ? 14 : 10,
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(compact ? 8 : 16),
+                decoration: BoxDecoration(
+                  color: premium ? colours.selected : colours.card,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: colours.border),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      flex: 3,
+                      child: fit(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              premium
+                                  ? Icons.workspace_premium_outlined
+                                  : Icons.wifi_rounded,
+                              size: 26,
+                            ),
+                            const SizedBox(width: 8),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: compact ? 5 : 12),
+                    Flexible(
+                      flex: premium ? 9 : 5,
+                      child: fit(
+                        Text(
+                          detail,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            height: compact ? 1.3 : 1.55,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 14 : 22,
+                    vertical: gap,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 10,
+                        child: fit(
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.wifi_off_rounded,
+                                size: compact ? 36 : 58,
+                              ),
+                              SizedBox(height: compact ? 4 : 12),
+                              const Text(
+                                'インターネットに\n接続してください',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: gap),
+                      plan(false, '無料プラン', '日記を使うには\nインターネット接続が必要です'),
+                      SizedBox(height: gap),
+                      plan(
+                        true,
+                        'プレミアムプラン',
+                        '最後にオンラインで加入を確認してから\n最大3日間（72時間）\nオフラインで使えます\n無料体験を含む加入期間中に限ります',
+                      ),
+                      SizedBox(height: gap),
+                      SizedBox(
+                        height: compact ? 54 : 64,
+                        child: FilledButton.icon(
+                          onPressed: access.checking
+                              ? null
+                              : () => access.check(),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(
+                            access.checking ? '確認中' : '再試行',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .filledButtonTheme
+                                      .style
+                                      ?.foregroundColor
+                                      ?.resolve({}),
+                                ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
 class _DiaryAppState extends State<DiaryApp> {
   late final connection = widget.network == null
       ? null
@@ -93,54 +244,7 @@ class _DiaryAppState extends State<DiaryApp> {
               excluding: blocked,
               child: Offstage(offstage: blocked, child: body),
             ),
-            if (blocked)
-              Material(
-                child: SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.wifi_off_rounded, size: 48),
-                          const SizedBox(height: 18),
-                          Text(
-                            'インターネットに\n接続してください',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            '無料は接続が必要です\n\nプレミアムは無料体験中も\nオンラインでの加入確認後\n購読期限内で最大72時間\nオフラインで使えます',
-                            style: TextStyle(height: 1.32),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: access.checking
-                                ? null
-                                : () => access.check(),
-                            child: Text(
-                              access.checking ? '確認中' : '再試行',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .filledButtonTheme
-                                        .style
-                                        ?.foregroundColor
-                                        ?.resolve({}),
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            if (blocked) _ConnectionNotice(access),
           ],
         );
       },

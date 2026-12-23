@@ -208,6 +208,11 @@ void main() {
           t.getBottomLeft(find.text('再試行')).dy,
           lessThan(apple ? 818 : 534),
         );
+        expect(find.text('無料プラン'), findsOneWidget);
+        expect(find.text('プレミアムプラン'), findsOneWidget);
+        expect(find.textContaining('最大3日間（72時間）'), findsOneWidget);
+        expect(find.text('再試行').hitTestable(), findsOneWidget);
+        expect(t.takeException(), isNull);
         if (!apple) await capture(t, 'connection-small');
         await t.pumpWidget(const SizedBox());
       },
