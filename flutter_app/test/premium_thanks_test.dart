@@ -60,11 +60,12 @@ void main() {
         api.current = info(apple: !small, renews: true);
         await billing.refresh();
         await t.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            home: RepaintBoundary(
-              key: key,
-              child: Scaffold(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              home: Scaffold(
                 body: Navigator(
                   initialRoute: '/plan',
                   onGenerateRoute: (settings) => MaterialPageRoute<void>(
@@ -151,6 +152,19 @@ void main() {
               img.dispose();
             });
           }
+          if (kind == null) {
+            expect(find.text('オフラインでも最大3日間'), findsOneWidget);
+            await t.tap(find.text('オフラインでも最大3日間'));
+            await t.pumpAndSettle();
+            final conditions = t
+                .widget<Text>(find.textContaining('最大72時間'))
+                .data!;
+            expect(conditions, contains('無料体験中も\n'));
+            expect(conditions, contains('購読期限'));
+            expect(conditions, isNot(matches(RegExp('[、。]'))));
+            await t.tap(find.text('閉じる'));
+            await t.pumpAndSettle();
+          }
           for (final f in [a, b]) {
             await t.tap(f);
             await t.pumpAndSettle();
@@ -160,6 +174,37 @@ void main() {
           expect(api.manages, 0);
           expect(api.orders, 0);
           expect(t.takeException(), isNull);
+        }
+        if (kind == null) {
+          api.current = info(apple: !small, trial: true);
+          await billing.refresh();
+          await t.pumpAndSettle();
+          expect(find.textContaining('無料体験中'), findsOneWidget);
+          final link = find.text('オフラインでも最大3日間');
+          expect(t.getSemantics(link).label, contains('オフラインでも最大3日間'));
+          Future<void> preview(String name) async {
+            if (out == null) return;
+            final boundary = t.renderObject<RenderRepaintBoundary>(
+              find.byKey(key),
+            );
+            await t.runAsync(() async {
+              final img = await boundary.toImage(pixelRatio: 2);
+              File('$out/$name-$small.png').writeAsBytesSync(
+                (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer
+                    .asUint8List(),
+              );
+              img.dispose();
+            });
+          }
+
+          await preview('trial');
+          await t.tap(link);
+          await t.pumpAndSettle();
+          expect(find.textContaining('最大72時間'), findsOneWidget);
+          await preview('conditions');
+          await t.tap(find.text('閉じる'));
+          await t.pumpAndSettle();
+          expect(api.orders, 0);
         }
         await t.pumpWidget(const SizedBox());
         billing.dispose();

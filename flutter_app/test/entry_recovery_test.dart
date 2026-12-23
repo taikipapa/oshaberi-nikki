@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+
+import 'package:oshaberi_nikki/services/connection_access.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart' hide Fake;
@@ -59,6 +63,41 @@ void main() {
     api.offline = true;
   }
 
+  test('trial offline requires a consistent clock and account', () async {
+    api.current = info(trial: true);
+    await seed();
+    final plan = session();
+    await plan.refresh();
+    expect(await plan.offlineAccess(), true);
+    offset = 6000;
+    expect(await plan.offlineAccess(), false);
+    offset = 0;
+    account = 'two';
+    expect(await plan.offlineAccess(), false);
+  });
+
+  test('old network replies cannot unlock after resume and store outage does not block online', () async {
+    final old = Completer<bool>();
+    var calls = 0;
+    api.offline = true;
+    final plan = session();
+    await plan.refresh();
+    final gate = DiaryConnection(
+      () => ++calls == 1 ? old.future : Future.value(calls > 2),
+      plan,
+    )..reveal();
+    addTearDown(gate.dispose);
+    gate.foreground(false);
+    gate.foreground(true);
+    await Future<void>.delayed(Duration.zero);
+    old.complete(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(gate.blocked, true);
+    await gate.check();
+    expect(gate.allowed, true);
+    await Future<void>.delayed(Duration.zero);
+  });
+
   for (final hours in [24, 72]) {
     test('relaunch before and exactly at the earlier limit $hours', () async {
       api.current = info(
@@ -72,12 +111,14 @@ void main() {
       final restored = session(offline: true);
       await restored.refresh();
       expect(restored.active, true);
+      expect(await restored.offlineAccess(), true);
       expect(restored.checked, false);
       expect(restored.offline, true);
       expect(restored.canBuy, false);
       expect(restored.suppressAds, true);
       now = now.add(const Duration(seconds: 1));
       expect(restored.active, false);
+      expect(await restored.offlineAccess(), false);
       final expired = session();
       await expired.refresh();
       expect(expired.active, false);

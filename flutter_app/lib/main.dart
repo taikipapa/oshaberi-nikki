@@ -1,3 +1,5 @@
+import 'services/connection_access.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -61,6 +63,7 @@ Future<void> main() async {
   runApp(
     PortraitPreparation(
       child: DiaryApp(
+        network: checkInternet,
         store: store,
         catalog: catalog,
         ads: DiaryAds(store),

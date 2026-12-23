@@ -124,8 +124,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
             title: const Text('ストアのテスト購入'),
             content: const Text(
               playTesterConfirmed
-                  ? 'Google Play のライセンステスター本人専用です。次の決済画面でテストカードの表示を確認してください。通常の支払い方法が出たら確定せずキャンセルしてください。'
-                  : '本人用TestFlightのApple Sandboxで購入を試します。通常の購入画面が出たら確定せずキャンセルしてください。',
+                  ? 'Google Play のライセンステスター本人専用です\n次の決済画面でテストカードの表示を確認してください\n通常の支払い方法が出たら確定せずキャンセルしてください'
+                  : '本人用TestFlightのApple Sandboxで購入を試します\n通常の購入画面が出たら確定せずキャンセルしてください',
             ),
             actions: [
               TextButton(
@@ -176,7 +176,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
         builder: (dialog) => AlertDialog(
           title: const Text('申請の結果を確認してください'),
           content: const Text(
-            '有効な購入が見つかりません。ストアで却下またはキャンセルを確認した場合だけ承認待ちを解除してください。新たな購入は行いません。',
+            '有効な購入が見つかりません\nストアで却下またはキャンセルを確認した場合だけ承認待ちを解除してください\n新たな購入は行いません',
           ),
           actions: [
             TextButton(
@@ -212,11 +212,17 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
       if (ownerStoreTest && mounted) await _billing.refresh();
     } else if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('ストアの定期購入管理を開けませんでした。')));
+          .showSnackBar(const SnackBar(content: Text('ストアの定期購入管理を開けませんでした')));
     }
   }
 
   static const _benefits = [
+    (
+      Icons.cloud_off_outlined,
+      'オフラインでも最大3日間',
+      'オンラインでの加入確認が必要です',
+      'オフラインでも最大3日間',
+    ),
     (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
     (Icons.mic_none, '音声入力の延長と再開', '途中で止めても続きから話せます', '音声入力の延長と再開'),
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
@@ -354,6 +360,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                 );
                 Widget benefit((IconData, String, String, String) item) {
                   final (icon, title, detail, short) = item;
+                  final offline = icon == Icons.cloud_off_outlined;
                   final characters = icon == Icons.people_outline;
                   final interactive =
                       active &&
@@ -407,12 +414,40 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           ),
                         ),
                       ),
-                      if (interactive) ...[
+                      if (interactive || offline) ...[
                         const SizedBox(width: 8),
                         const Icon(Icons.chevron_right_rounded, size: 26),
                       ],
                     ],
                   );
+                  if (offline) {
+                    return Expanded(
+                      child: Semantics(
+                        button: true,
+                        hint: 'オフライン利用の条件を表示',
+                        child: InkWell(
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (dialog) => AlertDialog(
+                              scrollable: true,
+                              insetPadding: const EdgeInsets.all(12),
+                              title: const Text('利用条件'),
+                              content: const Text(
+                                '無料プランは\nネット接続が必要です\n\nプレミアムは\n無料体験中も\nオンラインでの\n最終加入確認から\n最大72時間使えます\n購読期限内に限ります\n\n加入や時刻が不明な時は\n接続してから\n再試行してください',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog),
+                                  child: const Text('閉じる'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          child: SizedBox.expand(child: row),
+                        ),
+                      ),
+                    );
+                  }
                   if (!interactive) return Expanded(child: row);
                   return Expanded(
                     child: Semantics(
@@ -782,7 +817,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = '配色を保存できませんでした。もう一度お試しください。';
+          _error = '配色を保存できませんでした\nもう一度お試しください';
         });
       }
     }

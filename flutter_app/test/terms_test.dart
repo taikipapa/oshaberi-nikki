@@ -230,6 +230,17 @@ void main() {
               t.getRect(find.byKey(const ValueKey('diary-banner-slot'))),
               ad,
             );
+            expect(find.text('オフラインでも最大3日間'), findsOneWidget);
+            await t.tap(find.text('オフラインでも最大3日間'));
+            await t.pumpAndSettle();
+            final conditions = t
+                .widget<Text>(find.textContaining('最大72時間'))
+                .data!;
+            expect(conditions, contains('無料体験中も\n'));
+            expect(conditions, contains('購読期限'));
+            expect(conditions, isNot(matches(RegExp('[、。]'))));
+            await t.tap(find.text('閉じる'));
+            await t.pumpAndSettle();
             await capture('plan');
             await t.tap(find.text('利用規約'));
             await t.pumpAndSettle();

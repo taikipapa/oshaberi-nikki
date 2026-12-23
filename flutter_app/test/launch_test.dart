@@ -123,6 +123,7 @@ void main() {
     Duration native = Duration.zero,
     bool small = false,
     AssetBundle? bundle,
+    Future<bool> Function()? network,
   }) async {
     t.view.devicePixelRatio = 3;
     t.view.physicalSize = small
@@ -147,6 +148,7 @@ void main() {
         child: DefaultAssetBundle(
           bundle: bundle ?? rootBundle,
           child: DiaryApp(
+            network: network,
             store: store,
             catalog: catalog,
             ads: PreviewAds(store),
@@ -157,6 +159,104 @@ void main() {
       ),
     );
   }
+
+  for (final apple in [true, false]) {
+    testWidgets(
+      'connection gate accepts offline trial until exact expiry apple=$apple',
+      (t) async {
+        var now = start;
+        final api = Fake(apple)
+          ..current = info(
+            apple: apple,
+            trial: true,
+            end: start.add(const Duration(seconds: 20)),
+          );
+        final history = MemoryHistory();
+        Subscription create() => Subscription(
+          api,
+          sales: true,
+          clock: () => now,
+          history: history,
+          account: () async => 'local',
+          uptime: () async => 900000 + now.difference(start).inMilliseconds,
+        );
+        final seed = create();
+        await seed.refresh();
+        seed.dispose();
+        api.offline = true;
+        final original = subscription;
+        final plan = create();
+        useSubscriptionForTest(plan);
+        addTearDown(() {
+          plan.dispose();
+          useSubscriptionForTest(original);
+        });
+        final store = _Store()
+          ..current = DiaryState(
+            settings: DiarySettings({'selectedCharacterId': 'miria'}),
+          );
+        await mount(t, store, network: () async => false, small: !apple);
+        await decode(t, 'home-portrait');
+        await t.pump(const Duration(seconds: 2));
+        await t.pump();
+        expect(key('home-write').hitTestable(), findsOneWidget);
+        now = start.add(const Duration(seconds: 20));
+        await t.pump(const Duration(seconds: 18));
+        await t.pump();
+        expect(find.text('再試行'), findsOneWidget);
+        expect(
+          t.getBottomLeft(find.text('再試行')).dy,
+          lessThan(apple ? 818 : 534),
+        );
+        if (!apple) await capture(t, 'connection-small');
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets('connection gate retries and protects a disconnected save', (
+    t,
+  ) async {
+    var online = false;
+    final store = _Store()
+      ..current = DiaryState(
+        settings: DiarySettings({'selectedCharacterId': 'miria'}),
+      );
+    await mount(t, store, network: () async => online);
+    await decode(t, 'home-portrait');
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    expect(find.text('再試行'), findsOneWidget);
+    expect(key('home-write').hitTestable(), findsNothing);
+    await capture(t, 'connection');
+    online = true;
+    await t.tap(find.text('再試行'));
+    await t.pumpAndSettle();
+    await t.tap(key('home-write'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    online = false;
+    await t.pump(const Duration(seconds: 31));
+    await t.pump();
+    expect(find.text('再試行'), findsNothing);
+    store.fail = true;
+    await t.tap(find.text('日記は書かない'));
+    await t.pumpAndSettle();
+    expect(find.text('もう一度保存する'), findsOneWidget);
+    expect(store.state.drafts['2026-12-21']!['score'], '50');
+    store.fail = false;
+    await t.tap(find.text('もう一度保存する'));
+    await t.pumpAndSettle();
+    expect(identical(store.attempts.first, store.attempts.last), true);
+    expect(store.state.entries['2026-12-21']!.content, '');
+    expect(find.text('再試行'), findsOneWidget);
+    online = true;
+    await t.pump(const Duration(seconds: 11));
+    await t.pumpAndSettle();
+    expect(find.text('再試行'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'automatic confirmation owns startup until skip and portrait readiness',
@@ -370,7 +470,7 @@ void main() {
       'paid',
       'free',
       'expired',
-      'offline',
+      'storeUnavailable',
       'cached',
       'slowHistory',
       'stale',
@@ -403,7 +503,7 @@ void main() {
           }
         }
         final api = DelayedStore(apple)
-          ..offline = ['offline', 'cached', 'stale'].contains(scenario)
+          ..offline = ['storeUnavailable', 'cached', 'stale'].contains(scenario)
           ..current = info(
             apple: apple,
             paid: !['free', 'expired'].contains(scenario),
@@ -501,7 +601,9 @@ void main() {
           'late',
         ].contains(scenario);
         expect(sub.active, paid);
-        if (paid || scenario == 'offline') expect(sub.suppressAds, isTrue);
+        if (paid || scenario == 'storeUnavailable') {
+          expect(sub.suppressAds, isTrue);
+        }
         if (scenario == 'free') expect(sub.freeForAds, isTrue);
         expect(after, first);
         expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
@@ -721,7 +823,7 @@ void main() {
     'late',
     'paid',
     'free',
-    'offline',
+    'storeUnavailable',
     'small',
     'migrated',
     'dismissed',
@@ -735,7 +837,7 @@ void main() {
       );
       final original = subscription;
       final api = DelayedStore(true)
-        ..offline = scenario == 'offline'
+        ..offline = scenario == 'storeUnavailable'
         ..current = info(paid: scenario != 'free');
       final session = Subscription(
         api,
@@ -808,9 +910,9 @@ void main() {
         }
         await t.pumpAndSettle();
       }
-      final paid = !['free', 'offline'].contains(scenario);
+      final paid = !['free', 'storeUnavailable'].contains(scenario);
       expect(session.active, paid);
-      if (scenario == 'offline') expect(session.suppressAds, isTrue);
+      if (scenario == 'storeUnavailable') expect(session.suppressAds, isTrue);
       if (choosing) {
         hidden();
         await t.tap(no);

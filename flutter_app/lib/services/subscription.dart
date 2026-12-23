@@ -571,6 +571,32 @@ class Subscription extends ChangeNotifier {
     _scope = scope;
   }
 
+  Future<bool> offlineAccess() async {
+    if (!active || history == null || uptime == null) return false;
+    try {
+      final data = jsonDecode((await history!.load())!) as Map<String, dynamic>;
+      await _checkScope();
+      final elapsed = await uptime!() - (data['uptime'] as int);
+      final now = _clock().toUtc();
+      final wall = now.millisecondsSinceEpoch - (data['wall'] as int);
+      final at = DateTime.parse(data['observed'] as String).toUtc();
+      return !_disposed &&
+          active &&
+          data['scope'] == _scope &&
+          data['paid'] == true &&
+          at == _observed &&
+          at == _savedAt &&
+          !now.isBefore(at) &&
+          now.isBefore(DateTime.parse(data['expires'] as String)) &&
+          elapsed >= 0 &&
+          wall >= 0 &&
+          (elapsed - wall).abs() <= 5000 &&
+          (data['wall'] as int) + elapsed < _limit!.millisecondsSinceEpoch;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _recover() async {
     if (history == null || _loadedHistory) return;
     _loadedHistory = true;
@@ -581,11 +607,11 @@ class Subscription extends ChangeNotifier {
       if (data['scope'] != _scope) return;
       final at = DateTime.parse(data['observed'] as String).toUtc();
       final now = _clock().toUtc();
+      _savedAt = at;
       if (at.isAfter(now)) return;
       final elapsed = await uptime!() - (data['uptime'] as int);
       final wall = now.millisecondsSinceEpoch - (data['wall'] as int);
       if (elapsed < 0 || wall < 0 || (elapsed - wall).abs() > 5000) return;
-      _savedAt = at;
       if (data['paid'] != true) return;
       final end = DateTime.parse(data['expires'] as String).toUtc();
       final ceiling = at.add(const Duration(hours: 72));
@@ -631,6 +657,7 @@ class Subscription extends ChangeNotifier {
       });
       await history!.replace(value);
       _savedAt = result.observed;
+      if (!_disposed) _notify();
     } catch (_) {
       // A previous paid record must not outlive a confirmed revocation.
       try {
@@ -710,7 +737,7 @@ class Subscription extends ChangeNotifier {
     try {
       await _clearPending();
     } catch (_) {
-      problem = '承認待ちを解除できません。購入を復元して再確認してください。';
+      problem = '承認待ちを解除できません\n購入を復元して再確認してください';
     } finally {
       _working = false;
       _notify();
@@ -869,7 +896,7 @@ class Subscription extends ChangeNotifier {
     if (_disposed) return false;
     if (_savedAt != null && result.observed.isBefore(_savedAt!)) return false;
     // A cached reply on relaunch is not a fresh free/paid decision.
-    if (!checked && _savedAt == result.observed && result.expires != null) {
+    if (_savedAt == result.observed && result.expires != null) {
       return false;
     }
     if (!checked && _savedAt == result.observed && !active) return false;
@@ -883,7 +910,10 @@ class Subscription extends ChangeNotifier {
       // Revalidate long-lived access after 72h. A shorter store expiry always wins.
       final ceiling = result.observed.add(const Duration(hours: 72));
       if (_limit!.isAfter(ceiling)) _limit = ceiling;
-      _validFor = _limit!.difference(result.observed);
+      final now = _clock().toUtc();
+      _validFor = _limit!.difference(
+        now.isAfter(result.observed) ? now : result.observed,
+      );
       _elapsed
         ..reset()
         ..start();
@@ -903,7 +933,7 @@ class Subscription extends ChangeNotifier {
           await offlineProbe?.call().timeout(const Duration(seconds: 5)) ??
           false;
     } catch (_) {}
-    problem = offline ? 'オフラインです。接続後に再確認してください。' : '通信環境とストアの状態を確認し、再確認してください。';
+    problem = offline ? 'オフラインです\n接続後に再確認してください' : '通信環境とストアの状態を確認し\n再確認してください';
   }
 
   Future<void> refresh() async {
@@ -1067,13 +1097,13 @@ class Subscription extends ChangeNotifier {
             .timeout(const Duration(minutes: 2));
       } on TimeoutException {
         pending = true;
-        return '購入結果を確認できません。購入を復元してご確認ください。';
+        return '購入結果を確認できません\n購入を復元してご確認ください';
       }
       _checkout = CheckoutStage.verifying;
       _notify();
       if (!await _apply(purchase, start) || !active) {
         pending = true;
-        return '購入の反映を確認中です。再購入せず、購入を復元してください。';
+        return '購入の反映を確認中です\n再購入せず\n購入を復元してください';
       }
       await _clearPending();
       return 'プレミアムへようこそ';
@@ -1084,7 +1114,7 @@ class Subscription extends ChangeNotifier {
       checked = false;
       quote = null;
       if (api is TrialReader) (api as TrialReader).clearTrial();
-      problem = 'アカウントが変わりました。アプリを開き直してください。';
+      problem = 'アカウントが変わりました\nアプリを開き直してください';
     } on PlatformException catch (error) {
       final code = rc.PurchasesErrorHelper.getErrorCode(error);
       if (code == rc.PurchasesErrorCode.purchaseCancelledError) {
@@ -1092,14 +1122,14 @@ class Subscription extends ChangeNotifier {
           try {
             await _clearPending();
           } catch (_) {
-            return '購入状況を再確認するため購入を復元してください。';
+            return '購入状況を再確認するため購入を復元してください';
           }
         }
         return '購入をキャンセルしました';
       }
       if (code == rc.PurchasesErrorCode.paymentPendingError) {
         pending = true;
-        return 'お支払いの承認待ちです。';
+        return 'お支払いの承認待ちです';
       }
       checked = false;
       await _queryFailed();

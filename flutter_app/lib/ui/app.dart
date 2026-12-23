@@ -1,3 +1,5 @@
+import '../services/connection_access.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
 
 import 'dart:async';
@@ -51,9 +53,11 @@ class DiaryApp extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
+    this.network,
     this.launchElapsed,
     this.clock = DateTime.now,
   });
+  final Future<bool> Function()? network;
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
@@ -64,6 +68,85 @@ class DiaryApp extends StatefulWidget {
 }
 
 class _DiaryAppState extends State<DiaryApp> {
+  late final connection = widget.network == null
+      ? null
+      : DiaryConnection(widget.network!, subscription);
+
+  @override
+  void dispose() {
+    connection?.dispose();
+    super.dispose();
+  }
+
+  Widget _cover(Widget child) {
+    final access = connection;
+    if (access == null) return child;
+    return ListenableBuilder(
+      listenable: access,
+      child: child,
+      builder: (context, body) {
+        final blocked = access.blocked;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeFocus(
+              excluding: blocked,
+              child: Offstage(offstage: blocked, child: body),
+            ),
+            if (blocked)
+              Material(
+                child: SafeArea(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.wifi_off_rounded, size: 48),
+                          const SizedBox(height: 18),
+                          Text(
+                            'インターネットに\n接続してください',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            '無料は接続が必要です\n\nプレミアムは無料体験中も\nオンラインでの加入確認後\n購読期限内で最大72時間\nオフラインで使えます',
+                            style: TextStyle(height: 1.32),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton(
+                            onPressed: access.checking
+                                ? null
+                                : () => access.check(),
+                            child: Text(
+                              access.checking ? '確認中' : '再試行',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .filledButtonTheme
+                                        .style
+                                        ?.foregroundColor
+                                        ?.resolve({}),
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   late final _guard = widget.ads is DiaryAds
       ? (widget.ads as DiaryAds).guard
       : null;
@@ -83,7 +166,7 @@ class _DiaryAppState extends State<DiaryApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     navigatorObservers: _root,
-    builder: (_, child) => BannerScope(guard: _guard, child: child!),
+    builder: (_, child) => BannerScope(guard: _guard, child: _cover(child!)),
     title: 'おしゃべり日記',
     debugShowCheckedModeBanner: false,
     theme: DiaryTheme.forKind(_theme),
@@ -91,6 +174,7 @@ class _DiaryAppState extends State<DiaryApp> {
     supportedLocales: const [Locale('ja')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: DiaryShell(
+      connection: connection,
       store: widget.store,
       catalog: widget.catalog,
       ads: widget.ads,
@@ -107,6 +191,7 @@ class DiaryShell extends StatefulWidget {
     required this.store,
     required this.catalog,
     required this.ads,
+    this.connection,
     this.onSettingsChanged,
     this.launchElapsed,
     this.clock = DateTime.now,
@@ -114,6 +199,7 @@ class DiaryShell extends StatefulWidget {
   final DiaryStore store;
   final CharacterCatalog catalog;
   final AdsGateway ads;
+  final DiaryConnection? connection;
   final VoidCallback? onSettingsChanged;
   final Duration Function()? launchElapsed;
   final DateTime Function() clock;
@@ -202,6 +288,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void _showHome() {
     if (!mounted || !_launching || !_accessForeground || !_loaded) return;
     if (!_homeReady) return;
+    widget.connection?.reveal();
+    if (widget.connection?.blocked == true) return;
     if (_needsChoice) {
       setState(() => _choosing = true);
       return;
@@ -455,6 +543,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return mounted &&
           _loaded &&
           _accessForeground &&
+          widget.connection?.blocked != true &&
           epoch == _reviewEpoch &&
           !_noticePending &&
           !_switching &&
@@ -486,6 +575,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void setState(VoidCallback fn) {
     super.setState(fn);
     _revision.value++;
+    if (_editor == null || _tab != 0) widget.connection?.edit(false);
   }
 
   GlobalKey<BackupPageState>? _backupKey;
@@ -690,6 +780,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       if (call.method == 'home') await _notificationHome();
       return null;
     });
+    widget.connection?.addListener(_connectionChanged);
+    if (!_launching) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.connection?.reveal();
+      });
+    }
     subscription.addListener(_membership);
     _open();
   }
@@ -800,7 +896,21 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _prepareAds();
   }
 
+  bool _wasBlocked = false;
+  void _connectionChanged() {
+    final blocked = widget.connection!.blocked;
+    if (_wasBlocked == blocked) return;
+    _wasBlocked = blocked;
+    if (blocked) {
+      if (widget.ads is DiaryAds) (widget.ads as DiaryAds).suspendAds();
+    } else if (_accessForeground) {
+      if (_launching && !_choosing) _showHome();
+      _prepareAds();
+    }
+  }
+
   void _prepareAds() {
+    if (widget.connection?.blocked == true) return;
     if (_launching || !_accessForeground) return;
     final ads = widget.ads;
     if (_loaded && ads is DiaryAds) {
@@ -822,6 +932,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     }
     _scheduleHomeBoundary();
     if (_accessForeground && _loaded) setState(() {});
+    widget.connection?.foreground(_accessForeground);
     subscription.foreground(_accessForeground);
     if (!_accessForeground && widget.ads is DiaryAds) {
       (widget.ads as DiaryAds).suspendAds();
@@ -880,6 +991,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       }
       if (!mounted) return;
     }
+    if (widget.connection?.allowed == false) return;
+    widget.connection?.edit(true);
     setState(() {
       _tab = 0;
       _viewEntry = null;
@@ -898,7 +1011,9 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         entry: entry,
         restored: restored,
         inline: true,
+        connection: widget.connection,
         onCommitted: () {
+          widget.connection?.edit(false);
           _syncReminder();
           if (_noticePending) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1342,6 +1457,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _endIntro();
     _homeBoundary?.cancel();
     _accessTimer?.cancel();
+    widget.connection?.removeListener(_connectionChanged);
     subscription.removeListener(_membership);
     WidgetsBinding.instance.removeObserver(this);
     widget.ads.dispose();
@@ -3678,6 +3794,7 @@ class DiaryEditor extends StatefulWidget {
     this.restored,
     this.onReturnHome,
     this.onCommitted,
+    this.connection,
     this.onResult,
     this.onSavedReturn,
     this.scene,
@@ -3691,6 +3808,7 @@ class DiaryEditor extends StatefulWidget {
   final String date;
   final DiaryEntry? entry;
   final Map<String, dynamic>? restored;
+  final DiaryConnection? connection;
   final VoidCallback? onReturnHome, onCommitted, onSavedReturn;
   final void Function(DiaryEntry, String, String)? onResult;
   final DiarySceneLayout? scene;
@@ -4050,7 +4168,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         setState(() {
           _phase = 'error';
           _busy = false;
-          _saveError = '保存できませんでした。入力内容は残っています。日記が更新されている場合は読み直してください。';
+          _saveError = '保存できませんでした\n入力内容は残っています\n日記が更新されている場合は\n読み直してください';
         });
       }
       return;
@@ -4084,6 +4202,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       final ads = widget.ads;
       bool eligible() =>
           mounted &&
+          widget.connection?.blocked != true &&
           generation == _foregroundGeneration &&
           _foreground &&
           _visible &&

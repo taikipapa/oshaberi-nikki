@@ -25,6 +25,15 @@ class MainActivity: FlutterActivity() {
                     metadata.getString("com.google.android.gms.ads.APPLICATION_ID") else null)
                 return@setMethodCallHandler
             }
+            if (call.method == "internetStatus") {
+                val manager = getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+                    as android.net.ConnectivityManager
+                val capabilities = manager.activeNetwork?.let { manager.getNetworkCapabilities(it) }
+                result.success(capabilities != null &&
+                    capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                return@setMethodCallHandler
+            }
             if (call.method == "accessUptime") {
                 result.success(android.os.SystemClock.elapsedRealtime())
                 return@setMethodCallHandler

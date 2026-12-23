@@ -277,7 +277,7 @@ void main() {
     store.fail = true;
     await tester.tap(find.byKey(const ValueKey('theme-save')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('配色を保存できませんでした。'), findsOneWidget);
+    expect(find.text('配色を保存できませんでした\nもう一度お試しください'), findsOneWidget);
     expect(rootBackground(tester), const Color(0xfff0f5fa));
     expect(store.state.settings.uiTheme, isNull);
     store.fail = false;
