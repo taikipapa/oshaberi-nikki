@@ -332,7 +332,7 @@ class DiaryStore {
     if (await _damaged() != expected ||
         expected.revision >= 999999999999 ||
         plan.base.revision != 0 ||
-        (plan.additions.isEmpty && plan.newDrafts.isEmpty)) {
+        plan.additions.isEmpty) {
       throw StateError('Recovery source changed or empty');
     }
     final base = DiaryState(extensions: {'preserveThrough': expected.revision});

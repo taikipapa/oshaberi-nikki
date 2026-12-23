@@ -57,6 +57,19 @@ void main() {
       voice.dispose();
     },
   );
+  test('stop with no speech leaves the microphone silent', () async {
+    late String token;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      token = (call.arguments as Map)['token'] as String;
+      return true;
+    });
+    final voice = VoiceInput();
+    await voice.start('');
+    await event({'token': token, 'error': true, 'done': true});
+    expect(voice.active, isFalse);
+    expect(voice.message, isNull);
+    voice.dispose();
+  });
   test('denied permissions preserve baseline and release busy state', () async {
     messenger.setMockMethodCallHandler(
       channel,

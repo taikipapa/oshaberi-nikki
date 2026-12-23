@@ -198,7 +198,7 @@ void main() {
       await event(id, 'adWillPresentFullScreenContent');
       expect(covers, 0);
       await event(id, 'adDidRecordImpression');
-      await t.pump(const Duration(milliseconds: 250));
+      await t.pump(const Duration(seconds: 2));
       expect(covers, 0);
       await event(id, 'adWillDismissFullScreenContent');
       expect(covers, 1);

@@ -37,12 +37,24 @@ void main() {
         expect(backupFailureMessage(m), '$manual\n自動保存先は選び直してください');
       }
       for (final mode in BackupMode.values) {
-        for (final code in ['space','access','unsupported','interrupted','verify','conflict','busy','timeout']) {
+        for (final code in [
+          'space',
+          'access',
+          'unsupported',
+          'interrupted',
+          'verify',
+          'conflict',
+          'busy',
+          'timeout',
+        ]) {
           final warning = backupFailureMessage(mode, code);
           expect(warning, contains('\n'));
           expect(warning, isNot(backupFailureMessage(mode)));
         }
-        expect(backupFailureMessage(mode,'unknown'), backupFailureMessage(mode));
+        expect(
+          backupFailureMessage(mode, 'unknown'),
+          backupFailureMessage(mode),
+        );
       }
       for (final p in [
         'lib/ui/backup_page.dart',
@@ -89,8 +101,8 @@ void main() {
     late BackupService service;
     late List<String> calls;
     late Uint8List saved;
-    final decisions=<bool>[];
-    bool offline=false;
+    final decisions = <bool>[];
+    bool offline = false;
     Completer<String>? delayed;
 
     bool protect = true,
@@ -107,9 +119,12 @@ void main() {
         FakeLegacy(oldFixture()),
       );
       await store.open();
-      await store.saveDraft(draft);
+      await store.updateSettings((_) => {'reminderMinute': 720});
       service = BackupService(store, channel: const _ReadOnlyChannel());
-      calls = [];decisions.clear();offline=false;delayed=null;
+      calls = [];
+      decisions.clear();
+      offline = false;
+      delayed = null;
       returnedName = backupFileName;
       destination = 'test-folder';
       protect = hasSecret = true;
@@ -119,11 +134,11 @@ void main() {
         calls.add(call.method);
         switch (call.method) {
           case 'setProtection':
-            protect=call.arguments as bool;
-            return {'protected':protect,'saved':true};
+            protect = call.arguments as bool;
+            return {'protected': protect, 'saved': true};
           case 'setPassword':
-            protect=true;
-            return {'protected':true,'saved':true};
+            protect = true;
+            return {'protected': true, 'saved': true};
           case 'policy':
             if (vaultError) throw PlatformException(code: 'unavailable');
             return {'protected': protect, 'saved': hasSecret};
@@ -149,15 +164,17 @@ void main() {
             if (broken) bytes[0] = 0;
             return bytes;
           case 'settle':
-            if(offline) throw PlatformException(code:'access');
+            if (offline) throw PlatformException(code: 'access');
             decisions.add(call.arguments['committed'] as bool);
             return backupFileName;
           case 'write':
             expect(call.arguments.containsKey('password'), false);
             if (fail) throw PlatformException(code: 'read-back failed');
-            if (mutate) await store.saveDraft({...draft, 'content': '途中変更'});
+            if (mutate) {
+              await store.updateSettings((_) => {'reminderMinute': 725});
+            }
             saved = call.arguments['data'] as Uint8List;
-            if(delayed!=null) return delayed!.future;
+            if (delayed != null) return delayed!.future;
             return returnedName;
           case 'read':
             return saved;
@@ -175,7 +192,7 @@ void main() {
         protect = false;
         hasSecret = false;
         await service.save(BackupMode.setup, progress);
-        expect(calls, ['policy', 'folder', 'write','settle']);
+        expect(calls, ['policy', 'folder', 'write', 'settle']);
         expect(encryptedBackup(saved), false);
         final json = jsonDecode(utf8.decode(saved));
         expect(json['type'], 'oshaberi-plain-v1');
@@ -187,7 +204,7 @@ void main() {
         expect(utf8.decode(saved), isNot(contains('unlockedCharacterIds')));
         protect = true;
         final preview = await service.inspect(saved, null, progress);
-        expect(preview.duplicates, 2);
+        expect(preview.duplicates, 1);
         expect(calls, isNot(contains('open')));
         final tampered = Uint8List.fromList(saved);
         tampered[30] ^= 1;
@@ -228,13 +245,13 @@ void main() {
     test('saved encryption is reused and old protected files remain readable after OFF', () async {
       await service.save(BackupMode.setup, progress);
       expect(encryptedBackup(saved), true);
-      await store.saveDraft({...draft, 'score': '77'});
+      await store.updateSettings((_) => {'reminderMinute': 721});
       await service.save(BackupMode.automatic, progress);
       expect(calls.where((c) => c == 'seal').length, 2);
       expect(calls, isNot(contains('reveal')));
       protect = false;
       final preview = await service.inspect(saved, password, progress);
-      expect(preview.duplicates, 2);
+      expect(preview.duplicates, 1);
       final corrupt = Uint8List.fromList(saved)..[4] = 99;
       await expectLater(
         service.inspect(corrupt, password, progress),
@@ -246,7 +263,7 @@ void main() {
       () async {
         await service.save(BackupMode.setup, progress);
         final previous = localBackup(store.state)['last'];
-        await store.saveDraft({...draft, 'content': '保存待ち'});
+        await store.updateSettings((_) => {'reminderMinute': 722});
         await expectLater(
           service.save(BackupMode.automatic, (step, label) {
             if (step == 5) throw BackupCancelled();
@@ -259,100 +276,151 @@ void main() {
         ).open();
         expect(backupDue(relaunch), true);
         expect(localBackup(relaunch)['last'], previous);
-        expect(relaunch.drafts.values.single['content'], '保存待ち');
+        expect(relaunch.settings.fields['reminderMinute'], 722);
       },
     );
-    test('policy-only changes survive restart until the automatic folder is updated',()async{
-      await service.save(BackupMode.setup,progress);
-      for(final method in ['setProtection','setPassword']){
-        await service.policy(method,method=='setProtection'?false:password);
-        expect(backupDue(store.state),isTrue);
-        final restart=DiaryStore(store.directory,FakeLegacy({}));
+    test('policy-only changes survive restart until the automatic folder is updated', () async {
+      await service.save(BackupMode.setup, progress);
+      for (final method in ['setProtection', 'setPassword']) {
+        await service.policy(
+          method,
+          method == 'setProtection' ? false : password,
+        );
+        expect(backupDue(store.state), isTrue);
+        final restart = DiaryStore(store.directory, FakeLegacy({}));
         await restart.open();
-        expect(backupDue(restart.state),isTrue);
-        destination='elsewhere';
-        await service.save(BackupMode.manual,progress);
-        expect(backupDue(store.state),isTrue);
-        await service.save(BackupMode.automatic,progress);
-        expect(backupDue(store.state),isFalse);
-        expect(encryptedBackup(saved),protect);
+        expect(backupDue(restart.state), isTrue);
+        destination = 'elsewhere';
+        await service.save(BackupMode.manual, progress);
+        expect(backupDue(store.state), isTrue);
+        await service.save(BackupMode.automatic, progress);
+        expect(backupDue(store.state), isFalse);
+        expect(encryptedBackup(saved), protect);
       }
     });
-    test('restart resolves the durable decision after lost native acknowledgement',()async{
-      for(final commit in [false,true]){
-        offline=true;
-        mutate=!commit;
-        await expectLater(service.save(BackupMode.setup,progress),throwsA(isA<PlatformException>()));
-        final restart=DiaryStore(store.directory,FakeLegacy({}));
-        await restart.open();
-        expect(localBackup(restart.state)['transaction']['committed'],commit);
-        offline=false;
-        await BackupService(restart).reconcile();
-        expect(decisions.last,commit);
-        expect(localBackup(restart.state)['transaction'],isNull);
-        await store.open();
-      }
-    });
-    test('unreachable folder does not block a different destination',()async{
-      offline=true;
-      await expectLater(service.save(BackupMode.setup,progress),throwsA(isA<PlatformException>()));
-      destination='different';
-      offline=false;
-      await service.save(BackupMode.setup,progress);
-      expect(localBackup(store.state)['folder'],'different');
-      expect(backupTransactions(store.state).single['folder'],'test-folder');
+    test(
+      'restart resolves the durable decision after lost native acknowledgement',
+      () async {
+        for (final commit in [false, true]) {
+          offline = true;
+          mutate = !commit;
+          await expectLater(
+            service.save(BackupMode.setup, progress),
+            throwsA(isA<PlatformException>()),
+          );
+          final restart = DiaryStore(store.directory, FakeLegacy({}));
+          await restart.open();
+          expect(
+            localBackup(restart.state)['transaction']['committed'],
+            commit,
+          );
+          offline = false;
+          await BackupService(restart).reconcile();
+          expect(decisions.last, commit);
+          expect(localBackup(restart.state)['transaction'], isNull);
+          await store.open();
+        }
+      },
+    );
+    test('unreachable folder does not block a different destination', () async {
+      offline = true;
+      await expectLater(
+        service.save(BackupMode.setup, progress),
+        throwsA(isA<PlatformException>()),
+      );
+      destination = 'different';
+      offline = false;
+      await service.save(BackupMode.setup, progress);
+      expect(localBackup(store.state)['folder'], 'different');
+      expect(backupTransactions(store.state).single['folder'], 'test-folder');
       await service.reconcile();
-      expect(backupTransactions(store.state),isEmpty);
+      expect(backupTransactions(store.state), isEmpty);
     });
-    test('record failure before and after rename follows the on-disk generation',()async{
-      for(final renamed in [false,true]) {
-        var count=0;
-        Future<void> fault() async{if(++count==2) throw const FileSystemException('fault');}
-        final target=DiaryStore(store.directory,FakeLegacy({}),beforePublish:renamed?null:fault,afterRename:renamed?fault:null);
-        await target.open();
-        final save=BackupService(target).save(BackupMode.setup,progress);
-        if(renamed){await save;}else{await expectLater(save,throwsA(isA<FileSystemException>()));}
-        expect(decisions.last,renamed);
-        expect(localBackup(target.state)['last']!=null,renamed);
-      }
-    });
-    test('write timeout rolls back and a late result cannot commit',()async{
-      delayed=Completer<String>();
-      final bounded=BackupService(store,writeLimit:const Duration(milliseconds:25));
-      await expectLater(bounded.save(BackupMode.setup,progress),throwsA(isA<TimeoutException>()));
-      expect(decisions,[false]);
+    test(
+      'record failure before and after rename follows the on-disk generation',
+      () async {
+        for (final renamed in [false, true]) {
+          var count = 0;
+          Future<void> fault() async {
+            if (++count == 2) throw const FileSystemException('fault');
+          }
+
+          final target = DiaryStore(
+            store.directory,
+            FakeLegacy({}),
+            beforePublish: renamed ? null : fault,
+            afterRename: renamed ? fault : null,
+          );
+          await target.open();
+          final save = BackupService(target).save(BackupMode.setup, progress);
+          if (renamed) {
+            await save;
+          } else {
+            await expectLater(save, throwsA(isA<FileSystemException>()));
+          }
+          expect(decisions.last, renamed);
+          expect(localBackup(target.state)['last'] != null, renamed);
+        }
+      },
+    );
+    test('write timeout rolls back and a late result cannot commit', () async {
+      delayed = Completer<String>();
+      final bounded = BackupService(
+        store,
+        writeLimit: const Duration(milliseconds: 25),
+      );
+      await expectLater(
+        bounded.save(BackupMode.setup, progress),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(decisions, [false]);
       delayed!.complete(backupFileName);
-      delayed=null;
+      delayed = null;
       await Future<void>.delayed(Duration.zero);
-      expect(localBackup(store.state)['last'],isNull);
-      await service.save(BackupMode.setup,progress);
-      expect(decisions,[false,true]);
+      expect(localBackup(store.state)['last'], isNull);
+      await service.save(BackupMode.setup, progress);
+      expect(decisions, [false, true]);
     });
-    test('damaged recovery preserves all original generations and rejects stale preview',()async{
-      final source=BackupData.decode(backupBytes(store.state));
-      final plan=RestorePlan(DiaryState(),source);
-      await expectLater(store.damagedGeneration(),throwsStateError);
-      final files=await store.directory.list().where((f)=>f.path.contains('/state-')).cast<File>().toList();
-      files.sort((a,b)=>a.path.compareTo(b.path));
+    test('damaged recovery preserves all original generations and rejects stale preview', () async {
+      final source = BackupData.decode(backupBytes(store.state));
+      final plan = RestorePlan(DiaryState(), source);
+      await expectLater(store.damagedGeneration(), throwsStateError);
+      final files = await store.directory
+          .list()
+          .where((f) => f.path.contains('/state-'))
+          .cast<File>()
+          .toList();
+      files.sort((a, b) => a.path.compareTo(b.path));
       await files.last.writeAsString('damaged');
-      final target=DiaryStore(store.directory,FakeLegacy({}));
-      await expectLater(target.open(),throwsFormatException);
-      final old=await target.damagedGeneration();
+      final target = DiaryStore(store.directory, FakeLegacy({}));
+      await expectLater(target.open(), throwsFormatException);
+      final old = await target.damagedGeneration();
       await files.last.writeAsString('changed');
-      await expectLater(target.recoverDamaged(old,plan,preferences:true),throwsStateError);
-      final original={for(final file in files)file.path:await file.readAsString()};
-      await target.recoverDamaged(await target.damagedGeneration(),plan,preferences:true);
-      await target.updateSettings((_ )=>{'reminderMinute':750});
-      await target.updateSettings((_ )=>{'reminderMinute':751});
-      final reopened=await DiaryStore(store.directory,FakeLegacy({})).open();
-      expect(reopened.entries.keys,source.entries.keys);
-      expect(reopened.drafts.keys,source.drafts.keys);
-      for(final file in files){expect(await file.readAsString(),original[file.path]);}
+      await expectLater(
+        target.recoverDamaged(old, plan, preferences: true),
+        throwsStateError,
+      );
+      final original = {
+        for (final file in files) file.path: await file.readAsString(),
+      };
+      await target.recoverDamaged(
+        await target.damagedGeneration(),
+        plan,
+        preferences: true,
+      );
+      await target.updateSettings((_) => {'reminderMinute': 750});
+      await target.updateSettings((_) => {'reminderMinute': 751});
+      final reopened = await DiaryStore(store.directory, FakeLegacy({})).open();
+      expect(reopened.entries.keys, source.entries.keys);
+      expect(reopened.drafts, isEmpty);
+      for (final file in files) {
+        expect(await file.readAsString(), original[file.path]);
+      }
     });
     test('restore of identical data without settings is a no-op', () async {
       final base = store.state;
       final restore = RestorePlan(base, BackupData.decode(backupBytes(base)));
-      expect(restore.duplicates, 2);
+      expect(restore.duplicates, 1);
       await store.restoreBackup(restore, preferences: false);
       expect(store.state.revision, base.revision);
     });
@@ -377,7 +445,7 @@ void main() {
         await write(i);
       }
       await write(2);
-      await store.saveDraft({...draft, 'score': '72'});
+      expect(backupNotice(store.state.copy(draft: draft)), isNull);
       expect(unbackedDates(store.state), hasLength(6));
       expect(backupNotice(store.state), isNull);
       await write(7);
@@ -415,84 +483,122 @@ void main() {
         isNot(contains('pendingDates')),
       );
     });
-    test('fixed name, concurrent callers and duplicate provider names', () async {
-      final first = service.save(BackupMode.setup, progress);
-      await expectLater(BackupService(store).save(BackupMode.manual, progress),
-          throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'busy')));
-      expect(await first, 'おしゃべり日記.oshaberi');
-      expect(calls.where((e) => e == 'write'), hasLength(1));
-      final last = localBackup(store.state)['last'];
-      await store.saveDraft({...draft, 'content': '更新後'});
-      returnedName = 'おしゃべり日記 (1).oshaberi';
-      await expectLater(service.save(BackupMode.automatic, progress),
-          throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'verify')));
-      expect(localBackup(store.state)['last'], last);
-      expect(backupDue(store.state), isTrue);
-      returnedName = backupFileName;
-      destination = 'another-folder';
-      expect(await service.save(BackupMode.manual, progress), backupFileName);
-      expect(backupDue(store.state), isTrue);
-      destination = 'test-folder';
-      expect(await service.save(BackupMode.manual, progress), backupFileName);
-      expect(backupDue(store.state), isFalse);
-      expect(await service.save(BackupMode.automatic, progress), backupFileName);
-    });
+    test(
+      'fixed name, concurrent callers and duplicate provider names',
+      () async {
+        final first = service.save(BackupMode.setup, progress);
+        await expectLater(
+          BackupService(store).save(BackupMode.manual, progress),
+          throwsA(
+            isA<PlatformException>().having((e) => e.code, 'code', 'busy'),
+          ),
+        );
+        expect(await first, 'おしゃべり日記.oshaberi');
+        expect(calls.where((e) => e == 'write'), hasLength(1));
+        final last = localBackup(store.state)['last'];
+        await store.updateSettings((_) => {'reminderMinute': 723});
+        returnedName = 'おしゃべり日記 (1).oshaberi';
+        await expectLater(
+          service.save(BackupMode.automatic, progress),
+          throwsA(
+            isA<PlatformException>().having((e) => e.code, 'code', 'verify'),
+          ),
+        );
+        expect(localBackup(store.state)['last'], last);
+        expect(backupDue(store.state), isTrue);
+        returnedName = backupFileName;
+        destination = 'another-folder';
+        expect(await service.save(BackupMode.manual, progress), backupFileName);
+        expect(backupDue(store.state), isTrue);
+        destination = 'test-folder';
+        expect(await service.save(BackupMode.manual, progress), backupFileName);
+        expect(backupDue(store.state), isFalse);
+        expect(
+          await service.save(BackupMode.automatic, progress),
+          backupFileName,
+        );
+      },
+    );
 
-    test('old clean checkpoints ignore selection but never hide older edits', () {
-      final digest = fingerprint(backupBytes(store.state));
-      DiaryState legacy(String current) => store.state.copy(
-        settings: DiarySettings({
-          ...store.state.settings.fields,
-          backupKey: {'folder': 'old', 'saved': digest, 'current': current},
-        }),
-      );
-      DiaryState select(DiaryState prior) => trackBackup(
-        prior.copy(settings: DiarySettings({
-          ...prior.settings.fields, 'selectedCharacterId': 'miria',
-        })),
-        previous: prior,
-      );
-      expect(backupDue(select(legacy(digest))), isFalse);
-      expect(backupDue(select(legacy('unverified'))), isTrue);
-    });
+    test(
+      'old clean checkpoints ignore selection but never hide older edits',
+      () {
+        final digest = fingerprint(backupBytes(store.state));
+        DiaryState legacy(String current) => store.state.copy(
+          settings: DiarySettings({
+            ...store.state.settings.fields,
+            backupKey: {'folder': 'old', 'saved': digest, 'current': current},
+          }),
+        );
+        DiaryState select(DiaryState prior) => trackBackup(
+          prior.copy(
+            settings: DiarySettings({
+              ...prior.settings.fields,
+              'selectedCharacterId': 'miria',
+            }),
+          ),
+          previous: prior,
+        );
+        expect(backupDue(select(legacy(digest))), isFalse);
+        expect(backupDue(select(legacy('unverified'))), isTrue);
+      },
+    );
 
-    test('character-only changes wait for a diary save or manual export', () async {
-      await service.save(BackupMode.setup, progress);
-      final baseline = localBackup(store.state)['saved'];
-      await store.updateSettings((_) => {
-        'selectedCharacterId': 'miria',
-        'characterUsageV1': {'miria': {'days': 4, 'lastDay': '2026-12-23'}},
-        'unlockedCharacterIds': ['miria', 'leon'],
-      });
-      final reopened = DiaryStore(store.directory, FakeLegacy({}));
-      await reopened.open();
-      expect(backupDue(reopened.state), isFalse);
-      expect(localBackup(reopened.state)['current'], isNot(baseline));
-      expect(localBackup(reopened.state)['saved'], baseline);
-      final entry = DiaryEntry({...entryFields(date: '2026-12-20', text: '', score: 0), 'id': 'zero'});
-      await store.save(entry);
-      expect(backupNotice(store.state), isNull);
-      expect(backupDue(await reopened.open()), isTrue);
-      await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
-      expect(backupDue(store.state), isTrue);
-      await service.save(BackupMode.automatic, progress);
-      expect(BackupData.decode(saved.sublist(52)).preferences['selectedCharacterId'], 'leon');
-      expect(backupDue(store.state), isFalse);
-      await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
-      expect(backupDue(store.state), isFalse);
-      await service.save(BackupMode.manual, progress);
-      expect(BackupData.decode(saved.sublist(52)).preferences['selectedCharacterId'], 'miria');
-      await store.delete(entry.date, entry.updatedAt);
-      expect(backupDue(store.state), isTrue);
-      await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
-      expect(backupDue(store.state), isTrue);
-    });
+    test(
+      'character-only changes wait for a diary save or manual export',
+      () async {
+        await service.save(BackupMode.setup, progress);
+        final baseline = localBackup(store.state)['saved'];
+        await store.updateSettings(
+          (_) => {
+            'selectedCharacterId': 'miria',
+            'characterUsageV1': {
+              'miria': {'days': 4, 'lastDay': '2026-12-23'},
+            },
+            'unlockedCharacterIds': ['miria', 'leon'],
+          },
+        );
+        final reopened = DiaryStore(store.directory, FakeLegacy({}));
+        await reopened.open();
+        expect(backupDue(reopened.state), isFalse);
+        expect(localBackup(reopened.state)['current'], isNot(baseline));
+        expect(localBackup(reopened.state)['saved'], baseline);
+        final entry = DiaryEntry({
+          ...entryFields(date: '2026-12-20', text: '', score: 0),
+          'id': 'zero',
+        });
+        await store.save(entry);
+        expect(backupNotice(store.state), isNull);
+        expect(backupDue(await reopened.open()), isTrue);
+        await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
+        expect(backupDue(store.state), isTrue);
+        await service.save(BackupMode.automatic, progress);
+        expect(
+          BackupData.decode(saved.sublist(52))
+              .preferences['selectedCharacterId'],
+          'leon',
+        );
+        expect(backupDue(store.state), isFalse);
+        await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
+        expect(backupDue(store.state), isFalse);
+        await service.save(BackupMode.manual, progress);
+        expect(
+          BackupData.decode(saved.sublist(52))
+              .preferences['selectedCharacterId'],
+          'miria',
+        );
+        await store.delete(entry.date, entry.updatedAt);
+        expect(backupDue(store.state), isTrue);
+        await store.updateSettings((_) => {'selectedCharacterId': 'leon'});
+        expect(backupDue(store.state), isTrue);
+      },
+    );
 
     test('automatic setup, unchanged restart, irrelevant writes, edits, retry and off', () async {
       expect(backupDue(store.state), false);
       expect(localBackup(store.state), isEmpty);
       await service.save(BackupMode.setup, progress);
-      expect(calls, ['policy', 'folder', 'seal', 'open', 'write','settle']);
+      expect(calls, ['policy', 'folder', 'seal', 'open', 'write', 'settle']);
       final meta = localBackup(store.state);
       expect(meta['last'], isNotNull);
       expect(meta['bytes'], saved.length);
@@ -507,11 +613,19 @@ void main() {
         },
       );
       expect(backupDue(reopen.state), false);
-      await reopen.saveDraft({...draft, 'score': '25'});
+      final withDraft = reopen.state.copy(draft: draft);
+      expect(
+        backupDue(trackBackup(withDraft, previous: reopen.state)),
+        isFalse,
+      );
+      await reopen.updateSettings((_) => {'reminderMinute': 724});
       expect(backupDue(reopen.state), true);
-      expect(reopen.state.drafts, hasLength(1));
+      expect(reopen.state.drafts, isEmpty);
       final kb = ((backupBytes(reopen.state).length + 52) / 1024).ceil();
-      expect(estimate(reopen.state), '日記${reopen.state.entries.length}件　約${kb}KB');
+      expect(
+        estimate(reopen.state),
+        '日記${reopen.state.entries.length}件　約${kb}KB',
+      );
       fail = true;
       await expectLater(
         BackupService(reopen).save(BackupMode.automatic, progress),
@@ -553,9 +667,9 @@ void main() {
         throwsA(isA<BackupChanged>()),
       );
       expect(localBackup(store.state), isEmpty);
-      expect(store.state.drafts.values.single['content'], '途中変更');
+      expect(store.state.settings.fields['reminderMinute'], 725);
     });
-    test('manual roundtrip preserves diary, draft, selected preferences and destination rights', () async {
+    test('manual roundtrip preserves diary, selected preferences and destination rights', () async {
       await store.updateSettings(
         (_) => {
           'premiumTest': true,
@@ -600,23 +714,21 @@ void main() {
       );
       expect(dest.state.entries, isEmpty);
       expect(plan.additions.length, 1);
-      expect(plan.newDrafts.length, 1);
       await dest.restoreBackup(plan, preferences: true);
       final reopened = await DiaryStore(dest.directory, FakeLegacy({})).open();
       expect(
         reopened.entries.values.single.content,
         store.state.entries.values.single.content,
       );
-      expect(reopened.drafts.values.single, draft);
+      expect(reopened.drafts, isEmpty);
       expect(reopened.settings.fields['reward'], 'retained');
       expect(reopened.settings.unlocked, contains('hana'));
       expect(reopened.settings.unlocked, isNot(contains('serina')));
       expect(reopened.settings.fields['dailyReminder'], false);
       expect(reopened.settings.fields['reminderMinute'], 777);
       final same = RestorePlan(reopened, plan.source);
-      expect(same.duplicates, 2);
+      expect(same.duplicates, 1);
       expect(same.additions, isEmpty);
-      expect(same.newDrafts, isEmpty);
     });
     test('conflict aborts entire restore and concurrent updates invalidate preview', () async {
       final original = BackupData.decode(backupBytes(store.state));
@@ -658,7 +770,47 @@ void main() {
       expect(dest.state.drafts, isEmpty);
       await dest.restoreBackup(plan, preferences: false);
       expect(dest.state.entries.length, 1);
-      expect(dest.state.drafts.length, 1);
+      expect(dest.state.drafts, isEmpty);
+    });
+    test('legacy drafts stay local and never block a saved entry', () {
+      final state = store.state.copy(draft: draft);
+      expect(backupBytes(state), backupBytes(store.state));
+      final legacy = portableData(state)..['drafts'] = [draft];
+      final bytes = utf8.encode(canonicalJson(legacy));
+      final incoming = BackupData.decode(bytes);
+      final entry = state.entries.values.single;
+      final local = DiaryState(
+        draft: {...draft, 'targetDate': entry.date, 'content': '端末の原本'},
+      );
+      final plan = RestorePlan(local, incoming);
+      expect(plan.conflicts, isEmpty);
+      final restored = plan.apply(local, preferences: true);
+      expect(restored.entries.keys, [entry.date]);
+      expect(restored.drafts, local.drafts);
+      expect(backupBytes(restored), backupBytes(store.state));
+      final hash = fingerprint(bytes);
+      final old = state.copy(
+        settings: DiarySettings({
+          ...state.settings.fields,
+          backupKey: {'folder': 'old', 'saved': hash, 'current': hash},
+        }),
+      );
+      final draftOnly = state.copy(
+        settings: DiarySettings({
+          ...state.settings.fields,
+          backupKey: {
+            'folder': 'old',
+            'saved': fingerprint(backupBytes(store.state)),
+            'current': hash,
+          },
+        }),
+      );
+      expect(backupDue(draftOnly), isFalse);
+      expect(backupDue(draftOnly.copy(entries: {})), isTrue);
+      final normalized = trackBackup(old, previous: old);
+      expect(backupDue(normalized), isFalse);
+      final changed = old.copy(entries: {});
+      expect(backupDue(trackBackup(changed, previous: old)), isTrue);
     });
     test('unsupported versions, duplicate keys, invalid values and injected rights fail closed', () {
       for (final change in <void Function(Fields)>[
@@ -670,7 +822,8 @@ void main() {
         (m) => m['drafts'].first['targetDate'] = '2026-02-31',
         (m) => m['entries'].first['auth'] = 'unexpected',
       ]) {
-        final raw = portableData(store.state);
+        final raw = portableData(store.state)
+          ..['drafts'] = [jsonDecode(jsonEncode(draft))];
         change(raw);
         expect(
           () => BackupData.decode(utf8.encode(canonicalJson(raw))),
@@ -806,7 +959,10 @@ void main() {
             backed ? findsOneWidget : findsNothing,
           );
           expect(find.textContaining(RegExp('日記[0-9]+件')), findsNothing);
-          expect(find.text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'), findsOneWidget);
+          expect(
+            find.text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
+            findsOneWidget,
+          );
           expect(find.text('最初に保存先を選び\n変更後の起動時に確認して更新します'), findsOneWidget);
           expect(
             t
@@ -824,59 +980,83 @@ void main() {
       },
     );
   }
-  testWidgets('recovery requires device authentication before picking a file',(t)async{
-    final store=_DamagedStore();
-    final actions=<String>[];
-    var allow=false;
-    messenger.setMockMethodCallHandler(backupChannel,(call)async{
+  testWidgets('recovery requires device authentication before picking a file', (
+    t,
+  ) async {
+    final store = _DamagedStore();
+    final actions = <String>[];
+    var allow = false;
+    messenger.setMockMethodCallHandler(backupChannel, (call) async {
       actions.add(call.method);
-      if(call.method=='authenticateRecovery')return allow;
-      if(call.method=='policy')return {'protected':false,'saved':false};
+      if (call.method == 'authenticateRecovery') return allow;
+      if (call.method == 'policy') return {'protected': false, 'saved': false};
       return null;
     });
-    addTearDown(()=>messenger.setMockMethodCallHandler(backupChannel,null));
-    await t.pumpWidget(DiaryApp(store:store,catalog:catalog,ads:NoAds()));
+    addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
+    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: NoAds()));
     await t.pumpAndSettle();
-    final entry=find.text('本人確認してバックアップから復元');
+    final entry = find.text('本人確認してバックアップから復元');
     await t.tap(entry);
     await t.pumpAndSettle();
-    expect(actions,contains('authenticateRecovery'));
-    expect(actions,isNot(contains('read')));
-    allow=true;
+    expect(actions, contains('authenticateRecovery'));
+    expect(actions, isNot(contains('read')));
+    allow = true;
     await t.tap(entry);
     await t.pumpAndSettle();
-    expect(actions,contains('read'));
-    expect(find.text('手動バックアップ'),findsNothing);
-    expect(find.text('バックアップから復元'),findsOneWidget);
+    expect(actions, contains('read'));
+    expect(find.text('手動バックアップ'), findsNothing);
+    expect(find.text('バックアップから復元'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
-  for(final timeout in [false,true]){
-    testWidgets('stalled restore can retry and late result is ignored timeout=$timeout',(t)async{
-      final stalled=Completer<Uint8List?>();
-      var reads=0;
-      messenger.setMockMethodCallHandler(backupChannel,(call)async{
-        if(call.method=='policy')return {'protected':false,'saved':false};
-        if(call.method=='read' && ++reads==1)return stalled.future;
-        return null;
-      });
-      addTearDown(()=>messenger.setMockMethodCallHandler(backupChannel,null));
-      await t.pumpWidget(MaterialApp(home:BackupPage(store:MemoryStore(),onRestore:()=>fail('late restore'),start:BackupStart.restore)));
-      await t.pumpAndSettle();
-      if(timeout){await t.pump(const Duration(seconds:61));}else{await t.tap(find.text('中断する'));}
-      await t.pumpAndSettle();
-      expect(find.textContaining(timeout?'読み込みに時間':'読み込みを中断'),findsOneWidget);
-      final retry=find.text('バックアップから復元');
-      await t.scrollUntilVisible(retry.hitTestable(),250);
-      await t.pumpAndSettle();
-      await t.tap(retry);
-      await t.pumpAndSettle();
-      expect(reads,2);
-      stalled.complete(wrapPlain(backupBytes(DiaryState())));
-      await t.pumpAndSettle();
-      expect(find.text('復元内容の確認'),findsNothing);
-      await t.pumpWidget(const SizedBox());
-    });
+  for (final timeout in [false, true]) {
+    testWidgets(
+      'stalled restore can retry and late result is ignored timeout=$timeout',
+      (t) async {
+        final stalled = Completer<Uint8List?>();
+        var reads = 0;
+        messenger.setMockMethodCallHandler(backupChannel, (call) async {
+          if (call.method == 'policy') {
+            return {'protected': false, 'saved': false};
+          }
+          if (call.method == 'read' && ++reads == 1) return stalled.future;
+          return null;
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(backupChannel, null),
+        );
+        await t.pumpWidget(
+          MaterialApp(
+            home: BackupPage(
+              store: MemoryStore(),
+              onRestore: () => fail('late restore'),
+              start: BackupStart.restore,
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        if (timeout) {
+          await t.pump(const Duration(seconds: 61));
+        } else {
+          await t.tap(find.text('中断する'));
+        }
+        await t.pumpAndSettle();
+        expect(
+          find.textContaining(timeout ? '読み込みに時間' : '読み込みを中断'),
+          findsOneWidget,
+        );
+        final retry = find.text('バックアップから復元');
+        await t.scrollUntilVisible(retry.hitTestable(), 250);
+        await t.pumpAndSettle();
+        await t.tap(retry);
+        await t.pumpAndSettle();
+        expect(reads, 2);
+        stalled.complete(wrapPlain(backupBytes(DiaryState())));
+        await t.pumpAndSettle();
+        expect(find.text('復元内容の確認'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
   }
   testWidgets('OFF requires a warning and deliberate confirmation', (
     tester,
@@ -1145,7 +1325,9 @@ void main() {
       },
     );
   }
-  testWidgets('automatic save completes on a plain surface before home', (t) async {
+  testWidgets('automatic save completes on a plain surface before home', (
+    t,
+  ) async {
     late Directory tmp;
     late DiaryStore store;
     await t.runAsync(() async {
@@ -1153,8 +1335,10 @@ void main() {
       store = DiaryStore(Directory('${tmp.path}/diary'), FakeLegacy({}));
       await store.open();
       await store.recordBackup(
-        store.state.revision, fingerprint(backupBytes(store.state)),
-        DateTime.now(), folder: 'demo',
+        store.state.revision,
+        fingerprint(backupBytes(store.state)),
+        DateTime.now(),
+        folder: 'demo',
       );
       await store.save(DiaryEntry(entryFields(text: '', score: 0)));
     });
@@ -1178,11 +1362,17 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
     final key = GlobalKey<BackupPageState>();
-    await t.pumpWidget(MaterialApp(home: BackupPage(
-      key: key, store: store, start: BackupStart.save,
-      onStartFresh: () => returned = true,
-      onRestore: () => fail('unexpected restore'),
-    )));
+    await t.pumpWidget(
+      MaterialApp(
+        home: BackupPage(
+          key: key,
+          store: store,
+          start: BackupStart.save,
+          onStartFresh: () => returned = true,
+          onRestore: () => fail('unexpected restore'),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(writes, 0);
     expect(find.text('今回はしない'), findsOneWidget);
@@ -1192,11 +1382,17 @@ void main() {
       expect(key.currentState!.blocked, isTrue);
     });
     for (var i = 0; i < 200 && key.currentState!.blocked; i++) {
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await t.pump();
     }
     await t.pumpAndSettle();
-    expect(settled, isTrue, reason: key.currentState!.message ?? key.currentState!.stage);
+    expect(
+      settled,
+      isTrue,
+      reason: key.currentState!.message ?? key.currentState!.stage,
+    );
     expect(writes, 1);
     expect(backupDue(store.state), isFalse);
     expect(find.textContaining('バックアップが完了しました'), findsOneWidget);
@@ -1207,56 +1403,91 @@ void main() {
   });
 
   for (final automatic in [true, false]) {
-    testWidgets('visible backup failure and return to diary automatic=$automatic', (t) async {
-      final store = MemoryStore();
-      store.current = store.current.copy(settings: DiarySettings({
-        backupKey: {'folder':'test','current':'b','saved': automatic ? 'a' : 'b','last':'2026-12-20T11:30:00'},
-      }));
-      final code = automatic ? 'access' : 'space';
-      messenger.setMockMethodCallHandler(backupChannel, (call) async {
-        if (call.method == 'policy') return {'protected':false, 'saved':false};
-        if (call.method == 'folder') throw PlatformException(code: code);
-        return null;
-      });
-      messenger.setMockMethodCallHandler(promptChannel, (call) async => false);
-      addTearDown(() {
-        messenger.setMockMethodCallHandler(backupChannel, null);
-        messenger.setMockMethodCallHandler(promptChannel, null);
-      });
-      if (automatic) {
-        var reads = 0;
+    testWidgets(
+      'visible backup failure and return to diary automatic=$automatic',
+      (t) async {
+        final store = MemoryStore();
+        store.current = store.current.copy(
+          settings: DiarySettings({
+            backupKey: {
+              'folder': 'test',
+              'current': 'b',
+              'saved': automatic ? 'a' : 'b',
+              'last': '2026-12-20T11:30:00',
+            },
+          }),
+        );
+        final code = automatic ? 'access' : 'space';
         messenger.setMockMethodCallHandler(backupChannel, (call) async {
           if (call.method == 'policy') {
-            if (++reads >= 3) throw PlatformException(code: code);
-            return {'protected':false,'saved':false};
+            return {'protected': false, 'saved': false};
           }
+          if (call.method == 'folder') throw PlatformException(code: code);
           return null;
         });
-        await t.pumpWidget(DiaryApp(store:store, catalog:catalog, ads:NoAds()));
+        messenger.setMockMethodCallHandler(
+          promptChannel,
+          (call) async => false,
+        );
+        addTearDown(() {
+          messenger.setMockMethodCallHandler(backupChannel, null);
+          messenger.setMockMethodCallHandler(promptChannel, null);
+        });
+        if (automatic) {
+          var reads = 0;
+          messenger.setMockMethodCallHandler(backupChannel, (call) async {
+            if (call.method == 'policy') {
+              if (++reads >= 3) throw PlatformException(code: code);
+              return {'protected': false, 'saved': false};
+            }
+            return null;
+          });
+          await t.pumpWidget(
+            DiaryApp(store: store, catalog: catalog, ads: NoAds()),
+          );
+          await t.pumpAndSettle();
+          await t.tap(find.text('バックアップする'));
+        } else {
+          await t.pumpWidget(
+            MaterialApp(
+              home: BackupPage(store: store, onRestore: () {}),
+            ),
+          );
+          await t.pumpAndSettle();
+          await t.tap(find.text('手動バックアップ'));
+        }
         await t.pumpAndSettle();
-        await t.tap(find.text('バックアップする'));
-      } else {
-        await t.pumpWidget(MaterialApp(home: BackupPage(store:store,onRestore:(){})));
-        await t.pumpAndSettle();
-        await t.tap(find.text('手動バックアップ'));
-      }
-      await t.pumpAndSettle();
-      expect(find.textContaining(backupFailureMessage(automatic ? BackupMode.automatic : BackupMode.manual,code)), findsOneWidget);
-      expect(localBackup(store.state)['last'],'2026-12-20T11:30:00');
-      if (automatic) {
-        expect(find.byKey(const ValueKey('home-write'), skipOffstage: false), findsNothing);
-        await t.tap(find.text('再試行'));
-        await t.pumpAndSettle();
-        expect(backupDue(store.state), isTrue);
-        await t.binding.handlePopRoute();
-        await t.pump();
-        await t.pump(const Duration(milliseconds: 900));
-        await t.pumpAndSettle();
-        expect(find.byType(BackupPage),findsNothing);
-        expect(find.byKey(const ValueKey('home-write')).hitTestable(),findsOneWidget);
-      }
-      await t.pumpWidget(const SizedBox());
-    });
+        expect(
+          find.textContaining(
+            backupFailureMessage(
+              automatic ? BackupMode.automatic : BackupMode.manual,
+              code,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(localBackup(store.state)['last'], '2026-12-20T11:30:00');
+        if (automatic) {
+          expect(
+            find.byKey(const ValueKey('home-write'), skipOffstage: false),
+            findsNothing,
+          );
+          await t.tap(find.text('再試行'));
+          await t.pumpAndSettle();
+          expect(backupDue(store.state), isTrue);
+          await t.binding.handlePopRoute();
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 900));
+          await t.pumpAndSettle();
+          expect(find.byType(BackupPage), findsNothing);
+          expect(
+            find.byKey(const ValueKey('home-write')).hitTestable(),
+            findsOneWidget,
+          );
+        }
+        await t.pumpWidget(const SizedBox());
+      },
+    );
   }
 
   for (final mode in ['first', 'due', 'unchanged']) {
@@ -1301,7 +1532,10 @@ void main() {
         find.text('今回はしない'),
         mode == 'due' ? findsOneWidget : findsNothing,
       );
-      expect(actions.where((a) => a != 'secureWindow'), mode == 'due' ? ['policy'] : isEmpty);
+      expect(
+        actions.where((a) => a != 'secureWindow'),
+        mode == 'due' ? ['policy'] : isEmpty,
+      );
       if (mode == 'first') {
         await tester.tap(find.text('引き継ぐ'));
         await tester.pumpAndSettle();
@@ -1317,7 +1551,10 @@ void main() {
       }
       if (mode == 'due') {
         expect(find.textContaining('パスワード保護はオフです'), findsOneWidget);
-        expect(find.byKey(const ValueKey('home-write'), skipOffstage: false), findsNothing);
+        expect(
+          find.byKey(const ValueKey('home-write'), skipOffstage: false),
+          findsNothing,
+        );
         expect(find.byType(NavigationBar, skipOffstage: false), findsNothing);
         await tester.tap(find.text('今回はしない'));
         await tester.pumpAndSettle();
@@ -1330,10 +1567,12 @@ void main() {
 
 class _DamagedStore extends MemoryStore {
   @override
-  Future<DiaryState> open()async{
-    openStage='D11';
+  Future<DiaryState> open() async {
+    openStage = 'D11';
     throw const FormatException();
   }
+
   @override
-  Future<({int revision,String hash})> damagedGeneration()async=>(revision:2,hash:'test');
+  Future<({int revision, String hash})> damagedGeneration() async =>
+      (revision: 2, hash: 'test');
 }

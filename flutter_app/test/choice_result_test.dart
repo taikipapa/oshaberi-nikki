@@ -56,16 +56,28 @@ void main() {
                 ads: ads ?? NoAds(),
                 date: '2026-12-14',
                 onReturnHome: home,
-                restored: {
-                  'score': '$score',
-                  'content': content,
-                  'phase': phase,
-                  'characterId': id,
-                },
+                entry: content.isEmpty
+                    ? null
+                    : DiaryEntry({
+                        'targetDate': '2026-12-14',
+                        'score': score,
+                        'content': content,
+                        'id': 'existing',
+                        'createdAt': '2026-12-14T00:00:00Z',
+                        'updatedAt': '2026-12-14T00:00:00Z',
+                      }),
               ),
       ),
     );
     await t.pumpAndSettle();
+    if (!shell) {
+      t.widget<Slider>(find.byType(Slider)).onChanged!(score.toDouble());
+      await t.pump();
+      if (phase != 'score') {
+        await t.tap(find.text('この点数で次へ'));
+        await t.pumpAndSettle();
+      }
+    }
     return store;
   }
 
@@ -288,7 +300,7 @@ void main() {
           find.byKey(const ValueKey('result-score'), skipOffstage: false),
           findsOneWidget,
         );
-        expect(find.text('保存しています…'), findsOneWidget);
+        expect(find.text('日記は書かない'), findsOneWidget);
         ads.cover!();
         if (!early) {
           await t.pump();
@@ -452,11 +464,14 @@ void main() {
               catalog: catalog,
               ads: ads,
               date: '2026-12-14',
-              restored: const {'score': '96', 'phase': 'choice', 'content': ''},
             ),
           ),
         ),
       );
+      await t.pumpAndSettle();
+      t.widget<Slider>(find.byType(Slider)).onChanged!(96);
+      await t.pump();
+      await t.tap(find.text('この点数で次へ'));
       await t.pumpAndSettle();
       final manual = find.byKey(const ValueKey('choose-manual'));
       await t.tap(manual);
@@ -469,7 +484,8 @@ void main() {
       final score = find.byKey(const ValueKey('result-score'));
       for (var i = 0; i < 32; i++) {
         await t.pump(const Duration(milliseconds: 16));
-        expect(manual, findsNothing);
+        expect(manual.hitTestable(), findsNothing);
+        expect(find.byKey(const ValueKey('modal-input')), findsOneWidget);
         expect(score, findsNothing);
       }
       expect(store.attempts, hasLength(1));
@@ -525,7 +541,11 @@ void main() {
     await t.tap(find.byKey(const ValueKey('input-ok')));
     for (var i = 0; i < 30; i++) {
       await t.pump(const Duration(milliseconds: 16));
-      expect(find.byKey(const ValueKey('choose-voice')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('choose-voice')).hitTestable(),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('voice-comment')), findsOneWidget);
       expect(find.byKey(const ValueKey('result-score')), findsNothing);
       expect(
         find.byWidgetPredicate((w) => w is Text && w.data == '最後まで確定した本文'),

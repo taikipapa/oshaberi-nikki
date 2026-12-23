@@ -93,11 +93,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   void initState() {
     super.initState();
     _billing.addListener(_changed);
-    if (_billing.configured && !_billing.busy) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _billing.refresh();
-      });
-    }
+    // DiaryShell owns startup loading. Opening this page is read-only.
   }
 
   void _changed() {
@@ -257,12 +253,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final purchasing = _startingPurchase || _billing.checkout != null;
     final active = _billing.active && !purchasing;
     final live = _billing.configured;
-    final offer =
-        live &&
-            _billing.checked &&
-            !_billing.pending &&
-            !_billing.busy &&
-            !active
+    final offer = live && _billing.checked && !_billing.pending && !active
         ? _billing.quote
         : null;
     final status = _billing.status;
@@ -329,14 +320,13 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     size.maxHeight < 430 || size.maxHeight < 385 * scale;
                 final side = size.maxWidth < 350 ? 14.0 : 24.0;
                 final price = Text(
-                  live
-                      ? (offer == null
-                            ? (_billing.busy
-                                  ? '料金を確認中…'
-                                  : pending
-                                  ? '月額プラン'
-                                  : '料金を取得できません')
-                            : '月額${offer.price}')
+                  offer != null
+                      ? '月額${offer.price}'
+                      : live &&
+                            !pending &&
+                            !_billing.busy &&
+                            _billing.problem != null
+                      ? '料金を取得できません'
                       : '月額プラン',
                   style: TextStyle(
                     fontSize: compact ? 23 : 32,

@@ -247,7 +247,8 @@ void main() {
     await t.tap(find.text('日記は書かない'));
     await t.pumpAndSettle();
     expect(find.text('もう一度保存する'), findsOneWidget);
-    expect(store.state.drafts['2026-12-21']!['score'], '50');
+    expect(store.state.drafts['2026-12-21'], isNull);
+    expect(store.attempts.single.score, 50);
     store.fail = false;
     await t.tap(find.text('もう一度保存する'));
     await t.pumpAndSettle();

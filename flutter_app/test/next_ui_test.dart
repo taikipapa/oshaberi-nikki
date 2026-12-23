@@ -164,8 +164,7 @@ void main() {
           final saving = store.saving = Completer<void>();
           await t.tap(skip);
           await t.pump();
-          expect(skip, findsNothing);
-          expect(find.text('保存しています…'), findsOneWidget);
+          expect(skip, findsOneWidget);
           await t.tapAt(bottom.center);
           await t.pump();
           expect(store.attempts, hasLength(1));

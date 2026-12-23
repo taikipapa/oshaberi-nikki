@@ -740,10 +740,8 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     _log(Area.interstitial, Signal.display);
     _presenting = true;
     final complete = Completer<void>();
-    Timer? fadeGuard;
     void close() {
       if (complete.isCompleted) return;
-      fadeGuard?.cancel();
       complete.complete();
       _sinceAd
         ..reset()
@@ -773,20 +771,10 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdShowedFullScreenContent: (_) {
-        shown();
-        if (!ios) cover();
-      },
-      onAdImpression: (_) {
-        shown();
-        // iOS Test Ads report impressions while the entrance is translucent.
-        // Only defer the backing layer swap. An early dismissal bypasses this.
-        if (ios && !complete.isCompleted && !covered) {
-          fadeGuard ??= Timer(const Duration(milliseconds: 500), cover);
-        } else {
-          cover();
-        }
-      },
+      // Neither presentation nor impression guarantees an opaque ad.
+      // Keep the previous screen through entry, even for slow transitions.
+      onAdShowedFullScreenContent: (_) => shown(),
+      onAdImpression: (_) => shown(),
       onAdWillDismissFullScreenContent: (_) => cover(),
       onAdDismissedFullScreenContent: (_) {
         shown();

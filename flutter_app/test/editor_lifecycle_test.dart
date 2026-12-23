@@ -138,20 +138,10 @@ void main() {
           find.byKey(const ValueKey('modal-input')),
           'TEST-123',
         );
-        store.failDraft = true;
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
-        expect(find.byKey(const ValueKey('input-modal')), findsOneWidget);
-        expect(
-          t.widget<TextField>(find.byType(TextField)).controller!.text,
-          'TEST-123',
-        );
-        store.failDraft = false;
-        await tap(find.byKey(const ValueKey('draft-retry')));
-        expect(
-          store.state.drafts.values.last["pendingInput"]["text"],
-          'TEST-123',
-        );
+        expect(store.draftWrites, 0);
+        expect(store.state.drafts, isEmpty);
         expect(find.byKey(const ValueKey('input-modal')), findsNothing);
       } else {
         if (what == 'past') {

@@ -57,7 +57,6 @@ class VoiceInput extends ChangeNotifier {
       }
       _finalReceived = args['final'] == true && words.trim().isNotEmpty;
     }
-    if (args['error'] == true) message = '音声入力を停止しました\n文字入力でも続けられます';
     if (args['done'] == true) {
       if (!_finalReceived && draft.preview.isNotEmpty) {
         message = '途中の文字を残しました\n内容を確認してください';

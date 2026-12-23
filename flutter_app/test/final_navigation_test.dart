@@ -153,24 +153,23 @@ void main() {
       semantics.dispose();
     },
   );
-  testWidgets(
-    'bottom Home leaves editing through persisted draft and can resume it',
-    (t) async {
-      final store = await mount(t, size: const Size(390, 844), scale: 1);
-      await t.tap(find.byKey(const ValueKey('home-write')));
-      await t.pumpAndSettle();
-      t.widget<Slider>(find.byType(Slider)).onChanged!(87);
-      await t.pump();
-      await t.tap(find.byKey(const ValueKey('nav-action-0')));
-      await t.pumpAndSettle();
-      expect(find.byType(DiaryEditor), findsNothing);
-      expect(store.state.drafts[targetDate(DateTime.now())]!['score'], '87');
-      await t.tap(find.byKey(const ValueKey('home-write')));
-      await t.pumpAndSettle();
-      expect(t.widget<Slider>(find.byType(Slider)).value, 87);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('bottom Home leaves editing without retaining a score', (
+    t,
+  ) async {
+    final store = await mount(t, size: const Size(390, 844), scale: 1);
+    await t.tap(find.byKey(const ValueKey('home-write')));
+    await t.pumpAndSettle();
+    t.widget<Slider>(find.byType(Slider)).onChanged!(87);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('nav-action-0')));
+    await t.pumpAndSettle();
+    expect(find.byType(DiaryEditor), findsNothing);
+    expect(store.state.drafts, isEmpty);
+    await t.tap(find.byKey(const ValueKey('home-write')));
+    await t.pumpAndSettle();
+    expect(t.widget<Slider>(find.byType(Slider)).value, 50);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'calendar unrecorded selection keeps date and fixed scene through autosave',
     (t) async {

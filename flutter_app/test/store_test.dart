@@ -70,7 +70,7 @@ void main() {
       ...draft,
       'pendingInput': {'text': '変更'},
     });
-    expect(backupDue(edited), isTrue);
+    expect(backupDue(edited), isFalse);
     expect(edited.drafts, contains(entry.date));
   });
 

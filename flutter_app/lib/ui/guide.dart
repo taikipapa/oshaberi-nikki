@@ -26,13 +26,13 @@ class GuidePage extends StatelessWidget {
     (Icons.history, '過去の日記も書ける？', 'カレンダーで書きたい日をタップ'),
     (Icons.edit_outlined, '編集ボタンはどこ？', 'カレンダーから開くと鉛筆が出ます'),
     (
-      Icons.mic_off_outlined,
+      Icons.mic,
       '音声入力ができないときは？',
       platform == TargetPlatform.iOS ? '設定でマイクと音声認識の許可を確認' : '端末の設定でマイクの許可を確認',
     ),
     (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '解放日を含む7日間です\n8日目の午前0時に終了します'),
-    (Icons.history, '書きかけの続きは？', '同じ日を開き本文の入力を選択'),
-    (Icons.replay, '音声をやり直すには？', '「やり直す」を少し長く押すと\n直前の音声入力を取り消せます'),
+    (Icons.history, '入力途中で画面を離れると？', '保存前の内容は残りません'),
+    (Icons.replay, '音声をやり直すには？', '「やり直す」を押すと\n直前の音声入力を取り消せます'),
     ..._connection,
   ];
 
@@ -49,7 +49,7 @@ class GuidePage extends StatelessWidget {
     (Icons.today, 'キャラの順番', '選択中が先頭\nジャンル内は使用日数順'),
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
     (Icons.mic, '音声入力の時間', '無料は合計1分\nプレミアムは合計5分'),
-    (Icons.mic_off_outlined, '音声入力の再開', '端末により早く止まることがあります\n残り時間があればマイクで再開'),
+    (Icons.mic, '音声入力の再開', '端末により早く止まることがあります\n残り時間があればマイクで再開'),
     ..._connection,
   ];
 

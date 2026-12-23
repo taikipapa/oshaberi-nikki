@@ -120,7 +120,6 @@ void main() {
   });
   Future<MemoryStore> mount(
     WidgetTester t, {
-    String baseline = '',
     int score = 50,
     Size size = const Size(390, 844),
     double scale = 1,
@@ -138,21 +137,12 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     keyboardFixture.value = 0;
     final store = MemoryStore();
-    final date = targetDate(DateTime.now());
     store.current = store.current.copy(
       settings: DiarySettings({
         ...store.state.settings.stored,
         'selectedCharacterId': 'miria',
       }),
-      drafts: {
-        date: {
-          'targetDate': date,
-          'phase': 'choice',
-          'score': score.toString(),
-          'content': baseline,
-          'characterId': 'miria',
-        },
-      },
+      drafts: const {},
     );
     final theme = DiaryTheme.light;
     await t.pumpWidget(
@@ -221,6 +211,14 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('home-write')));
     await t.pumpAndSettle();
+    final slider = find.byKey(const ValueKey('score-slider'));
+    expect(slider, findsOneWidget);
+    expect(store.state.drafts, isEmpty);
+    t.widget<Slider>(slider).onChanged!(score.toDouble());
+    await t.pumpAndSettle();
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    expect(store.state.drafts, isEmpty);
     return store;
   }
 
@@ -258,10 +256,29 @@ void main() {
 
   Future<void> open(WidgetTester t, String mode, {String? sample}) async {
     final before = tokens.length;
+    final frame = t.getRect(find.byKey(const ValueKey('editor-portrait')));
+    final comment = t.getRect(find.byKey(const ValueKey('editor-comment')));
     await t.tap(find.byKey(ValueKey('choose-$mode')));
+    if (mode == 'voice') {
+      for (final ms in [0, 16, 50, 100]) {
+        await t.pump(Duration(milliseconds: ms));
+        if (find.byKey(const ValueKey('voice-comment')).evaluate().isNotEmpty) {
+          expect(
+            t.getRect(find.byKey(const ValueKey('voice-portrait'))),
+            frame,
+          );
+          expect(
+            t.getRect(find.byKey(const ValueKey('voice-comment'))),
+            comment,
+          );
+        }
+      }
+    }
     await t.pumpAndSettle();
     if (mode == 'voice') {
       expect(tokens.length, before);
+      expect(t.getRect(find.byKey(const ValueKey('voice-portrait'))), frame);
+      expect(t.getRect(find.byKey(const ValueKey('voice-comment'))), comment);
       expect(find.byKey(const ValueKey('voice-edit-pen')), findsNothing);
       final start = find.byKey(const ValueKey('voice-start'));
       expect(t.getSize(start), const Size.square(124));
@@ -313,31 +330,16 @@ void main() {
         expect(back, findsNothing);
         expect(find.text('長押し'), findsNothing);
         final point = t.getCenter(redo);
-        await t.tapAt(t.getTopRight(redo) + const Offset(12, 2));
-        for (final mode in ['short', 'move', 'cancel', 'second']) {
-          final finger = await t.startGesture(point);
-          await t.pump(const Duration(milliseconds: 249));
-          if (mode == 'short') await finger.up();
-          if (mode == 'move') await finger.moveBy(const Offset(2, 0));
-          if (mode == 'cancel') await finger.cancel();
-          if (mode == 'second') {
-            final other = await t.startGesture(point + const Offset(2, 1));
-            await other.up();
-          }
-          await t.pump(const Duration(milliseconds: 5));
-          if (mode == 'move' || mode == 'second') await finger.up();
-          expect(field(t).controller!.value, composing);
-        }
-        final finger = await t.startGesture(point);
-        await t.pump(const Duration(milliseconds: 249));
+        final cancelled = await t.startGesture(point);
+        await cancelled.cancel();
+        await t.pump();
         expect(field(t).controller!.value, composing);
-        await t.pump(const Duration(milliseconds: 1));
+        await t.tap(redo);
         await t.pump();
         expect(field(t).controller!.text, isEmpty);
         expect(field(t).controller!.value.composing, TextRange.empty);
         expect(back, findsOneWidget);
         expect(redo, findsNothing);
-        await finger.up();
         await t.pumpAndSettle();
         expect(dialog, findsOneWidget);
         expect(field(t).focusNode!.hasFocus, isTrue);
@@ -363,40 +365,30 @@ void main() {
     );
   }
   testWidgets(
-    'skip asks before discarding pending manual text and cancel retains it',
+    'dismissed text is discarded and score-only save needs no draft confirmation',
     (t) async {
       final store = await mount(t);
       await open(t, 'manual');
       await t.enterText(find.byKey(const ValueKey('modal-input')), '未確定の本文');
+      await t.pump(const Duration(seconds: 2));
+      expect(field(t).controller!.text, '未確定の本文');
+      expect(store.state.drafts, isEmpty);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      Future<void> skip() async {
-        await t.tap(find.byKey(const ValueKey('skip-content')));
-        await t.pumpAndSettle();
-      }
-
-      await skip();
-      await capture(t, 'pending-confirm');
       expect(store.attempts, isEmpty);
-      await t.tap(find.text('キャンセル'));
+      expect(store.state.drafts, isEmpty);
+      await t.tap(find.byKey(const ValueKey('skip-content')));
       await t.pumpAndSettle();
-      expect(
-        jsonMap(
-          store.state.drafts[targetDate(DateTime.now())]!['pendingInput'],
-        )['text'],
-        '未確定の本文',
-      );
-      await skip();
-      await t.tap(find.text('破棄して保存'));
-      await t.pumpAndSettle();
+      expect(find.text('破棄して保存'), findsNothing);
       expect(store.attempts.single.content, '');
+      expect(store.state.drafts, isEmpty);
       await t.pumpWidget(const SizedBox());
     },
   );
   testWidgets(
-    'manual keyboard keeps fixed background and buttons visible; close preserves independent pending text',
+    'manual keyboard keeps fixed background and closing discards temporary text',
     (t) async {
-      final store = await mount(t, baseline: '\u5143\u306e\u672c\u6587');
+      final store = await mount(t);
       final portrait = t.getRect(find.byKey(const ValueKey('editor-portrait'))),
           bubble = t.getRect(find.byKey(const ValueKey('editor-comment'))),
           banner = t.getRect(find.byKey(const ValueKey('diary-banner-slot')));
@@ -444,7 +436,7 @@ void main() {
         find.byKey(const ValueKey('nav-action-0')).hitTestable(),
         findsNothing,
       );
-      for (final key in ['input-ok', 'input-redo']) {
+      for (final key in ['input-ok', 'input-close']) {
         expect(
           t.getRect(find.byKey(ValueKey(key))).bottom,
           lessThanOrEqualTo(544),
@@ -455,12 +447,8 @@ void main() {
         '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
       );
       await t.pump(const Duration(seconds: 1));
-      final draft = store.state.drafts[targetDate(DateTime.now())]!;
-      expect(draft['content'], '\u5143\u306e\u672c\u6587');
-      expect(
-        jsonMap(draft['pendingInput'])['text'],
-        '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
-      );
+      expect(store.state.drafts, isEmpty);
+      expect(field(t).controller!.text, 'まだ確定しない\n新しい候補');
       expect(store.attempts, isEmpty);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
@@ -474,18 +462,13 @@ void main() {
       await t.pumpAndSettle();
       expect(t.widget<DiaryAdBanner>(find.byType(DiaryAdBanner)).visible, true);
       await open(t, 'manual');
-      expect(
-        field(t).controller!.text,
-        '\u307e\u3060\u78ba\u5b9a\u3057\u306a\u3044\n\u65b0\u3057\u3044\u5019\u88dc',
-      );
-      await t.enterText(find.byKey(const ValueKey('modal-input')), '再開後の変更');
-      final hold = await t.startGesture(
-        t.getCenter(find.byKey(const ValueKey('input-redo'))),
-      );
-      await t.pump(const Duration(milliseconds: 250));
+      expect(field(t).controller!.text, isEmpty);
+      expect(store.state.drafts, isEmpty);
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '新しい入力');
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('input-redo')));
       await t.pump();
       expect(field(t).controller!.text, isEmpty);
-      await hold.up();
       await t.pumpAndSettle();
       expect(find.byType(DiaryInputModal), findsOneWidget);
       expect(store.attempts, isEmpty);
@@ -525,10 +508,10 @@ void main() {
     },
   );
   testWidgets(
-    'voice partial replaces current text; redo protects baseline and invalidates old take; OK saves once',
+    'voice partial replaces current text; redo clears the current take and invalidates old take; OK saves once',
     (t) async {
       await verifiedMembership();
-      final store = await mount(t, baseline: '\u5143\u306e\u672c\u6587\n');
+      final store = await mount(t);
       await open(t, 'voice');
       expect(tokens.length, 1);
       expect(find.bySemanticsLabel(RegExp('準備')), findsOneWidget);
@@ -537,16 +520,10 @@ void main() {
       final old = tokens.last;
       await event(old, '\u4eca\u65e5\u306f', ready: true);
       await t.pump();
-      expect(
-        field(t).controller!.text,
-        '\u5143\u306e\u672c\u6587\n\u4eca\u65e5\u306f',
-      );
+      expect(field(t).controller!.text, '\u4eca\u65e5\u306f');
       await event(old, '\u4eca\u65e5\u306f\u516c\u5712\u3078');
       await t.pump();
-      expect(
-        field(t).controller!.text,
-        '\u5143\u306e\u672c\u6587\n\u4eca\u65e5\u306f\u516c\u5712\u3078',
-      );
+      expect(field(t).controller!.text, '\u4eca\u65e5\u306f\u516c\u5712\u3078');
       expect(find.byKey(const ValueKey('input-ok')), findsNothing);
       final stop = find.byKey(const ValueKey('voice-stop'));
       final rect = t.getRect(stop);
@@ -559,47 +536,18 @@ void main() {
         const Size.square(80),
       );
       final redo = find.byKey(const ValueKey('input-redo'));
-      final point = t.getCenter(redo);
-      final original = field(t).controller!.text;
+      expect(find.byIcon(Icons.mic), findsOneWidget);
       await t.tap(redo);
-      final outside = await t.startGesture(point + const Offset(53, 0));
-      await t.pump(const Duration(milliseconds: 550));
-      await outside.up();
-      for (final cancel in ['move', 'cancel', 'short', 'second']) {
-        final g = await t.startGesture(point);
-        await t.pump(const Duration(milliseconds: 249));
-        expect(field(t).controller!.text, original);
-        if (cancel == 'move') await g.moveBy(const Offset(1, 0));
-        if (cancel == 'second') {
-          final other = await t.startGesture(point + const Offset(55, 0));
-          await other.up();
-        }
-        if (cancel == 'cancel') {
-          await g.cancel();
-        } else if (cancel == 'short') {
-          await g.up();
-        }
-        await t.pump(const Duration(milliseconds: 30));
-        if (cancel == 'move' || cancel == 'second') await g.up();
-        expect(field(t).controller!.text, original);
-      }
-      final hold = await t.startGesture(point);
-      await t.pump(const Duration(milliseconds: 250));
-      await t.pump();
-      expect(find.text('戻る'), findsOneWidget);
-      await hold.up();
       await t.pumpAndSettle();
       expect(find.text('戻る'), findsOneWidget);
-
-      await t.pumpAndSettle();
       expect(tokens.length, 1);
       await t.tap(find.byKey(const ValueKey('voice-continue')));
       await t.pumpAndSettle();
       expect(tokens.length, 2);
-      expect(field(t).controller!.text, '\u5143\u306e\u672c\u6587\n');
+      expect(field(t).controller!.text, isEmpty);
       await event(old, '\u53e4\u3044\u78ba\u5b9a', done: true);
       await t.pump();
-      expect(field(t).controller!.text, '\u5143\u306e\u672c\u6587\n');
+      expect(field(t).controller!.text, isEmpty);
       await event(tokens.last, '\u65b0\u3057\u3044\u672c\u6587');
       await t.pump();
       finalText = '\u65b0\u3057\u3044\u672c\u6587\u306e\u78ba\u5b9a';
@@ -611,17 +559,17 @@ void main() {
       expect(store.attempts.length, 1);
       expect(
         store.state.entries[targetDate(DateTime.now())]!.content,
-        '\u5143\u306e\u672c\u6587\n\u65b0\u3057\u3044\u672c\u6587\u306e\u78ba\u5b9a',
+        '\u65b0\u3057\u3044\u672c\u6587\u306e\u78ba\u5b9a',
       );
       expect(find.byType(DiaryInputModal), findsNothing);
       await t.pumpWidget(const SizedBox());
     },
   );
   testWidgets(
-    'permission pending close and background never lose pending text or restart recording',
+    'voice text stays in memory during backgrounding and is discarded on close',
     (t) async {
       permission = Completer<bool>();
-      final store = await mount(t, baseline: '\u57fa\u6e96');
+      final store = await mount(t);
       await open(t, 'voice');
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
@@ -629,10 +577,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(DiaryInputModal), findsNothing);
       expect(store.attempts, isEmpty);
-      expect(
-        store.state.drafts[targetDate(DateTime.now())]!['content'],
-        '\u57fa\u6e96',
-      );
+      expect(store.state.drafts, isEmpty);
       permission = null;
       await open(t, 'voice');
       await event(
@@ -645,19 +590,21 @@ void main() {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pumpAndSettle();
-      final pending = jsonMap(
-        store.state.drafts[targetDate(DateTime.now())]!['pendingInput'],
-      );
-      expect(
-        pending['text'],
-        '\u57fa\u6e96\u4e2d\u65ad\u524d\u306e\u5019\u88dc',
-      );
+      expect(store.state.drafts, isEmpty);
       final count = tokens.length;
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
       expect(tokens.length, count);
+      expect(field(t).controller!.text, '中断前の候補');
+      expect(store.state.drafts, isEmpty);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await open(t, 'manual');
+      expect(field(t).controller!.text, isEmpty);
+      expect(store.state.drafts, isEmpty);
+      expect(store.attempts, isEmpty);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       await t.pumpWidget(const SizedBox());
@@ -726,10 +673,7 @@ void main() {
   testWidgets('manual OK failure preserves the full candidate for retry', (
     t,
   ) async {
-    final store = await mount(
-      t,
-      baseline: '\u524d\u304b\u3089\u3042\u308b\u672c\u6587',
-    );
+    final store = await mount(t);
     await open(t, 'manual');
     await t.enterText(
       find.byKey(const ValueKey('modal-input')),
@@ -759,16 +703,11 @@ void main() {
     'permission denial stays readable and close remains reachable on small display',
     (t) async {
       permission = Completer<bool>();
-      await mount(
-        t,
-        size: const Size(320, 568),
-        scale: 1.3,
-        baseline: '\u5143\u306e\u672c\u6587',
-      );
+      await mount(t, size: const Size(320, 568), scale: 1.3);
       await open(t, 'voice');
       permission!.complete(false);
       await t.pumpAndSettle();
-      expect(field(t).controller!.text, '\u5143\u306e\u672c\u6587');
+      expect(field(t).controller!.text, isEmpty);
       expect(
         find.byKey(const ValueKey('input-close')).hitTestable(),
         findsOneWidget,
@@ -819,7 +758,6 @@ void main() {
         await verifiedMembership(paid: paid);
         final store = await mount(
           t,
-          baseline: '今日は久しぶりに',
           size: small ? const Size(320, 568) : const Size(393, 852),
           scale: small ? 1.6 : 1,
           score: 92,
@@ -878,6 +816,11 @@ void main() {
         expect(micRect.size, const Size.square(124));
         expect(t.getCenter(stop).dx, closeTo(t.getCenter(f).dx, 0.1));
         await capture(t, '$name-listen');
+        expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
+        expect(
+          find.descendant(of: stop, matching: find.byIcon(Icons.mic)),
+          findsNothing,
+        );
         final motion = find.byKey(const ValueKey('voice-motion'));
         bool moving() => !t.widget<Transform>(motion).transform.isIdentity();
         expect(moving(), isFalse);
@@ -901,15 +844,19 @@ void main() {
         await event(original, part, speaking: false);
         await t.pumpAndSettle();
         finalText = '$part\nまた行こう。';
+        expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
         if (small) {
-          await t.tap(stop);
+          await t.tapAt(paid ? originalRect.center : const Offset(25, 540));
         } else {
           await t.tapAt(t.getTopLeft(f) + const Offset(50, 36));
         }
         await t.pumpAndSettle();
         expect(field(t).readOnly, isFalse);
-        expect(field(t).controller!.text, '今日は久しぶりに$finalText');
+        expect(field(t).controller!.text, finalText);
         expect(store.attempts, isEmpty);
+        expect(field(t).focusNode!.hasFocus, isFalse);
+        expect(find.byIcon(Icons.mic_off_rounded), findsNothing);
+        if (!small) await t.tapAt(t.getTopLeft(f) + const Offset(50, 36));
         if (small) expect(resume, findsOneWidget);
         if (small) {
           expect(pen, findsOneWidget);
@@ -981,7 +928,7 @@ void main() {
               .getClip(t.getSize(clip));
           expect(
             t.getTopLeft(clip).dy + visible.bottom,
-            t.getRect(card).bottom,
+            lessThanOrEqualTo(t.getRect(card).bottom),
           );
           t.view.viewInsets = FakeViewPadding(bottom: inset * 2);
           await t.pumpAndSettle();
@@ -1003,6 +950,11 @@ void main() {
         expect(find.text('長押し'), findsNothing);
         expect(find.text('保存'), findsOneWidget);
         expect(pen, findsOneWidget);
+        expect(find.byKey(const ValueKey('voice-wave')), findsNothing);
+        expect(
+          find.descendant(of: resume, matching: find.byIcon(Icons.mic)),
+          findsOneWidget,
+        );
         await capture(t, '$name-stopped');
         {
           await t.tap(resume);
@@ -1158,10 +1110,10 @@ void main() {
     },
   );
   testWidgets(
-    'a finger held through OS stop cannot erase and accessibility asks first',
+    'a finger held through OS stop cannot erase and accessibility can reset with a tap',
     (t) async {
       await verifiedMembership();
-      final store = await mount(t, baseline: '既存');
+      final store = await mount(t);
       await open(t, 'voice');
       await event(tokens.single, '追記', ready: true);
       await t.pumpAndSettle();
@@ -1173,17 +1125,11 @@ void main() {
       await t.pumpAndSettle();
       await t.pump(const Duration(milliseconds: 550));
       await finger.up();
-      expect(field(t).controller!.text, '既存追記');
-      for (final accept in [false, true]) {
-        final node = t.getSemantics(find.bySemanticsLabel('やり直す'));
-        node.owner!.performAction(node.id, ui.SemanticsAction.tap);
-        await t.pumpAndSettle();
-        expect(find.text('今回の入力を取り消しますか？'), findsOneWidget);
-        expect(field(t).controller!.text, '既存追記');
-        await t.tap(find.text(accept ? '取り消す' : 'キャンセル'));
-        await t.pumpAndSettle();
-        expect(field(t).controller!.text, accept ? '既存' : '既存追記');
-      }
+      expect(field(t).controller!.text, '追記');
+      final node = t.getSemantics(find.byKey(const ValueKey('input-redo')));
+      node.owner!.performAction(node.id, ui.SemanticsAction.tap);
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, isEmpty);
       expect(store.attempts, isEmpty);
       expect(tokens, hasLength(1));
       await t.pumpWidget(const SizedBox());

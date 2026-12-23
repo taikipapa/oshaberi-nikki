@@ -123,9 +123,7 @@ void main() {
   }
 
   for (final recover in [true, false]) {
-    testWidgets('orphan needs confirmation before recovery=$recover', (
-      t,
-    ) async {
+    testWidgets('legacy draft never skips score orphan=$recover', (t) async {
       final (store, _) = await mount(t);
       final now = DateTime.now();
       final date = dateKey(DateTime(now.year, now.month, 1));
@@ -133,7 +131,7 @@ void main() {
       store.current = store.current.copy(
         entries: {...store.state.entries}..remove(date),
         draft: {
-          'baseUpdatedAt': original.updatedAt,
+          'baseUpdatedAt': recover ? original.updatedAt : null,
           'content': '前の下書き',
           'score': '55',
           'targetDate': date,
@@ -147,16 +145,9 @@ void main() {
       await tap(find.text('カレンダー').last);
       final day = find.byKey(ValueKey('calendar-date-$date'));
       await tap(day);
-      const prompt = '削除した日記の下書きを使いますか？\n新しく書くとこの下書きは消えます';
-      expect(find.text(prompt), findsOneWidget);
-      expect(find.bySemanticsLabel(prompt), findsOneWidget);
-      await tap(find.text('キャンセル'));
-      expect(store.state.drafts[date]!['baseUpdatedAt'], original.updatedAt);
-      await tap(day);
-      await tap(find.text(recover ? '下書きを使う' : '新しく書く'));
-      final editor = t.widget<DiaryEditor>(find.byType(DiaryEditor));
-      expect(editor.restored?['baseUpdatedAt'], isNull);
-      expect(editor.restored?['content'], recover ? '前の下書き' : null);
+      expect(find.text('以前の下書きがあります'), findsNothing);
+      expect(t.widget<Slider>(find.byType(Slider)).value, 50);
+      expect(store.state.drafts[date]!['content'], '前の下書き');
       await t.pumpWidget(const SizedBox());
     });
   }
@@ -180,10 +171,7 @@ void main() {
       await calendar();
       await key('view-edit');
       await key('editor-back');
-      expect(
-        store.state.drafts[date]!['baseUpdatedAt'],
-        store.state.entries[date]!.updatedAt,
-      );
+      expect(store.state.drafts[date], isNull);
       await calendar();
       await key('view-delete');
       const warning = 'この操作は元に戻せません';
@@ -192,7 +180,7 @@ void main() {
       await tap(find.text('削除する'));
       expect(store.state.drafts.containsKey(date), false);
       await key('calendar-date-$date');
-      expect(t.widget<DiaryEditor>(find.byType(DiaryEditor)).restored, isNull);
+      expect(t.widget<Slider>(find.byType(Slider)).value, 50);
       await tap(find.text('この点数で次へ'));
       await key('skip-content');
       expect(store.expected, isNull);
@@ -413,7 +401,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('view-delete')));
     await t.pumpAndSettle();
-    const warning = '編集中の下書きは残ります\n削除した日記は元に戻せません';
+    const warning = 'この操作は元に戻せません';
     expect(find.text(warning), findsOneWidget);
     expect(find.bySemanticsLabel(warning), findsOneWidget);
     expect(find.text('キャンセル').hitTestable(), findsOneWidget);

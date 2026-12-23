@@ -200,7 +200,7 @@ class BackupService {
         original = store.state;
       }
     }
-    progress(1, '日記と下書きを確認しています');
+    progress(1, '日記を確認しています');
     final clear = await compute(_prepare, original);
     final digest = fingerprint(clear);
     try {
@@ -292,7 +292,7 @@ class BackupService {
         ? await _transform('open', sealed, password)
         : await compute(unwrapPlain, sealed);
     try {
-      progress(3, '日記・下書き・設定を検証しています');
+      progress(3, '日記と設定を検証しています');
       final data = await compute(BackupData.decode, clear);
       return RestorePlan(base ?? store.state, data);
     } finally {

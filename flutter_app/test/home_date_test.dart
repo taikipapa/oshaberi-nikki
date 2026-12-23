@@ -551,7 +551,7 @@ void main() {
       },
     );
   }
-  testWidgets('midnight does not retarget an active save or calendar draft', (
+  testWidgets('midnight keeps the save date and calendar ignores old drafts', (
     t,
   ) async {
     final store = await mount(t, DateTime(2026, 12, 17, 23, 59, 50));
@@ -572,7 +572,8 @@ void main() {
     await t.pumpAndSettle();
     final editor = t.widget<DiaryEditor>(find.byType(DiaryEditor));
     expect(editor.date, '2026-12-15');
-    expect(editor.restored!['content'], '以前の下書き');
+    expect(t.widget<Slider>(find.byType(Slider)).value, 50);
+    expect(store.draftWrites, 0);
     await t.pumpWidget(const SizedBox());
   });
 }

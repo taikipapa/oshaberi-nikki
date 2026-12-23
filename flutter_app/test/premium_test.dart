@@ -185,7 +185,7 @@ void main() {
             expect(t.widget<Text>(thanks).maxLines, 2);
             expect(find.textContaining('次回更新'), findsNothing);
             expect(c.active, isTrue);
-            expect(c.busy, isTrue);
+            expect(c.busy, isFalse);
             await t.pump(const Duration(milliseconds: 16));
             expect(surface(), first);
             await t.pump(const Duration(milliseconds: 500));
@@ -208,7 +208,7 @@ void main() {
             expect(await c.manage(), false);
             expect(await management, true);
             expect(api.manages, visit + 1);
-            expect(c.busy, true);
+            expect(c.busy, isFalse);
             await t.pump();
             await t.tap(change);
             await t.pumpAndSettle();

@@ -103,14 +103,6 @@ List<Fields> backupTransactions(DiaryState state) {
   ];
 }
 
-Fields _draft(Fields d) {
-  final clean = _only(d, draftKeys);
-  if (d['pendingInput'] is Map) {
-    clean['pendingInput'] = _only(jsonMap(d['pendingInput']), inputKeys);
-  }
-  return clean;
-}
-
 Fields _preferences(DiarySettings s) {
   final result = _only(s.stored, preferenceKeys);
   final theme = result['uiTheme'];
@@ -137,9 +129,9 @@ Fields portableData(DiaryState s) => {
     for (final date in s.entries.keys.toList()..sort())
       _only(s.entries[date]!.fields, entryKeys),
   ],
-  'drafts': [
-    for (final date in s.drafts.keys.toList()..sort()) _draft(s.drafts[date]!),
-  ],
+  // Keep the v1 container readable by older releases. The field is always
+  // empty and contains no text or metadata from unfinished entries.
+  'drafts': const [],
   'preferences': _preferences(s.settings),
 };
 Uint8List backupBytes(DiaryState s) =>
@@ -170,11 +162,34 @@ DiaryState trackBackup(DiaryState s, {DiaryState? previous}) {
   final changedCharacter =
       selection is String && selection != prefs['selectedCharacterId'];
   if (changedCharacter) prefs['selectedCharacterId'] = selection;
+  // Normalize a proven clean pre-upgrade checkpoint exactly once. Never
+  // bless changes to the diary or overwrite a new destination's checkpoint.
+  final normalize =
+      previous != null &&
+      previous.drafts.isNotEmpty &&
+      old != null &&
+      old['entriesOnly'] != true &&
+      old['saved'] != null &&
+      (old['autoCurrent'] ?? old['current']) == old['saved'] &&
+      old['saved'] == local['saved'] &&
+      old['folder'] == local['folder'];
   return s.copy(
     settings: DiarySettings({
       ...s.settings.fields,
       backupKey: {
         ...local,
+        'entriesOnly': true,
+        if (normalize)
+          'saved': fingerprint(
+            backupBytes(
+              previous.copy(
+                settings: DiarySettings({
+                  ...previous.settings.stored,
+                  if (selection is String) 'selectedCharacterId': selection,
+                }),
+              ),
+            ),
+          ),
         'current': digest,
         if (selection is String) 'autoSelection': selection,
         'autoCurrent': changedCharacter
@@ -188,15 +203,27 @@ DiaryState trackBackup(DiaryState s, {DiaryState? previous}) {
 
 bool backupDue(DiaryState s) {
   final local = localBackup(s);
-  return local['folder'] is String &&
-      (local['autoPolicyPending'] == true ||
-          (local['autoCurrent'] ?? local['current']) != local['saved']);
+  if (local['folder'] is! String) return false;
+  if (local['autoPolicyPending'] == true) return true;
+  if ((local['autoCurrent'] ?? local['current']) == local['saved']) {
+    return false;
+  }
+  // The previous release may have tracked a new draft since its last
+  // successful backup. Recheck the portable entries before prompting.
+  if (local['entriesOnly'] != true && s.drafts.isNotEmpty) {
+    final data = portableData(s);
+    final selection = local['autoSelection'];
+    if (selection is String) {
+      (data['preferences'] as Fields)['selectedCharacterId'] = selection;
+    }
+    return fingerprint(utf8.encode(canonicalJson(data))) != local['saved'];
+  }
+  return true;
 }
 
 class BackupData {
-  BackupData._(this.entries, this.drafts, this.preferences);
+  BackupData._(this.entries, this.preferences);
   final Map<String, DiaryEntry> entries;
-  final Map<String, Fields> drafts;
   final Fields preferences;
   factory BackupData.decode(Uint8List bytes) {
     _require(bytes.isNotEmpty && bytes.length <= backupLimit - 52);
@@ -224,13 +251,14 @@ class BackupData {
       _require(!entries.containsKey(e.date) && ids.add(e.id));
       entries[e.date] = e;
     }
-    final drafts = <String, Fields>{};
+    // Validate the old v1 envelope, but discard draft data before preview.
+    final drafts = <String>{};
     for (final raw in root['drafts']) {
       final d = _strict(raw, draftKeys);
       final date = d['targetDate'],
           score = d['score'],
           base = d['baseUpdatedAt'];
-      _require(date is String && validDate(date) && !drafts.containsKey(date));
+      _require(date is String && validDate(date) && !drafts.contains(date));
       _require(d['content'] == null || d['content'] is String);
       _require(
         score == null ||
@@ -258,7 +286,7 @@ class BackupData {
               (input['accepted'] == null || input['accepted'] is bool),
         );
       }
-      drafts[date as String] = d;
+      drafts.add(date as String);
     }
     final prefs = _strict(root['preferences'], preferenceKeys);
     DiarySettings(prefs);
@@ -268,48 +296,31 @@ class BackupData {
       _strict(prefs['uiTheme'], {'version', 'kind'});
       _require(supportedUiTheme(prefs['uiTheme']));
     }
-    return BackupData._(entries, drafts, prefs);
+    return BackupData._(entries, prefs);
   }
 }
 
 class RestorePlan {
   RestorePlan(this.base, this.source) {
     final ownIds = {for (final e in base.entries.values) e.id: e.date};
-    for (final date in {...source.entries.keys, ...source.drafts.keys}) {
-      final incoming = source.entries[date], local = base.entries[date];
-      final draft = source.drafts[date], previous = base.drafts[date];
-      if (incoming != null &&
-          ownIds.containsKey(incoming.id) &&
-          ownIds[incoming.id] != date) {
+    for (final incoming in source.entries.values) {
+      final date = incoming.date;
+      final local = base.entries[date];
+      if (ownIds.containsKey(incoming.id) && ownIds[incoming.id] != date) {
         conflicts.add(date);
-        continue;
-      }
-      final sameEntry =
-          incoming != null &&
-          local != null &&
-          canonicalJson(incoming.fields) ==
-              canonicalJson(_only(local.fields, entryKeys));
-      final sameDraft =
-          draft != null &&
-          previous != null &&
-          canonicalJson(draft) == canonicalJson(_draft(previous));
-      if ((incoming != null && local != null && !sameEntry) ||
-          (draft != null && previous != null && !sameDraft) ||
-          (incoming != null && local == null && previous != null) ||
-          (draft != null && local != null && !sameEntry && !sameDraft)) {
+      } else if (local == null) {
+        additions[date] = incoming;
+      } else if (canonicalJson(incoming.fields) ==
+          canonicalJson(_only(local.fields, entryKeys))) {
+        duplicates++;
+      } else {
         conflicts.add(date);
-        continue;
       }
-      if (sameEntry) duplicates++;
-      if (sameDraft) duplicates++;
-      if (incoming != null && local == null) additions[date] = incoming;
-      if (draft != null && previous == null) newDrafts[date] = draft;
     }
   }
   final DiaryState base;
   final BackupData source;
   final additions = <String, DiaryEntry>{};
-  final newDrafts = <String, Fields>{};
   final conflicts = <String>{};
   int duplicates = 0;
   DiaryState apply(DiaryState current, {required bool preferences}) {
@@ -317,10 +328,9 @@ class RestorePlan {
       throw StateError('Changed since preview');
     }
     if (conflicts.isNotEmpty) throw StateError('Conflicting dates');
-    if (!preferences && additions.isEmpty && newDrafts.isEmpty) return current;
+    if (!preferences && additions.isEmpty) return current;
     return current.copy(
       entries: {...current.entries, ...additions},
-      drafts: {...current.drafts, ...newDrafts},
       settings: preferences
           ? DiarySettings({...current.settings.fields, ...source.preferences})
           : null,

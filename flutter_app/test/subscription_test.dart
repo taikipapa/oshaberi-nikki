@@ -35,6 +35,31 @@ void main() {
     await t.pump();
   });
 
+  testWidgets(
+    'opening the plan uses the startup quote without a second lookup',
+    (t) async {
+      final api = Fake(true);
+      final c = Subscription(api, sales: true, clock: () => start);
+      addTearDown(c.dispose);
+      await c.refresh();
+      final price = c.quote!.price;
+      api.readGate = Completer<void>();
+      await t.pumpWidget(
+        MaterialApp(
+          home: PremiumPlanPage(
+            store: ThemeStore(),
+            onChange: () {},
+            chooseTheme: () async {},
+            billing: c,
+          ),
+        ),
+      );
+      await t.pump();
+      expect(c.busy, isFalse);
+      expect(find.text('月額$price'), findsOneWidget);
+      api.readGate!.complete();
+    },
+  );
   for (final apple in [true, false]) {
     testWidgets(
       'restore timeout releases the banner and ignores late access apple=$apple',
@@ -43,6 +68,7 @@ void main() {
         final api = Fake(apple)..restoreGate = late;
         final session = Subscription(api, sales: true, clock: () => start);
         addTearDown(session.dispose);
+        await session.refresh();
         final guard = BannerGuard();
         addTearDown(guard.dispose);
         await t.pumpWidget(
@@ -180,6 +206,7 @@ void main() {
           sandboxExpiration: delayReceipt ? () => receipt.future : null,
         );
         addTearDown(session.dispose);
+        await session.refresh();
         final guard = BannerGuard();
         addTearDown(guard.dispose);
         await t.pumpWidget(
@@ -721,6 +748,7 @@ void main() {
         ..current = info(apple: apple, trial: true, end: end);
       final c = Subscription(api, sales: true, clock: () => start);
       addTearDown(c.dispose);
+      await c.refresh();
       await t.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -785,6 +813,7 @@ void main() {
         clock: () => start,
       );
       addTearDown(c.dispose);
+      await c.refresh();
       await t.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -954,6 +983,7 @@ void main() {
         ..period = const rc.Period(rc.PeriodUnit.week, 1, 'P1W');
       final c = Subscription(api, sales: true, clock: () => start);
       addTearDown(c.dispose);
+      await c.refresh();
       await t.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -967,8 +997,10 @@ void main() {
         ),
       );
       const checking = '購入条件はストアで確認します';
-      expect(find.text(checking), findsOneWidget);
-      expect(find.bySemanticsLabel(checking), findsOneWidget);
+      expect(find.text(checking), findsNothing);
+      expect(find.bySemanticsLabel(checking), findsNothing);
+      expect(find.text('初回7日間無料'), findsOneWidget);
+      expect(find.text('月額￥300'), findsOneWidget);
       await t.pumpAndSettle();
       expect(find.text('初回7日間無料'), findsOneWidget);
       expect(find.text('月額￥300'), findsOneWidget);
@@ -1293,6 +1325,7 @@ void main() {
       final api = Fake(true)..error = rc.PurchasesErrorCode.paymentPendingError;
       final c = Subscription(api, sales: true, clock: () => start);
       addTearDown(c.dispose);
+      await c.refresh();
       await t.pumpWidget(
         MaterialApp(
           home: PremiumPlanPage(

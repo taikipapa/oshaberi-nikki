@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'diary_scene.dart';
 import 'theme_catalog.dart';
 import 'theme.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/gestures.dart' show GestureBinding;
 
 import '../services/voice_input.dart';
 import '../services/subscription.dart';
@@ -26,14 +26,15 @@ class DiaryInputModal extends StatefulWidget {
     required this.initialText,
     required this.voice,
     required this.portrait,
-    required this.onDraft,
+    required this.scene,
+    required this.character,
     this.onAccepting,
   });
-  final VoidCallback? onAccepting;
-  final String mode, baseline, initialText;
+  final Future<void> Function(String)? onAccepting;
+  final String mode, baseline, initialText, character;
+  final DiarySceneLayout scene;
   final VoiceInput voice;
   final Widget Function(double height) portrait;
-  final Future<bool> Function(Map<String, dynamic>) onDraft;
   @override
   State<DiaryInputModal> createState() => _DiaryInputModalState();
 }
@@ -44,7 +45,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   TextEditingController? _frozen;
   final _focus = FocusNode();
   final _scroll = ScrollController();
-  Timer? _draftTimer;
   bool _operation = false, _canPop = false, _listening = false;
   late String _takeBase = widget.baseline;
   bool _foreground = true;
@@ -64,8 +64,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     if (_operation || !_editing) return;
     _focus.unfocus();
     setState(() => _editing = false);
-    _draftTimer?.cancel();
-    unawaited(_persist());
   }
 
   void _stopClock() {
@@ -106,13 +104,11 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     });
   }
 
-  bool _draftFailed = false, _closingFailed = false;
   bool get _voiceMode => widget.mode == 'voice';
   @override
   void initState() {
     super.initState();
-    _buffer = TextEditingController(text: widget.initialText)
-      ..addListener(_scheduleDraft);
+    _buffer = TextEditingController(text: widget.initialText);
     widget.voice.addListener(_onVoice);
     if (_voiceMode) _billing.addListener(_accessChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -122,25 +118,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         _focus.requestFocus();
       }
     });
-  }
-
-  void _scheduleDraft() {
-    if (_operation) return;
-    _closingFailed = false;
-    if (_voiceMode && _listening && _draftTimer?.isActive == true) return;
-    _draftTimer?.cancel();
-    _draftTimer = Timer(const Duration(milliseconds: 700), _persist);
-  }
-
-  Future<bool> _persist() async {
-    final saved = await widget.onDraft({
-      'mode': widget.mode,
-      'baseline': widget.baseline,
-      'text': _buffer.text,
-      'accepted': false,
-    });
-    if (mounted && _draftFailed == saved) setState(() => _draftFailed = !saved);
-    return saved;
   }
 
   void _onVoice() {
@@ -156,10 +133,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       }
       if (!widget.voice.active) {
         _listening = false;
-        if (!_operation) {
-          _draftTimer?.cancel();
-          unawaited(_persist());
-        }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_focus.hasFocus && _scroll.hasClients) {
@@ -172,6 +145,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   void _startTake() {
     if (!mounted ||
+        _operation ||
         !_foreground ||
         !_canStart ||
         !_voiceMode ||
@@ -202,26 +176,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     _listening = false;
   }
 
-  Future<void> _pause({bool edit = false}) async {
+  Future<void> _pause() async {
     if (_operation || !_listening) return;
-    final selection = _buffer.selection;
     setState(() => _operation = true);
-    _draftTimer?.cancel();
     await _stop();
     if (!mounted) return;
     setState(() => _operation = false);
-    if (edit && _foreground) {
-      setState(() => _editing = true);
-      if (selection.isValid && selection.end <= _buffer.text.length) {
-        _buffer.selection = selection;
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _foreground && !_listening && !_operation) {
-          _focus.requestFocus();
-        }
-      });
-    }
-    await _persist();
   }
 
   Future<void> _finish(bool accepted) async {
@@ -236,21 +196,20 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       // Keep the visible transcript stable while the recognizer flushes its
       // final event into the separate buffer used for persistence.
       _frozen = TextEditingController.fromValue(_buffer.value);
-      widget.onAccepting?.call();
     }
-    _draftTimer?.cancel();
     await _stop();
     if (!mounted) return;
-    final saved = await _persist();
-    if (!mounted) return;
-    if (!saved && !accepted) {
-      setState(() {
-        _operation = false;
-        _closingFailed = true;
-      });
-      return;
-    }
     _focus.unfocus();
+    if (accepted) await widget.onAccepting?.call(_buffer.text);
+    if (!mounted) return;
+    if (accepted) {
+      final route = ModalRoute.of<DiaryInputResult>(context);
+      if (route != null && route.isActive) {
+        Navigator.of(context)
+            .removeRoute(route, DiaryInputResult(_buffer.text, accepted: true));
+        return;
+      }
+    }
     setState(() => _canPop = true);
     Navigator.pop(context, DiaryInputResult(_buffer.text, accepted: accepted));
   }
@@ -260,19 +219,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     if (!_voiceMode) {
       // Clear composing text and selection together without touching the saved entry.
       _buffer.clear();
-      _draftTimer?.cancel();
-      await _persist();
+      _focus.requestFocus();
       return;
     }
     setState(() => _operation = true);
-    _draftTimer?.cancel();
     await _stop();
     if (!mounted) return;
     _buffer.value = TextEditingValue(
       text: _takeBase,
       selection: TextSelection.collapsed(offset: _takeBase.length),
     );
-    await _persist();
     if (!mounted) return;
     setState(() => _operation = false);
   }
@@ -284,7 +240,6 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     if (state == AppLifecycleState.inactive &&
         widget.voice.preparing &&
         !widget.voice.recognizing) {
-      unawaited(_persist());
       return;
     }
     if (_operation) return;
@@ -292,10 +247,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       unawaited(_pause());
       return;
     }
-    unawaited(() async {
-      await _stop();
-      await _persist();
-    }());
+    unawaited(_stop());
   }
 
   Widget _back(BuildContext context) => TextButton(
@@ -312,7 +264,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   @override
   Widget build(BuildContext context) {
     final voice = widget.voice;
-    final finishing = _operation || voice.ending;
+    final finishing = _frozen == null && (_operation || voice.ending);
     final status = finishing
         ? '音声を確定中'
         : voice.recognizing
@@ -327,8 +279,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     final tight =
         _voiceMode && (_editing || MediaQuery.viewInsetsOf(context).bottom > 0);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final enlarged = MediaQuery.textScalerOf(context).scale(16) > 20;
+    final scene = widget.scene;
     final showMessage =
         _voiceMode &&
         !voice.active &&
@@ -336,10 +287,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         voice.message != null &&
         !tight &&
         !_operation;
-    final normalHeight = enlarged ? 350.0 : 326.0;
-    final panelHeight = tight
-        ? (MediaQuery.sizeOf(context).height < 650 ? 196.0 : 240.0)
-        : normalHeight;
+    final panelHeight = MediaQuery.sizeOf(context).height < 650 ? 196.0 : 240.0;
     final undo =
         _voiceMode && _buffer.text != _takeBase && _buffer.text.isNotEmpty;
     final enabled = !finishing && (voice.active || (_canStart && !voice.busy));
@@ -358,200 +306,196 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     final large = !_used || voice.active || _listening;
     final showPen = _voiceMode && !large && !tight && !finishing;
     final diameter = large ? 124.0 : 80.0;
+    final field = Stack(
+      fit: StackFit.expand,
+      children: [
+        TextField(
+          key: const ValueKey('modal-input'),
+          controller: _frozen ?? _buffer,
+          focusNode: _focus,
+          scrollController: _scroll,
+          autofocus: !_voiceMode,
+          readOnly: _listening || _operation || (_voiceMode && !_used),
+          onTapOutside: _voiceMode && _editing ? (_) => _applyEdit() : null,
+          style: _voiceMode
+              ? const TextStyle(fontSize: 16, height: 1.45)
+              : null,
+          showCursor: !_listening && !_operation,
+          enableInteractiveSelection: !_operation,
+          onTap: !_voiceMode
+              ? null
+              : () {
+                  if (_operation || !_used) return;
+                  if (!_listening) setState(() => _editing = true);
+                },
+          onChanged: _voiceMode
+              ? (value) => setState(() => _editing = true)
+              : null,
+          expands: true,
+          minLines: null,
+          maxLines: null,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textAlignVertical: TextAlignVertical.top,
+          decoration: InputDecoration(
+            border: _voiceMode && !tight ? InputBorder.none : null,
+            enabledBorder: _voiceMode && !tight ? InputBorder.none : null,
+            focusedBorder: _voiceMode && !tight ? InputBorder.none : null,
+            disabledBorder: _voiceMode && !tight ? InputBorder.none : null,
+            filled: _voiceMode && !tight ? false : null,
+            contentPadding: _voiceMode && !tight
+                ? EdgeInsets.fromLTRB(14, 12, showPen ? 52 : 14, 10)
+                : null,
+            hintMaxLines: 2,
+            isDense: _voiceMode ? true : null,
+            labelText: _voiceMode ? null : '日記の内容',
+            hintText: _voiceMode
+                ? voicePrompts[widget.character] ?? "ゆっくり話してね"
+                : 'ここに入力',
+          ),
+        ),
+        if (showPen)
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: IconButton(
+              key: const ValueKey('voice-edit-pen'),
+              tooltip: '本文を編集',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () {
+                setState(() => _editing = true);
+                _focus.requestFocus();
+              },
+            ),
+          ),
+      ],
+    );
+    final actions = <Widget>[
+      if (_voiceMode && !tight) ...[
+        const SizedBox(height: 8),
+        SizedBox(
+          height: large ? 136 : 80,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Semantics(
+                label: label,
+                button: true,
+                enabled: enabled,
+                liveRegion: true,
+                child: IconButton(
+                  key: ValueKey(
+                    voice.active
+                        ? 'voice-stop'
+                        : !_used
+                        ? 'voice-start'
+                        : _canStart
+                        ? 'voice-continue'
+                        : 'voice-off',
+                  ),
+                  onPressed: !enabled
+                      ? null
+                      : voice.active
+                      ? () => _pause()
+                      : _startTake,
+                  style: IconButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.square(diameter),
+                    maximumSize: Size.square(diameter),
+                    fixedSize: Size.square(diameter),
+                    iconSize: diameter,
+                    shape: const CircleBorder(),
+                  ),
+                  icon: _VoiceMic(
+                    active: voice.recognizing,
+                    speaking: voice.recognizing && voice.speaking,
+                    color: micColor,
+                    diameter: diameter,
+                  ),
+                ),
+              ),
+              if (!_used)
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  child: SizedBox(
+                    width: 74,
+                    child: TextButton(
+                      key: const ValueKey('input-close'),
+                      onPressed: () => _finish(false),
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('戻る'),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+      if (!_voiceMode || (!tight && !large && !finishing)) ...[
+        SizedBox(height: _voiceMode ? 6 : 8),
+        SizedBox(
+          height: _voiceMode ? 50 : 56,
+          child: Row(
+            children: [
+              Expanded(
+                child: _voiceMode
+                    ? undo
+                          ? Center(
+                              child: TextButton(
+                                key: const ValueKey('input-redo'),
+                                onPressed: _redo,
+                                child: const Text('やり直す'),
+                              ),
+                            )
+                          : _back(context)
+                    : ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _buffer,
+                        builder: (context, value, _) => value.text.isEmpty
+                            ? _back(context)
+                            : TextButton(
+                                key: const ValueKey('input-redo'),
+                                onPressed: _redo,
+                                child: const Text('やり直す'),
+                              ),
+                      ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  key: const ValueKey('input-ok'),
+                  onPressed: _operation ? null : () => _finish(true),
+                  child: _voiceMode
+                      ? const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('保存'),
+                        )
+                      : const Text('OK'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ];
     final dialog = Dialog(
       key: const ValueKey('input-modal'),
       alignment: _voiceMode ? Alignment.bottomCenter : null,
       insetPadding: _voiceMode
           ? const EdgeInsets.fromLTRB(10, 0, 10, 8)
-          : const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          : const EdgeInsets.all(16),
       child: SizedBox(
         width: 520,
         height: _voiceMode ? panelHeight : 440,
         child: Padding(
-          padding: tight ? const EdgeInsets.all(10) : const EdgeInsets.all(12),
+          padding: EdgeInsets.all(tight ? 10 : 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showMessage)
-                SizedBox(
-                  height: 36,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(voice.message!, textAlign: TextAlign.center),
-                  ),
-                ),
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    TextField(
-                      key: const ValueKey('modal-input'),
-                      controller: _frozen ?? _buffer,
-                      focusNode: _focus,
-                      scrollController: _scroll,
-                      autofocus: !_voiceMode,
-                      readOnly:
-                          _listening || _operation || (_voiceMode && !_used),
-                      onTapOutside: _voiceMode && _editing
-                          ? (_) => _applyEdit()
-                          : null,
-                      style: _voiceMode
-                          ? const TextStyle(fontSize: 16, height: 1.45)
-                          : null,
-                      showCursor: !_listening && !_operation,
-                      enableInteractiveSelection: !_operation,
-                      onTap: !_voiceMode
-                          ? null
-                          : () {
-                              if (_operation || !_used) return;
-                              if (_listening) {
-                                unawaited(_pause(edit: true));
-                              } else {
-                                setState(() => _editing = true);
-                              }
-                            },
-                      onChanged: _voiceMode
-                          ? (value) => setState(() => _editing = true)
-                          : null,
-                      expands: true,
-                      minLines: null,
-                      maxLines: null,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.newline,
-                      textAlignVertical: TextAlignVertical.top,
-                      decoration: InputDecoration(
-                        contentPadding: showPen
-                            ? const EdgeInsets.fromLTRB(12, 16, 52, 8)
-                            : null,
-                        isDense: _voiceMode ? true : null,
-                        labelText: _voiceMode ? null : '日記の内容',
-                        hintText: _voiceMode ? '話した言葉がここに表示されます' : 'ここに入力',
-                      ),
-                    ),
-                    if (showPen)
-                      Positioned(
-                        right: 2,
-                        bottom: 2,
-                        child: IconButton(
-                          key: const ValueKey('voice-edit-pen'),
-                          tooltip: '本文を編集',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () {
-                            setState(() => _editing = true);
-                            _focus.requestFocus();
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (_voiceMode && !tight) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: large ? 136 : 80,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Semantics(
-                        label: label,
-                        button: true,
-                        enabled: enabled,
-                        liveRegion: true,
-                        child: IconButton(
-                          key: ValueKey(
-                            voice.active
-                                ? 'voice-stop'
-                                : !_used
-                                ? 'voice-start'
-                                : _canStart
-                                ? 'voice-continue'
-                                : 'voice-off',
-                          ),
-                          onPressed: !enabled
-                              ? null
-                              : voice.active
-                              ? () => _pause()
-                              : _startTake,
-                          style: IconButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.square(diameter),
-                            maximumSize: Size.square(diameter),
-                            fixedSize: Size.square(diameter),
-                            iconSize: diameter,
-                            shape: const CircleBorder(),
-                          ),
-                          icon: _VoiceMic(
-                            active: voice.recognizing,
-                            speaking: voice.recognizing && voice.speaking,
-                            color: micColor,
-                            diameter: diameter,
-                          ),
-                        ),
-                      ),
-                      if (!_used)
-                        Positioned(
-                          left: 0,
-                          bottom: 0,
-                          child: SizedBox(
-                            width: 74,
-                            child: TextButton(
-                              key: const ValueKey('input-close'),
-                              onPressed: () => _finish(false),
-                              child: const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('戻る'),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              if (_draftFailed && !tight && !voice.active)
-                TextButton(
-                  key: const ValueKey('draft-retry'),
-                  onPressed: _operation
-                      ? null
-                      : () => _closingFailed ? _finish(false) : _persist(),
-                  child: const FittedBox(child: Text('保存失敗・再試行')),
-                ),
-              if (!_voiceMode || (!tight && !large && !finishing)) ...[
-                SizedBox(height: _voiceMode ? 6 : 8),
-                SizedBox(
-                  height: _voiceMode ? 50 : 56,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _voiceMode
-                            ? undo
-                                  ? _HoldRedo(onRedo: _redo)
-                                  : _back(context)
-                            : ValueListenableBuilder<TextEditingValue>(
-                                valueListenable: _buffer,
-                                builder: (context, value, _) =>
-                                    value.text.isEmpty
-                                    ? _back(context)
-                                    : _HoldRedo(onRedo: _redo),
-                              ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton(
-                          key: const ValueKey('input-ok'),
-                          onPressed: _operation ? null : () => _finish(true),
-                          child: _voiceMode
-                              ? const FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text('保存'),
-                                )
-                              : const Text('OK'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              Expanded(child: field),
+              ...actions,
             ],
           ),
         ),
@@ -567,68 +511,112 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         }
         unawaited(_finish(false));
       },
-      child: !_voiceMode
-          ? dialog
-          : ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  SafeArea(
-                    maintainBottomViewPadding: true,
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final bottom = normalHeight + 8;
-                        final height = math.min(
-                          math.max(0.0, box.maxHeight - bottom - 4),
-                          math.min(390.0, (box.maxWidth - 24) * 4 / 3),
-                        );
-                        return Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            if (height > 0)
-                              Positioned(
-                                bottom: bottom,
-                                left: 12,
-                                right: 12,
-                                height: height,
-                                child: ClipRect(
-                                  // A tall keyboard can lift the panel above the
-                                  // portrait baseline. Keep the image fixed.
-                                  clipper: _PortraitClip(
-                                    math.max(
-                                      0.0,
-                                      keyboard - safeBottom - normalHeight,
+      child: AbsorbPointer(
+        absorbing: _frozen != null,
+        child: !_voiceMode
+            ? dialog
+            : Material(
+                type: MaterialType.transparency,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _listening && !_operation ? _pause : null,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned.fromRect(
+                        rect: scene.bodyOrigin & scene.bodySize,
+                        child: ColoredBox(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                        ),
+                      ),
+                      Positioned.fromRect(
+                        rect: scene.portraitRect,
+                        child: ClipRect(
+                          clipper: _PortraitClip(
+                            tight
+                                ? math.max(
+                                    0,
+                                    scene.portraitRect.bottom -
+                                        (MediaQuery.sizeOf(context).height -
+                                            keyboard -
+                                            8),
+                                  )
+                                : 0,
+                          ),
+                          child: ExcludeSemantics(
+                            child: widget.portrait(scene.portraitHeight),
+                          ),
+                        ),
+                      ),
+                      if (!tight) ...[
+                        Positioned.fromRect(
+                          rect: scene.bubbleRect,
+                          child: DecoratedBox(
+                            key: const ValueKey('voice-comment'),
+                            decoration: BoxDecoration(
+                              color: DiaryTheme.colours(context).card,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: DiaryTheme.colours(context).border,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(1),
+                              child: Column(
+                                children: [
+                                  if (showMessage)
+                                    SizedBox(
+                                      height: 36,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          voice.message!,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: IgnorePointer(
+                                      ignoring: _listening,
+                                      child: field,
                                     ),
                                   ),
-                                  child: ExcludeSemantics(
-                                    child: widget.portrait(height),
-                                  ),
-                                ),
+                                ],
                               ),
-                          ],
-                        );
-                      },
-                    ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: scene.bubbleRect.left,
+                          top: scene.bodyOrigin.dy + scene.controlsTop,
+                          width: scene.width,
+                          height: scene.actionHeight,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: actions,
+                          ),
+                        ),
+                      ] else ...[
+                        const IgnorePointer(
+                          child: ColoredBox(
+                            key: ValueKey('voice-shade'),
+                            color: Colors.black54,
+                          ),
+                        ),
+                        SafeArea(bottom: keyboard == 0, child: dialog),
+                      ],
+                    ],
                   ),
-                  if (tight)
-                    const IgnorePointer(
-                      child: ColoredBox(
-                        key: ValueKey('voice-shade'),
-                        color: Colors.black54,
-                      ),
-                    ),
-                  // Dialog already accounts for the IME, including the home indicator.
-                  SafeArea(bottom: keyboard == 0, child: dialog),
-                ],
+                ),
               ),
-            ),
+      ),
     );
   }
 
   @override
   void dispose() {
-    _draftTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _stopClock();
     if (_voiceMode) _billing.removeListener(_accessChanged);
@@ -712,13 +700,35 @@ class _VoiceMicState extends State<_VoiceMic>
                 )
               : Theme.of(context).colorScheme.surface,
         ),
-        child: Icon(
-          widget.active ? Icons.mic : Icons.mic_off_outlined,
-          color: widget.active
-              ? widget.color
-              : Theme.of(context).colorScheme.onSurfaceVariant,
-          size: widget.diameter * .54,
-        ),
+        child: widget.active
+            ? CustomPaint(
+                key: const ValueKey('voice-wave'),
+                painter: _VoiceWave(_motion, widget.speaking, widget.color),
+                child: Align(
+                  alignment: const Alignment(.86, .86),
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: widget.color,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.mic_off_rounded,
+                          size: 20,
+                          color: uiForeground(widget.color),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : Icon(
+                Icons.mic,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                size: widget.diameter * .54,
+              ),
       ),
     ),
   );
@@ -729,113 +739,40 @@ class _VoiceMicState extends State<_VoiceMic>
   }
 }
 
-class _HoldRedo extends StatefulWidget {
-  const _HoldRedo({required this.onRedo});
-  final Future<void> Function() onRedo;
-  @override
-  State<_HoldRedo> createState() => _HoldRedoState();
-}
+class _VoiceWave extends CustomPainter {
+  _VoiceWave(this.phase, this.speaking, this.color) : super(repaint: phase);
+  final Animation<double> phase;
+  final bool speaking;
+  final Color color;
 
-class _HoldRedoState extends State<_HoldRedo> with WidgetsBindingObserver {
-  Timer? _timer;
-  int? _pointer;
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_watch);
-  }
-
-  void _watch(PointerEvent e) {
-    if (_pointer != null && e is PointerDownEvent && e.pointer != _pointer) {
-      _cancel();
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / 22;
+    final paint = Paint()
+      ..color = color
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = step * .62;
+    for (int i = -7; i <= 7; i++) {
+      final x = size.width / 2 + i * step;
+      final a = 2 * math.pi * (i / 10 + phase.value);
+      final signal =
+          (math.sin(a) + .55 * math.sin(2 * a + .6) + .3 * math.sin(3 * a))
+              .abs() /
+          1.85;
+      final height = speaking
+          ? size.height * (.025 + .24 * signal) * (1 - .006 * i * i)
+          : 0.1;
+      canvas.drawLine(
+        Offset(x, size.height / 2 - height),
+        Offset(x, size.height / 2 + height),
+        paint,
+      );
     }
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) => _cancel();
-  void _cancel() {
-    if (_pointer == null) return;
-    _timer?.cancel();
-    setState(() => _pointer = null);
-  }
-
-  void _down(PointerDownEvent e) {
-    if (_pointer != null) {
-      _cancel();
-      return;
-    }
-    if (e.buttons != 1) return;
-    setState(() => _pointer = e.pointer);
-    _timer = Timer(const Duration(milliseconds: 250), () {
-      if (!mounted || _pointer != e.pointer) return;
-      _cancel();
-      if (ModalRoute.of(context)?.isCurrent == true) unawaited(widget.onRedo());
-    });
-  }
-
-  Future<void> _accessible() async {
-    _cancel();
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('今回の入力を取り消しますか？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('取り消す'),
-          ),
-        ],
-      ),
-    );
-    if (mounted && yes == true) await widget.onRedo();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_watch);
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Semantics(
-      button: true,
-      label: 'やり直す',
-      hint: '確認して今回の入力を取り消します',
-      onTap: _accessible,
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Listener(
-              key: const ValueKey('input-redo'),
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: _down,
-              onPointerMove: (_) => _cancel(),
-              onPointerCancel: (_) => _cancel(),
-              onPointerUp: (_) => _cancel(),
-              child: Text(
-                'やり直す',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+  bool shouldRepaint(_VoiceWave old) =>
+      old.speaking != speaking || old.color != color || old.phase != phase;
 }
 
 class _PortraitClip extends CustomClipper<Rect> {
@@ -847,3 +784,89 @@ class _PortraitClip extends CustomClipper<Rect> {
   @override
   bool shouldReclip(_PortraitClip oldClipper) => trim != oldClipper.trim;
 }
+
+const voicePrompts = <String, String>{
+  'leon': '僕でよければ聞くよ',
+  'miria': 'ゆっくり聞かせてくださいね',
+  'himari': '先輩のお話が聞きたいです！',
+  'chiyobaa': 'お茶でも飲みながら話そうかね',
+  'genjii': 'ゆるりと聞かせておくれ',
+  'aoi': 'お好きなところからどうぞ',
+  'tsubaki': '静かに耳を傾けますね',
+  'yui': 'どこから話してもいいんだよ',
+  'jiiyamaru': '殿のお話を伺いましょう',
+  'pochi': 'お耳をぴんと立ててるワン',
+  'nyao': 'のんびり聞くニャ',
+  'pandamaru': 'ごろごろしながら聞くパン',
+  'pontarou': 'お話を聞く準備は万全デス',
+  'takeru': '気楽に話してみい',
+  'emi': 'なんでも聞くで',
+  'lulu': '星を眺める気分で話そう',
+  'serina': 'どうぞごゆっくりお話しあそばせ',
+  'kaito': 'さあ何から話そうか',
+  'haru': '君のペースで聞かせてね',
+  'sakura': 'のんびりお話ししようねぇ',
+  'hana': 'どんなことがあったのかな？',
+  'akane': 'ゆっくり聞かせてくれん？',
+  'alice': 'どんなお話が始まるの？',
+  'asahi': '君の話に耳を傾けるよ',
+  'chikage': 'ふと心に浮かぶことはある？',
+  'chitose': 'よろしければお聞かせください',
+  'crow': '静かなひとときに何を語ろうか',
+  'dorabou': '空の旅の話でもしようか',
+  'eve': 'お話を伺ってもよろしいですか？',
+  'fukuro': 'さて何から話そうかの',
+  'gou': '遠慮はいらんぞ',
+  'haneul': '君の声をゆっくり聞かせて',
+  'hinata': 'おしゃべりの時間だね！',
+  'hiyoko': 'お話聞きたいピヨ',
+  'iori': 'どの場面から話そうか？',
+  'itsuki': 'まとまってなくてもいいよ',
+  'jun': '今日はどんな一日だった？',
+  'kasumi': 'どんな景色が浮かんだの？',
+  'keisuke': '今日は僕が聞き役ですね',
+  'koharu': 'そなたの話を聞こうぞ',
+  'kotaro': '冒険の話を聞かせてくれよ',
+  'kureha': 'ねえ何から話そっか？',
+  'kurumi': '思い出の袋を一緒に開けよう',
+  'lilith': 'あなたの話に興味があるの',
+  'maou': '我に語りたいことは何だ？',
+  'marine': '波の音みたいにゆっくりどうぞ',
+  'masato': 'せっかくだし少し話そうか',
+  'miirakun': '君の話なら何千年でも聞けるよ',
+  'minho': '君のペースで話してみて',
+  'mitsuka': 'こっそり聞かせてくれる？',
+  'mochikichi': 'もぐもぐしながら聞くね',
+  'momoka': 'ねえねえどんな一日だった？',
+  'musashi': '拙者がお話を伺うでござる',
+  'nagisa': 'なんでも聞いちゃうよ！',
+  'natsume': '気になることでもあった？',
+  'noah': 'どんなことが心に残った？',
+  'nonta': 'のんびりお話ししようよぉ',
+  'okanemochi': '値のつかぬ話ほど面白いものじゃ',
+  'penta': 'どんな足跡が残りましたか？',
+  'pukari': 'ぷかぷか浮かびながら聞くよ',
+  'pyoko': 'お耳をすませてるよ',
+  'reika': 'あなたのお話を聞かせてね',
+  'reina': '何か心に残ってるの？',
+  'ren': '君のことをもう少し聞きたいな',
+  'riku': '君の話ならいつでも聞くよ',
+  'rinka': 'どんな瞬間に心が動いた？',
+  'ritsu': '心に残ったことはありますか？',
+  'rui': '今日は私が聞く番だね',
+  'ryu': 'お前の話を聞こう',
+  'sae': 'さあ何があったんだい？',
+  'sayuri': 'お好きな話から始めましょう',
+  'sennin': 'さて何が心に浮かんだかのう？',
+  'seojin': '君の言葉で聞いてみたいな',
+  'shion': '今も光っている場面はある？',
+  'shiromaru': 'そばでゆっくり聞くよ',
+  'shizuru': 'どんな音が心に残りましたか？',
+  'sora': 'どんな場面を歌にしたい？',
+  'souta': 'いつもみたいに話そうぜ',
+  'suzu': 'ほなゆっくり聞かせてな',
+  'takumi': 'どんな余韻が残っていますか？',
+  'yujin': '今日はどんな気分だった？',
+  'yumebaku': '夢に出てきそうな場面はある？',
+  'yura': '何色の気持ちが残ったの？',
+};

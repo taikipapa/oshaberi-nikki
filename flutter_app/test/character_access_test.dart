@@ -84,18 +84,40 @@ void main() {
     () {
       expect(additionalFallbacks, hasLength(62));
       for (final id in [
-        'chikage', 'kureha', 'mitsuka', 'ritsu',
-        'sae', 'rinka', 'shizuru', 'natsume',
-        'suzu', 'iori', 'kasumi', 'akane',
-        'chitose', 'sayuri', 'reika',
-        'momoka', 'rui', 'hinata', 'yura',
+        'chikage',
+        'kureha',
+        'mitsuka',
+        'ritsu',
+        'sae',
+        'rinka',
+        'shizuru',
+        'natsume',
+        'suzu',
+        'iori',
+        'kasumi',
+        'akane',
+        'chitose',
+        'sayuri',
+        'reika',
+        'momoka',
+        'rui',
+        'hinata',
+        'yura',
       ]) {
         expect(additionalFallbacks[id], 'miria');
       }
       for (final id in [
-        'masato', 'keisuke', 'itsuki', 'souta',
-        'minho', 'yujin', 'seojin', 'haneul',
-        'asahi', 'jun', 'riku',
+        'masato',
+        'keisuke',
+        'itsuki',
+        'souta',
+        'minho',
+        'yujin',
+        'seojin',
+        'haneul',
+        'asahi',
+        'jun',
+        'riku',
       ]) {
         expect(additionalFallbacks[id], 'leon');
       }
@@ -1657,11 +1679,7 @@ void main() {
             .id,
         'leon',
       );
-      expect(store.state.drafts[inputDay]!.containsKey('characterId'), isFalse);
-      expect(
-        jsonMap(store.state.drafts[inputDay]!['pendingInput'])['text'],
-        '期限を跨いだ原文',
-      );
+      expect(store.state.drafts[inputDay], isNull);
       await t.pumpWidget(const SizedBox());
     },
   );

@@ -40,7 +40,7 @@ class MemoryStore extends DiaryStore {
   MemoryStore() : super(Directory('unused-ui-fixture'), FakeLegacy({}));
   DiaryState current = LegacyMigration.convert(oldFixture()).copy(revision: 1);
   bool fail = false;
-  bool failDraft = false;
+  int draftWrites = 0;
   String? expected;
   final attempts = <DiaryEntry>[];
   Completer<void>? saving;
@@ -50,7 +50,7 @@ class MemoryStore extends DiaryStore {
   Future<DiaryState> open() async => current;
   @override
   Future<DiaryState> saveDraft(Map<String, dynamic> draft) async {
-    if (failDraft) throw StateError('draft full');
+    draftWrites++;
     return current = current.copy(draft: draft);
   }
 
@@ -94,7 +94,6 @@ void main() {
   Future<void> mount(
     WidgetTester t,
     MemoryStore store, {
-    Map<String, dynamic>? draft,
     DiaryEntry? entry,
   }) async {
     t.view.physicalSize = const Size(390, 844);
@@ -109,7 +108,6 @@ void main() {
           ads: NoAds(),
           date: entry?.date ?? '2026-12-14',
           entry: entry,
-          restored: draft,
         ),
       ),
     );
@@ -135,7 +133,7 @@ void main() {
       slider.onChanged!(0);
       await t.pump();
       await t.pump(const Duration(seconds: 1));
-      expect(store.state.drafts['2026-12-14']!['score'], '0');
+      expect(store.draftWrites, 0);
       expect(
         t
             .widget<IconButton>(find.byKey(const ValueKey('score-minus')))
@@ -154,7 +152,7 @@ void main() {
       await t.pump();
       expect(find.text('99点'), findsOneWidget);
       await click(t, 'この点数で次へ');
-      expect(store.state.drafts['2026-12-14']!['score'], '99');
+      expect(store.draftWrites, 0);
       await t.pumpWidget(const SizedBox());
     },
   );
@@ -165,7 +163,7 @@ void main() {
       final method = store.state.settings.stored['scoreInputMethod'];
       await mount(t, store);
       await click(t, 'この点数で次へ');
-      expect(store.state.drafts['2026-12-14']!['score'], '50');
+      expect(store.draftWrites, 0);
       expect(store.state.settings.stored['scoreInputMethod'], method);
       expect(store.state.settings.usageDays('serina'), 0);
       await click(t, '日記は書かない');
@@ -175,11 +173,12 @@ void main() {
     },
   );
   testWidgets(
-    'legacy confirm draft keeps zero text identity and same save candidate on failure',
+    'existing entry beats a legacy draft and retry preserves text and identity',
     (t) async {
       final store = MemoryStore();
       final old = store.state.entries.values.single;
       final draft = <String, dynamic>{
+        'targetDate': old.date,
         'score': '０点',
         'content': '保持する本文\n末尾も残す\n',
         'phase': 'confirm',
@@ -188,12 +187,13 @@ void main() {
         'reactionScore': 0,
         'baseUpdatedAt': old.updatedAt,
       };
-      await mount(t, store, draft: draft, entry: old);
-      expect(find.byKey(const ValueKey('choose-voice')), findsOneWidget);
-      expect(
-        t.widget<SpeechBubble>(find.byType(SpeechBubble)).text,
-        isNot('保持する反応'),
-      );
+      store.current = store.current.copy(drafts: {old.date: draft});
+      await mount(t, store, entry: old);
+      expect(t.widget<Slider>(find.byType(Slider)).value, old.score);
+      t.widget<Slider>(find.byType(Slider)).onChanged!(0);
+      await t.pump();
+      await click(t, 'この点数で次へ');
+      expect(store.draftWrites, 0);
       store.fail = true;
       await click(t, '日記は書かない');
       expect(find.text('もう一度保存する'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
       expect(store.state.settings.usageDays('miria'), 0);
       final saved = store.state.entries[old.date]!;
       expect(identical(store.attempts[0], store.attempts[1]), true);
-      expect(saved.content, draft['content']);
+      expect(saved.content, old.content);
       expect(saved.score, 0);
       expect(saved.id, old.id);
       expect(saved.createdAt, old.createdAt);

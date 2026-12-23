@@ -558,110 +558,95 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'voice partial stops and persists before tab switch, late final cannot change another date',
-    (t) async {
-      String? token;
-      messenger.setMockMethodCallHandler(voice, (call) async {
-        if (call.method == 'start') {
-          token = (call.arguments as Map)['token'] as String;
-          return true;
-        }
-        return null;
-      });
-      final store = await mount(t, manual: false);
-      await openEditor(t);
-      await t.tap(find.text('この点数で次へ'));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('choose-voice')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('voice-start')));
-      await t.pumpAndSettle();
-      Future<void> event(String text, {bool done = false}) async {
-        final complete = Completer<void>();
-        messenger.handlePlatformMessage(
-          voice.name,
-          voice.codec.encodeMethodCall(
-            MethodCall('event', {
-              'token': token,
-              'text': text,
-              'done': done,
-              'final': done,
-            }),
-          ),
-          (_) => complete.complete(),
-        );
-        await complete.future;
+  testWidgets('voice tab exit discards unsaved text and ignores late final', (
+    t,
+  ) async {
+    String? token;
+    messenger.setMockMethodCallHandler(voice, (call) async {
+      if (call.method == 'start') {
+        token = (call.arguments as Map)['token'] as String;
+        return true;
       }
+      return null;
+    });
+    final store = await mount(t, manual: false);
+    await openEditor(t);
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('choose-voice')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('voice-start')));
+    await t.pumpAndSettle();
+    Future<void> event(String text, {bool done = false}) async {
+      final complete = Completer<void>();
+      messenger.handlePlatformMessage(
+        voice.name,
+        voice.codec.encodeMethodCall(
+          MethodCall('event', {
+            'token': token,
+            'text': text,
+            'done': done,
+            'final': done,
+          }),
+        ),
+        (_) => complete.complete(),
+      );
+      await complete.future;
+    }
 
-      await event('途中の本文');
-      await t.pump();
-      await t.binding.handlePopRoute();
-      await t.pump();
-      await event('確定した本文', done: true);
-      await t.pumpAndSettle();
-      await t.tap(find.text('カレンダー').last);
-      await t.pumpAndSettle();
-      final date = targetDate(DateTime.now());
-      expect(
-        jsonMap(store.state.drafts[date]!['pendingInput'])['text'],
-        '確定した本文',
-      );
-      await event('古い遅延本文', done: true);
-      await t.pump();
-      expect(
-        jsonMap(store.state.drafts[date]!['pendingInput'])['text'],
-        '確定した本文',
-      );
-      await t.tap(find.text('ホーム').last);
-      await t.pumpAndSettle();
-      expect(find.byType(DiaryEditor), findsNothing);
-      expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
-      await t.tap(find.byKey(const ValueKey('home-write')));
-      await t.pumpAndSettle();
-      expect(find.byType(DiaryEditor), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('choose-voice')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('voice-start')));
-      await t.pumpAndSettle();
-      expect(
-        t.widget<TextField>(find.byType(TextField)).controller!.text,
-        '\u78ba\u5b9a\u3057\u305f\u672c\u6587',
-      );
-      await t.binding.handlePopRoute();
-      await event('確定した本文', done: true);
-      await t.pumpAndSettle();
-      expect(find.byType(Scrollable), findsNothing);
-      await t.pumpWidget(const SizedBox());
-    },
-  );
+    await event('途中の本文');
+    await t.pump();
+    await t.binding.handlePopRoute();
+    await t.pump();
+    await event('確定した本文', done: true);
+    await t.pumpAndSettle();
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    expect(store.state.drafts, isEmpty);
+    await event('古い遅延本文', done: true);
+    await t.pump();
+    expect(store.state.drafts, isEmpty);
+    expect(store.draftWrites, 0);
+    await t.tap(find.text('ホーム').last);
+    await t.pumpAndSettle();
+    expect(find.byType(DiaryEditor), findsNothing);
+    expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('home-write')));
+    await t.pumpAndSettle();
+    expect(find.byType(DiaryEditor), findsOneWidget);
+    expect(t.widget<Slider>(find.byType(Slider)).value, 50);
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('choose-voice')));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    await t.pumpWidget(const SizedBox());
+  });
 
-  testWidgets(
-    'draft failure keeps inline content and tab until retry succeeds',
-    (t) async {
-      final store = await mount(t);
-      await openEditor(t);
-      t.widget<Slider>(find.byType(Slider)).onChanged!(87);
-      await t.pump();
-      store.failDraft = true;
-      await t.tap(find.text('カレンダー').last);
-      await t.pumpAndSettle();
-      expect(
-        t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        0,
-      );
-      expect(t.widget<Slider>(find.byType(Slider)).value, 87);
-      store.failDraft = false;
-      await t.tap(find.text('カレンダー').last);
-      await t.pumpAndSettle();
-      expect(
-        t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
-      );
-      expect(store.state.drafts[targetDate(DateTime.now())]!['score'], '87');
-      await t.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('tab exit discards uncommitted score and starts again at 50', (
+    t,
+  ) async {
+    final store = await mount(t);
+    await openEditor(t);
+    t.widget<Slider>(find.byType(Slider)).onChanged!(87);
+    await t.pump();
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    expect(store.state.drafts, isEmpty);
+    expect(store.draftWrites, 0);
+    await t.tap(find.text('ホーム').last);
+    await t.pumpAndSettle();
+    await openEditor(t);
+    expect(t.widget<Slider>(find.byType(Slider)).value, 50);
+    await t.pumpWidget(const SizedBox());
+  });
   for (final small in [false, true]) {
     testWidgets(
       'Nagisa and Emi show the approved introductions in one line small=$small',

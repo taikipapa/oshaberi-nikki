@@ -39,7 +39,7 @@ class _BackupWarning extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final text = protected
         ? '機種変更や再インストールの前に\nパスワードを控えてください\n新しい端末や再インストール後は\n保存したパスワードを確認できません'
-        : '日記や下書きは暗号化されず\nファイルを持つ人なら誰でも読めてしまいます';
+        : '日記は暗号化されず\nファイルを持つ人なら誰でも読めてしまいます';
     return Semantics(
       key: const ValueKey('backup-warning'),
       container: true,
@@ -736,8 +736,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
         }
         if (!mounted) return;
         widget.onRestore();
-        message =
-            '復元が完了しました\n日記${plan.additions.length}件・下書き${plan.newDrafts.length}件を追加しました';
+        message = '復元が完了しました\n日記${plan.additions.length}件を追加しました';
       }
     } on BackupCancelled {
       if (cancelled) {
@@ -788,7 +787,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   }
 
   Future<bool?> _preview(RestorePlan plan) {
-    bool prefs = plan.base.entries.isEmpty && plan.base.drafts.isEmpty;
+    bool prefs = plan.base.entries.isEmpty;
     return showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
@@ -800,12 +799,12 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '追加する日記 ${plan.additions.length}件\n追加する下書き ${plan.newDrafts.length}件\n同じ内容のため除外 ${plan.duplicates}件',
+                  '追加する日記 ${plan.additions.length}件\n同じ内容のため除外 ${plan.duplicates}件',
                 ),
                 if (widget.damaged != null)
                   const Text('元のデータを保全して新しい日記を作成します\nバックアップにない記録は表示されません')
                 else
-                  const Text('現在の日記と下書きは残ります\n購入や広告の利用権は変更しません'),
+                  const Text('現在の日記は残ります\n購入や広告の利用権は変更しません'),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: prefs,
@@ -829,9 +828,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                     ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               onPressed:
-                  ((!prefs || widget.damaged != null) &&
-                      plan.additions.isEmpty &&
-                      plan.newDrafts.isEmpty)
+                  ((!prefs || widget.damaged != null) && plan.additions.isEmpty)
                   ? null
                   : () => Navigator.pop(c, prefs),
               child: const Text('復元する'),

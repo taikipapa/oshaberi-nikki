@@ -370,7 +370,7 @@ void main() {
     },
   );
   testWidgets(
-    'cold and warm notification tap return home and preserve modal text including failed draft retry',
+    'cold and warm notification taps return home without writing a draft',
     (t) async {
       cold = true;
       await mount(t);
@@ -384,16 +384,10 @@ void main() {
       await t.pumpAndSettle();
       await tap(t, 'choose-manual');
       await t.enterText(find.byKey(const ValueKey('modal-input')), '書きかけの本文');
-      store.failDraft = true;
-      await notification(t);
-      expect(find.text('書きかけの本文'), findsOneWidget);
-      store.failDraft = false;
       await notification(t);
       expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
-      expect(
-        store.state.drafts[dateKey(now)]?['pendingInput']?['text'],
-        '書きかけの本文',
-      );
+      expect(store.state.drafts[dateKey(now)], isNull);
+      expect(store.draftWrites, 0);
       expect(ads.returns, 0);
       expect(count('review'), 0);
       await t.pumpWidget(const SizedBox());
