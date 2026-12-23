@@ -48,6 +48,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   TextEditingController? _frozen;
   final _focus = FocusNode();
   final _scroll = ScrollController();
+  bool _pausing = false;
   bool _operation = false, _canPop = false, _listening = false;
   late String _takeBase = widget.baseline;
   bool _foreground = true;
@@ -181,10 +182,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   Future<void> _pause() async {
     if (_operation || !_listening) return;
-    setState(() => _operation = true);
+    setState(() => _pausing = _operation = true);
     await _stop();
     if (!mounted) return;
-    setState(() => _operation = false);
+    setState(() => _pausing = _operation = false);
   }
 
   Future<void> _finish(bool accepted) async {
@@ -301,7 +302,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               ? '音声入力を開始'
               : '続けて話す'
         : '';
-    final label = action.isEmpty ? status : '$status　$action';
+    final label = finishing || action.isEmpty ? status : '$status　$action';
     final theme = Theme.of(context);
     final accent = DiaryTheme.colours(context).accent;
     final micColor = voiceControlInk(
@@ -309,7 +310,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       theme.scaffoldBackgroundColor,
       theme.colorScheme.surface,
     );
-    final large = !_used || voice.active || _listening;
+    // Keep the gauge mounted until the final transcript and stop callback
+    // have both arrived. Never show the start microphone in between.
+    final showGauge = voice.recognizing || voice.ending || _pausing;
+    final large = !_used || voice.active || _listening || _pausing;
     final showPen = _voiceMode && !large && !tight && !finishing;
     final diameter = large ? 124.0 : 80.0;
     final field = Stack(
@@ -390,7 +394,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 enabled: enabled,
                 liveRegion: true,
                 onTap: voice.recognizing && enabled ? _pause : null,
-                child: voice.recognizing
+                child: showGauge
                     ? SizedBox.expand(
                         key: const ValueKey('voice-stop'),
                         child: _ListeningGauge(
@@ -543,7 +547,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
-                  onTap: _listening && !_operation ? _pause : null,
+                  onTap: _listening && !finishing ? _pause : null,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

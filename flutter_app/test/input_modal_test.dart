@@ -54,10 +54,12 @@ void main() {
   final capacities = <int>[], longForms = <bool>[];
   String finalText = '';
   Completer<bool>? permission;
+  Completer<void>? stopDelay;
   Future<void> event(
     String token,
     String text, {
     bool done = false,
+    bool ending = false,
     bool ready = false,
     double? level,
   }) async {
@@ -69,6 +71,7 @@ void main() {
           'token': token,
           'text': text,
           'done': done,
+          'ending': ending,
           'final': done,
           'ready': ready,
           'level': level,
@@ -113,7 +116,10 @@ void main() {
         longForms.add((call.arguments as Map)['longForm'] as bool);
         return permission?.future ?? true;
       }
-      if (call.method == 'stop') await event(token, finalText, done: true);
+      if (call.method == 'stop') {
+        if (stopDelay != null) await stopDelay!.future;
+        await event(token, finalText, done: true);
+      }
       return null;
     });
     messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
@@ -1116,6 +1122,50 @@ void main() {
     expect(tokens, hasLength(1));
     await t.pumpWidget(const SizedBox());
   });
+
+  for (final paid in [false, true]) {
+    for (final automatic in [false, true]) {
+      testWidgets(
+        'voice stop skips start mic paid=$paid automatic=$automatic',
+        (t) async {
+          if (paid) await verifiedMembership();
+          await mount(t);
+          await open(t, 'voice');
+          final id = tokens.single;
+          await event(id, '途中', ready: true);
+          await t.pump();
+          final wave = find.byKey(const ValueKey('voice-wave'));
+          final original = t.getRect(wave);
+          finalText = '確定した本文';
+          if (automatic) {
+            await event(id, '途中', ending: true);
+          } else {
+            stopDelay = Completer<void>();
+            addTearDown(() => stopDelay = null);
+            await t.tap(wave);
+          }
+          for (final ms in [0, 16, 150, 350]) {
+            await t.pump(Duration(milliseconds: ms));
+            expect(t.getRect(wave), original);
+            expect(find.byIcon(Icons.mic), findsNothing);
+            expect(find.byKey(const ValueKey('input-ok')), findsNothing);
+          }
+          if (automatic) {
+            await event(id, finalText, done: true);
+          } else {
+            stopDelay!.complete();
+          }
+          await t.pump();
+          await t.pump();
+          expect(wave, findsNothing);
+          expect(find.text('保存'), findsOneWidget);
+          expect(find.text('やり直す'), findsOneWidget);
+          expect(field(t).controller!.text, finalText);
+          await t.pumpWidget(const SizedBox());
+        },
+      );
+    }
+  }
 
   testWidgets(
     'long voice draft follows the tail and allows a middle correction',
