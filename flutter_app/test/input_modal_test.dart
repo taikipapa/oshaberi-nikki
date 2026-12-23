@@ -32,16 +32,17 @@ void main() {
     () {
       final meter = VoiceMeterHistory();
       addTearDown(meter.dispose);
-      expect(meter.silent, isTrue);
+      expect(meter.columns, 0);
       for (final (i, level) in [.12, .95, .3, 0.0].indexed) {
         meter.sample(level);
         meter.advance(Duration(milliseconds: 50 * (i + 1)));
       }
       expect(List.generate(5, meter.at), [0, .3, .95, .12, 0]);
+      expect(meter.columns, 4);
       meter.advance(const Duration(milliseconds: 225));
       expect(meter.fraction, .5);
       meter.advance(const Duration(seconds: 12));
-      expect(meter.silent, isTrue);
+      expect(meter.columns, VoiceMeterHistory.capacity);
       expect(List.generate(192, meter.at), everyElement(0));
     },
   );
@@ -281,6 +282,12 @@ void main() {
       await File('$dir/$name.png').writeAsBytes(bytes!.buffer.asUint8List());
       shot.dispose();
     });
+  }
+
+  // The gauge never settles while the microphone is on.
+  Future<void> listen(WidgetTester t) async {
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> open(WidgetTester t, String mode, {String? sample}) async {
@@ -920,14 +927,14 @@ void main() {
       '\u4eca\u65e5\u306f\u516c\u5712\u3078',
       ready: true,
     );
-    await t.pumpAndSettle();
-    await capture(t, 'voice-partial-1');
+    await listen(t);
+    await capture(t, 'voice-partial-1', settle: false);
     await event(
       tokens.last,
       '\u4eca\u65e5\u306f\u516c\u5712\u3078\u884c\u304d\u307e\u3057\u305f',
     );
-    await t.pumpAndSettle();
-    await capture(t, 'voice-partial-2');
+    await listen(t);
+    await capture(t, 'voice-partial-2', settle: false);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await open(t, 'manual');
@@ -993,7 +1000,7 @@ void main() {
         const part = '海まで散歩した。\n風が気持ちよくて、帰りに駅前のカフェに寄った。';
         await event(original, part, ready: true);
         await t.pump(const Duration(seconds: 12));
-        await t.pumpAndSettle();
+        await listen(t);
         expect(find.byKey(const ValueKey('voice-time')), findsNothing);
         final name = '${paid ? "premium" : "free"}${small ? "-small" : ""}';
         final originalRect = t.getRect(portrait);
@@ -1012,14 +1019,14 @@ void main() {
         expect(indicator.top, greaterThan(gauge.bottom));
         expect(indicator.center.dx, greaterThan(gauge.right - 12));
         expect(t.getCenter(stop).dx, closeTo(t.getCenter(f).dx, 0.1));
-        await capture(t, '$name-listen');
+        await capture(t, '$name-listen', settle: false);
         expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
         expect(
           find.descendant(of: stop, matching: find.byIcon(Icons.mic)),
           findsNothing,
         );
         bool moving() => t.binding.transientCallbackCount > 0;
-        expect(moving(), isFalse);
+        expect(moving(), isTrue);
         await event(original, part, level: .6);
         await t.pump();
         await t.pump(const Duration(milliseconds: 130));
@@ -1337,7 +1344,7 @@ void main() {
       await open(t, 'voice');
       final draft = List.generate(25, (i) => '散歩の記録$i').join('\n');
       await event(tokens.single, draft, ready: true);
-      await t.pumpAndSettle();
+      await listen(t);
       expect(find.bySemanticsLabel(RegExp('聞き取り中.*停止')), findsOneWidget);
       final scroll = field(t).scrollController!;
       expect(scroll.position.maxScrollExtent, greaterThan(0));
@@ -1374,7 +1381,7 @@ void main() {
         await open(t, 'voice');
         final id = tokens.single;
         await event(id, '', ready: true);
-        await t.pumpAndSettle();
+        await listen(t);
         expect(field(t).decoration!.hintText, voicePrompts['miria']);
         expect(field(t).controller!.text, isEmpty);
         final hint = field(t).decoration!.hintStyle!.color!;
@@ -1402,6 +1409,50 @@ void main() {
     );
   }
 
+  testWidgets('dots flow in from the right before any sound', (t) async {
+    await mount(t);
+    await open(t, 'voice');
+    final id = tokens.single;
+    final wave = find.byKey(const ValueKey('voice-wave'));
+    expect(wave, findsNothing);
+    await event(id, '', ready: true);
+    await t.pump();
+    VoiceMeterHistory meter() =>
+        (t.widget<CustomPaint>(wave).painter as dynamic).history
+            as VoiceMeterHistory;
+    expect(meter().columns, 0);
+    await capture(t, 'flow-0', settle: false);
+    for (final (i, columns) in [10, 30, 80].indexed) {
+      final wait = columns - meter().columns;
+      await t.pump(Duration(milliseconds: 50 * wait));
+      expect(meter().columns, columns);
+      await capture(t, 'flow-${i + 1}', settle: false);
+    }
+    // A silent microphone keeps flowing for the whole take.
+    await t.pump(const Duration(seconds: 20));
+    final before = meter().fraction;
+    await t.pump(const Duration(milliseconds: 20));
+    expect(meter().fraction, isNot(before));
+    expect(t.binding.transientCallbackCount, greaterThan(0));
+    await event(id, '', level: .8);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(meter().at(0), .8);
+    await event(id, '', level: 0);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(meter().at(10), .8);
+    await capture(t, 'flow-voice', settle: false);
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.pumpAndSettle();
+    expect(wave, findsNothing);
+    // Another take starts from an empty gauge again.
+    await t.tap(find.byKey(const ValueKey('voice-continue')));
+    await t.pumpAndSettle();
+    await event(tokens.last, '', ready: true);
+    await t.pump();
+    expect(meter().columns, 0);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'empty stopped take returns without saving and can restart when free',
     (t) async {
@@ -1409,7 +1460,7 @@ void main() {
       final store = await mount(t);
       await open(t, 'voice');
       await event(tokens.single, '', ready: true);
-      await t.pumpAndSettle();
+      await listen(t);
       expect(find.text('戻る'), findsNothing);
       expect(find.bySemanticsLabel('OK（保存）'), findsNothing);
       await t.tap(find.byKey(const ValueKey('voice-stop')));
@@ -1437,7 +1488,7 @@ void main() {
       final store = await mount(t);
       await open(t, 'voice');
       await event(tokens.single, '追記', ready: true);
-      await t.pumpAndSettle();
+      await listen(t);
       final mic = t.getRect(find.byKey(const ValueKey('voice-stop')));
       final finger = await t.startGesture(
         mic.bottomCenter + const Offset(-89, 46),

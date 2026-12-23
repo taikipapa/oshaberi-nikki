@@ -136,7 +136,11 @@ class _PasswordState extends State<_Password> with WidgetsBindingObserver {
   );
   void _submit() {
     if (!validPassword(first.text)) {
-      setState(() => error = '12文字以上でUTF-8で1024バイト以内にしてください');
+      setState(
+        () => error = first.text.trim().runes.length < 12
+            ? '12文字以上で入力してください'
+            : 'パスワードが長すぎます\n短くしてください',
+      );
       return;
     }
     if (widget.saving && first.text != again.text) {

@@ -406,8 +406,13 @@ class _ScorePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const left = 28.0;
-    final right = size.width - 13, bottom = size.height - 26;
+    final right = size.width - 13;
+    var bottom = size.height - 26;
     double y(num v) => bottom - (bottom - 25) * v / 100;
+    // A lowest score close to zero needs room for its number under the axis.
+    if (page == 2 && scores.low != scores.high && y(scores.low) + 14 > bottom) {
+      bottom -= 14;
+    }
     void text(
       String s,
       double x,
@@ -464,14 +469,15 @@ class _ScorePainter extends CustomPainter {
       final first = values.keys.first, last = values.keys.last;
       double x(int day) => first == last
           ? (left + right) / 2
-          : left + (right - left) * (day - first) / (last - first);
+          // Keep the first number clear of the scale.
+          : left + 10 + (right - left - 10) * (day - first) / (last - first);
       final gap = ((last - first) / 5).ceil().clamp(1, 31);
       for (int day = first; day <= last; day += gap) {
         if (day == last || x(last) - x(day) > 30) {
-          text('$day', x(day), bottom + 15);
+          text('$day', x(day), size.height - 11);
         }
       }
-      if ((last - first) % gap != 0) text('$last', x(last), bottom + 15);
+      if ((last - first) % gap != 0) text('$last', x(last), size.height - 11);
       final path = Path(), shade = Path();
       for (final e in values.entries) {
         final dx = x(e.key), dy = y(e.value);
@@ -515,7 +521,7 @@ class _ScorePainter extends CustomPainter {
       }
       final hi = scores.high, lo = scores.low;
       text('$hi', x(scores.dayOf(hi)), y(hi) - 14, bold: true);
-      if (lo != hi && y(lo) + 14 < bottom + 1) {
+      if (lo != hi) {
         text('$lo', x(scores.dayOf(lo)), y(lo) + 14, bold: true);
       }
       return;

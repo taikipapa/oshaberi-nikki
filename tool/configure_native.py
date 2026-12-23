@@ -18,7 +18,8 @@ if not marker or 'ATTrackingManager.requestTrackingAuthorization' not in swift:
 (ios/'Runner/AppDelegate.swift').write_text(swift+'\n'+(repo/'tool/native/LegacyStorage.swift').read_text()+'\n'+(repo/'tool/native/VoiceBridge.swift').read_text()+'\n'+(repo/'tool/native/BackupCipher.swift').read_text()+'\n'+(repo/'tool/native/BackupVault.swift').read_text()+'\n'+(repo/'tool/native/BackupBridge.swift').read_text())
 plist=ios/'Runner/Info.plist'
 data=plistlib.loads(plist.read_bytes())
-data.update({'CFBundleDisplayName':'おしゃべり日記','CFBundleName':'おしゃべり日記',
+# Without these iOS shows system menus such as Paste in English.
+data.update({'CFBundleDevelopmentRegion':'ja','CFBundleLocalizations':['ja'],'CFBundleDisplayName':'おしゃべり日記','CFBundleName':'おしゃべり日記',
  'NSSpeechRecognitionUsageDescription':'日記の音声入力のために音声認識を使用します。',
  'NSFaceIDUsageDescription':'保存したバックアップのパスワードを表示するときに本人確認を行います。',
  'NSMicrophoneUsageDescription':'日記の音声入力のためにマイクを使用します。',

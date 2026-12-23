@@ -1328,6 +1328,17 @@ void main() {
     );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
+    // Plain guidance: too short, only spaces, then too long.
+    for (final (value, message) in [
+      ('short', '12文字以上で入力してください'),
+      (' ' * 20, '12文字以上で入力してください'),
+      ('あ' * 400, 'パスワードが長すぎます\n短くしてください'),
+    ]) {
+      await tester.enterText(find.byType(TextField).first, value);
+      await tester.tap(find.text('次へ'));
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+    }
     await tester.enterText(find.byType(TextField).first, password);
     await tester.tap(find.text('次へ'));
     await tester.pumpAndSettle();

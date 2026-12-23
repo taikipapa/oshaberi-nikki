@@ -757,10 +757,8 @@ class _ListeningGauge extends StatefulWidget {
 class _ListeningGaugeState extends State<_ListeningGauge>
     with SingleTickerProviderStateMixin {
   final history = VoiceMeterHistory();
-  late final Ticker ticker = createTicker((elapsed) {
-    history.advance(elapsed);
-    if (history.silent) ticker.stop();
-  });
+  // Flows for as long as the gauge is shown, including before any speech.
+  late final Ticker ticker = createTicker(history.advance);
   late StreamSubscription<double> subscription;
   bool reduceMotion = false;
 
@@ -768,10 +766,6 @@ class _ListeningGaugeState extends State<_ListeningGauge>
     if (reduceMotion) {
       history.push(level);
       return;
-    }
-    if (!ticker.isActive && level > 0) {
-      history.resetClock();
-      ticker.start();
     }
     history.sample(level);
   }
@@ -786,7 +780,13 @@ class _ListeningGaugeState extends State<_ListeningGauge>
   void didChangeDependencies() {
     super.didChangeDependencies();
     reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) ticker.stop();
+    if (reduceMotion) {
+      ticker.stop();
+      history.columns = VoiceMeterHistory.capacity;
+    } else if (!ticker.isActive) {
+      history.resetClock();
+      ticker.start();
+    }
   }
 
   @override
@@ -845,12 +845,13 @@ class _ListeningGaugeState extends State<_ListeningGauge>
 // Age zero is the rightmost column. Hold a sparse native sample for
 // at most two columns and never synthesize speech from transcription.
 class VoiceMeterHistory extends ChangeNotifier {
-  static const interval = 50000;
-  final _values = List<double>.filled(192, 0);
-  int _head = 0, _tick = 0, _remaining = 0;
+  static const interval = 50000, capacity = 192;
+  final _values = List<double>.filled(capacity, 0);
+  int _head = 0, _tick = 0;
+  // Columns that have entered from the right since the microphone started.
+  int columns = 0;
   double _peak = 0, _held = 0, fraction = 0;
   bool _fresh = false;
-  bool get silent => _remaining == 0 && _peak == 0;
   double at(int age) =>
       age >= _values.length ? 0 : _values[(_head - age) % _values.length];
 
@@ -868,7 +869,7 @@ class VoiceMeterHistory extends ChangeNotifier {
   void push(double value) {
     _head = (_head + 1) % _values.length;
     _values[_head] = value;
-    _remaining = value > 0 ? _values.length : math.max(0, _remaining - 1);
+    columns = math.min(columns + 1, _values.length);
     notifyListeners();
   }
 
@@ -906,7 +907,11 @@ class _VoiceWave extends CustomPainter {
     final mid = size.height / 2;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    for (int age = 0; age * step < size.width + step; age++) {
+    for (
+      int age = 0;
+      age < history.columns && age * step < size.width + step;
+      age++
+    ) {
       final x = size.width - (age + .5 + history.fraction) * step;
       final height = history.at(age) * math.max(0.0, mid - 2);
       if (height == 0) {
