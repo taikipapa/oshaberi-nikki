@@ -83,7 +83,7 @@ class _ConnectionNotice extends StatelessWidget {
             Widget fit(Widget child) =>
                 FittedBox(fit: BoxFit.scaleDown, child: child);
             Widget plan(bool premium, String title, String detail) => Expanded(
-              flex: premium ? 14 : 10,
+              flex: 10,
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(compact ? 8 : 16),
@@ -124,7 +124,7 @@ class _ConnectionNotice extends StatelessWidget {
                     ),
                     SizedBox(height: compact ? 5 : 12),
                     Flexible(
-                      flex: premium ? 9 : 5,
+                      flex: 5,
                       child: fit(
                         Text(
                           detail,
@@ -178,11 +178,7 @@ class _ConnectionNotice extends StatelessWidget {
                       SizedBox(height: gap),
                       plan(false, '無料プラン', '日記を使うには\nインターネット接続が必要です'),
                       SizedBox(height: gap),
-                      plan(
-                        true,
-                        'プレミアムプラン',
-                        '最後にオンラインで加入を確認してから\n最大3日間（72時間）\nオフラインで使えます\n無料体験を含む加入期間中に限ります',
-                      ),
+                      plan(true, 'プレミアムプラン', '最大3日間（72時間）\nオフラインで使えます'),
                       SizedBox(height: gap),
                       SizedBox(
                         height: compact ? 54 : 64,
