@@ -28,6 +28,19 @@ class DiaryStore {
   DiaryState? _state;
   bool settingsRecovered = false;
   bool firstLaunch = false;
+  static const _pendingChoice = 'pendingInitialRestoreV1';
+  bool get needsInitialChoice => state.extensions[_pendingChoice] == true;
+
+  DiaryState _choiceMade(DiaryState value) =>
+      value.extensions[_pendingChoice] == true
+      ? value.copy(extensions: {...value.extensions}..remove(_pendingChoice))
+      : value;
+
+  Future<void> startFresh() async {
+    await _change(_choiceMade);
+    firstLaunch = false;
+  }
+
   // Fixed diagnostic codes only. Never display exception text or diary keys.
   String openStage = 'D10';
 
@@ -129,7 +142,10 @@ class DiaryStore {
     DiaryState? previous,
   }) async {
     final next = trackBackup(
-      state.copy(revision: revision),
+      (state.entries.isNotEmpty || state.drafts.isNotEmpty
+              ? _choiceMade(state)
+              : state)
+          .copy(revision: revision),
       previous: previous,
     );
     final expected = canonicalJson(next.toJson());
@@ -221,7 +237,7 @@ class DiaryStore {
           throw const FormatException('Initialization readback mismatch');
         }
         settingsRecovered = staged.settingsRecovered;
-        firstLaunch = true;
+        firstLaunch = committed.extensions[_pendingChoice] == true;
         return _state = committed;
       } finally {
         if (!published && await stage.exists()) {
@@ -232,6 +248,7 @@ class DiaryStore {
     openStage = 'D11';
     final current = await _latest();
     if (current != null) {
+      firstLaunch = current.extensions[_pendingChoice] == true;
       if (current.sourceSchema < DiaryState.schema) {
         openStage = 'D14';
         return _publish(current, current.revision + 1);
@@ -252,8 +269,13 @@ class DiaryStore {
       },
     );
     openStage = 'D14';
-    final saved = await _publish(migrated, 1);
-    firstLaunch = true;
+    final initial = migrated.entries.isEmpty && migrated.drafts.isEmpty
+        ? migrated.copy(
+            extensions: {...migrated.extensions, _pendingChoice: true},
+          )
+        : migrated;
+    final saved = await _publish(initial, 1);
+    firstLaunch = saved.extensions[_pendingChoice] == true;
     return saved;
   }, initializing: true);
 
@@ -274,7 +296,9 @@ class DiaryStore {
   Future<DiaryState> restoreBackup(
     RestorePlan plan, {
     required bool preferences,
-  }) => _change((current) => plan.apply(current, preferences: preferences));
+  }) => _change(
+    (current) => _choiceMade(plan.apply(current, preferences: preferences)),
+  );
 
   // Only a damaged latest envelope may enter recovery. Never substitute an
   // earlier generation or prune any file from before the explicit recovery.
@@ -532,6 +556,11 @@ class DiaryStore {
   ) {
     // Compare inside the lock, after reading the latest verified generation.
     final prior = current.drafts[draft['targetDate']];
+    final entry = current.entries[draft['targetDate']];
+    // Leaving an untouched edit is not a new draft.
+    if (prior == null && entry != null && !modifiedDraft(entry, draft)) {
+      return current;
+    }
     if (prior != null &&
         canonicalJson(prior) == canonicalJson(diaryData(draft))) {
       return current;

@@ -58,8 +58,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   bool _paidTake = false;
   Duration get _limit => Duration(seconds: _billing.active ? 300 : 60);
   Duration get _remaining => _limit - _usedTime;
-  bool get _canStart =>
-      _remaining > Duration.zero && (!_used || _billing.active);
+  bool get _canStart => _remaining > Duration.zero;
   bool _editing = false;
   void _applyEdit() {
     if (_operation || !_editing) return;

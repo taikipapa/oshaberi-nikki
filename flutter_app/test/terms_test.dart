@@ -238,8 +238,8 @@ void main() {
         if (Theme.of(t.element(find.byType(Dialog))).platform ==
             TargetPlatform.iOS) {
           final rows = [
-            find.text('端末の設定に移動します。\nよろしいですか？'),
-            find.text('トラッキングの項目がない場合は\n以下の順にご確認ください。'),
+            find.text('端末の設定に移動します\nよろしいですか？'),
+            find.text('トラッキングの項目がない場合は\n以下の順にご確認ください'),
             find.text('プライバシーとセキュリティ'),
             find.byIcon(Icons.arrow_downward),
             find.text('トラッキング'),

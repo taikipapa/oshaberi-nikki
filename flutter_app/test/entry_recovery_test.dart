@@ -76,7 +76,22 @@ void main() {
     expect(await plan.offlineAccess(), false);
   });
 
-  test('old network replies cannot unlock after resume and store outage does not block online', () async {
+  test('iOS reachability uses fallback only after primary failure', () async {
+    final hosts = <String>[];
+    expect(
+      await checkReachability((uri) async {
+        hosts.add(uri.host);
+        if (hosts.length == 1) throw const SocketException('unavailable');
+        return 204;
+      }),
+      true,
+    );
+    expect(hosts, ['www.apple.com', 'connectivitycheck.gstatic.com']);
+    expect(await checkReachability((_) async => 302), false);
+    expect(await checkReachability((_) async => 200), true);
+  });
+
+  test('same-day resume keeps check and new day rejects old reply', () async {
     final old = Completer<bool>();
     var calls = 0;
     api.offline = true;
@@ -85,10 +100,16 @@ void main() {
     final gate = DiaryConnection(
       () => ++calls == 1 ? old.future : Future.value(calls > 2),
       plan,
+      clock: () => now,
     )..reveal();
     addTearDown(gate.dispose);
     gate.foreground(false);
     gate.foreground(true);
+    expect(calls, 1);
+    gate.foreground(false);
+    now = now.add(const Duration(days: 1));
+    gate.foreground(true);
+    expect(calls, 2);
     await Future<void>.delayed(Duration.zero);
     old.complete(true);
     await Future<void>.delayed(Duration.zero);
@@ -96,6 +117,38 @@ void main() {
     await gate.check();
     expect(gate.allowed, true);
     await Future<void>.delayed(Duration.zero);
+  });
+
+  testWidgets('midnight checks once and protects an edit until commit', (
+    t,
+  ) async {
+    var calls = 0;
+    now = DateTime(2026, 12, 31, 23, 59, 59);
+    final plan = session();
+    final gate = DiaryConnection(
+      () async => ++calls == 1,
+      plan,
+      clock: () => now,
+    );
+    try {
+      await t.pump();
+      gate.reveal();
+      expect(gate.allowed, true);
+      gate.edit(true);
+      now = DateTime(2027);
+      await t.pump(const Duration(seconds: 1));
+      expect(calls, 2);
+      expect(gate.allowed, false);
+      expect(gate.blocked, false);
+      gate.edit(false);
+      expect(gate.blocked, true);
+      gate.foreground(false);
+      gate.foreground(true);
+      await t.pump(const Duration(minutes: 1));
+      expect(calls, 2);
+    } finally {
+      gate.dispose();
+    }
   });
 
   for (final hours in [24, 72]) {

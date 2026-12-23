@@ -219,9 +219,7 @@ void main() {
     );
   }
 
-  testWidgets('connection gate retries and protects a disconnected save', (
-    t,
-  ) async {
+  testWidgets('manual retry keeps same-day access through a save', (t) async {
     var online = false;
     final store = _Store()
       ..current = DiaryState(
@@ -255,8 +253,7 @@ void main() {
     await t.pumpAndSettle();
     expect(identical(store.attempts.first, store.attempts.last), true);
     expect(store.state.entries['2026-12-21']!.content, '');
-    expect(find.text('再試行'), findsOneWidget);
-    online = true;
+    expect(find.text('再試行'), findsNothing);
     await t.pump(const Duration(seconds: 11));
     await t.pumpAndSettle();
     expect(find.text('再試行'), findsNothing);

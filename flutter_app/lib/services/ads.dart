@@ -814,11 +814,38 @@ class DiaryAds implements AdsGateway, EarnedRewardDetails {
         const Duration(minutes: 2),
         onTimeout: () async {
           _log(Area.interstitial, Signal.timeout);
-          // A confirmed presentation still owns the screen until dismissal.
-          if (confirmed) {
-            await complete.future;
-          } else {
+          if (!confirmed) {
             close();
+            return;
+          }
+          // A missing dismissal must not strand the saved diary. Keep ownership
+          // while a native screen is up, with the same hard cap as rewarded.
+          Future<void> checkPresentation() async {
+            if (complete.isCompleted || !_active || _disposed) return;
+            if (ios) {
+              try {
+                final status = await tracking
+                    .invokeMethod<String>('presentationStatus')
+                    .timeout(const Duration(seconds: 2));
+                if (status != 'authorized' && status != 'denied') return;
+              } catch (_) {
+                return;
+              }
+            }
+            if (_active && !_disposed) close();
+          }
+
+          final retry = Timer.periodic(const Duration(seconds: 5), (_) {
+            unawaited(checkPresentation());
+          });
+          try {
+            unawaited(checkPresentation());
+            await complete.future.timeout(
+              const Duration(minutes: 3),
+              onTimeout: close,
+            );
+          } finally {
+            retry.cancel();
           }
         },
       );

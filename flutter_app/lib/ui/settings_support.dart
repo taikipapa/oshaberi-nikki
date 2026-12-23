@@ -79,21 +79,21 @@ Future<void> confirmSite(BuildContext context, DiarySite site) => _confirmExit(
   context,
   message: 'サイトに移動していいですか？',
   launch: () => _links.invokeMethod<bool>('openWeb', site.url),
-  failure: 'ブラウザを開けませんでした。',
+  failure: 'ブラウザを開けませんでした',
 );
 
 Future<void> confirmAdSettings(BuildContext context) {
   final ios = Theme.of(context).platform == TargetPlatform.iOS;
   final hint = ios
-      ? 'トラッキングの項目がない場合は、設定の「プライバシーとセキュリティ」→「トラッキング」をご確認ください。'
-      : '広告の項目がない場合は、端末の設定で「広告」を検索してください。機種により表示が異なります。';
+      ? 'トラッキングの項目がない場合は\n設定の「プライバシーとセキュリティ」→「トラッキング」をご確認ください'
+      : '広告の項目がない場合は\n端末の設定で「広告」を検索してください\n機種により表示が異なります';
   return _confirmExit(
     context,
-    message: ios ? '端末の設定に移動します。\nよろしいですか？' : '端末の設定に移動します。よろしいですか？',
+    message: '端末の設定に移動します\nよろしいですか？',
     hint: ios ? null : hint,
     guidance: ios ? const _TrackingGuide() : null,
     launch: () => _links.invokeMethod<bool>('openAdSettings'),
-    failure: '端末の設定を開けませんでした。\n$hint',
+    failure: '端末の設定を開けませんでした\n$hint',
   );
 }
 
@@ -113,7 +113,7 @@ class _TrackingGuide extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        centered('トラッキングの項目がない場合は\n以下の順にご確認ください。', theme.textTheme.bodyMedium),
+        centered('トラッキングの項目がない場合は\n以下の順にご確認ください', theme.textTheme.bodyMedium),
         const SizedBox(height: 16),
         centered('プライバシーとセキュリティ', itemStyle),
         Padding(

@@ -203,13 +203,13 @@ void main() {
     expect(calls.length, 1);
     done.complete(false);
     await t.pumpAndSettle();
-    expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
+    expect(find.text('ブラウザを開けませんでした'), findsOneWidget);
     await t.tap(find.text('閉じる'));
     await t.pumpAndSettle();
     await open(t, 'contact');
     await t.tap(find.text('移動'));
     await t.pumpAndSettle();
-    expect(find.text('ブラウザを開けませんでした。'), findsOneWidget);
+    expect(find.text('ブラウザを開けませんでした'), findsOneWidget);
     await t.tap(find.text('閉じる'));
     await t.pumpAndSettle();
     expect(calls.last.method, 'openWeb');
@@ -221,7 +221,7 @@ void main() {
       'OS settings require one explicit approval ios=$ios',
       (t) async {
         await mount(t);
-        final prompt = ios ? '端末の設定に移動します。\nよろしいですか？' : '端末の設定に移動します。よろしいですか？';
+        const prompt = '端末の設定に移動します\nよろしいですか？';
         for (final stop in ['cancel', 'outside', 'back', 'open']) {
           await open(t, 'ad-privacy');
           expect(find.text(prompt), findsOneWidget);

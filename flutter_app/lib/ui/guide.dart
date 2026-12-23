@@ -32,7 +32,7 @@ class GuidePage extends StatelessWidget {
     ),
     (Icons.hourglass_bottom, '広告でのキャラ解放は何日間？', '解放日を含む7日間です\n8日目の午前0時に終了します'),
     (Icons.history, '書きかけの続きは？', '同じ日を開き本文の入力を選択'),
-    (Icons.replay, '音声をやり直すには？', '「やり直す」で直前の音声入力を取り消せます'),
+    (Icons.replay, '音声をやり直すには？', '「やり直す」を少し長く押すと\n直前の音声入力を取り消せます'),
     ..._connection,
   ];
 
@@ -44,11 +44,12 @@ class GuidePage extends StatelessWidget {
     (Icons.insights_rounded, '月別分析（プレミアム）', 'カレンダー右上から点数を振り返る'),
     (Icons.edit_outlined, '日記を編集・削除', '日付をタップして鉛筆で編集\nゴミ箱で削除'),
     (Icons.face_rounded, 'キャラクター', '好きなキャラの「選ぶ」をタップ'),
-    (Icons.portrait, '表情を見る', 'カードの絵をタップすると表情が5種類'),
+    (Icons.portrait, '表情を見る', 'カードを長押しすると\n5種類の表情を確認できます'),
     (Icons.sort, 'ジャンルの並び替え', '右上で先頭のジャンルを変更'),
     (Icons.today, 'キャラの順番', '選択中が先頭\nジャンル内は使用日数順'),
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
-    (Icons.mic, '音声入力の時間', '端末により早く止まることがあります'),
+    (Icons.mic, '音声入力の時間', '無料は合計1分\nプレミアムは合計5分'),
+    (Icons.mic_off_outlined, '音声入力の再開', '端末により早く止まることがあります\n残り時間があればマイクで再開'),
     ..._connection,
   ];
 

@@ -425,6 +425,50 @@ void main() {
       },
     );
   }
+  for (final ios in [true, false]) {
+    testWidgets('missing dismissal releases saved result ios=$ios', (t) async {
+      resume(t);
+      ads.dispose();
+      ads = DiaryAds(store, ios: ios);
+      final id = await ready(t);
+      final result = ads.beforeResult();
+      await t.pump();
+      await event(id, 'onAdShowedFullScreenContent');
+      await t.pump();
+      expect(store.marks, 1);
+      busy = true;
+      if (!ios) {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      }
+      await t.pump(const Duration(minutes: 2));
+      expect(ads.presentingFullScreen, isTrue);
+      busy = false;
+      resume(t);
+      await t.pump(const Duration(seconds: 5));
+      expect(ads.presentingFullScreen, isFalse);
+      await result;
+      expect(disposed.where((value) => value == id), hasLength(1));
+      await ads.beforeResult();
+      expect(shows, [id]);
+    });
+  }
+
+  testWidgets('stuck native presentation has a five minute cap', (t) async {
+    resume(t);
+    final id = await ready(t);
+    final result = ads.beforeResult();
+    await t.pump();
+    await event(id, 'onAdShowedFullScreenContent');
+    busy = true;
+    await t.pump(const Duration(minutes: 2));
+    expect(ads.presentingFullScreen, isTrue);
+    await t.pump(const Duration(minutes: 3));
+    expect(ads.presentingFullScreen, isFalse);
+    await result;
+    expect(store.marks, 1);
+    expect(disposed.where((value) => value == id), hasLength(1));
+  });
+
   testWidgets('automatic 55 minute replacement, backoff and sanitized errors', (
     t,
   ) async {

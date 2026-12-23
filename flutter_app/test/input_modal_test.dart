@@ -910,7 +910,7 @@ void main() {
         expect(field(t).readOnly, isFalse);
         expect(field(t).controller!.text, '今日は久しぶりに$finalText');
         expect(store.attempts, isEmpty);
-        if (small) expect(resume, paid ? findsOneWidget : findsNothing);
+        if (small) expect(resume, findsOneWidget);
         if (small) {
           expect(pen, findsOneWidget);
           expect(
@@ -996,21 +996,23 @@ void main() {
         await t.pumpAndSettle();
         expect(t.getRect(portrait), originalRect);
         expect(field(t).controller!.text, corrected);
-        expect(resume, paid ? findsOneWidget : findsNothing);
+        expect(resume, findsOneWidget);
         expect(find.byKey(const ValueKey('voice-shade')), findsNothing);
-        expect(
-          t.getSize(paid ? resume : find.byKey(const ValueKey('voice-off'))),
-          const Size.square(80),
-        );
+        expect(t.getSize(resume), const Size.square(80));
         expect(find.text('やり直す'), findsOneWidget);
         expect(find.text('長押し'), findsNothing);
         expect(find.text('保存'), findsOneWidget);
         expect(pen, findsOneWidget);
         await capture(t, '$name-stopped');
-        if (paid) {
+        {
           await t.tap(resume);
           await t.pumpAndSettle();
-          expect(capacities.last, inInclusiveRange(285000, 288000));
+          expect(
+            capacities.last,
+            paid
+                ? inInclusiveRange(285000, 288000)
+                : inInclusiveRange(45000, 48000),
+          );
           final second = tokens.last;
           expect(second, isNot(original));
           await event(second, '夕日もきれい', ready: true);
@@ -1026,10 +1028,7 @@ void main() {
         }
         await t.tap(ok);
         await t.pumpAndSettle();
-        expect(
-          store.attempts.single.content,
-          paid ? '$corrected$finalText' : corrected,
-        );
+        expect(store.attempts.single.content, '$corrected$finalText');
         await t.pumpWidget(const SizedBox());
       });
     }
@@ -1087,7 +1086,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     expect(field(t).readOnly, isFalse);
-    expect(find.byKey(const ValueKey('voice-continue')), findsNothing);
+    expect(find.byKey(const ValueKey('voice-continue')), findsOneWidget);
     expect(field(t).controller!.text, '残す本文');
     expect(store.attempts, isEmpty);
     expect(tokens, hasLength(1));
@@ -1131,7 +1130,7 @@ void main() {
   );
 
   testWidgets(
-    'empty stopped take returns without saving and has no restart when free',
+    'empty stopped take returns without saving and can restart when free',
     (t) async {
       await verifiedMembership(paid: false);
       final store = await mount(t);
@@ -1145,9 +1144,12 @@ void main() {
       expect(find.text('戻る'), findsOneWidget);
       expect(find.text('やり直す'), findsNothing);
       await capture(t, 'empty');
-      await t.tap(find.byKey(const ValueKey('voice-off')));
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
       await t.pumpAndSettle();
-      expect(tokens, hasLength(1));
+      expect(tokens, hasLength(2));
+      await event(tokens.last, '', done: true);
+      await t.pumpAndSettle();
+      expect(tokens, hasLength(2));
       await t.tap(find.text('戻る'));
       await t.pumpAndSettle();
       expect(find.byType(DiaryInputModal), findsNothing);

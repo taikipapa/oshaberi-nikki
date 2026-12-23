@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oshaberi_nikki/data/backup_data.dart';
 import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 
@@ -18,6 +19,61 @@ void main() {
   tearDown(() async {
     await directory.delete(recursive: true);
   });
+  test('interrupted initial choice survives until explicit start', () async {
+    DiaryStore reopen() => DiaryStore(directory, FakeLegacy({}));
+    final initial = reopen();
+    await initial.open();
+    expect(initial.needsInitialChoice, isTrue);
+    final resumed = reopen();
+    await resumed.open();
+    expect(resumed.firstLaunch, isTrue);
+    await resumed.startFresh();
+    final next = reopen();
+    await next.open();
+    expect(next.firstLaunch, isFalse);
+    expect(next.needsInitialChoice, isFalse);
+  });
+
+  test('settings-only restore completes initial choice atomically', () async {
+    final store = DiaryStore(directory, FakeLegacy({}));
+    final base = await store.open();
+    final data = BackupData.decode(backupBytes(base));
+    await store.restoreBackup(RestorePlan(base, data), preferences: true);
+    final next = DiaryStore(directory, FakeLegacy({}));
+    await next.open();
+    expect(next.firstLaunch, isFalse);
+  });
+
+  test('unchanged edit leaves automatic backup clean', () async {
+    final store = DiaryStore(directory, FakeLegacy({}));
+    await store.open();
+    final entry = diary();
+    final base = await store.save(entry);
+    final clean = await store.recordBackup(
+      base.revision,
+      fingerprint(backupBytes(base)),
+      DateTime.now(),
+      folder: 'test',
+    );
+    final draft = {
+      'targetDate': entry.date,
+      'score': entry.score.toString(),
+      'content': entry.content,
+      'baseUpdatedAt': entry.updatedAt,
+      'phase': 'score',
+    };
+    final same = await store.saveDraft(draft);
+    expect(same.revision, clean.revision);
+    expect(same.drafts, isEmpty);
+    expect(backupDue(same), isFalse);
+    final edited = await store.saveDraft({
+      ...draft,
+      'pendingInput': {'text': '変更'},
+    });
+    expect(backupDue(edited), isTrue);
+    expect(edited.drafts, contains(entry.date));
+  });
+
   test('only a changed draft publishes a new generation', () async {
     final store = DiaryStore(directory, FakeLegacy(oldFixture()));
     await store.open();
@@ -383,11 +439,16 @@ void main() {
           if (changed) 'pendingInput': {'text': '未確定の変更'},
         };
         await store.saveDraft(draft);
-        await expectLater(
-          store.delete(old.date, old.updatedAt),
-          throwsStateError,
-        );
-        await store.delete(old.date, old.updatedAt, expectedDraft: draft);
+        if (changed) {
+          await expectLater(
+            store.delete(old.date, old.updatedAt),
+            throwsStateError,
+          );
+          await store.delete(old.date, old.updatedAt, expectedDraft: draft);
+        } else {
+          expect(store.state.drafts.containsKey(old.date), isFalse);
+          await store.delete(old.date, old.updatedAt);
+        }
         await store.open();
         expect(store.state.drafts.containsKey(old.date), changed);
         if (changed) {

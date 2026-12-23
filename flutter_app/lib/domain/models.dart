@@ -295,6 +295,7 @@ class DiaryState {
     );
   }
   DiaryState copy({
+    Map<String, dynamic>? extensions,
     int? revision,
     Map<String, DiaryEntry>? entries,
     DiarySettings? settings,
@@ -303,7 +304,7 @@ class DiaryState {
     Map<String, Map<String, dynamic>>? drafts,
     bool clearDraft = false,
   }) => DiaryState(
-    extensions: extensions,
+    extensions: extensions ?? this.extensions,
     revision: revision ?? this.revision,
     entries: entries ?? this.entries,
     settings: settings ?? this.settings,

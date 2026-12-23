@@ -217,7 +217,7 @@ class _ConnectionNotice extends StatelessWidget {
 class _DiaryAppState extends State<DiaryApp> {
   late final connection = widget.network == null
       ? null
-      : DiaryConnection(widget.network!, subscription);
+      : DiaryConnection(widget.network!, subscription, clock: widget.clock);
 
   @override
   void dispose() {
@@ -240,7 +240,11 @@ class _DiaryAppState extends State<DiaryApp> {
               excluding: blocked,
               child: Offstage(offstage: blocked, child: body),
             ),
-            if (blocked) _ConnectionNotice(access),
+            if (blocked)
+              if (access.checking)
+                const Material(child: Center(child: Text('確認中')))
+              else
+                _ConnectionNotice(access),
           ],
         );
       },
@@ -326,8 +330,34 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   bool _settlingRestore = false;
   Timer? _restoreTransition;
 
-  void _finishChoice({required bool restored}) {
-    if (!_choosing) return;
+  bool _savingInitialChoice = false;
+
+  Future<void> _finishChoice({required bool restored}) async {
+    if (!_choosing || _savingInitialChoice) return;
+    if (!restored && !_automaticChoice && widget.store.needsInitialChoice) {
+      setState(() => _savingInitialChoice = true);
+      try {
+        await widget.store.startFresh();
+      } catch (_) {
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            content: const Text('設定を保存できませんでした\nもう一度お試しください'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: const Text('閉じる'),
+              ),
+            ],
+          ),
+        );
+        return;
+      } finally {
+        if (mounted) setState(() => _savingInitialChoice = false);
+      }
+      if (!mounted) return;
+    }
     _awaitingFirstAccess = _checkingAccess;
     if (restored) {
       _restoredBackup();
@@ -973,7 +1003,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             : widget.store.openStage;
         setState(() {
           _launching = false;
-          _error = '日記データを確認できませんでした。\n元のデータは変更していません。\nもう一度お試しください。';
+          _error = '日記データを確認できませんでした\n元のデータは変更していません\nもう一度お試しください';
           if (Platform.isAndroid) _error = '$_error\n確認コード $code';
         });
       }
@@ -1086,7 +1116,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         await widget.store.resolveOrphan(date, orphan, recover: recover);
         draft = widget.store.state.drafts[date];
       } catch (_) {
-        if (mounted) showError(context, '下書きを確認できませんでした。もう一度お試しください。');
+        if (mounted) showError(context, '下書きを確認できませんでした\nもう一度お試しください');
         return;
       }
       if (!mounted) return;
@@ -1246,7 +1276,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         });
       }
     } catch (_) {
-      if (mounted) showError(context, '削除できませんでした。日記を読み直してお試しください。');
+      if (mounted) showError(context, '削除できませんでした\n日記を読み直してお試しください');
     }
   }
 
@@ -1276,11 +1306,14 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           ColoredBox(
             color: Theme.of(context).scaffoldBackgroundColor,
             child: _choosing
-                ? BackupPage(
-                    store: widget.store,
-                    start: _automaticChoice ? BackupStart.save : null,
-                    onStartFresh: () => _finishChoice(restored: false),
-                    onRestore: () => _finishChoice(restored: true),
+                ? AbsorbPointer(
+                    absorbing: _savingInitialChoice,
+                    child: BackupPage(
+                      store: widget.store,
+                      start: _automaticChoice ? BackupStart.save : null,
+                      onStartFresh: () => _finishChoice(restored: false),
+                      onRestore: () => _finishChoice(restored: true),
+                    ),
                   )
                 : const SizedBox.expand(),
           )
@@ -2834,7 +2867,7 @@ class _CharacterPickerState extends State<CharacterPicker>
           }
           if (!earnedReward) {
             if (mounted && here()) {
-              showError(context, '広告の報酬を受け取れませんでした。時間をおいてお試しください。');
+              showError(context, '広告の報酬を受け取れませんでした\n時間をおいてお試しください');
             }
             return false;
           }
@@ -2902,7 +2935,7 @@ class _CharacterPickerState extends State<CharacterPicker>
     } catch (_) {
       if (_pendingRewards.containsKey(id)) _retryRewards.add(id);
       if (mounted && detailCurrent == null) {
-        showError(context, 'キャラクターを保存できませんでした。もう一度お試しください。');
+        showError(context, 'キャラクターを保存できませんでした\nもう一度お試しください');
       }
       return false;
     } finally {
@@ -3534,7 +3567,7 @@ class _CharacterDetails extends StatelessWidget {
                 Text(deadline!, textAlign: TextAlign.center),
               if (failed && !locked && !selected)
                 Text(
-                  '選択を保存できませんでした。もう一度お試しください。',
+                  '選択を保存できませんでした\nもう一度お試しください',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.error),
                 ),
@@ -4027,7 +4060,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
         if (mounted && _draftError != null) setState(() => _draftError = null);
       } catch (_) {
         if (mounted) {
-          setState(() => _draftError = '書きかけを保存できませんでした。この画面を閉じずに再試行してください。');
+          setState(() => _draftError = '書きかけを保存できませんでした\nこの画面を閉じずに再試行してください');
         }
       }
     });
@@ -4154,8 +4187,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           title: const Text('入力中の本文を破棄しますか？'),
           content: Text(
             _content.text.isEmpty && (widget.entry?.content ?? '').isEmpty
-                ? '入力中の本文を破棄して点数だけ保存します。'
-                : '入力中の変更を破棄して元の本文を残します。',
+                ? '入力中の本文を破棄して点数だけ保存します'
+                : '入力中の変更を破棄して元の本文を残します',
           ),
           actions: [
             TextButton(
