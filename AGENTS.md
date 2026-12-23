@@ -40,9 +40,9 @@ Flutter両OS。32には入っていない。以下を以前の同項目より優
 
 [ビルド33の検証と提出](docs/qa/review33-20261224/README.md)。72df6beから作成し 本人の実機確認後の指示で12月24日7:34 JSTに本番審査へ提出。再送・再提出しない。手動リリースで一般公開は未実施。AdMobのiOS 1.0.4はOFF確認済み。公開直前に再確認する。32は審査に出していない。
 
-## Android 1.0.4（14）内部テストの準備
+## Android 1.0.4（14）内部テスト公開済み
 
-[検証と残り](docs/qa/play-internal-14/README.md)。同じ72df6beのAAB。内部テストは既存の本人1名だけ。AdMobのAndroid 1.0.4はON。製品版の審査は本人の確認後の指示を待ち 提出前にOFFへ戻す。
+[検証と残り](docs/qa/play-internal-14/README.md)。同じ72df6beのAAB。12月24日7:36 JSTに既存の本人1名へ公開。再送しない。AdMobのAndroid 1.0.4はON。製品版の審査は本人の確認後の指示を待ち 提出前にOFFへ戻す。
 
 ## iOS 1.0.4（32）Apple受付済み
 
