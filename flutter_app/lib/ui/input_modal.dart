@@ -64,6 +64,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   Duration get _remaining => _limit - _usedTime;
   bool get _canStart => _remaining > Duration.zero;
   bool _editing = false;
+  final _voiceField = GlobalKey();
+  void _beginEdit() {
+    if (_operation || !_used || _listening || _editing) return;
+    setState(() => _editing = true);
+    // Request focus on the mounted editor, including taps on the pen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _editing && !_focus.hasFocus) _focus.requestFocus();
+    });
+  }
+
   void _applyEdit() {
     if (_operation || !_editing) return;
     _focus.unfocus();
@@ -292,6 +302,19 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         !tight &&
         !_operation;
     final panelHeight = MediaQuery.sizeOf(context).height < 650 ? 196.0 : 240.0;
+    final anchorInset = math.max(
+      keyboard,
+      MediaQuery.sizeOf(context).height -
+          scene.bubbleRect.top -
+          panelHeight +
+          2,
+    );
+    // On compact screens fill the gap to a shorter keyboard without
+    // moving the top of the editor down during the keyboard animation.
+    final extraHeight = keyboard > 0
+        ? math.min(64.0, anchorInset - keyboard)
+        : 0.0;
+    final editInset = anchorInset - extraHeight;
     final undo =
         _voiceMode && _buffer.text != _takeBase && _buffer.text.isNotEmpty;
     final enabled = !finishing && (voice.active || (_canStart && !voice.busy));
@@ -316,7 +339,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     final large = !_used || voice.active || _listening || _pausing;
     final showPen = _voiceMode && !large && !tight && !finishing;
     final diameter = large ? 124.0 : 80.0;
+    // Keep the same editable state and iOS text input connection when
+    // moving from the comment bubble into the keyboard overlay.
     final field = Stack(
+      key: _voiceMode ? _voiceField : null,
       fit: StackFit.expand,
       children: [
         TextField(
@@ -332,12 +358,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               : null,
           showCursor: !_listening && !_operation,
           enableInteractiveSelection: !_operation,
-          onTap: !_voiceMode
-              ? null
-              : () {
-                  if (_operation || !_used) return;
-                  if (!_listening) setState(() => _editing = true);
-                },
+          onTap: _voiceMode ? _beginEdit : null,
           onChanged: _voiceMode
               ? (value) => setState(() => _editing = true)
               : null,
@@ -372,10 +393,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               key: const ValueKey('voice-edit-pen'),
               tooltip: '本文を編集',
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () {
-                setState(() => _editing = true);
-                _focus.requestFocus();
-              },
+              onPressed: _beginEdit,
             ),
           ),
       ],
@@ -509,13 +527,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     ];
     final dialog = Dialog(
       key: const ValueKey('input-modal'),
+      insetAnimationDuration: _voiceMode
+          ? Duration.zero
+          : const Duration(milliseconds: 100),
       alignment: _voiceMode ? Alignment.bottomCenter : null,
       insetPadding: _voiceMode
           ? const EdgeInsets.fromLTRB(10, 0, 10, 8)
           : const EdgeInsets.all(16),
       child: SizedBox(
         width: 520,
-        height: _voiceMode ? panelHeight : 440,
+        height: _voiceMode ? panelHeight + extraHeight : 440,
         child: Padding(
           padding: EdgeInsets.all(tight ? 10 : 12),
           child: Column(
@@ -566,7 +587,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                                     0,
                                     scene.portraitRect.bottom -
                                         (MediaQuery.sizeOf(context).height -
-                                            keyboard -
+                                            editInset -
                                             8),
                                   )
                                 : 0,
@@ -632,7 +653,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                             color: Colors.black54,
                           ),
                         ),
-                        SafeArea(bottom: keyboard == 0, child: dialog),
+                        SafeArea(
+                          bottom: false,
+                          child: MediaQuery(
+                            data: MediaQuery.of(context).copyWith(
+                              viewInsets: EdgeInsets.only(bottom: editInset),
+                            ),
+                            child: dialog,
+                          ),
+                        ),
                       ],
                     ],
                   ),

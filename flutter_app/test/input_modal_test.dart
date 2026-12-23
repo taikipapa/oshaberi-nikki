@@ -934,6 +934,10 @@ void main() {
         expect(store.attempts, isEmpty);
         expect(field(t).focusNode!.hasFocus, isFalse);
         expect(find.byIcon(Icons.mic_off_rounded), findsNothing);
+        final stoppedTop = t.getTopLeft(f).dy;
+        final editorState = t.state<EditableTextState>(
+          find.byType(EditableText),
+        );
         if (!small) await t.tapAt(t.getTopLeft(f) + const Offset(50, 36));
         if (small) expect(resume, findsOneWidget);
         if (small) {
@@ -950,6 +954,12 @@ void main() {
         }
         await t.pumpAndSettle();
         expect(field(t).focusNode!.hasFocus, isTrue);
+        expect(t.testTextInput.isVisible, isTrue);
+        expect(
+          t.state<EditableTextState>(find.byType(EditableText)),
+          same(editorState),
+        );
+        expect(t.getTopLeft(f).dy, lessThanOrEqualTo(stoppedTop));
         expect(pen, findsNothing);
         final inset = small ? 270.0 : 336.0;
         keyboardFixture.value = inset;
