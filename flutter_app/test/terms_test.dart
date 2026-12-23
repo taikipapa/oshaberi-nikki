@@ -124,7 +124,17 @@ void main() {
           expect(find.textContaining('無料'), findsNothing);
         }
         expect(t.takeException(), isNull);
+        expect(find.textContaining('無料体験後は'), findsNothing);
+        expect(find.textContaining('解約は'), findsNothing);
         await capture('plan-$phase');
+        await t.tap(find.byKey(const ValueKey('premium-buy')));
+        await t.pumpAndSettle();
+        expect(find.textContaining('月額￥300で毎月自動更新'), findsOneWidget);
+        expect(find.textContaining('解約は'), findsOneWidget);
+        expect(api.orders, 0);
+        await t.tap(find.text('キャンセル'));
+        await t.pumpAndSettle();
+        expect(api.orders, 0);
       }
       await t.pumpWidget(const SizedBox());
     });

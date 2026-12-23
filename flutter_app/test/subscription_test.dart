@@ -204,7 +204,7 @@ void main() {
         order();
         order();
         recover();
-        if (ownerStoreTest) {
+        {
           await t.pumpAndSettle();
           expect(find.text('決済画面へ'), findsOneWidget);
           await t.tap(find.text('決済画面へ'));
@@ -800,14 +800,12 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('月額￥300'), findsOneWidget);
-      final terms = '無料体験後は月額${c.quote!.price}で自動更新\n解約はストアの定期購入管理から行えます';
-      expect(find.text(terms), findsOneWidget);
-      expect(find.bySemanticsLabel(terms), findsOneWidget);
+      expect(find.textContaining('無料体験後は'), findsNothing);
       api.price = 1200;
       api.label = '¥1,200';
       await t.tap(find.text(ownerStoreTest ? 'ストアでテスト購入' : '購入する'));
       await t.pumpAndSettle();
-      if (ownerStoreTest) {
+      {
         await t.tap(find.text('決済画面へ'));
         await t.pumpAndSettle();
       }
@@ -816,7 +814,7 @@ void main() {
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
       expect(find.text('月額¥1,200'), findsOneWidget);
-      expect(find.textContaining('無料体験後は月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('無料体験後は月額¥1,200'), findsNothing);
       expect(find.textContaining('￥300'), findsNothing);
       if (ownerStoreTest) {
         expect(find.byType(Switch), findsNothing);
@@ -835,6 +833,9 @@ void main() {
         await t.tap(find.text('決済画面へ'));
       } else {
         await t.tap(find.text('購入する'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('無料体験後は月額¥1,200'), findsOneWidget);
+        await t.tap(find.text('決済画面へ'));
       }
       await t.pumpAndSettle();
       expect(api.purchased!.price, '¥1,200');
@@ -978,7 +979,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('初回1か月無料'), findsOneWidget);
       expect(find.text('月額¥1,200'), findsOneWidget);
-      expect(find.textContaining('無料体験後は月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('無料体験後は月額¥1,200'), findsNothing);
       expect(find.textContaining('￥300'), findsNothing);
       api.quoteFailed = true;
       await c.refresh();
@@ -994,9 +995,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.textContaining('無料'), findsNothing);
       expect(find.text('月額480円'), findsOneWidget);
-      const recurring = '毎月自動更新\n解約はストアで行えます';
-      expect(find.text(recurring), findsOneWidget);
-      expect(find.bySemanticsLabel(recurring), findsOneWidget);
+      expect(find.text('毎月自動更新'), findsOneWidget);
       expect(c.canBuy, isTrue);
       api.eligible = true;
       api.period = const rc.Period(rc.PeriodUnit.unknown, 0, 'invalid');
@@ -1311,7 +1310,7 @@ void main() {
       }
 
       await tap(ownerStoreTest ? 'ストアでテスト購入' : '購入する');
-      if (ownerStoreTest) await tap('決済画面へ');
+      await tap('決済画面へ');
       await tap('閉じる');
       const waiting = 'お支払いの承認を待っています';
       expect(find.text(waiting), findsOneWidget);

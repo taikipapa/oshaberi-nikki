@@ -116,17 +116,33 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     setState(() => _locked = true);
     final String? message;
     try {
-      if (ownerStoreTest && !restore) {
+      if (!restore) {
+        final price = displayed!.price;
+        final period = displayed.trialPeriod;
+        final details = [
+          if (period != null) '初回$period無料',
+          period == null ? '月額$priceで毎月自動更新' : '無料体験後は月額$priceで毎月自動更新',
+          '',
+          if (period != null) '無料期間中の解約もできます',
+          _billing.store!.apple
+              ? '解約はApp Storeの\nサブスクリプションから行えます'
+              : '解約はGoogle Playの\n定期購入から行えます',
+        ].join('\n');
         final agreed = await showDialog<bool>(
           context: context,
           builder: (dialog) => AlertDialog(
-            key: const ValueKey('owner-store-confirm'),
-            title: const Text('ストアのテスト購入'),
-            content: const Text(
-              playTesterConfirmed
-                  ? 'Google Play のライセンステスター本人専用です\n次の決済画面でテストカードの表示を確認してください\n通常の支払い方法が出たら確定せずキャンセルしてください'
-                  : '本人用TestFlightのApple Sandboxで購入を試します\n通常の購入画面が出たら確定せずキャンセルしてください',
+            scrollable: true,
+            key: const ValueKey(
+              ownerStoreTest ? 'owner-store-confirm' : 'purchase-confirm',
             ),
+            title: const Text(ownerStoreTest ? 'ストアのテスト購入' : '購入内容の確認'),
+            content: !ownerStoreTest
+                ? Text(details)
+                : const Text(
+                    playTesterConfirmed
+                        ? 'Google Play のライセンステスター本人専用です\n次の決済画面でテストカードの表示を確認してください\n通常の支払い方法が出たら確定せずキャンセルしてください'
+                        : '本人用TestFlightのApple Sandboxで購入を試します\n通常の購入画面が出たら確定せずキャンセルしてください',
+                  ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialog, false),
@@ -517,20 +533,17 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             key: const ValueKey('store-entitlement-status'),
                           ),
                         ),
-                      if (live && !active && !compact)
-                        const SizedBox(height: 10),
-                      if (live && !active)
+                      if (live &&
+                          !active &&
+                          (pending ||
+                              _billing.problem != null ||
+                              offer == null))
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            !purchasing && _billing.pending
+                            !purchasing && pending
                                 ? 'お支払いの承認を待っています'
-                                : _billing.problem ??
-                                      (offer?.trialPeriod != null
-                                          ? '無料体験後は月額${offer!.price}で自動更新\n解約はストアの定期購入管理から行えます'
-                                          : offer == null
-                                          ? '購入条件はストアで確認します'
-                                          : '毎月自動更新\n解約はストアで行えます'),
+                                : _billing.problem ?? '購入条件はストアで確認します',
                             textAlign: TextAlign.center,
                           ),
                         ),
