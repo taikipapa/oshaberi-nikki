@@ -593,7 +593,7 @@ void main() {
         await t.pumpAndSettle();
         expect(t.getRect(find.byType(NavigationBar)), footer);
         expect(find.text('月額プラン'), findsOneWidget);
-        expect(find.text('ストアで確認'), findsOneWidget);
+        expect(find.text('ストアで確認'), findsNothing);
         expect(find.byType(PremiumMark), findsOneWidget);
         expect(find.byTooltip('次のページ'), findsNothing);
         expect(find.textContaining('準備中'), findsNothing);

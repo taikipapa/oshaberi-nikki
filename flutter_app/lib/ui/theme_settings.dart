@@ -217,15 +217,15 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
   }
 
   static const _benefits = [
+    (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
+    (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
+    (Icons.mic_none, '音声入力の延長と再開', '途中で止めても続きから話せます', '音声入力の延長と再開'),
     (
       Icons.cloud_off_outlined,
       'オフラインでも最大3日間',
-      'オンラインでの加入確認が必要です',
+      'オンラインでの加入確認から最長72時間',
       'オフラインでも最大3日間',
     ),
-    (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
-    (Icons.mic_none, '音声入力の延長と再開', '途中で止めても続きから話せます', '音声入力の延長と再開'),
-    (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
     (
       Icons.people_outline,
       'すべてのキャラクター',
@@ -324,6 +324,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     height: 1.2,
                   ),
                 );
+                final showBadge = pending || offer != null;
                 final trial = DecoratedBox(
                   decoration: BoxDecoration(
                     color: colours.selected,
@@ -339,8 +340,6 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           ? '初回${offer!.trialPeriod}無料'
                           : pending
                           ? '承認待ち'
-                          : offer == null
-                          ? 'ストアで確認'
                           : '毎月自動更新',
                       style: TextStyle(
                         fontSize: compact ? 14 : 16,
@@ -360,7 +359,6 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                 );
                 Widget benefit((IconData, String, String, String) item) {
                   final (icon, title, detail, short) = item;
-                  final offline = icon == Icons.cloud_off_outlined;
                   final characters = icon == Icons.people_outline;
                   final interactive =
                       active &&
@@ -414,40 +412,12 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           ),
                         ),
                       ),
-                      if (interactive || offline) ...[
+                      if (interactive) ...[
                         const SizedBox(width: 8),
                         const Icon(Icons.chevron_right_rounded, size: 26),
                       ],
                     ],
                   );
-                  if (offline) {
-                    return Expanded(
-                      child: Semantics(
-                        button: true,
-                        hint: 'オフライン利用の条件を表示',
-                        child: InkWell(
-                          onTap: () => showDialog<void>(
-                            context: context,
-                            builder: (dialog) => AlertDialog(
-                              scrollable: true,
-                              insetPadding: const EdgeInsets.all(12),
-                              title: const Text('利用条件'),
-                              content: const Text(
-                                '無料プランは\nネット接続が必要です\n\nプレミアムは\n無料体験中も\nオンラインでの\n最終加入確認から\n最大72時間使えます\n購読期限内に限ります\n\n加入や時刻が不明な時は\n接続してから\n再試行してください',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialog),
-                                  child: const Text('閉じる'),
-                                ),
-                              ],
-                            ),
-                          ),
-                          child: SizedBox.expand(child: row),
-                        ),
-                      ),
-                    );
-                  }
                   if (!interactive) return Expanded(child: row);
                   return Expanded(
                     child: Semantics(
@@ -481,7 +451,9 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        flex: thanking || compact ? 3 : 5,
+                        flex: !active && !showBadge
+                            ? 2
+                            : (thanking || compact ? 3 : 5),
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -506,6 +478,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                       ),
                                     ),
                                   )
+                                : !showBadge
+                                ? price
                                 : compact
                                 ? Row(
                                     mainAxisSize: MainAxisSize.min,

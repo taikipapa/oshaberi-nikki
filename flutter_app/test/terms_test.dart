@@ -200,7 +200,6 @@ void main() {
             }
             for (final label in [
               '月額プラン',
-              'ストアで確認',
               '広告なし',
               '購入する',
               '購入を復元',
@@ -230,17 +229,24 @@ void main() {
               t.getRect(find.byKey(const ValueKey('diary-banner-slot'))),
               ad,
             );
-            expect(find.text('オフラインでも最大3日間'), findsOneWidget);
-            await t.tap(find.text('オフラインでも最大3日間'));
+            final offline = find.text('オフラインでも最大3日間');
+            expect(offline, findsOneWidget);
+            expect(find.text('ストアで確認'), findsNothing);
+            final icons = [
+              Icons.block,
+              Icons.insights_rounded,
+              Icons.mic_none,
+              Icons.cloud_off_outlined,
+              Icons.people_outline,
+              Icons.color_lens_outlined,
+            ];
+            final tops = icons
+                .map((icon) => t.getCenter(find.byIcon(icon)).dy)
+                .toList();
+            expect(tops, orderedEquals(tops.toList()..sort()));
+            await t.tap(offline);
             await t.pumpAndSettle();
-            final conditions = t
-                .widget<Text>(find.textContaining('最大72時間'))
-                .data!;
-            expect(conditions, contains('無料体験中も\n'));
-            expect(conditions, contains('購読期限'));
-            expect(conditions, isNot(matches(RegExp('[、。]'))));
-            await t.tap(find.text('閉じる'));
-            await t.pumpAndSettle();
+            expect(find.text('利用条件'), findsNothing);
             await capture('plan');
             await t.tap(find.text('利用規約'));
             await t.pumpAndSettle();
