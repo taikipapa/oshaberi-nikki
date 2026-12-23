@@ -196,7 +196,10 @@ void main() {
         final missing = DiarySpeech.forDay(id, now, null);
         expect(missing.record, DiaryRecord.missing);
         expect(missing.homeKind(DiaryMoment.greeting, {}), homeGreeting(now));
-        expect(missing.homeKind(DiaryMoment.home, {}), isNot(HomeLine.comfort));
+        expect(
+          missing.homeKind(DiaryMoment.home, {}) == HomeLine.comfort,
+          now.hour < 5,
+        );
         for (final score in [0, 30, 40, 41, 69, 70, 79, 80, 90, 100]) {
           for (final content in ['', '本文あり']) {
             final entry = DiaryEntry(
@@ -251,9 +254,9 @@ void main() {
               past.response(
                 catalog,
                 DiaryMoment.returning,
-                retained: 'invalid',
+                retained: result,
               ),
-              isNot('invalid'),
+              result,
             );
           }
         }

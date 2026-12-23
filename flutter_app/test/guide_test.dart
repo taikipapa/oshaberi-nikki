@@ -104,7 +104,7 @@ void main() {
           );
           expect(find.text('現在準備中です'), findsNothing);
           expect(find.byType(Scrollable), findsNothing);
-          final count = section == "faq" ? 12 : 16;
+          final count = section == "faq" ? 12 : 17;
           final seen = <int>{};
           double? firstTop;
           for (var page = 0; page < count; page++) {
@@ -157,7 +157,7 @@ void main() {
                   ),
                 );
               }
-              if (section == 'guide' && i == 4) {
+              if (section == 'guide' && i == 5) {
                 expect(find.text('月別分析（プレミアム）'), findsOneWidget);
               }
               seen.add(i);

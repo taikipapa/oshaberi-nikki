@@ -21,6 +21,7 @@ import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/theme.dart';
 
 import 'editor_test.dart' show MemoryStore;
+import 'fixtures.dart' show eveningClock;
 
 class FixedLayoutAds extends DiaryAds {
   FixedLayoutAds(super.store);
@@ -163,9 +164,19 @@ void main() {
                 ),
               ),
             ),
-            home: DiaryShell(store: store, catalog: renderCatalog, ads: ads),
+            home: DiaryShell(
+              clock: eveningClock,
+              store: store,
+              catalog: renderCatalog,
+              ads: ads,
+            ),
           )
-        : DiaryApp(store: store, catalog: renderCatalog, ads: ads);
+        : DiaryApp(
+            clock: eveningClock,
+            store: store,
+            catalog: renderCatalog,
+            ads: ads,
+          );
     await tester.pumpWidget(
       RepaintBoundary(key: const ValueKey('fixed-layout-screen'), child: app),
     );
@@ -599,6 +610,8 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pump();
     await event('確定した本文', done: true);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('discard-unsaved')));
     await t.pumpAndSettle();
     await t.tap(find.text('カレンダー').last);
     await t.pumpAndSettle();

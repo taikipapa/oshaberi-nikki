@@ -107,7 +107,7 @@ class _AnalysisPageState extends State<_AnalysisPage> {
                     box.biggest,
                     widget.catalog,
                     widget.id,
-                    '日記を書く',
+                    '今日の日記を書く',
                   );
                   final small = box.maxHeight < 500;
                   return Stack(

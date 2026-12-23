@@ -11,26 +11,26 @@ const rows = (file, width, count=62) => {
   if (result.size !== count) throw Error('Unexpected row count in '+file);
   return result;
 };
-const reactions = rows('reaction_voices.txt',9,14);
+const reactions = rows('new_character_reactions.txt',9);
 const cast = rows('new_characters.txt',20);
 const prompts = rows('new_character_prompts.txt',9);
 const lines = rows('new_character_lines.txt',9);
 // Each register supplies complete clauses, not suffix substitutions.
 const voices = {
-  sister: 'おはようさん|やあ元気かい？|お疲れさん|だね|何から片付けるんだい？|また顔を見せなよ|読み返してみるかい？|点だけでもいいんだよ|声でも文字でもいいよ',
-  kyoto: 'おはようさん|こんにちは|お疲れさんどす|どすなあ|今朝のお加減はどない？|またおいでやす|読み返してみはる？|点だけでもええんよ|声でも文字でもええよ',
-  hakata: 'おはよう！|こんにちは！|お疲れさまやね|やね|今日はどげん過ごすと？|また寄っていきんしゃい|読み返してみらん？|点だけでもよかよ|声でも文字でもよかよ',
-  lady: 'おはよう|こんにちは|お疲れさま|ね|今日はどんな気分かしら？|いつでも会いに来てね|読み返してみる？|どちらでもいいのよ|声でも文字でもいいわよ',
-  casual: 'おはよう！|こんにちは！|お疲れさま！|だね|まず何から始めよっか？|また気軽に遊びに来てね|読み返すのも楽しいかも！|点数だけでもいいよ！|声でも文字でもいいよ！',
-  polite: 'おはようございます|こんにちは|お疲れさまです|でしたね|どうお過ごしになりますか？|いつでもお待ちしています|読み返してみませんか？|点数だけでも大丈夫です|声と文字のどちらでもどうぞ',
-  formal: 'おはよう|こんにちは|お疲れさま|だね|今日はどう過ごすつもりかな？|またゆっくり語ろう|少し読み返してみるかい？|点数だけでも構わないよ|声でも文字でもいいよ',
-  rough: 'おはよう！|こんにちは！|お疲れさま！|だな|今日は何から始めるんだ？|いつでもここにいるぞ|ちょっと読み返すか？|点数だけでもいいぜ|声でも文字でもいけるぞ',
-  old: 'おはようさん|こんにちは|お疲れさまじゃ|じゃな|今日は何をしようかのう？|また顔を見せておくれ|少し読み返してみるかの？|点数だけでもよいぞ|声でも文字でもよいぞ',
-  soft: 'おはよう|こんにちは|お疲れさま|だよ|今日はどんな感じかなあ？|また一緒にいようね|ちょっとだけ読み返す？|点数だけでもいいよ|声でも文字でもいいよ',
-  coach: 'おはよう！|こんにちは！|お疲れさま！|だ！|今日の作戦を立てるぞ！|休養と鍛錬を両立せよ！|記録の確認も大切だぞ！|点数だけでも構わん！|声でも文字でもいいぞ！',
-  captain: 'おはようピヨ！|こんにちはピヨ！|お疲れさまピヨ！|ピヨ！|今日の作戦を立てるピヨ！|また集合するピヨ！|読み返して点検ピヨ！|点数だけでもいいピヨ！|声でも文字でもいいピヨ！',
-  king: 'おはよう！|こんにちは！|お疲れさまだ！|だぞ|本日の予定を聞こう！|また我に会いに来るがよい|記録を見直すがよい！|点数だけでもよいぞ|声でも文字でもよいぞ',
-  samurai: 'おはようでござる|こんにちは|お疲れさまでござる|でござる|本日はどこへ向かわれる？|また共に歩もうぞ|記録を読み返されるか？|点数のみでもよいでござる|声でも筆でも構わぬぞ',
+  sister: 'おはようさん|やあ元気かい？|お疲れさん|だね|何から片付けるんだい？|また顔を見せなよ|読み返してみるかい？|点だけでもいいんだよ|声でも文字でもいいよ|思いつくままでいいよ|だいたいで構わないよ|正解なんてないからね',
+  kyoto: 'おはようさん|こんにちは|お疲れさんどす|どすなあ|今朝のお加減はどない？|またおいでやす|読み返してみはる？|点だけでもええんよ|声でも文字でもええよ|思いつくままでええよ|だいたいでよろしおす|正解はあらしまへん',
+  hakata: 'おはよう！|こんにちは！|お疲れさまやね|やね|今日はどげん過ごすと？|また寄っていきんしゃい|読み返してみらん？|点だけでもよかよ|声でも文字でもよかよ|思いつくままでよかよ|だいたいでよかけんね|正解はなかけんね',
+  lady: 'おはよう|こんにちは|お疲れさま|ね|今日はどんな気分かしら？|いつでも会いに来てね|読み返してみる？|どちらでもいいのよ|声でも文字でもいいわよ|思いつくままでいいのよ|だいたいで構わないわ|正解なんてないのよ',
+  casual: 'おはよう！|こんにちは！|お疲れさま！|だね|まず何から始めよっか？|また気軽に遊びに来てね|読み返すのも楽しいかも！|点数だけでもいいよ！|声でも文字でもいいよ！|思いつくままでいいよ！|だいたいで大丈夫だよ！|正解なんてないからね！',
+  polite: 'おはようございます|こんにちは|お疲れさまです|でしたね|どうお過ごしになりますか？|いつでもお待ちしています|読み返してみませんか？|点数だけでも大丈夫です|声と文字のどちらでもどうぞ|思いつくままで大丈夫です|だいたいで構いませんよ|正解はありませんからね',
+  formal: 'おはよう|こんにちは|お疲れさま|だね|今日はどう過ごすつもりかな？|またゆっくり語ろう|少し読み返してみるかい？|点数だけでも構わないよ|声でも文字でもいいよ|思いつくままでいいよ|だいたいで構わないさ|正解はないからね',
+  rough: 'おはよう！|こんにちは！|お疲れさま！|だな|今日は何から始めるんだ？|いつでもここにいるぞ|ちょっと読み返すか？|点数だけでもいいぜ|声でも文字でもいけるぞ|思いつくままでいいぞ|だいたいで構わないぜ|正解なんてないからな',
+  old: 'おはようさん|こんにちは|お疲れさまじゃ|じゃな|今日は何をしようかのう？|また顔を見せておくれ|少し読み返してみるかの？|点数だけでもよいぞ|声でも文字でもよいぞ|思いつくままでよいぞ|だいたいで構わぬよ|正解などないからの',
+  soft: 'おはよう|こんにちは|お疲れさま|だよ|今日はどんな感じかなあ？|また一緒にいようね|ちょっとだけ読み返す？|点数だけでもいいよ|声でも文字でもいいよ|思いつくままでいいよ|だいたいで大丈夫だよ|正解はないからね',
+  coach: 'おはよう！|こんにちは！|お疲れさま！|だ！|今日の作戦を立てるぞ！|休養と鍛錬を両立せよ！|記録の確認も大切だぞ！|点数だけでも構わん！|声でも文字でもいいぞ！|思いつくままでいいぞ！|だいたいで構わんぞ！|正解はひとつじゃないぞ！',
+  captain: 'おはようピヨ！|こんにちはピヨ！|お疲れさまピヨ！|ピヨ！|今日の作戦を立てるピヨ！|また集合するピヨ！|読み返して点検ピヨ！|点数だけでもいいピヨ！|声でも文字でもいいピヨ！|思いつくままでいいピヨ！|だいたいで大丈夫ピヨ！|正解はないピヨ！',
+  king: 'おはよう！|こんにちは！|お疲れさまだ！|だぞ|本日の予定を聞こう！|また我に会いに来るがよい|記録を見直すがよい！|点数だけでもよいぞ|声でも文字でもよいぞ|思いつくままでよいぞ|だいたいで構わぬぞ|正解などないのだ',
+  samurai: 'おはようでござる|こんにちは|お疲れさまでござる|でござる|本日はどこへ向かわれる？|また共に歩もうぞ|記録を読み返されるか？|点数のみでもよいでござる|声でも筆でも構わぬぞ|思いつくままで構わぬぞ|おおよそでよいでござる|正解はないでござる',
 };
 const join = (a,b)=>a+'\n'+b;
 export const additions = [];
@@ -38,7 +38,7 @@ for (const [id,fields] of cast) {
   const [name,sex,description,voice,am,pm,night,gentle,bright,rest,invite,comfort,score,high,normal,low,saved,intro,question,finish] = fields;
   const [lead,past,cheer,middle,soothe,written,idle,points,body] = prompts.get(id);
   const [topic,day,eve,wish,luck,pause,talk,calm,content] = lines.get(id);
-  const [hello,hi,thanks,ending,plan,again,read,skip,method] = voices[voice].split('|');
+  const [hello,hi,thanks,ending,plan,again,read,skip,method,free,rough,open] = voices[voice].split('|');
   const fallbackCharacterId = {M:'leon',F:'miria'}[sex];
   if (!fallbackCharacterId) throw Error('Missing fallback '+id);
   const home = {
@@ -53,13 +53,13 @@ for (const [id,fields] of cast) {
   const pair=(lead,reply)=>lead.map((line,i)=>line === null ? reply[i%reply.length] : join(line,reply[i%reply.length]));
   // Both orders give a different opening while keeping each thought on its own line.
   const respond = (a,b,offset) => {
-    const [x,y,z] = reactions.get(voice).slice(offset,offset+3);
+    const [x,y,z] = reactions.get(id).slice(offset,offset+3);
     return [join(a,x),join(b,y),join(z,a),join(x,b),join(a,y),join(b,z),join(y,b),join(x,a)];
   };
   const scorePrompts = (question,day) => [
     question, join(lead,question), join(day+'を振り返って',points),
-    join('心に浮かんだままに',question), join('心に残る場面を思い出して',question),
-    join(day+'の満足度は',points), join('良いことも大変なことも含めて',question),
+    join(free,question), join(rough,question),
+    join(day+'の満足度は',points), join(open,question),
     join(day+'の気持ちを点にすると',points),
   ];
   // A score is a complete diary. All input modes are optional.

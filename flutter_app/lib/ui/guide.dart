@@ -38,6 +38,7 @@ class GuidePage extends StatelessWidget {
 
   static const _tips = [
     (Icons.edit_note_rounded, '日記を書く', '点数を決めて「この点数で次へ」'),
+    (Icons.bedtime_outlined, '昨日の日記', '朝9時までは昨日の分を開きます\n書いていない時は15時まで書けます'),
     (Icons.mic_none, '本文を残す', '音声は「保存」 手入力は「OK」'),
     (Icons.tune, '点数だけ残す', '「日記は書かない」をタップ'),
     (Icons.calendar_month_rounded, 'カレンダー', '左右にスワイプして月を切り替え'),

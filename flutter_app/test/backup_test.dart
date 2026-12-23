@@ -748,6 +748,30 @@ void main() {
       );
       expect(dest.state.drafts, isEmpty);
       expect(dest.state.entries.values.single.content, 'local');
+      // After the preview names the differing days, the rest is restored and
+      // this device keeps its own version of those days.
+      final other = {
+        ...entryFields(date: '2026-12-10', text: 'other'),
+        'id': 'other-day',
+      };
+      final mixed = RestorePlan(
+        dest.state,
+        BackupData.decode(
+          backupBytes(
+            store.state.copy(
+              entries: {
+                ...store.state.entries,
+                '2026-12-10': DiaryEntry(other),
+              },
+            ),
+          ),
+        ),
+      );
+      expect(mixed.conflicts, {'2026-12-16'});
+      mixed.keepCurrent = true;
+      await dest.restoreBackup(mixed, preferences: false);
+      expect(dest.state.entries['2026-12-16']!.content, 'local');
+      expect(dest.state.entries['2026-12-10']!.content, 'other');
     });
     test('failed restore publication preserves previous generation and permits retry', () async {
       final dest = DiaryStore(Directory('${tmp.path}/target'), FakeLegacy({}));
@@ -993,7 +1017,14 @@ void main() {
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
-    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: NoAds()));
+    await t.pumpWidget(
+      DiaryApp(
+        clock: eveningClock,
+        store: store,
+        catalog: catalog,
+        ads: NoAds(),
+      ),
+    );
     await t.pumpAndSettle();
     final entry = find.text('本人確認してバックアップから復元');
     await t.tap(entry);
@@ -1058,6 +1089,53 @@ void main() {
       },
     );
   }
+  testWidgets('restore names differing days and keeps this device', (t) async {
+    final store = MemoryStore();
+    final local = store.state.entries.values.single;
+    final source = store.state.copy(
+      entries: {
+        local.date: DiaryEntry({...local.fields, 'content': '別の本文'}),
+        '2026-12-10': DiaryEntry({
+          ...entryFields(date: '2026-12-10'),
+          'id': 'other-day',
+        }),
+      },
+    );
+    messenger.setMockMethodCallHandler(
+      backupChannel,
+      (call) async => switch (call.method) {
+        'policy' => {'protected': false, 'saved': false},
+        'read' => wrapPlain(backupBytes(source)),
+        _ => null,
+      },
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(backupChannel, null));
+    await t.pumpWidget(
+      MaterialApp(
+        home: BackupPage(
+          store: store,
+          onRestore: () {},
+          start: BackupStart.restore,
+        ),
+      ),
+    );
+    // Decoding runs in a real isolate.
+    for (var i = 0; i < 50; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+      if (find.text('復元内容の確認').evaluate().isNotEmpty) break;
+    }
+    await t.pumpAndSettle();
+    expect(find.text('復元内容の確認'), findsOneWidget);
+    expect(find.textContaining('追加する日記 1件'), findsOneWidget);
+    expect(find.text('内容が違う日記 1件\n2026年12月16日\nこの端末の日記を残します'), findsOneWidget);
+    await t.tap(find.text('キャンセル'));
+    await t.pumpAndSettle();
+    expect(store.state.entries.values.single.content, local.content);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('OFF requires a warning and deliberate confirmation', (
     tester,
   ) async {
@@ -1443,7 +1521,12 @@ void main() {
             return null;
           });
           await t.pumpWidget(
-            DiaryApp(store: store, catalog: catalog, ads: NoAds()),
+            DiaryApp(
+              clock: eveningClock,
+              store: store,
+              catalog: catalog,
+              ads: NoAds(),
+            ),
           );
           await t.pumpAndSettle();
           await t.tap(find.text('バックアップする'));
@@ -1521,7 +1604,12 @@ void main() {
         () => messenger.setMockMethodCallHandler(promptChannel, null),
       );
       await tester.pumpWidget(
-        DiaryApp(store: store, catalog: catalog, ads: NoAds()),
+        DiaryApp(
+          clock: eveningClock,
+          store: store,
+          catalog: catalog,
+          ads: NoAds(),
+        ),
       );
       await tester.pumpAndSettle();
       expect(

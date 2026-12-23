@@ -8,6 +8,7 @@ import 'package:oshaberi_nikki/data/diary_store.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
+import 'fixtures.dart' show eveningClock;
 
 class ReadingStore extends MemoryStore {
   @override
@@ -117,7 +118,9 @@ void main() {
       },
     );
     final ads = NoAds();
-    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+    await t.pumpWidget(
+      DiaryApp(clock: eveningClock, store: store, catalog: catalog, ads: ads),
+    );
     await t.pumpAndSettle();
     return (store, ads);
   }
@@ -196,7 +199,7 @@ void main() {
       final portrait = t.getRect(find.byKey(const ValueKey('home-portrait')));
       final comment = t.getRect(find.byKey(const ValueKey('home-comment')));
       final footer = t.getRect(find.byType(NavigationBar));
-      await t.tap(find.text('書いた日記を見る'));
+      await t.tap(find.text('今日の日記を見る'));
       await t.pumpAndSettle();
       expect(find.byType(SavedDiaryView), findsOneWidget);
       final savedFace = find.byKey(const ValueKey('saved-portrait'));
@@ -332,7 +335,7 @@ void main() {
       );
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
-      await t.tap(find.text('書いた日記を見る'));
+      await t.tap(find.text('今日の日記を見る'));
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('view-edit')), findsNothing);
       expect(find.byKey(const ValueKey('view-delete')), findsNothing);

@@ -125,12 +125,18 @@ void main() {
               ),
             ),
             home: DiaryShell(
+              clock: eveningClock,
               store: store,
               catalog: catalog,
               ads: DiaryAds(store),
             ),
           )
-        : DiaryApp(store: store, catalog: catalog, ads: DiaryAds(store));
+        : DiaryApp(
+            clock: eveningClock,
+            store: store,
+            catalog: catalog,
+            ads: DiaryAds(store),
+          );
     await tester.pumpWidget(
       RepaintBoundary(key: const ValueKey('home-test-screen'), child: app),
     );
@@ -176,7 +182,7 @@ void main() {
             findsNothing,
           );
           expect(find.textContaining(RegExp(r'\d+月\d+日の日記')), findsNothing);
-          for (final f in [find.text('日記を書く'), find.byType(SpeechBubble)]) {
+          for (final f in [find.text('今日の日記を書く'), find.byType(SpeechBubble)]) {
             checkVisible(tester, f, bounds);
           }
           final portrait = tester.getRect(
@@ -237,7 +243,7 @@ void main() {
       reset(tester);
       final store = await mount(tester, const Size(390, 844), 1, 'miria', 40);
       final before = jsonEncode(store.state.drafts);
-      final button = find.text('日記を書く');
+      final button = find.text('今日の日記を書く');
       final rect = tester.getRect(button);
       await tester.drag(
         find.byKey(const ValueKey('diary-home')),
@@ -258,7 +264,7 @@ void main() {
     (tester) async {
       reset(tester);
       await mount(tester, const Size(320, 568), 1, 'miria', 0, written: true);
-      expect(find.text('書いた日記を見る').hitTestable(), findsOneWidget);
+      expect(find.text('今日の日記を見る').hitTestable(), findsOneWidget);
       expect(find.byKey(const ValueKey('home-drafts')), findsNothing);
       await tester.tap(find.text('カレンダー').last);
       await tester.pumpAndSettle();

@@ -13,6 +13,7 @@ import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/theme.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
+import 'fixtures.dart' show eveningClock;
 
 const scoreCopy = 'その日をゆっくり振り返ると\n何点とお考えでしょう？';
 const choiceCopy = '出来事も言葉にしますか？\n声でも文字でも大丈夫です';
@@ -75,7 +76,12 @@ void main() {
           locale: const Locale('ja'),
           supportedLocales: const [Locale('ja')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: DiaryShell(store: store, catalog: catalog, ads: NoAds()),
+          home: DiaryShell(
+            clock: eveningClock,
+            store: store,
+            catalog: catalog,
+            ads: NoAds(),
+          ),
         ),
       ),
     );

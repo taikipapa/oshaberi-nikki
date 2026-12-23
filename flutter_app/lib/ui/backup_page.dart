@@ -385,6 +385,19 @@ Future<bool> _confirmDisable(BuildContext context) async =>
 
 enum BackupStart { save, restore }
 
+/// Names at most three differing days; a long list would hide the buttons.
+String conflictDays(Set<String> dates) {
+  final days = dates.toList()..sort();
+  final shown = days.reversed
+      .take(3)
+      .map((d) {
+        final day = DateTime.parse(d);
+        return '${day.year}年${day.month}月${day.day}日';
+      })
+      .join('\n');
+  return days.length > 3 ? '$shown\nほか${days.length - 3}件' : shown;
+}
+
 class BackupPage extends StatefulWidget {
   const BackupPage({
     super.key,
@@ -717,13 +730,9 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
         }
         if (!mounted) return;
         if (cancelled) throw BackupCancelled();
-        if (plan.conflicts.isNotEmpty) {
-          message =
-              '同じ日付またはIDに異なる記録があります\n${plan.conflicts.join('・')}\n上書きを防ぐため何も復元していません';
-          return;
-        }
         final restoreSettings = await _preview(plan);
         if (!mounted || restoreSettings == null) return;
+        plan.keepCurrent = true;
         progress(5, 'まとめて復元しています');
         if (widget.damaged != null) {
           await widget.store.recoverDamaged(
@@ -736,7 +745,12 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
         }
         if (!mounted) return;
         widget.onRestore();
-        message = '復元が完了しました\n日記${plan.additions.length}件を追加しました';
+        message = [
+          '復元が完了しました',
+          '日記${plan.additions.length}件を追加しました',
+          if (plan.conflicts.isNotEmpty)
+            '内容が違う${plan.conflicts.length}件は\nこの端末の日記を残しました',
+        ].join('\n');
       }
     } on BackupCancelled {
       if (cancelled) {
@@ -801,6 +815,13 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                 Text(
                   '追加する日記 ${plan.additions.length}件\n同じ内容のため除外 ${plan.duplicates}件',
                 ),
+                if (plan.conflicts.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    '内容が違う日記 ${plan.conflicts.length}件\n${conflictDays(plan.conflicts)}\nこの端末の日記を残します',
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (widget.damaged != null)
                   const Text('元のデータを保全して新しい日記を作成します\nバックアップにない記録は表示されません')
                 else

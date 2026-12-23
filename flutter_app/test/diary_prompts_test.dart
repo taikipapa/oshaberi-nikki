@@ -120,7 +120,7 @@ void main() {
     }
     expect(reminderCopy['miria'], 'ゆっくりなさってくださいね\n今日は何点でしたか？');
     expect(reminderCopy['kaito'], '今日もお疲れ！\nどんな一日だった？');
-    expect(reminderCopy['gou'], '今日もよく頑張ったな！\n一日を振り返るぞ！');
+    expect(reminderCopy['gou'], '今日もよく頑張ったな！\n今日一日は何点だ？');
     expect(reminderCopy['maou'], 'しばしの休憩を命ずる！\nそなたの一日は何点だ？');
   });
   test('only local day flag and fixed copy leave Dart, deletion and midnight reset skip', () async {
@@ -385,6 +385,17 @@ void main() {
       await tap(t, 'choose-manual');
       await t.enterText(find.byKey(const ValueKey('modal-input')), '書きかけの本文');
       await notification(t);
+      await t.tap(find.text('入力を続ける'));
+      await t.pumpAndSettle();
+      // The answered tap must not pull the editor away later.
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '');
+      await t.pumpAndSettle();
+      await tap(t, 'input-close');
+      expect(find.byType(DiaryEditor), findsOneWidget);
+      await tap(t, 'choose-manual');
+      await t.enterText(find.byKey(const ValueKey('modal-input')), '書きかけの本文');
+      await notification(t);
+      await tap(t, 'discard-unsaved');
       expect(find.byKey(const ValueKey('diary-home')), findsOneWidget);
       expect(store.state.drafts[dateKey(now)], isNull);
       expect(store.draftWrites, 0);

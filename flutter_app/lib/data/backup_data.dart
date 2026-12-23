@@ -323,11 +323,16 @@ class RestorePlan {
   final additions = <String, DiaryEntry>{};
   final conflicts = <String>{};
   int duplicates = 0;
+
+  /// Set after the preview says that differing days keep this device's diary.
+  bool keepCurrent = false;
   DiaryState apply(DiaryState current, {required bool preferences}) {
     if (current.revision != base.revision) {
       throw StateError('Changed since preview');
     }
-    if (conflicts.isNotEmpty) throw StateError('Conflicting dates');
+    if (conflicts.isNotEmpty && !keepCurrent) {
+      throw StateError('Conflicting dates');
+    }
     if (!preferences && additions.isEmpty) return current;
     return current.copy(
       entries: {...current.entries, ...additions},

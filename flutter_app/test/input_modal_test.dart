@@ -24,6 +24,7 @@ import 'package:oshaberi_nikki/domain/ui_theme.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
 import 'editor_test.dart' show MemoryStore;
+import 'fixtures.dart' show eveningClock;
 
 void main() {
   test(
@@ -196,6 +197,7 @@ void main() {
                 ),
               ),
               home: DiaryShell(
+                clock: eveningClock,
                 store: store,
                 catalog: catalog,
                 ads: DiaryAds(store),
@@ -448,6 +450,8 @@ void main() {
       expect(store.state.drafts, isEmpty);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
+      await t.pumpAndSettle();
       expect(store.attempts, isEmpty);
       expect(store.state.drafts, isEmpty);
       await t.tap(find.byKey(const ValueKey('skip-content')));
@@ -524,6 +528,8 @@ void main() {
       expect(field(t).controller!.text, 'まだ確定しない\n新しい候補');
       expect(store.attempts, isEmpty);
       await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
       await t.pumpAndSettle();
       expect(find.byType(DiaryInputModal), findsNothing);
       expect(
@@ -674,6 +680,8 @@ void main() {
       expect(store.state.drafts, isEmpty);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
+      await t.pumpAndSettle();
       await open(t, 'manual');
       expect(field(t).controller!.text, isEmpty);
       expect(store.state.drafts, isEmpty);
@@ -706,6 +714,8 @@ void main() {
       await t.enterText(find.byKey(const ValueKey('modal-input')), 'abc');
       expect(loads.length, 1);
       await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
       await t.pumpAndSettle();
       expect(find.byType(AdWidget), findsOneWidget);
       expect(loads.length, 1);
@@ -772,6 +782,114 @@ void main() {
     );
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets('unsaved text needs a decision before leaving the editor', (
+    t,
+  ) async {
+    final store = await mount(t);
+    await open(t, 'manual');
+    await t.enterText(find.byKey(const ValueKey('modal-input')), '残したい本文');
+    store.fail = true;
+    await t.tap(find.byKey(const ValueKey('input-ok')));
+    await t.pumpAndSettle();
+    final retry = find.byKey(const ValueKey('retry-save'));
+    const warning = '保存していない日記があります';
+    final calendar = find.text('カレンダー').last;
+    await t.tap(calendar);
+    await t.pumpAndSettle();
+    expect(find.text(warning), findsOneWidget);
+    await t.tap(find.text('戻る').last);
+    await t.pumpAndSettle();
+    expect(retry.hitTestable(), findsOneWidget);
+    store.fail = false;
+    await t.tap(retry);
+    await t.pumpAndSettle();
+    expect(store.attempts.last.content, '残したい本文');
+    await t.pumpWidget(const SizedBox());
+
+    final second = await mount(t);
+    await open(t, 'manual');
+    await t.enterText(find.byKey(const ValueKey('modal-input')), '手放す本文');
+    second.fail = true;
+    await t.tap(find.byKey(const ValueKey('input-ok')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('カレンダー').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('discard-unsaved')));
+    await t.pumpAndSettle();
+    expect(find.text(warning), findsNothing);
+    expect(find.byType(DiaryEditor), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+  for (final mode in ['manual', 'voice']) {
+    testWidgets('system back asks before discarding $mode text', (t) async {
+      final store = await mount(t);
+      await open(t, mode);
+      if (mode == 'voice') {
+        finalText = '残したい本文';
+        await event(tokens.single, '残したい', ready: true);
+        await t.pump();
+      } else {
+        await t.enterText(find.byKey(const ValueKey('modal-input')), '残したい本文');
+      }
+      const warning = 'このまま戻ると消えます';
+      Future<void> back() async {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+
+      await back();
+      expect(find.text(warning), findsOneWidget);
+      // Back on the question itself also keeps the text.
+      await back();
+      expect(find.text(warning), findsNothing);
+      expect(field(t).controller!.text, '残したい本文');
+      await back();
+      await t.tap(find.text('入力を続ける'));
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, '残したい本文');
+      await back();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
+      await t.pumpAndSettle();
+      expect(find.byType(DiaryInputModal), findsNothing);
+      expect(store.attempts, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets(
+    'voice redo removes one take at a time, even after a silent one',
+    (t) async {
+      await mount(t);
+      await open(t, 'voice');
+      Future<void> take(String text) async {
+        finalText = text;
+        await event(tokens.last, text, ready: true);
+        await t.pump();
+        await t.tap(find.byKey(const ValueKey('voice-stop')));
+        await t.pumpAndSettle();
+      }
+
+      Future<void> press(String key) async {
+        await t.tap(find.byKey(ValueKey(key)));
+        await t.pumpAndSettle();
+      }
+
+      String body() => field(t).controller!.text;
+      await take('一つ目');
+      final first = body();
+      await press('voice-continue');
+      await take('二つ目');
+      final both = body();
+      expect(both, allOf(contains('一つ目'), contains('二つ目')));
+      await press('voice-continue');
+      await take('');
+      expect(body(), both);
+      await press('input-redo');
+      expect(body(), first);
+      await press('input-redo');
+      expect(body(), isEmpty);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'permission denial stays readable and close remains reachable on small display',
     (t) async {

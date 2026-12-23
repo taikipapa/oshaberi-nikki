@@ -1665,6 +1665,8 @@ void main() {
       );
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('discard-unsaved')));
+      await t.pumpAndSettle();
       expect(
         t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).character,
         'leon',

@@ -13,6 +13,7 @@ import 'package:oshaberi_nikki/ui/theme.dart';
 
 import 'editor_test.dart' show MemoryStore;
 import 'home_editor_layout_test.dart' show FixedLayoutAds;
+import 'fixtures.dart' show eveningClock;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +64,7 @@ void main() {
         supportedLocales: const [Locale('ja')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: DiaryShell(
+          clock: eveningClock,
           store: store,
           catalog: catalog,
           ads: FixedLayoutAds(store),

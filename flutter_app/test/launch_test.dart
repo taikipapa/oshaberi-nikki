@@ -549,10 +549,7 @@ void main() {
           );
           if (key('launch-icon').evaluate().isNotEmpty) {
             expect(key('home-write').hitTestable(), findsNothing);
-            expect(
-              find.bySemanticsLabel(RegExp('日記を書く|書いた日記を見る')),
-              findsNothing,
-            );
+            expect(find.bySemanticsLabel(RegExp('の日記を(書く|見る)')), findsNothing);
           }
           if (key('launch-icon').evaluate().isEmpty &&
               key('home-write').hitTestable().evaluate().isNotEmpty) {
@@ -793,7 +790,7 @@ void main() {
         await t.pump(Duration(milliseconds: apple ? 699 : 1999));
         expect(key('launch-icon'), findsOneWidget);
         expect(key('launch-write'), findsNothing);
-        expect(find.bySemanticsLabel(RegExp('日記を書く|書いた日記を見る')), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('の日記を(書く|見る)')), findsNothing);
         expect(key('home-write').hitTestable(), findsNothing);
         await t.tapAt(const Offset(196.5, 659.5));
         await t.pump();
@@ -808,7 +805,7 @@ void main() {
           );
           expect(key('home-portrait'), findsNothing);
           expect(key('home-write').hitTestable(), findsOneWidget);
-          expect(find.bySemanticsLabel('書いた日記を見る'), findsOneWidget);
+          expect(find.bySemanticsLabel('今日の日記を見る'), findsOneWidget);
           await t.pump(const Duration(milliseconds: 16));
         }
         await t.tap(key('home-write'));

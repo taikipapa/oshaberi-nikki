@@ -47,3 +47,10 @@ class FakeLegacy implements LegacyReader {
 
 DiaryEntry diary([String date = '2026-12-16']) =>
     DiaryEntry(entryFields(date: date));
+
+/// Today's evening, when the home button always means today. Screens that do
+/// not test the day rule use it so results do not depend on when they run.
+DateTime eveningClock() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day, 18);
+}

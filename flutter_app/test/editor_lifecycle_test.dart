@@ -140,6 +140,7 @@ void main() {
         );
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
+        await tap(find.byKey(const ValueKey('discard-unsaved')));
         expect(store.draftWrites, 0);
         expect(store.state.drafts, isEmpty);
         expect(find.byKey(const ValueKey('input-modal')), findsNothing);

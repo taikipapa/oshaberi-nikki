@@ -21,6 +21,33 @@ class DiaryInputResult {
 
 /// The editor lends its single native voice owner. Only this temporary buffer
 /// changes before OK; the original diary remains untouched by redo or close.
+/// Asks before text that exists nowhere else is thrown away.
+Future<bool> confirmDiscard(
+  BuildContext context, {
+  required String warning,
+  required String stay,
+  required String leave,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('保存していない日記があります'),
+        content: Text(warning),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(stay),
+          ),
+          TextButton(
+            key: const ValueKey('discard-unsaved'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(leave),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 class DiaryInputModal extends StatefulWidget {
   const DiaryInputModal({
     super.key,
@@ -32,8 +59,10 @@ class DiaryInputModal extends StatefulWidget {
     required this.scene,
     required this.character,
     this.onAccepting,
+    this.onKeepInput,
   });
   final Future<void> Function(String)? onAccepting;
+  final VoidCallback? onKeepInput;
   final String mode, baseline, initialText, character;
   final DiarySceneLayout scene;
   final VoiceInput voice;
@@ -50,7 +79,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   final _scroll = ScrollController();
   bool _pausing = false;
   bool _operation = false, _canPop = false, _listening = false;
-  late String _takeBase = widget.baseline;
+  // The text before each take. The first one is where this visit started.
+  late final _takes = [widget.baseline];
   bool _foreground = true;
   final _elapsed = Stopwatch();
   Duration _minimumUsed = Duration.zero;
@@ -170,7 +200,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     _focus.unfocus();
     _paidTake = _billing.active;
     _used = true;
-    _takeBase = _buffer.text;
+    if (_takes.last != _buffer.text) _takes.add(_buffer.text);
     _listening = true;
     unawaited(
       widget.voice.start(
@@ -196,6 +226,28 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     await _stop();
     if (!mounted) return;
     setState(() => _pausing = _operation = false);
+  }
+
+  // The system back action also works while text is present, unlike the
+  // on-screen back button. Stop listening first so the last words are kept.
+  Future<void> _systemBack() async {
+    if (_operation) return;
+    if (_listening) await _pause();
+    if (!mounted || _operation) return;
+    if (_buffer.text.isNotEmpty && _buffer.text != widget.baseline) {
+      final discard = await confirmDiscard(
+        context,
+        warning: 'このまま戻ると消えます',
+        stay: '入力を続ける',
+        leave: '消して戻る',
+      );
+      if (!mounted) return;
+      if (!discard) {
+        widget.onKeepInput?.call();
+        return;
+      }
+    }
+    await _finish(false);
   }
 
   Future<void> _finish(bool accepted) async {
@@ -239,9 +291,13 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     setState(() => _operation = true);
     await _stop();
     if (!mounted) return;
+    // Undo one take at a time so earlier takes never vanish together.
+    while (_takes.length > 1 && _takes.last == _buffer.text) {
+      _takes.removeLast();
+    }
     _buffer.value = TextEditingValue(
-      text: _takeBase,
-      selection: TextSelection.collapsed(offset: _takeBase.length),
+      text: _takes.last,
+      selection: TextSelection.collapsed(offset: _takes.last.length),
     );
     if (!mounted) return;
     setState(() => _operation = false);
@@ -315,7 +371,9 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         !_operation;
     final inlineVoice = _voiceMode && !tight;
     final undo =
-        _voiceMode && _buffer.text != _takeBase && _buffer.text.isNotEmpty;
+        _voiceMode &&
+        _buffer.text.isNotEmpty &&
+        _takes.any((text) => text != _buffer.text);
     final enabled = !finishing && (voice.active || (_canStart && !voice.busy));
     final action = voice.active
         ? '停止'
@@ -567,7 +625,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           _applyEdit();
           return;
         }
-        unawaited(_finish(false));
+        unawaited(_systemBack());
       },
       child: AbsorbPointer(
         absorbing: _frozen != null,
@@ -887,12 +945,12 @@ const voicePrompts = <String, String>{
   'genjii': 'ゆるりと聞かせておくれ',
   'aoi': 'お好きなところからどうぞ',
   'tsubaki': '静かに耳を傾けますね',
-  'yui': 'どこから話してもいいんだよ',
+  'yui': 'どこから話してもいいのよ',
   'jiiyamaru': '殿のお話を伺いましょう',
   'pochi': 'お耳をぴんと立ててるワン',
   'nyao': 'のんびり聞くニャ',
   'pandamaru': 'ごろごろしながら聞くパン',
-  'pontarou': 'お話を聞く準備は万全デス',
+  'pontarou': 'お話を聞く準備は万全です',
   'takeru': '気楽に話してみい',
   'emi': 'なんでも聞くで',
   'lulu': '星を眺める気分で話そう',
@@ -916,12 +974,12 @@ const voicePrompts = <String, String>{
   'hiyoko': 'お話聞きたいピヨ',
   'iori': 'どの場面から話そうか？',
   'itsuki': 'まとまってなくてもいいよ',
-  'jun': '今日はどんな一日だった？',
+  'jun': '君の話を静かに聞いているよ',
   'kasumi': 'どんな景色が浮かんだの？',
-  'keisuke': '今日は僕が聞き役ですね',
+  'keisuke': '私がゆっくり伺いますね',
   'koharu': 'そなたの話を聞こうぞ',
-  'kotaro': '冒険の話を聞かせてくれよ',
-  'kureha': 'ねえ何から話そっか？',
+  'kotaro': '冒険の話を聞かせてほしいな',
+  'kureha': 'ねえ何から話しましょうか？',
   'kurumi': '思い出の袋を一緒に開けよう',
   'lilith': 'あなたの話に興味があるの',
   'maou': '我に語りたいことは何だ？',
@@ -947,7 +1005,7 @@ const voicePrompts = <String, String>{
   'riku': '君の話ならいつでも聞くよ',
   'rinka': 'どんな瞬間に心が動いた？',
   'ritsu': '心に残ったことはありますか？',
-  'rui': '今日は私が聞く番だね',
+  'rui': '私が聴き役になるわ',
   'ryu': 'お前の話を聞こう',
   'sae': 'さあ何があったんだい？',
   'sayuri': 'お好きな話から始めましょう',
@@ -960,7 +1018,7 @@ const voicePrompts = <String, String>{
   'souta': 'いつもみたいに話そうぜ',
   'suzu': 'ほなゆっくり聞かせてな',
   'takumi': 'どんな余韻が残っていますか？',
-  'yujin': '今日はどんな気分だった？',
+  'yujin': 'どんな気分だったのかな？',
   'yumebaku': '夢に出てきそうな場面はある？',
   'yura': '何色の気持ちが残ったの？',
 };

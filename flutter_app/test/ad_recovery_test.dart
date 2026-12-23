@@ -21,6 +21,7 @@ import 'package:oshaberi_nikki/services/subscription.dart';
 
 import 'billing_fixture.dart' show Fake, start;
 import 'ads_test.dart' show MarkingAdsStore;
+import 'fixtures.dart' show eveningClock;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -302,7 +303,14 @@ void main() {
         final memory = MemoryStore();
         ads.dispose();
         ads = DiaryAds(memory, ios: true);
-        await t.pumpWidget(DiaryApp(store: memory, catalog: catalog, ads: ads));
+        await t.pumpWidget(
+          DiaryApp(
+            clock: eveningClock,
+            store: memory,
+            catalog: catalog,
+            ads: ads,
+          ),
+        );
         await t.pumpAndSettle();
         for (final v in loads.values) {
           await event(v.single, 'onAdLoaded');
@@ -351,7 +359,9 @@ void main() {
       final store = MemoryStore();
       ads.dispose();
       ads = DiaryAds(store, ios: true);
-      await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+      await t.pumpWidget(
+        DiaryApp(clock: eveningClock, store: store, catalog: catalog, ads: ads),
+      );
       await t.pumpAndSettle();
       Future<void> tap(Finder f) async {
         await t.tap(f);
@@ -654,7 +664,14 @@ void main() {
         final store = MemoryStore();
         ads.dispose();
         ads = DiaryAds(store, ios: defaultTargetPlatform == TargetPlatform.iOS);
-        await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+        await t.pumpWidget(
+          DiaryApp(
+            clock: eveningClock,
+            store: store,
+            catalog: catalog,
+            ads: ads,
+          ),
+        );
         await t.pumpAndSettle();
         await t.tap(find.text('設定').last);
         await t.pumpAndSettle();
@@ -813,7 +830,9 @@ void main() {
     final store = MemoryStore();
     ads.dispose();
     ads = DiaryAds(store, ios: true);
-    await t.pumpWidget(DiaryApp(store: store, catalog: catalog, ads: ads));
+    await t.pumpWidget(
+      DiaryApp(clock: eveningClock, store: store, catalog: catalog, ads: ads),
+    );
     await t.pumpAndSettle();
     for (final v in loads.values) {
       await event(v.single, 'onAdFailedToLoad');

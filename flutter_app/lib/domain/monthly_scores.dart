@@ -156,13 +156,13 @@ const _voices =
       ),
       'yui': (
         intro: '一緒に見てみようか',
-        ending: 'だね',
-        question: 'どんな気持ちだったかな',
+        ending: 'ね',
+        question: 'どんな気持ちだったかしら',
         finish: '自分のペースで続けようね',
       ),
       'jiiyamaru': (
         intro: '殿！',
-        ending: 'でござる',
+        ending: 'でございますぞ',
         question: '何か覚えておられますか',
         finish: 'またお供いたしますぞ',
       ),
@@ -227,9 +227,9 @@ const _voices =
         finish: 'また一緒に見ようね',
       ),
       'sakura': (
-        intro: 'ほなゆっくり見てみよなぁ',
-        ending: 'やねぇ',
-        question: 'どんな日やったかなぁ',
-        finish: 'また会おうなぁ',
+        intro: 'ゆっくり見てみようねぇ',
+        ending: 'だねぇ',
+        question: 'どんな日だったかなぁ',
+        finish: 'また会おうねぇ',
       ),
     };

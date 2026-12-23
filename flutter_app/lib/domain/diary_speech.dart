@@ -1,6 +1,27 @@
 import 'home_speech.dart';
 import 'models.dart';
 
+/// The day offered on the home button. Until 9:00 it is still yesterday; an
+/// unwritten yesterday stays available until 15:00, except for someone whose
+/// first diary is today. A yesterday [justWritten] in this visit stays readable
+/// until then instead of turning into today's button at once.
+String homeDate(
+  DateTime now,
+  Map<String, DiaryEntry> entries, {
+  String? justWritten,
+}) {
+  final local = now.toLocal();
+  final today = dateKey(local);
+  // Subtract a calendar day, not 24 hours.
+  final yesterday = dateKey(DateTime(local.year, local.month, local.day - 1));
+  if (local.hour < 9) return yesterday;
+  return local.hour < 15 &&
+          entries.keys.any((date) => date.compareTo(today) < 0) &&
+          (justWritten == yesterday || !entries.containsKey(yesterday))
+      ? yesterday
+      : today;
+}
+
 enum DiaryMoment {
   greeting,
   home,
@@ -45,10 +66,13 @@ class DiarySpeech {
   // A null home category means use the saved score, never an invitation.
   HomeLine? homeKind(DiaryMoment moment, Map<String, DiaryEntry> entries) {
     if (moment == DiaryMoment.greeting) return homeGreeting(now);
-    if (record != DiaryRecord.missing && today) {
+    final night = homeGreeting(now) == HomeLine.night;
+    // Mornings keep the follow-up that already reflects yesterday's score.
+    if (record != DiaryRecord.missing &&
+        (today || night && date == homeDate(now, entries))) {
       // The evening comfort pool contains character-specific imagery, including
       // Yura's ribbon. A retained result takes priority before this branch.
-      return homeGreeting(now) == HomeLine.night ? HomeLine.comfort : null;
+      return night ? HomeLine.comfort : null;
     }
     return homeFollowUp(now, entries);
   }
@@ -69,7 +93,7 @@ class DiarySpeech {
       throw StateError('A recorded score is required');
     }
     return switch (moment) {
-      DiaryMoment.returning when today && retained != null => retained,
+      DiaryMoment.returning when retained != null => retained,
       DiaryMoment.home ||
       DiaryMoment.saved ||
       DiaryMoment.reading ||

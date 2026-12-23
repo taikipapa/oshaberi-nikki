@@ -470,8 +470,15 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   // One in-memory reaction. Neither the body nor the text is added to storage.
   (DiaryEntry, String, String)? _todayReaction;
 
+  // A day first written in this visit. Leaving the app clears it.
+  String? _justWritten;
+  String _homeDay(DateTime now) =>
+      homeDate(now, widget.store.state.entries, justWritten: _justWritten);
+
   void _rememberReaction(DiaryEntry entry, String id, String message) {
-    if (entry.date != targetDate(widget.clock()) || id != _selected) return;
+    if (entry.date != _homeDay(widget.clock()) || id != _selected) {
+      return;
+    }
     _todayReaction = (entry, id, message);
     _endIntro();
     _startGreeting = false;
@@ -480,7 +487,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   void _checkReaction() {
     final last = _todayReaction;
     if (last == null) return;
-    final current = widget.store.state.entries[targetDate(widget.clock())];
+    final entries = widget.store.state.entries;
+    final current = entries[_homeDay(widget.clock())];
     final entry = last.$1;
     if (current == null ||
         current.date != entry.date ||
@@ -496,12 +504,18 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   String _homeMessage(DateTime now, String id, DiaryState state) {
     // IndexedStack also builds hidden tabs. Only a visible home starts a visit.
     if (_tab != 0 || !_accessForeground) return '';
-    final today = state.entries[dateKey(now)];
-    final situation = DiarySpeech.forDay(id, now, today);
+    final shown = state.entries[_homeDay(now)];
+    final situation = DiarySpeech.forDay(id, now, shown);
     final greeting = situation.homeKind(DiaryMoment.greeting, state.entries)!;
     final visit = (dateKey(now), id, greeting);
     if (_visit != visit) {
       _endIntro();
+      // Yesterday's reaction must not replace the next part-of-day greeting.
+      if (_visit != null &&
+          _visit!.$3 != greeting &&
+          _todayReaction?.$1.date != dateKey(now)) {
+        _todayReaction = null;
+      }
       _visit = visit;
       _homeCopy.clear();
       _startGreeting = true;
@@ -537,8 +551,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     );
     if (kind == null) {
       final message = situation.response(widget.catalog, DiaryMoment.home);
-      _rememberReaction(today!, id, message);
-      _homeFace = resultExpression(today.score);
+      _rememberReaction(shown!, id, message);
+      _homeFace = resultExpression(shown.score);
       return message;
     }
     final line = _homeCopy.putIfAbsent(kind, () {
@@ -550,12 +564,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         after: _homeCopy[greeting],
       );
     });
-    _homeFace = homeExpression(
-      kind,
-      id,
-      line,
-      state.entries[dateKey(now)]?.score,
-    );
+    _homeFace = homeExpression(kind, id, line, shown?.score);
     return line;
   }
 
@@ -569,7 +578,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _homeBoundary?.cancel();
     if (!_accessForeground || !_loaded) return;
     final now = widget.clock().toLocal();
-    final hour = [5, 11, 17, 24].firstWhere((h) => h > now.hour);
+    final hour = [5, 9, 11, 15, 17, 24].firstWhere((h) => h > now.hour);
     final next = DateTime(now.year, now.month, now.day, hour);
     _homeBoundary = Timer(next.difference(now), () {
       if (!mounted || !_accessForeground) return;
@@ -652,7 +661,11 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
       return;
     }
     final editor = _editorKey.currentState;
-    if (editor != null && !await editor.pause()) return;
+    if (editor != null && !await editor.pause()) {
+      // Staying to keep unsaved text also answers this notification tap.
+      if (editor.keptUnsaved) _noticePending = false;
+      return;
+    }
     if (!mounted || !_accessForeground) return;
     _noticePending = false;
     Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
@@ -1053,6 +1066,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!_accessForeground) {
       _reviewEpoch++;
       _endIntro();
+      // A full-screen ad also hides the app, but it is not a new visit.
+      final ads = widget.ads;
+      if ((state == AppLifecycleState.hidden ||
+              state == AppLifecycleState.paused) &&
+          !(ads is DiaryAds && ads.presentingFullScreen)) {
+        _justWritten = null;
+      }
     }
     if (_accessForeground && _noticePending) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1088,6 +1108,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     _reviewEpoch++;
     if (widget.connection?.allowed == false) return;
     widget.connection?.edit(true);
+    final first = !widget.store.state.entries.containsKey(date);
     setState(() {
       _tab = 0;
       _viewEntry = null;
@@ -1107,6 +1128,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         connection: widget.connection,
         onCommitted: () {
           widget.connection?.edit(false);
+          if (first) _justWritten = date;
           _syncReminder();
           if (_noticePending) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1116,6 +1138,8 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         },
         onResult: _rememberReaction,
         onSavedReturn: _reviewOnHome,
+        // Choosing to keep writing also answers a notification tap.
+        onKeepInput: () => _noticePending = false,
         onInputModalChanged: (active) {
           if (!active && _noticePending) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1408,11 +1432,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openToday() {
+  Future<void> _openHomeDay() {
     _endIntro();
     // A tap may arrive before the midnight frame or after a clock change.
-    final date = targetDate(widget.clock());
-    if (widget.store.state.entries.containsKey(date)) return _detail(date);
+    final entries = widget.store.state.entries;
+    final date = _homeDay(widget.clock());
+    if (entries.containsKey(date)) return _detail(date);
     return _edit(date, scene: _captureHomeScene());
   }
 
@@ -1422,12 +1447,13 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     final id = widget.catalog.displayId(
       effectiveSelected(state.settings, now: now),
     );
-    final date = targetDate(now);
+    final date = _homeDay(now);
     final exists = state.entries.containsKey(date);
     final waiting = _waitingForSelection(state.settings, id);
     final paid = subscription.active;
     final message = waiting ? '' : _homeMessage(now, id, state);
-    final action = exists ? '書いた日記を見る' : '日記を書く';
+    final day = date == targetDate(now) ? '今日' : '昨日';
+    final action = '$dayの日記を${exists ? '見る' : '書く'}';
     return LayoutBuilder(
       builder: (context, constraints) {
         final scene = DiarySceneLayout.home(
@@ -1521,7 +1547,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                               compact: scene.compact,
                             ),
                           ),
-                          onPressed: _openToday,
+                          onPressed: _openHomeDay,
                           child: Text(action, textAlign: TextAlign.center),
                         ),
                       ),
@@ -2326,7 +2352,7 @@ class DiarySceneFrame extends StatelessWidget {
         constraints.biggest,
         catalog,
         character,
-        '日記を書く',
+        '今日の日記を書く',
       );
       onLayout?.call(scene.portraitHeight);
       final expression = complete ? resultExpression(score) : 'normal';
@@ -3897,6 +3923,7 @@ class DiaryEditor extends StatefulWidget {
     this.scene,
     this.inline = false,
     this.onInputModalChanged,
+    this.onKeepInput,
     this.onBannerSuppressedChanged,
   });
   final DiaryStore store;
@@ -3905,7 +3932,7 @@ class DiaryEditor extends StatefulWidget {
   final String date;
   final DiaryEntry? entry;
   final DiaryConnection? connection;
-  final VoidCallback? onReturnHome, onCommitted, onSavedReturn;
+  final VoidCallback? onReturnHome, onCommitted, onSavedReturn, onKeepInput;
   final void Function(DiaryEntry, String, String)? onResult;
   final DiarySceneLayout? scene;
   final bool inline;
@@ -4294,11 +4321,34 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (mounted) _finishHome();
   }
 
+  bool keptUnsaved = false;
+
+  // Text reaches this editor only when it is accepted, so a difference here
+  // means that saving failed and nothing else holds the diary.
+  bool get _unsaved =>
+      _phase == 'error' ||
+      _phase != 'complete' &&
+          _content.text.isNotEmpty &&
+          _content.text != (widget.entry?.content ?? '');
+
+  Future<bool> _confirmLeave() => confirmDiscard(
+    context,
+    warning: 'このまま移動すると消えます',
+    stay: '戻る',
+    leave: '移動する',
+  );
+
   Future<bool> pause() async {
     _cancelIdle();
     if (_busy || _leaving || _inputModalOpen) return false;
     _leaving = true;
+    keptUnsaved = false;
     try {
+      if (_unsaved && !await _confirmLeave()) {
+        keptUnsaved = true;
+        return false;
+      }
+      if (!mounted) return false;
       await _stop();
       _focus.unfocus();
       _visible = false;
@@ -4517,6 +4567,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       baseline: initial,
       initialText: initial,
       voice: _voice,
+      onKeepInput: widget.onKeepInput,
       onAccepting: (text) async {
         if (!mounted) return;
         _content.text = text;

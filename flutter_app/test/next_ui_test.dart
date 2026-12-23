@@ -17,6 +17,7 @@ import 'package:oshaberi_nikki/ui/theme_catalog.dart' show uiContrast;
 import 'billing_fixture.dart' show verifiedMembership;
 import 'editor_test.dart' show NoAds, MemoryStore;
 import 'theme_test.dart' show PreviewAds;
+import 'fixtures.dart' show eveningClock;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -251,7 +252,12 @@ void main() {
         await t.pumpWidget(
           RepaintBoundary(
             key: const ValueKey('screen'),
-            child: DiaryApp(store: store, catalog: catalog, ads: NoAds()),
+            child: DiaryApp(
+              clock: eveningClock,
+              store: store,
+              catalog: catalog,
+              ads: NoAds(),
+            ),
           ),
         );
         await t.pumpAndSettle();

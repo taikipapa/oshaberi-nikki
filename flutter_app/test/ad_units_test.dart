@@ -26,6 +26,11 @@ void main() {
           'com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true"',
         ),
       );
+      // The app promises that diaries stay on this device.
+      expect(
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+        contains('android:allowBackup="false"'),
+      );
       expect(
         File('ios/Runner/Info.plist').readAsStringSync(),
         matches(RegExp(r'GADDelayAppMeasurementInit</key>\s*<true/>')),

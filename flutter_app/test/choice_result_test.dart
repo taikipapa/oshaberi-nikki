@@ -8,6 +8,7 @@ import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
 import 'editor_test.dart' show MemoryStore, NoAds;
+import 'fixtures.dart' show eveningClock;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +50,12 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         home: shell
-            ? DiaryShell(store: store, catalog: catalog, ads: ads ?? NoAds())
+            ? DiaryShell(
+                clock: eveningClock,
+                store: store,
+                catalog: catalog,
+                ads: ads ?? NoAds(),
+              )
             : DiaryEditor(
                 store: store,
                 catalog: catalog,

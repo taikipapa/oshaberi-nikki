@@ -104,7 +104,12 @@ void main() {
     );
     final store = LayoutStore();
     await tester.pumpWidget(
-      DiaryApp(store: store, catalog: catalog, ads: DiaryAds(store)),
+      DiaryApp(
+        clock: eveningClock,
+        store: store,
+        catalog: catalog,
+        ads: DiaryAds(store),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -659,7 +664,7 @@ void main() {
       reset(tester);
       await mount(tester, 320, height: 568);
       final beforeSlot = slot(tester), beforeNav = nav(tester);
-      await tester.tap(find.text('日記を書く'));
+      await tester.tap(find.text('今日の日記を書く'));
       await tester.pumpAndSettle();
       for (final action in ['この点数で次へ']) {
         expect(slot(tester), beforeSlot);

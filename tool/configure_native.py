@@ -43,6 +43,8 @@ s=s.replace('android:name=".MainActivity"','android:name="com.daitaina.oshaberin
 for action in ['android.adservices.ui.SETTINGS','android.settings.PRIVACY_SETTINGS','android.settings.SETTINGS']:
  if action not in s:
   s=s.replace('</queries>',f'<intent><action android:name="{action}"/></intent></queries>',1)
+if 'android:allowBackup' not in s:
+ s=s.replace('<application','<application\n        android:allowBackup="false"',1)
 if 'com.android.vending.BILLING' not in s:
  s=s.replace('<application','<uses-permission android:name="com.android.vending.BILLING"/>\n    <application',1)
 manifest.write_text(s)

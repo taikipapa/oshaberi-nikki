@@ -224,7 +224,12 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('theme-test-screen'),
-        child: DiaryApp(store: store, catalog: catalog, ads: PreviewAds(store)),
+        child: DiaryApp(
+          clock: eveningClock,
+          store: store,
+          catalog: catalog,
+          ads: PreviewAds(store),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -420,7 +425,7 @@ void main() {
       final notify = tester
           .widget<DiaryShell>(find.byType(DiaryShell))
           .onSettingsChanged!;
-      await tester.tap(find.text('日記を書く'));
+      await tester.tap(find.text('今日の日記を書く'));
       await tester.pumpAndSettle();
       tester.widget<Slider>(find.byType(Slider)).onChanged!(88);
       await tester.pump();
@@ -463,7 +468,7 @@ void main() {
           find.descendant(of: home, matching: find.byType(Scrollable)),
           findsNothing,
         );
-        expect(find.text('日記を書く').hitTestable(), findsOneWidget);
+        expect(find.text('今日の日記を書く').hitTestable(), findsOneWidget);
         expect(
           tester.getRect(home).bottom,
           lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),

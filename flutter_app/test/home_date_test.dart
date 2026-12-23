@@ -8,9 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/diary_speech.dart';
 import 'package:oshaberi_nikki/domain/home_speech.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 
+import 'character_access_test.dart' show PresentedAds;
 import 'fixtures.dart';
 import 'editor_test.dart' show MemoryStore, NoAds;
 
@@ -27,14 +29,29 @@ void main() {
       ),
     );
   });
-  Future<MemoryStore> mount(WidgetTester t, DateTime time) async {
+  Future<MemoryStore> mount(
+    WidgetTester t,
+    DateTime time, [
+    List<String> also = const [],
+    bool fullScreenAd = false,
+  ]) async {
     now = time;
     final store = MemoryStore();
     store.current = store.current.copy(
+      entries: {
+        ...store.current.entries,
+        for (final day in also)
+          day: DiaryEntry({...entryFields(date: day), 'id': day}),
+      },
       draft: {'targetDate': '2026-12-15', 'content': '以前の下書き', 'score': '64'},
     );
     await t.pumpWidget(
-      DiaryApp(store: store, catalog: catalog, ads: NoAds(), clock: () => now),
+      DiaryApp(
+        store: store,
+        catalog: catalog,
+        ads: fullScreenAd ? PresentedAds(store) : NoAds(),
+        clock: () => now,
+      ),
     );
     await t.pumpAndSettle();
     return store;
@@ -210,7 +227,7 @@ void main() {
               homeFollowUp(at, state.entries),
               noon
                   ? HomeLine.breakTime
-                  : saved
+                  : saved || hour < 5
                   ? HomeLine.comfort
                   : HomeLine.invitation,
             );
@@ -223,13 +240,13 @@ void main() {
   testWidgets(
     'visible greeting changes once without moving the controls or replaying on rebuild',
     (t) async {
-      final store = await mount(t, DateTime(2026, 12, 16, 8));
+      final store = await mount(t, DateTime(2026, 12, 16, 15));
       final before = jsonEncode(store.state.toJson());
       final copy = line(t);
       final bubble = find.byKey(const ValueKey('home-comment'));
       final bounds = t.getRect(bubble);
       final action = t.getRect(button);
-      expectLine(t, HomeLine.morning);
+      expectLine(t, HomeLine.noon);
       await t.pump(const Duration(milliseconds: 1000));
       expect(line(t), copy);
       await t.pump(const Duration(milliseconds: 1000));
@@ -300,7 +317,9 @@ void main() {
   testWidgets(
     'daypart, local midnight, return from background and visible character changes',
     (t) async {
-      final store = await mount(t, DateTime(2026, 12, 16, 10, 59, 50));
+      final store = await mount(t, DateTime(2026, 12, 16, 10, 59, 50), [
+        '2026-12-15',
+      ]);
       expectLine(t, HomeLine.morning);
       now = DateTime(2026, 12, 16, 11);
       await t.pump(const Duration(seconds: 10));
@@ -321,9 +340,9 @@ void main() {
       expect(line(t), savedLine);
       now = DateTime(2026, 12, 17);
       await t.pump(const Duration(seconds: 10));
-      expectLine(t, HomeLine.night);
-      await settleGreeting(t);
-      expectLine(t, HomeLine.invitation);
+      // The button still opens the 16th, so its reaction also stays.
+      expect(line(t), savedLine);
+      expect(find.text('昨日の日記を見る'), findsOneWidget);
       await t.tap(find.text('キャラクター').last);
       await t.pumpAndSettle();
       await store.updateSettings((_) => {'selectedCharacterId': 'miria'});
@@ -332,7 +351,13 @@ void main() {
       await t.pumpAndSettle();
       expectLine(t, HomeLine.night, 'miria');
       await settleGreeting(t);
-      expectLine(t, HomeLine.invitation, 'miria');
+      expectLine(t, HomeLine.comfort, 'miria');
+      now = DateTime(2026, 12, 17, 5);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expectLine(t, HomeLine.morning, 'miria');
       await t.pumpWidget(const SizedBox());
     },
   );
@@ -370,22 +395,88 @@ void main() {
     },
   );
 
-  testWidgets('morning uses today for greeting, score, save and reread', (
+  testWidgets(
+    'after nine a written yesterday leaves today for greeting, score, save and reread',
+    (t) async {
+      final store = await mount(t, DateTime(2026, 12, 17, 9));
+      final previous = store.state.entries[written];
+      final speech = jsonMap(catalog.speech['serina']);
+      expect(
+        homeLines['serina']![HomeLine.morning]!,
+        contains(
+          t
+              .widget<SpeechBubble>(find.byKey(const ValueKey('home-comment')))
+              .text,
+        ),
+      );
+      await tapHome(t);
+      expect(
+        t.widget<DiaryEditor>(find.byType(DiaryEditor)).date,
+        '2026-12-17',
+      );
+      expect(
+        speech['askTodayScore'],
+        contains(
+          t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).message,
+        ),
+      );
+      await t.tap(find.text('この点数で次へ'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('skip-content')));
+      await t.pumpAndSettle();
+      expect(store.attempts.single.date, '2026-12-17');
+      expect(store.state.entries[written], same(previous));
+      expect(store.state.drafts['2026-12-15']!['content'], '以前の下書き');
+      await t.pump(const Duration(seconds: 4));
+      await t.pumpAndSettle();
+      await tapHome(t);
+      expect(
+        t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
+        '2026-12-17',
+      );
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+  test('home day follows nine, fifteen and whether yesterday is written', () {
+    const today = '2027-01-01', yesterday = '2026-12-31';
+    DiaryEntry entry(String day) => DiaryEntry(entryFields(date: day));
+    for (final (hour, minute, blank, written) in [
+      (0, 0, yesterday, yesterday),
+      (8, 59, yesterday, yesterday),
+      (9, 0, yesterday, today),
+      (14, 59, yesterday, today),
+      (15, 0, today, today),
+      (23, 59, today, today),
+    ]) {
+      final at = DateTime(2027, 1, 1, hour, minute);
+      const old = '2026-12-01';
+      expect(homeDate(at, {old: entry(old)}), blank, reason: '$at');
+      expect(homeDate(at, {yesterday: entry(yesterday)}), written);
+      // Someone whose first diary is today has no yesterday to fill in.
+      final first = hour < 9 ? yesterday : today;
+      expect(homeDate(at, {}), first);
+      expect(homeDate(at, {today: entry(today)}), first);
+    }
+  });
+  testWidgets('unwritten yesterday moves to today at fifteen or once saved', (
     t,
   ) async {
-    final store = await mount(t, DateTime(2026, 12, 17, 5));
-    final previous = store.state.entries[written];
-    final speech = jsonMap(catalog.speech['serina']);
-    expect(
-      homeLines['serina']![HomeLine.morning]!,
-      contains(
-        t.widget<SpeechBubble>(find.byKey(const ValueKey('home-comment'))).text,
-      ),
+    final store = await mount(
+      t,
+      DateTime(2026, 12, 18, 14, 59, 50),
+      const [],
+      true,
     );
+    expect(find.text('昨日の日記を書く'), findsOneWidget);
+    now = DateTime(2026, 12, 18, 15);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+    expect(find.text('今日の日記を書く'), findsOneWidget);
+    now = DateTime(2026, 12, 18, 12);
     await tapHome(t);
     expect(t.widget<DiaryEditor>(find.byType(DiaryEditor)).date, '2026-12-17');
     expect(
-      speech['askTodayScore'],
+      jsonMap(catalog.speech['serina'])['askYesterdayScore'],
       contains(t.widget<DiarySceneFrame>(find.byType(DiarySceneFrame)).message),
     );
     await t.tap(find.text('この点数で次へ'));
@@ -393,26 +484,76 @@ void main() {
     await t.tap(find.byKey(const ValueKey('skip-content')));
     await t.pumpAndSettle();
     expect(store.attempts.single.date, '2026-12-17');
-    expect(store.state.entries[written], same(previous));
-    expect(store.state.drafts['2026-12-15']!['content'], '以前の下書き');
     await t.pump(const Duration(seconds: 4));
     await t.pumpAndSettle();
+    // The new diary stays readable until the app is left.
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
     await tapHome(t);
     expect(
       t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
       '2026-12-17',
     );
+    await t.tap(find.byKey(const ValueKey('nav-action-0')));
+    await t.pumpAndSettle();
+    Future<void> leave(List<AppLifecycleState> states) async {
+      for (final state in [...states, AppLifecycleState.resumed]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    // A system dialog only makes the app inactive.
+    await leave([AppLifecycleState.inactive]);
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
+    final ads = t.widget<DiaryShell>(find.byType(DiaryShell)).ads;
+    expect(ads, isA<PresentedAds>());
+    const background = [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+    ];
+    // So does a full-screen ad, even when Android pauses the app behind it.
+    await leave(background);
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
+    (ads as PresentedAds).presentingFullScreen = false;
+    await leave(background);
+    expect(find.text('今日の日記を書く'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets('a just written yesterday still becomes today at fifteen', (
+    t,
+  ) async {
+    await mount(t, DateTime(2026, 12, 18, 14, 59, 50));
+    await tapHome(t);
+    await t.tap(find.text('この点数で次へ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('skip-content')));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 4));
+    await t.pumpAndSettle();
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
+    now = DateTime(2026, 12, 18, 15);
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+    expect(find.text('今日の日記を書く'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
   testWidgets('visible home rolls over at local midnight without a tap', (
     t,
   ) async {
     await mount(t, DateTime(2026, 12, 16, 23, 59, 50));
-    expect(find.text('書いた日記を見る'), findsOneWidget);
+    expect(find.text('今日の日記を見る'), findsOneWidget);
     now = DateTime(2026, 12, 17);
     await t.pump(const Duration(seconds: 10));
     await t.pumpAndSettle();
-    expect(find.text('日記を書く'), findsOneWidget);
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
+    now = DateTime(2026, 12, 17, 9);
+    await t.pump(const Duration(hours: 9));
+    await t.pumpAndSettle();
+    expect(find.text('今日の日記を書く'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
   testWidgets(
@@ -422,11 +563,11 @@ void main() {
       for (final day in [16, 17]) {
         t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
         await t.pump();
-        now = DateTime(2026, 12, day, 10, 59);
+        now = DateTime(2026, 12, day, 15);
         t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         await t.pumpAndSettle();
         if (day == 16) {
-          expect(find.text('書いた日記を見る'), findsOneWidget);
+          expect(find.text('今日の日記を見る'), findsOneWidget);
           await tapHome(t);
         }
         expect(
@@ -444,7 +585,8 @@ void main() {
         await mount(t, DateTime(2026, 12, day, 23));
         now = DateTime(2026, 12, day + 1, 6);
         await tapHome(t);
-        if (day == 15) {
+        // Before nine the button still opens the day that just ended.
+        if (day == 16) {
           expect(
             t.widget<SavedDiaryView>(find.byType(SavedDiaryView)).entry.date,
             written,
@@ -452,7 +594,7 @@ void main() {
         } else {
           expect(
             t.widget<DiaryEditor>(find.byType(DiaryEditor)).date,
-            '2026-12-17',
+            '2026-12-15',
           );
         }
         await t.pumpWidget(const SizedBox());
@@ -565,7 +707,7 @@ void main() {
     expect(store.attempts.single.date, '2026-12-17');
     await t.pump(const Duration(seconds: 4));
     await t.pumpAndSettle();
-    expect(find.text('日記を書く'), findsOneWidget);
+    expect(find.text('昨日の日記を見る'), findsOneWidget);
     await t.tap(find.text('カレンダー').last);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('calendar-date-2026-12-15')));
