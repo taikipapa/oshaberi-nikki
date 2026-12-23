@@ -148,16 +148,38 @@ String fingerprint(List<int> bytes) => sha256.convert(bytes).toString();
 
 // Persist a cheap comparison and estimate at write time. Opening an unchanged
 // store never serializes the backup or traverses its entries for scheduling.
-DiaryState trackBackup(DiaryState s) {
+DiaryState trackBackup(DiaryState s, {DiaryState? previous}) {
   final local = localBackup(s);
   if (local['folder'] is! String) return s;
-  final bytes = backupBytes(s);
+  final data = portableData(s);
+  final bytes = utf8.encode(canonicalJson(data));
+  final digest = fingerprint(bytes);
+  // Older clean generations already prove which character was saved. Never
+  // infer a baseline from an older dirty generation (it may contain edits).
+  final old = previous == null ? null : localBackup(previous);
+  final selection =
+      local['autoSelection'] ??
+      (old != null &&
+              old['saved'] != null &&
+              old['saved'] == old['current'] &&
+              old['saved'] == local['saved'] &&
+              old['folder'] == local['folder']
+          ? previous!.settings.stored['selectedCharacterId']
+          : null);
+  final prefs = data['preferences'] as Fields;
+  final changedCharacter =
+      selection is String && selection != prefs['selectedCharacterId'];
+  if (changedCharacter) prefs['selectedCharacterId'] = selection;
   return s.copy(
     settings: DiarySettings({
       ...s.settings.fields,
       backupKey: {
         ...local,
-        'current': fingerprint(bytes),
+        'current': digest,
+        if (selection is String) 'autoSelection': selection,
+        'autoCurrent': changedCharacter
+            ? fingerprint(utf8.encode(canonicalJson(data)))
+            : digest,
         'bytes': bytes.length + 52,
       },
     }),
@@ -168,7 +190,7 @@ bool backupDue(DiaryState s) {
   final local = localBackup(s);
   return local['folder'] is String &&
       (local['autoPolicyPending'] == true ||
-          local['current'] != local['saved']);
+          (local['autoCurrent'] ?? local['current']) != local['saved']);
 }
 
 class BackupData {

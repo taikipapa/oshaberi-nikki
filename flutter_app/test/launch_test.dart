@@ -158,6 +158,68 @@ void main() {
     );
   }
 
+  testWidgets(
+    'automatic confirmation owns startup until skip and portrait readiness',
+    (t) async {
+      final store = _Store()..firstLaunch = true;
+      store.current = DiaryState(
+        revision: 1,
+        settings: DiarySettings({
+          backupKey: {
+            'folder': 'demo',
+            'current': 'b',
+            'saved': 'a',
+            'bytes': 1024,
+          },
+        }),
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final policy = Completer<Map<String, bool>>();
+      messenger.setMockMethodCallHandler(backupChannel, (call) async {
+        if (call.method == 'policy') return policy.future;
+        expect(call.method, isNot('write'));
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(backupChannel, null),
+      );
+      await mount(t, store);
+      void hidden() {
+        for (final name in [
+          'home-portrait',
+          'home-write',
+          'diary-banner-slot',
+        ]) {
+          expect(find.byKey(ValueKey(name), skipOffstage: false), findsNothing);
+        }
+        expect(find.byType(DiaryNavigation, skipOffstage: false), findsNothing);
+        expect(find.text('日記を引き継ぎますか？'), findsNothing);
+      }
+
+      await t.pump();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 1999));
+      expect(key('launch-icon'), findsOneWidget);
+      hidden();
+      await t.pump(const Duration(milliseconds: 1));
+      await t.pump();
+      expect(key('launch-icon'), findsNothing);
+      hidden();
+      policy.complete({'protected': true, 'saved': true});
+      for (var frame = 0; frame < 20; frame++) {
+        await t.pump(const Duration(milliseconds: 16));
+        hidden();
+      }
+      await t.tap(find.text('今回はしない'));
+      await decode(t, 'home-portrait');
+      await t.pumpAndSettle();
+      expect(key('home-write').hitTestable(), findsOneWidget);
+      expect(backupDue(store.state), isTrue);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('native artwork time counts toward the two seconds', (t) async {
     await mount(t, _Store(), native: const Duration(milliseconds: 1300));
     await decode(t, 'home-portrait');

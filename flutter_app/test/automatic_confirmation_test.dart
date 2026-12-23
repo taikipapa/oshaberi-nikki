@@ -65,10 +65,14 @@ void main() {
                 builder: (context) => Scaffold(
                   body: TextButton(
                     onPressed: () async {
-                      result = await confirmAutomaticBackup(
-                        context,
-                        '日記123件　約10KB',
-                        notice: saveNotice,
+                      result = await showDialog<bool>(
+                        context: context,
+                        builder: (c) => automaticBackupDialog(
+                          c,
+                          '日記123件　約10KB',
+                          saveNotice,
+                          (value) => Navigator.pop(c, value),
+                        ),
                       );
                     },
                     child: const Text('開始'),

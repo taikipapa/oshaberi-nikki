@@ -45,7 +45,10 @@ for (const id of ids) {
   if (originalIds.includes(id) && JSON.stringify([...Object.keys(speech[id]), 'askDiaryContentChoice'].sort()) !== JSON.stringify(expectedKeys)) throw Error('Legacy category mismatch '+id);
   if (JSON.stringify(Object.keys(curated[id]).sort()) !== JSON.stringify(expectedKeys)) throw Error(`Speech keys changed: ${id}`);
   for (const [key, values] of Object.entries(curated[id])) {
-    const count = key === 'askDiaryContentChoice' ? 5 : 8;
+    // Removing the introduction leaves an existing standalone line in these sets.
+    const standalone = ['askContent','saveCompleteMessages','idleComments','alreadyWrittenComments','askDiaryContentChoice'];
+    const count = (key === 'askDiaryContentChoice' ? 5 : 8) -
+      Number(!originalIds.includes(id) && standalone.includes(key));
     if (!Array.isArray(values) || values.length !== count) throw Error(`Candidate coverage changed: ${id}/${key}`);
     if (new Set(values).size !== values.length) throw Error(`Duplicate candidate: ${id}/${key}`);
     for (const text of values) {
@@ -65,7 +68,7 @@ for (const id of ids) {
   }
   speech[id] = curated[id];
 }
-if (candidates !== 8282 || speech.kaito.askDiaryContentChoice[0] !== '日記の中身も書いていく？\nゆっくりでいいよ') throw Error('Approved copy contract changed');
+if (candidates !== 7972 || speech.kaito.askDiaryContentChoice[0] !== '日記の中身も書いていく？\nゆっくりでいいよ') throw Error('Approved copy contract changed');
 const target = new URL('../flutter_app/assets/characters.json', import.meta.url);
 const output = JSON.stringify({characters, speech}, null, 2) + '\n';
 // Both the archival PNGs and generated WebP files are pinned by hash.

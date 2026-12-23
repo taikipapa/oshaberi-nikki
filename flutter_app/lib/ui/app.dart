@@ -133,6 +133,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
   bool _portraitDeadline = false;
   bool _keepInitialSpace = false;
   bool _needsChoice = false;
+  bool _automaticChoice = false;
   bool _choosing = false;
   bool _preparingFirstHome = false;
   Timer? _firstHomeDeadline;
@@ -489,7 +490,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
 
   GlobalKey<BackupPageState>? _backupKey;
   bool get _backupBlocked => _backupKey?.currentState?.blocked ?? false;
-  Future<void> _openBackup([BackupStart? start]) async {
+  Future<void> _openBackup() async {
     final nav = _navigatorKey.currentState;
     if (nav == null || _backupKey != null) return;
     final key = _backupKey = GlobalKey<BackupPageState>();
@@ -502,7 +503,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
           onSaved: () {
             if (mounted) setState(() {});
           },
-          start: start,
         ),
       );
       await nav.push(route);
@@ -740,52 +740,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     unawaited(_refreshAccess());
   }
 
-  bool _deferredBackup = false;
-  Future<void> _backupAtLaunch() async {
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
-    _deferredBackup = !_accessForeground;
-    if (_deferredBackup ||
-        _tab != 0 ||
-        _noticePending ||
-        _editor != null ||
-        _viewEntry != null ||
-        Navigator.of(context, rootNavigator: true).canPop() ||
-        _navigatorKey.currentState?.canPop() != false) {
-      return;
-    }
-    final state = widget.store.state;
-    if (!backupDue(state)) return;
-    var notice = '';
-    try {
-      final policy = await BackupService(widget.store)
-          .policy()
-          .timeout(const Duration(seconds: 3));
-      if (!policy.protected) {
-        notice = 'パスワード保護はオフです\nファイルを持つ人が内容を読めます\n';
-      }
-    } catch (_) {
-      notice = '保存前に保護設定を再確認します\n';
-    }
-    if (!mounted ||
-        !_accessForeground ||
-        _noticePending ||
-        _tab != 0 ||
-        _editor != null ||
-        _viewEntry != null ||
-        Navigator.of(context, rootNavigator: true).canPop() ||
-        _navigatorKey.currentState?.canPop() != false) {
-      return;
-    }
-    final accept = await confirmAutomaticBackup(
-      context,
-      estimate(state),
-      notice: notice.trimRight(),
-    );
-    if (!mounted || !accept) return;
-    await _openBackup(BackupStart.save);
-  }
-
   Future<void> _open() async {
     if (_opening) return;
     setState(() {
@@ -802,11 +756,12 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         _awaitingFirstAccess = _checkingAccess;
         widget.onSettingsChanged?.call();
         final state = widget.store.state;
+        _automaticChoice = backupDue(state);
         _needsChoice =
-            widget.store.firstLaunch &&
-            state.entries.isEmpty &&
-            state.drafts.isEmpty &&
-            !backupDue(state);
+            _automaticChoice ||
+            (widget.store.firstLaunch &&
+                state.entries.isEmpty &&
+                state.drafts.isEmpty);
         if (_needsChoice && !_launching) _launching = _choosing = true;
         setState(() => _loaded = true);
         if (!_launching) _afterLaunch();
@@ -837,8 +792,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
         final tapped = await promptChannel.invokeMethod<bool>('ready');
         if (mounted && (tapped == true || _noticePending)) {
           await _notificationHome();
-        } else if (mounted) {
-          await _backupAtLaunch();
         }
       } catch (_) {
         /* Startup must remain usable without platform channels. */
@@ -861,10 +814,6 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
     if (!_accessForeground) {
       _reviewEpoch++;
       _endIntro();
-    }
-    if (_accessForeground && _deferredBackup && !_noticePending) {
-      _deferredBackup = false;
-      unawaited(_backupAtLaunch());
     }
     if (_accessForeground && _noticePending) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1114,6 +1063,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
             child: _choosing
                 ? BackupPage(
                     store: widget.store,
+                    start: _automaticChoice ? BackupStart.save : null,
                     onStartFresh: () => _finishChoice(restored: false),
                     onRestore: () => _finishChoice(restored: true),
                   )

@@ -1,3 +1,4 @@
+import 'package:oshaberi_nikki/domain/monthly_scores.dart';
 import 'package:oshaberi_nikki/domain/diary_speech.dart';
 import 'package:oshaberi_nikki/domain/reminder_copy.dart';
 
@@ -72,7 +73,17 @@ void main() {
       expect(speech.length, 13);
       for (final item in speech.entries) {
         final list = (item.value as List).cast<String>();
-        expect(list.length, item.key == 'askDiaryContentChoice' ? 5 : 8);
+        final merged =
+            !curated.containsKey(id) &&
+            const {
+              'askContent',
+              'saveCompleteMessages',
+              'idleComments',
+              'alreadyWrittenComments',
+              'askDiaryContentChoice',
+            }.contains(item.key);
+        final count = item.key == 'askDiaryContentChoice' ? 5 : 8;
+        expect(list.length, merged ? count - 1 : count);
         expect(list.toSet().length, list.length, reason: '$id/${item.key}');
         for (final text in list) {
           total++;
@@ -99,7 +110,7 @@ void main() {
         }
       }
     }
-    expect(total, 8282);
+    expect(total, 7972);
     expect(
       data['speech']['gou']['askDiaryContentChoice'],
       contains('点数で日記は完成だ！\n本文はどうする？'),
@@ -147,12 +158,29 @@ void main() {
     for (final character in catalog.characters) {
       final id = character['id'] as String;
       final pools = jsonMap(catalog.speech[id]);
+      final month = MonthlyScores(DateTime(2026, 12), {
+        '2026-12-16': DiaryEntry(entryFields()),
+      }, DateTime(2026, 12, 23));
+      final names = [
+        character['name'],
+        if (id == 'rinka') ...['凜花', 'リンカ', 'りんか'],
+        if (id == 'chiyobaa') 'ばあちゃん',
+        if (id == 'lulu') ...['こっちはルル', 'ルル'],
+        if (id == 'leon') '僕',
+      ];
+      final introduction = RegExp(
+        '^(${names.join('|')})(だよぉ?|です|じゃ|でござる|どす|ばい|だぞ|だピヨ|よ|だ|やで|やよ)?[！!]?\$',
+      );
       for (final line in [
         ...pools.values.expand((v) => (v as List).cast<String>()),
         ...homeLines[id]!.values.expand((v) => v),
         reminderCopy[id]!,
+        for (final page in [1, 3, 5, 7]) month.speech(page, id),
       ]) {
         expect(line, isNot(matches(unsafe)), reason: '$id $line');
+        for (final part in line.split('\n')) {
+          expect(part, isNot(matches(introduction)), reason: '$id $line');
+        }
         expect(line.split('\n').length, lessThanOrEqualTo(2));
         for (final part in line.split('\n')) {
           expect(
@@ -245,6 +273,20 @@ void main() {
       contains('ご自分をいたわってください\nそっと寄り添わせてください'),
     );
   });
+  test('names stay in the header and ordinary references remain', () {
+    expect(homeLines['rinka']![HomeLine.morningChat], contains('まず何から始めよっか？'));
+    expect(homeLines['yui']![HomeLine.morning], contains('おはよう'));
+    expect(homeLines['nyao']![HomeLine.noon], contains('こんにちは'));
+    expect(data['speech']['himari']['idleComments'], contains('ここにいますよ！'));
+    expect(
+      homeLines['jiiyamaru']![HomeLine.morningChat]!.last,
+      contains('じいや丸も張り切りますぞ'),
+    );
+    expect(
+      data['characters'].firstWhere((c) => c['id'] == 'rinka')['name'],
+      '凛花',
+    );
+  });
   test('all greeting transitions avoid repeating a self-introduction', () {
     final catalog = CharacterCatalog(data);
     for (final entry in homeLines.entries) {
@@ -307,16 +349,19 @@ void main() {
   test(
     'all characters have distinct, short and context-specific home lines',
     () {
-      final seen = <String>{};
+      var total = 0;
       expect(homeLines.keys.toSet(), {
         for (final c in data['characters']) c['id'],
       });
       for (final speech in homeLines.values) {
+        // Short greetings may be shared across speakers after removing names.
+        final seen = <String>{};
         expect(speech.keys.toSet(), HomeLine.values.toSet());
         for (final entry in speech.entries) {
           expect(entry.value.length, greaterThanOrEqualTo(2));
           for (final text in entry.value) {
             expect(text, isNot(matches(RegExp(r'[？?！!][^\n]'))));
+            total++;
             expect(seen.add(text.replaceAll('\n', '')), isTrue, reason: text);
             expect(text, isNot(matches(RegExp('[、。]|昨日|きのう|保存|記録完了'))));
             if (entry.key != HomeLine.invitation) {
@@ -330,7 +375,7 @@ void main() {
           }
         }
       }
-      expect(seen.length, 1476);
+      expect(total, 1476);
     },
   );
   for (final config in [
@@ -338,7 +383,7 @@ void main() {
     (const Size(320, 568), 1.3),
   ]) {
     testWidgets(
-      'all 8282 editor and 1476 home Japanese line metrics fit two body lines ${config.$1}',
+      'all 7972 editor and 1476 home Japanese line metrics fit two body lines ${config.$1}',
       (t) async {
         t.view.physicalSize = config.$1;
         t.view.devicePixelRatio = 1;

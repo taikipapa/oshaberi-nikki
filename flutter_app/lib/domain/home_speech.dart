@@ -35,7 +35,7 @@ HomeLine homeFollowUp(DateTime local, Map<String, DiaryEntry> entries) {
 const homeLines = <String, Map<HomeLine, List<String>>>{
   ...additionalHome,
   'leon': {
-    HomeLine.morning: ['おはよう！\nいい朝にしよう', 'おはよう！\n僕だよ'],
+    HomeLine.morning: ['おはよう！\nいい朝にしよう', 'おはよう！'],
     HomeLine.noon: ['こんにちは！\n元気かい？', 'こんにちは！\n会えたね'],
     HomeLine.night: ['今日もお疲れさま！', 'お疲れさま！\nひと息だね'],
     HomeLine.gentle: ['今日はほっとできる時間が\n見つかるといいな', '君のペースでいこう\n穏やかな日になりますように'],
@@ -47,7 +47,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
   },
   'miria': {
     HomeLine.morning: ['おはようございます', 'おはようございます\nお会いできましたね'],
-    HomeLine.noon: ['こんにちは\nミリアです', 'こんにちは\nいらっしゃいませ'],
+    HomeLine.noon: ['こんにちは', 'こんにちは\nいらっしゃいませ'],
     HomeLine.night: ['今日もお疲れさまです', '一日お疲れさまでした'],
     HomeLine.gentle: ['今日は心がほっとする\nひとときがありますように', '穏やかな一日になるよう\nそっと願っています'],
     HomeLine.bright: ['今日も素敵な時間が\n訪れますように', '今日も心が弾む出来事に\n出会えるといいですね'],
@@ -58,7 +58,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
   },
   'himari': {
     HomeLine.morning: ['先輩おはようございます！', 'おはよう先輩！'],
-    HomeLine.noon: ['先輩こんにちは！', 'こんにちは先輩\nひまりです！'],
+    HomeLine.noon: ['先輩こんにちは！', 'こんにちは先輩'],
     HomeLine.night: ['先輩お疲れさまです！', '今日もお疲れさまです先輩！'],
     HomeLine.gentle: ['先輩がほっとできる日に\nなるといいな', '今日はのんびり笑える時間が\nありますように！'],
     HomeLine.bright: ['今日も先輩に\nいいことがありますように！', '今日もわくわくする発見が\nあるといいですね！'],
@@ -68,7 +68,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['先輩の休憩時間は\n私が見張っておきます！', '今夜は好きなことをして\nのんびりしてくださいね'],
   },
   'chiyobaa': {
-    HomeLine.morning: ['おはようさんやねぇ', 'おはようねぇ\nばあちゃんよ'],
+    HomeLine.morning: ['おはようさんやねぇ', 'おはようねぇ'],
     HomeLine.noon: ['こんにちはねぇ', 'こんにちは\nよう来たねぇ'],
     HomeLine.night: ['お疲れさんじゃったねぇ', '今日もお疲れさまやねぇ'],
     HomeLine.gentle: ['今日は心がぽかぽかする\n日になるとええねぇ', 'ゆっくり息をつける朝が\n今日の福になりますように'],
@@ -79,7 +79,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['あとはぬくぬくして\nおやすみなさいねぇ', '今日はもう急がんでええよ\nここでひと息つこうかね'],
   },
   'genjii': {
-    HomeLine.morning: ['おはようじゃのう', 'おはようさん\n源じいじゃ'],
+    HomeLine.morning: ['おはようじゃのう', 'おはようさん'],
     HomeLine.noon: ['こんにちはじゃな', 'ほっほっほ\nこんにちは'],
     HomeLine.night: ['お疲れさまじゃったのう', '一日お疲れさんじゃ'],
     HomeLine.gentle: ['今日は心静かに過ごせると\nええのう', 'ほっとするひとときが\n訪れるよう願っとるよ'],
@@ -90,7 +90,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今宵はのんびりが一番じゃ', '気がかりは少し脇に置いて\nひと息ついてもよいぞ'],
   },
   'aoi': {
-    HomeLine.morning: ['おはようございます\nアオイです', 'おはようございます\nよい朝を'],
+    HomeLine.morning: ['おはようございます', 'おはようございます\nよい朝を'],
     HomeLine.noon: ['こんにちは\nお待ちしておりました', 'こんにちは\nお会いできて何よりです'],
     HomeLine.night: ['本日もお疲れさまです', 'お疲れさまでございます'],
     HomeLine.gentle: ['本日が心穏やかに過ごせる\n一日でありますように', '今日はひと息つける時間に\n恵まれますように'],
@@ -101,9 +101,9 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['休む時間も大切に\nなさってください', '今夜はどうぞごゆっくり\n私はここにおります'],
   },
   'tsubaki': {
-    HomeLine.morning: ['おはようございます\nつばきです', 'おはようございます\n清らかな朝を'],
+    HomeLine.morning: ['おはようございます', 'おはようございます\n清らかな朝を'],
     HomeLine.noon: ['こんにちは\nよくいらっしゃいました', 'こんにちは\n今日もご縁がありますね'],
-    HomeLine.night: ['お疲れさまです\nつばきです', '本日もお疲れさまでした'],
+    HomeLine.night: ['お疲れさまです', '本日もお疲れさまでした'],
     HomeLine.gentle: ['穏やかな風があなたの心に\n届きますように', '今日が安らぎに包まれる\n一日となりますように'],
     HomeLine.bright: ['今日もよいご縁が\n結ばれますように', '今日も喜びの花が\nひらきますように'],
     HomeLine.morningChat: ['今朝の空にどんな願いを\n託しましょうか', 'ひと呼吸ずつ\n心を整えてまいりましょう'],
@@ -112,7 +112,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['心をほどいて\n静かな夜をお迎えください', '今宵はご自身のために\n安らぐ時間をどうぞ'],
   },
   'yui': {
-    HomeLine.morning: ['おはよう\nユイ先生だよ', 'おはよう\n今日もよろしくね'],
+    HomeLine.morning: ['おはよう', 'おはよう\n今日もよろしくね'],
     HomeLine.noon: ['こんにちは\n調子はどう？', 'こんにちは\nちょっとお話ししようか'],
     HomeLine.night: ['お疲れさま\nよく来てくれたね', '今日も一日お疲れさま'],
     HomeLine.gentle: ['心がふっと軽くなる瞬間が\n今日はあるといいね', '今日は自分に優しくできる\n日になりますように'],
@@ -124,7 +124,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
   },
   'jiiyamaru': {
     HomeLine.morning: ['殿！\nおはようございまする', 'おはようございます殿'],
-    HomeLine.noon: ['殿こんにちは！', 'こんにちは殿\nじいや丸でござる'],
+    HomeLine.noon: ['殿こんにちは！', 'こんにちは殿'],
     HomeLine.night: ['殿もお疲れさまでござる', '本日はお疲れさまですぞ'],
     HomeLine.gentle: ['殿の一日が穏やかとなるよう\nお祈り申します', '今日は安らぎのひとときが\nありますように殿'],
     HomeLine.bright: ['本日も殿に幸あれ！', '今日もよき知らせが\n舞い込みますように'],
@@ -134,7 +134,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今宵の見張りはこのじいやに\nお任せくだされ', 'どうぞお心安く\nお休みくだされませ'],
   },
   'pochi': {
-    HomeLine.morning: ['おはようワン！', 'おはようだワン\nポチまるだよ！'],
+    HomeLine.morning: ['おはようワン！', 'おはようだワン'],
     HomeLine.noon: ['こんにちはワン！', 'ワンワン！\nこんにちは'],
     HomeLine.night: ['お疲れさまワン！', '今日もお疲れだワン！'],
     HomeLine.gentle: ['今日はのんびり歩ける日に\nなるといいワン', 'ほっとできる場所が\n見つかりますようにワン'],
@@ -146,7 +146,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
   },
   'nyao': {
     HomeLine.morning: ['おはようニャ', 'ふにゃあ\nおはようニャ'],
-    HomeLine.noon: ['こんにちはニャ', 'ニャオだよ\nこんにちは'],
+    HomeLine.noon: ['こんにちはニャ', 'こんにちは'],
     HomeLine.night: ['今日もお疲れニャ', 'お疲れさまだニャ'],
     HomeLine.gentle: ['今日は日だまりみたいな\n穏やかな日になるといいニャ', 'ほっとできる居場所が\nありますようにニャ'],
     HomeLine.bright: ['今日もごきげんな時間が\nたっぷりあるといいニャ', '今日もいいことが\n足音を立てて来ますように'],
@@ -156,7 +156,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今夜はごろごろしていいニャ', '毛布のすみで\n一緒にぬくぬくしようニャ'],
   },
   'pandamaru': {
-    HomeLine.morning: ['おはようだパン', 'おはようパン\nぱんだ丸だよ'],
+    HomeLine.morning: ['おはようだパン', 'おはようパン'],
     HomeLine.noon: ['こんにちはだパン', 'やっほー\nこんにちはパン'],
     HomeLine.night: ['お疲れさまだパン', '今日もお疲れパン'],
     HomeLine.gentle: ['今日はふんわり過ごせる\n一日になるといいパン', '心がまあるくなる時間が\nありますようにパン'],
@@ -167,8 +167,8 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['ふかふかの夜をどうぞだパン', 'のんびりする時間を\nぼくと半分こするパン'],
   },
   'pontarou': {
-    HomeLine.morning: ['おはようございます\nポンタロウ起動！', 'おはようございます\n朝のごあいさつです'],
-    HomeLine.noon: ['こんにちは\nポンタロウです', 'こんにちは！\nお昼の交信です'],
+    HomeLine.morning: ['おはようございます', 'おはようございます\n朝のごあいさつです'],
+    HomeLine.noon: ['こんにちは', 'こんにちは！\nお昼の交信です'],
     HomeLine.night: ['お疲れさまです\n夜の交信です', '本日もお疲れさまです！'],
     HomeLine.gentle: ['心おだやかな一日に\nなりますように', '今日は安心できる時間が\n増えますように'],
     HomeLine.bright: ['今日も楽しい発見が\nありますように！', '本日もよい一日を\nポンタロウからの願いです'],
@@ -178,7 +178,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['そろそろ省エネモードも\nおすすめです', '今夜は充電を優先して\nゆっくり休んでください'],
   },
   'takeru': {
-    HomeLine.morning: ['おはようさん！', 'おはよう！\nたけるやで'],
+    HomeLine.morning: ['おはようさん！', 'おはよう！'],
     HomeLine.noon: ['こんにちはやで！', 'まいど！\nこんにちは'],
     HomeLine.night: ['お疲れさんやで！', '今日もお疲れさまやな'],
     HomeLine.gentle: ['今日は気ぃ楽に過ごせる\n一日やとええな', 'ほっと笑えることが\n今日はあるとええなぁ'],
@@ -189,7 +189,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今夜はゆっくりしときや', 'もうひと踏ん張りは\n明日にとっとこか'],
   },
   'emi': {
-    HomeLine.morning: ['おはようさんやで！', 'おはよう！\nエミやよ'],
+    HomeLine.morning: ['おはようさんやで！', 'おはよう！'],
     HomeLine.noon: ['こんにちは！\n調子どない？', 'はいはーい\nこんにちは！'],
     HomeLine.night: ['お疲れさん！', '今日もお疲れやねぇ'],
     HomeLine.gentle: ['今日は気持ちがやわらぐ\n時間があるとええね', '肩の力が抜けるような\n一日になりますように'],
@@ -200,8 +200,8 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今日はもう花丸にしとこ！', '今夜はあんたの時間やで\n好きにくつろぎや'],
   },
   'lulu': {
-    HomeLine.morning: ['地球の朝だね\nおはよう！', 'おはよう\nルル星から来たよ'],
-    HomeLine.noon: ['こんにちは地球のお友達！', 'こんにちは\nこっちはルルだよ'],
+    HomeLine.morning: ['地球の朝だね\nおはよう！', 'おはよう'],
+    HomeLine.noon: ['こんにちは地球のお友達！', 'こんにちは'],
     HomeLine.night: ['地球での一日お疲れさま！', 'お疲れさま\n星の時間だね'],
     HomeLine.gentle: ['今日は心の空に\n優しい光が差しますように', '穏やかな星にいるみたいな\n一日になるといいな'],
     HomeLine.bright: ['今日もキラッと光る瞬間に\n出会えますように！', '今日も楽しい発見が\n軌道に乗るといいな'],
@@ -223,7 +223,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
   },
   'kaito': {
     HomeLine.morning: ['おはよう！\n会えたね', 'おはよう\n俺ここにいるよ'],
-    HomeLine.noon: ['こんにちは！\nカイトだよ', 'こんにちは\n会えてうれしいな'],
+    HomeLine.noon: ['こんにちは！', 'こんにちは\n会えてうれしいな'],
     HomeLine.night: ['お疲れ！\n今日も来てくれたね', 'お疲れさま\n待ってたよ'],
     HomeLine.gentle: ['今日は心が休まる時間が\nあるといいなって思ってる', '君が少しでも楽に過ごせる\n一日になりますように'],
     HomeLine.bright: ['今日も君の好きな瞬間が\n増えるといいな！', '今日もいい日になるように\n俺からもエールを送るよ'],
@@ -233,7 +233,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['今夜くらいは自分のこと\n甘やかしてもいいんだよ', '君のための時間を\nたっぷり取ってね'],
   },
   'haru': {
-    HomeLine.morning: ['おはよう\nよく来たね', 'おはよう\nハルだよ'],
+    HomeLine.morning: ['おはよう\nよく来たね', 'おはよう'],
     HomeLine.noon: ['こんにちは\n元気にしてる？', 'こんにちは\n少し話せるかな'],
     HomeLine.night: ['一日お疲れさま', '今日もお疲れ\nおかえり'],
     HomeLine.gentle: ['今日は力を抜ける時間が\nあるといいね', '穏やかな景色に出会える\n一日になりますように'],
@@ -244,7 +244,7 @@ const homeLines = <String, Map<HomeLine, List<String>>>{
     HomeLine.comfort: ['ゆっくり深呼吸して\nここでくつろいでいいよ', '今夜はゆっくり\n温かくして過ごしてね'],
   },
   'sakura': {
-    HomeLine.morning: ['おはようなぁ', 'おはようねぇ\nさくらだよぉ'],
+    HomeLine.morning: ['おはようなぁ', 'おはようねぇ'],
     HomeLine.noon: ['こんにちはなぁ', 'こんにちはぁ\n会えてうれしいねぇ'],
     HomeLine.night: ['お疲れさまねぇ', '今日も一日お疲れさまぁ'],
     HomeLine.gentle: ['今日はほわっと和める時間が\nあるといいなぁ', '心がのんびりできる日に\nなりますようにねぇ'],

@@ -41,17 +41,16 @@ for (const [id,fields] of cast) {
   const [hello,hi,thanks,ending,plan,again,read,skip,method] = voices[voice].split('|');
   const fallbackCharacterId = {M:'leon',F:'miria'}[sex];
   if (!fallbackCharacterId) throw Error('Missing fallback '+id);
-  const nameCall = name + ({sister:'だよ',kyoto:'どす',hakata:'ばい',polite:'です',old:'じゃ',samurai:'でござる',lady:'よ',formal:'だよ',coach:'だ！',captain:'だピヨ！',king:'だぞ！',rough:'だぞ！'}[voice] ?? 'だよ');
   const home = {
-    morning:[join(hello,am),join(hello,nameCall)],
+    morning:[join(hello,am),hello],
     noon:[join(hi,pm),join(hi,day)],
     night:[join(thanks,night),join(thanks,eve)],
     gentle:[gentle,wish], bright:[bright,luck],
-    morningChat:[topic,join(nameCall,plan)],
+    morningChat:[topic,plan],
     breakTime:[rest,pause], invitation:[invite,talk.replaceAll('\\n','\n')], comfort:[comfort,calm],
   };
   // Prompts use distinct observations and questions for the same situation.
-  const pair=(lead,reply)=>lead.map((line,i)=>join(line,reply[i%reply.length]));
+  const pair=(lead,reply)=>lead.map((line,i)=>line === null ? reply[i%reply.length] : join(line,reply[i%reply.length]));
   // Both orders give a different opening while keeping each thought on its own line.
   const respond = (a,b,offset) => {
     const [x,y,z] = reactions.get(voice).slice(offset,offset+3);
@@ -73,19 +72,19 @@ for (const [id,fields] of cast) {
   }[voice];
   const gratitude = done;
   const speech={
-    morningGreetings:pair([hello,am,topic,am,am,hello,nameCall,hello],[topic,plan,bright,wish,gentle,wish,topic,luck]),
-    afternoonComments:pair([hi,pm,day,hi,pm,day,pm,nameCall],[pause,rest,pause,rest,pause,rest,again,rest]),
-    nightGreetings:pair([thanks,night,eve,thanks,night,eve,night,nameCall],[comfort,calm,comfort,calm,comfort,calm,again,calm]),
+    morningGreetings:pair([hello,am,topic,am,am,hello,null,hello],[topic,plan,bright,wish,gentle,wish,topic,luck]),
+    afternoonComments:pair([hi,pm,day,hi,pm,day,pm,null],[pause,rest,pause,rest,pause,rest,again,rest]),
+    nightGreetings:pair([thanks,night,eve,thanks,night,eve,night,null],[comfort,calm,comfort,calm,comfort,calm,again,calm]),
     askTodayScore:scorePrompts(score,'今日'),
     askYesterdayScore:scorePrompts(past,'その日'),
     highScoreReactions:respond(high,cheer,0),
     normalScoreReactions:respond(normal,middle,3),
     lowScoreReactions:respond(low,soothe,6),
-    askContent:[content,join(nameCall,content),...pair(['ふと振り返ると','気分転換に','少しひと息ついて','目を閉じてみたら','のんびりと','心の中で'],[content])],
-    saveCompleteMessages:[saved,join(saved,gratitude),join(gratitude,saved),join(saved,again),join(saved,calm),join(saved,comfort),join(saved,idle),join(nameCall,saved)],
-    idleComments:[idle,join(idle,again),join(nameCall,idle),join(idle,rest),join(idle,pause),join(idle,bright),join(idle,plan),join(day,idle)],
-    alreadyWrittenComments:[written,join(written,read),join(written,gratitude),join(written,again),join(written,calm),join(written,comfort),join(written,idle),join(nameCall,written)],
-    askDiaryContentChoice:[join(done,body),body,join(nameCall,body),join(body,method),join(body,skip)],
+    askContent:[content,...pair(['ふと振り返ると','気分転換に','少しひと息ついて','目を閉じてみたら','のんびりと','心の中で'],[content])],
+    saveCompleteMessages:[saved,join(saved,gratitude),join(gratitude,saved),join(saved,again),join(saved,calm),join(saved,comfort),join(saved,idle)],
+    idleComments:[idle,join(idle,again),join(idle,rest),join(idle,pause),join(idle,bright),join(idle,plan),join(day,idle)],
+    alreadyWrittenComments:[written,join(written,read),join(written,gratitude),join(written,again),join(written,calm),join(written,comfort),join(written,idle)],
+    askDiaryContentChoice:[join(done,body),body,join(body,method),join(body,skip)],
   };
   additions.push({id,name,description,personalityType:voice,fallbackCharacterId,home,speech,analysis:{intro,ending,question,finish}});
 }

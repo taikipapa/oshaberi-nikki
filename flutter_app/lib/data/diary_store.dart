@@ -123,8 +123,15 @@ class DiaryStore {
   static String _digest(String value) =>
       sha256.convert(utf8.encode(value)).toString();
 
-  Future<DiaryState> _publish(DiaryState state, int revision) async {
-    final next = trackBackup(state.copy(revision: revision));
+  Future<DiaryState> _publish(
+    DiaryState state,
+    int revision, {
+    DiaryState? previous,
+  }) async {
+    final next = trackBackup(
+      state.copy(revision: revision),
+      previous: previous,
+    );
     final expected = canonicalJson(next.toJson());
     final settings = canonicalJson(next.settings.stored);
     final payload = canonicalJson({
@@ -261,7 +268,7 @@ class DiaryStore {
           _state = current;
           return current;
         }
-        return _publish(updated, current.revision + 1);
+        return _publish(updated, current.revision + 1, previous: current);
       });
 
   Future<DiaryState> restoreBackup(
@@ -403,6 +410,7 @@ class DiaryStore {
           if (folder != null) ...{
             'folder': folder,
             'saved': digest,
+            'autoSelection': current.settings.stored['selectedCharacterId'],
             'autoPolicyPending': false,
             'autoLast': when.toUtc().toIso8601String(),
           },
@@ -415,6 +423,8 @@ class DiaryStore {
     final meta = localBackup(s)
       ..remove('folder')
       ..remove('current')
+      ..remove('autoSelection')
+      ..remove('autoCurrent')
       ..remove('saved');
     return s.copy(
       settings: DiarySettings({...s.settings.fields, backupKey: meta}),

@@ -269,71 +269,58 @@ Widget _initialChoice(
   ],
 );
 
-Future<bool> confirmAutomaticBackup(
-  BuildContext context,
-  String summary, {
-  String notice = '',
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
-        title: const Text('自動バックアップ', textAlign: TextAlign.center),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (notice.isNotEmpty) ...[
-                Text(notice),
-                const SizedBox(height: 12),
-              ],
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(summary, maxLines: 1, softWrap: false),
-              ),
-            ],
+Widget automaticBackupDialog(
+  BuildContext c,
+  String summary,
+  String notice,
+  ValueChanged<bool> choose,
+) => AlertDialog(
+  insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+  constraints: const BoxConstraints(minWidth: 344, maxWidth: 376),
+  title: const Text('自動バックアップ', textAlign: TextAlign.center),
+  content: SingleChildScrollView(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (notice.isNotEmpty) ...[Text(notice), const SizedBox(height: 12)],
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(summary, maxLines: 1, softWrap: false),
+        ),
+      ],
+    ),
+  ),
+  // The entire space before the filled button belongs to the skip action.
+  actionsPadding: const EdgeInsets.only(right: 16, bottom: 16),
+  actions: [
+    Row(
+      children: [
+        Expanded(
+          flex: 44,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            ),
+            onPressed: () => choose(false),
+            child: const Text('今回はしない', textAlign: TextAlign.center),
           ),
         ),
-        // The entire space before the filled button belongs to the skip action.
-        actionsPadding: const EdgeInsets.only(right: 16, bottom: 16),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                flex: 44,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 12,
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(c, false),
-                  child: const Text('今回はしない', textAlign: TextAlign.center),
-                ),
-              ),
-              Expanded(
-                flex: 56,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 14,
-                    ),
-                    textStyle: Theme.of(c).textTheme.labelLarge
-                        ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () => Navigator.pop(c, true),
-                  child: const Text('バックアップする', textAlign: TextAlign.center),
-                ),
-              ),
-            ],
+        Expanded(
+          flex: 56,
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              textStyle: Theme.of(c).textTheme.labelLarge
+                  ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            onPressed: () => choose(true),
+            child: const Text('バックアップする', textAlign: TextAlign.center),
           ),
-        ],
-      ),
-    ) ??
-    false;
+        ),
+      ],
+    ),
+  ],
+);
 
 Future<bool> confirmBackup(
   BuildContext context,
@@ -425,6 +412,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   late bool _launchPending = widget.start != null;
   BackupPolicy? policy;
   bool _lastProtection = true;
+  bool _attemptedAuto = false;
   bool settingsBusy = false;
   String? revealed;
   Timer? hideTimer;
@@ -615,15 +603,12 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
       if (call.method == 'hideSecret' && mounted) setState(_invalidateReveal);
     });
     unawaited(_notifyNative('secureWindow', true));
-    if (widget.onStartFresh != null) return;
+    if (widget.onStartFresh != null && widget.start == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _load();
       if (!mounted) return;
       setState(() => _launchPending = false);
-      if (widget.start == BackupStart.save) {
-        unawaited(_run(BackupMode.automatic));
-      }
       if (widget.start == BackupStart.restore) unawaited(_run(null));
     });
   }
@@ -889,6 +874,61 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final fresh = widget.onStartFresh;
+    if (fresh != null && widget.start == BackupStart.save) {
+      final notice = policy == null
+          ? '保存前に保護設定を再確認します'
+          : policy!.protected
+          ? ''
+          : 'パスワード保護はオフです\nファイルを持つ人が内容を読めます';
+      void choose(bool save) {
+        if (blocked || !active) return;
+        if (!save) return fresh();
+        _attemptedAuto = true;
+        unawaited(_run(BackupMode.automatic));
+      }
+
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !blocked) fresh();
+        },
+        child: SafeArea(
+          child: _launchPending
+              ? const Center(child: CircularProgressIndicator())
+              : !_attemptedAuto
+              ? automaticBackupDialog(
+                  context,
+                  estimate(widget.store.state),
+                  notice,
+                  choose,
+                )
+              : AlertDialog(
+                  title: const Text('自動バックアップ', textAlign: TextAlign.center),
+                  content: SingleChildScrollView(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        busy
+                            ? stage
+                            : saveFailed
+                            ? 'バックアップに失敗しました\n$message'
+                            : message ?? '保存を中止しました',
+                      ),
+                    ),
+                  ),
+                  actions: [
+                    if (!busy)
+                      TextButton(onPressed: fresh, child: const Text('ホームへ')),
+                    if (!busy && saveFailed)
+                      FilledButton(
+                        onPressed: () => choose(true),
+                        child: const Text('再試行'),
+                      ),
+                  ],
+                ),
+        ),
+      );
+    }
     if (fresh != null) {
       return PopScope(
         canPop: false,
