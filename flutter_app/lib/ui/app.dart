@@ -29,7 +29,8 @@ import '../services/premium_access.dart';
 import '../services/subscription.dart';
 import '../services/character_access.dart';
 import 'theme.dart';
-import 'theme_catalog.dart' show calendarInk, uiContrast, uiForeground;
+import 'theme_catalog.dart'
+    show calendarInk, softButtonInk, uiContrast, uiForeground;
 import '../domain/japan_holidays.dart';
 import '../domain/monthly_scores.dart';
 import 'fixed_pages.dart';
@@ -2307,7 +2308,11 @@ class DiarySceneFrame extends StatelessWidget {
     required this.message,
     required this.controls,
     required this.keyPrefix,
+    this.choices,
   });
+
+  /// Input choices, laid out with the lift that centers them in the free space.
+  final Widget Function(double lift)? choices;
   final CharacterCatalog catalog;
   final String character, message, keyPrefix;
   final int score;
@@ -2325,6 +2330,7 @@ class DiarySceneFrame extends StatelessWidget {
       );
       onLayout?.call(scene.portraitHeight);
       final expression = complete ? resultExpression(score) : 'normal';
+      final lift = choices == null ? 0.0 : scene.choiceLift;
       return Padding(
         padding: EdgeInsets.symmetric(
           horizontal: scene.horizontalPadding,
@@ -2353,10 +2359,10 @@ class DiarySceneFrame extends StatelessWidget {
                 text: message,
               ),
             ),
-            SizedBox(height: scene.controlsGap(result: complete)),
+            SizedBox(height: scene.controlsGap(result: complete) - lift),
             SizedBox(
-              height: scene.controlsHeight(result: complete),
-              child: controls,
+              height: scene.controlsHeight(result: complete) + lift,
+              child: choices?.call(lift) ?? controls,
             ),
           ],
         ),
@@ -3589,7 +3595,7 @@ class _CharacterDetails extends StatelessWidget {
                             key: const ValueKey('details-action'),
                             style: FilledButton.styleFrom(
                               backgroundColor: colors.primary,
-                              foregroundColor: uiForeground(colors.primary),
+                              foregroundColor: softButtonInk(colors.primary),
                               side: BorderSide(color: outline, width: 1.5),
                               minimumSize: const Size(0, 50),
                               padding: const EdgeInsets.symmetric(
@@ -4307,9 +4313,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     setState(() => _score.text = '${value.clamp(0, 100)}');
   }
 
+  bool get _choosing =>
+      _phase == 'choice' || (_phase == 'saving' && _savingPhase == 'choice');
+
   Completer<void>? _keyboardClosed;
+  static const _primaryHeight = 56.0;
   Widget _controls() {
-    const primaryHeight = 56.0;
     final score = parseJapaneseScore(_score.text) ?? 50;
     if (_phase == 'score') {
       return Column(
@@ -4368,71 +4377,10 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             ),
           ),
           SizedBox(
-            height: primaryHeight,
+            height: _primaryHeight,
             child: FilledButton(
               onPressed: _busy ? null : _next,
               child: const Text('この点数で次へ'),
-            ),
-          ),
-        ],
-      );
-    }
-    if (_phase == 'choice' ||
-        (_phase == 'saving' && _savingPhase == 'choice')) {
-      final colors = Theme.of(context).colorScheme;
-      final color = uiContrast(colors.primary, colors.surface) >= 4.5
-          ? colors.primary
-          : colors.onSurface;
-      final outline = OutlinedButton.styleFrom(
-        foregroundColor: color,
-        backgroundColor: Colors.transparent,
-        side: BorderSide(color: color, width: 1.5),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
-      );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: outline,
-                    key: const ValueKey('choose-voice'),
-                    onPressed: _chooseVoice,
-                    icon: const Icon(Icons.mic_none),
-                    label: const Text('音声入力'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: outline,
-                    key: const ValueKey('choose-manual'),
-                    onPressed: _manualContent,
-                    icon: const Icon(Icons.keyboard_outlined),
-                    label: const Text('手入力'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: primaryHeight,
-            child: FilledButton(
-              key: const ValueKey('skip-content'),
-              style: FilledButton.styleFrom(
-                foregroundColor: uiForeground(
-                  DiaryTheme.colours(context).accent,
-                ),
-              ),
-              onPressed: _skipContent,
-              child: const Text('日記は書かない'),
             ),
           ),
         ],
@@ -4458,6 +4406,62 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     throw StateError('Unexpected editor phase: $_phase');
   }
 
+  Widget _choices(double lift) {
+    final colors = Theme.of(context).colorScheme;
+    final color = uiContrast(colors.primary, colors.surface) >= 4.5
+        ? colors.primary
+        : colors.onSurface;
+    final outline = OutlinedButton.styleFrom(
+      foregroundColor: color,
+      backgroundColor: Colors.transparent,
+      side: BorderSide(color: color, width: 1.5),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      textStyle: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: outline,
+                  key: const ValueKey('choose-voice'),
+                  onPressed: _chooseVoice,
+                  icon: const Icon(Icons.mic_none),
+                  label: const Text('音声入力'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: outline,
+                  key: const ValueKey('choose-manual'),
+                  onPressed: _manualContent,
+                  icon: const Icon(Icons.keyboard_outlined),
+                  label: const Text('手入力'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: DiarySceneLayout.choiceGap + lift),
+        SizedBox(
+          height: _primaryHeight,
+          child: FilledButton(
+            key: const ValueKey('skip-content'),
+            onPressed: _skipContent,
+            child: const Text('日記は書かない'),
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _manualContent() => _openInput('manual');
   @override
   void didChangeMetrics() {
@@ -4477,6 +4481,13 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   Future<void> _openInput(String mode) async {
     if (_busy || _inputModalOpen || _phase != 'choice') return;
+    if (mode == 'voice') {
+      // The voice scene changes expression. Keep the current portrait until
+      // the next one is decoded, but never hold the input for a slow image.
+      await _prepareResult(parseJapaneseScore(_score.text) ?? 50)
+          .timeout(const Duration(milliseconds: 500), onTimeout: () {});
+      if (!mounted || _busy || _inputModalOpen || _phase != 'choice') return;
+    }
     final box = _sceneKey.currentContext!.findRenderObject()! as RenderBox;
     final geometry = DiarySceneLayout.homeGeometry(
       context,
@@ -4568,9 +4579,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       complete: result,
       message: result ? _reaction(score) : _sceneMessage,
       keyPrefix: 'editor',
+      choices: !result && _choosing ? _choices : null,
       onLayout: (height) => _portraitHeight = height,
       controls: result
           ? DiaryResultPanel(score: score, content: _content.text)
+          : _choosing
+          ? const SizedBox.shrink()
           : _controls(),
     );
     final body = Stack(

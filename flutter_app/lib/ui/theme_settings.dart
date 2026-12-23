@@ -274,7 +274,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     final colours = DiaryTheme.colours(context);
     final classic = colours == DiaryTheme.classicColours;
     final accent = classic ? DiaryTheme.accent : theme.colorScheme.primary;
-    final ink = classic ? DiaryTheme.ink : theme.colorScheme.onPrimary;
+    final ink = softButtonInk(accent, shade: classic ? DiaryTheme.ink : null);
     final linkStyle = TextButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       minimumSize: const Size(48, 48),
@@ -1007,17 +1007,19 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                                   style: FilledButton.styleFrom(
                                     shape: const StadiumBorder(),
                                     backgroundColor: accent,
-                                    foregroundColor: classic
-                                        ? const Color(0xff493414)
-                                        : theme.colorScheme.onPrimary,
+                                    foregroundColor: softButtonInk(
+                                      accent,
+                                      shade: classic ? DiaryTheme.ink : null,
+                                    ),
                                   ),
                                   onPressed: _saving ? null : _save,
                                   child: Text(
                                     '決定',
                                     style: theme.textTheme.labelLarge?.copyWith(
-                                      color: classic
-                                          ? const Color(0xff493414)
-                                          : theme.colorScheme.onPrimary,
+                                      color: softButtonInk(
+                                        accent,
+                                        shade: classic ? DiaryTheme.ink : null,
+                                      ),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

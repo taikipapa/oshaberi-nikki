@@ -374,9 +374,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
             disabledBorder: _voiceMode && !tight ? InputBorder.none : null,
             filled: _voiceMode && !tight ? false : null,
             contentPadding: _voiceMode && !tight
-                ? EdgeInsets.fromLTRB(14, 12, showPen ? 52 : 14, 10)
+                // Always reserve the pen so stopping never rewraps the text.
+                ? const EdgeInsets.fromLTRB(14, 12, 52, 10)
                 : null,
             hintMaxLines: 2,
+            hintStyle: TextStyle(
+              color: hintInk(
+                theme.textTheme.bodyLarge?.color ?? theme.colorScheme.onSurface,
+                DiaryTheme.colours(context).card,
+              ),
+            ),
             isDense: inlineVoice ? true : null,
             labelText: inlineVoice ? null : '日記の内容',
             // A silent take leaves the stopped transcript visibly empty.

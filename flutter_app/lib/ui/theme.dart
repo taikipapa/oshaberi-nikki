@@ -70,7 +70,7 @@ abstract final class DiaryTheme {
             filledButtonTheme: FilledButtonThemeData(
               style: FilledButton.styleFrom(
                 backgroundColor: s.primary,
-                foregroundColor: s.onPrimary,
+                foregroundColor: softButtonInk(s.primary),
                 minimumSize: const Size(48, 52),
                 textStyle: t.textTheme.labelLarge?.copyWith(
                   fontSize: 16,
@@ -165,7 +165,7 @@ abstract final class DiaryTheme {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: accent,
-        foregroundColor: ink,
+        foregroundColor: softButtonInk(accent, shade: ink),
         minimumSize: const Size(48, 52),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

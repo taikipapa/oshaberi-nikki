@@ -101,6 +101,9 @@ void main() {
         final nextRect = t.getRect(
           find.widgetWithText(FilledButton, 'この点数で次へ'),
         );
+        final nextInk = DefaultTextStyle.of(t.element(find.text('この点数で次へ')))
+            .style
+            .color;
         await t.tap(find.text('この点数で次へ'));
         await t.pumpAndSettle();
         final skip = key('skip-content');
@@ -109,7 +112,14 @@ void main() {
             bottom = t.getRect(skip);
         expect(bottom.left, left.left);
         expect(bottom.right, right.right);
-        expect(bottom.top, left.bottom + 8);
+        // Equal space above and below the choices, which keep their size.
+        final comment = t.getRect(key('editor-comment'));
+        expect(
+          left.top - comment.bottom,
+          closeTo(bottom.top - left.bottom, .01),
+        );
+        expect(bottom.top - left.bottom, closeTo(14, .01));
+        expect(left.height, 88);
         expect(bottom, nextRect);
         expect(bottom.height, 56);
         expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
@@ -145,6 +155,8 @@ void main() {
           theme.filledButtonTheme.style!.backgroundColor!.resolve({}),
         );
         expect(fill.a, 1);
+        expect(ink, nextInk);
+        expect(ink, isNot(Colors.black));
         final contrast = uiContrast(ink, fill);
         expect(contrast, greaterThanOrEqualTo(4.5));
         debugPrint(

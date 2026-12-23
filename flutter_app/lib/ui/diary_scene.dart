@@ -62,6 +62,13 @@ class DiarySceneLayout {
   double controlsGap({bool result = false}) => result ? gap : gap * 2;
   double controlsHeight({bool result = false}) =>
       actionHeight + (result ? gap : 0);
+
+  /// Spacing between the input choices and the button below them.
+  static const choiceGap = 8.0;
+
+  /// Moves the input choices up so the space above and below them is equal,
+  /// without resizing them or moving the button below.
+  double get choiceLift => math.max(0, (controlsGap() - choiceGap) / 2);
   double get controlsTop => relativeBubble.bottom + controlsGap();
   Rect get portraitRect => relativePortrait.shift(bodyOrigin);
   Rect get bubbleRect => relativeBubble.shift(bodyOrigin);

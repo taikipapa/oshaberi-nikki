@@ -1259,9 +1259,13 @@ void main() {
         await t.pumpAndSettle();
         expect(field(t).decoration!.hintText, voicePrompts['miria']);
         expect(field(t).controller!.text, isEmpty);
+        final hint = field(t).decoration!.hintStyle!.color!;
+        expect(uiContrast(hint, Colors.white), inInclusiveRange(3, 3.5));
+        final padding = field(t).decoration!.contentPadding;
         await t.tap(find.byKey(const ValueKey('voice-stop')));
         await t.pumpAndSettle();
         expect(field(t).decoration!.hintText, isNull);
+        expect(field(t).decoration!.contentPadding, padding);
         expect(field(t).controller!.text, isEmpty);
         expect(find.text('やり直す'), findsNothing);
         await t.tap(find.byKey(const ValueKey('voice-edit-pen')));

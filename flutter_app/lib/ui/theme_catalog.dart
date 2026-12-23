@@ -47,6 +47,30 @@ Color uiForeground(Color background) =>
     ? Colors.black
     : Colors.white;
 
+/// Label color for filled buttons. Light fills use a deep, soft shade of the
+/// same hue instead of pure black; dark fills keep white.
+Color softButtonInk(Color fill, {Color? shade}) {
+  if (uiForeground(fill) == Colors.white) return Colors.white;
+  final hsl = HSLColor.fromColor(fill);
+  return _actionInk(
+    shade ??
+        hsl
+            .withSaturation(hsl.saturation.clamp(0.0, .45))
+            .withLightness(.27)
+            .toColor(),
+    [fill],
+  );
+}
+
+/// Placeholder color, clearly lighter than entered text but still readable.
+Color hintInk(Color ink, Color surface) {
+  for (var i = 0; i < 100; i++) {
+    final value = Color.lerp(surface, ink, i / 100)!;
+    if (uiContrast(value, surface) >= 3) return value;
+  }
+  return ink;
+}
+
 Color premiumThanksInk(Color background) => _actionInk(
   uiForeground(background) == Colors.white
       ? const Color(0xffffd76b)

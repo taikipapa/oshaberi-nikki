@@ -513,6 +513,55 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  for (final slow in [false, true]) {
+    testWidgets(
+      'voice keeps the portrait until the next face is ready slow=$slow',
+      (t) async {
+        final ready = Completer<void>();
+        await t.pumpWidget(
+          PortraitPreparation(
+            load: (_, _) => ready.future,
+            child: MaterialApp(
+              home: DiaryEditor(
+                store: MemoryStore(),
+                catalog: catalog,
+                ads: NoAds(),
+                date: '2026-12-14',
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        t.widget<Slider>(find.byType(Slider)).onChanged!(96);
+        await t.pump();
+        await t.tap(find.text('この点数で次へ'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 300));
+        final choice = find.byKey(const ValueKey('choose-voice'));
+        final scene = find.byKey(const ValueKey('voice-portrait'));
+        await t.tap(choice);
+        await t.tap(choice);
+        await t.pump(const Duration(milliseconds: 200));
+        expect(scene, findsNothing);
+        expect(
+          find.byKey(const ValueKey('editor-portrait')).hitTestable(),
+          findsOneWidget,
+        );
+        if (slow) {
+          await t.pump(const Duration(milliseconds: 400));
+        } else {
+          ready.complete();
+        }
+        await t.pump();
+        await t.pumpAndSettle();
+        expect(scene, findsOneWidget);
+        if (slow) ready.complete();
+        await t.pumpAndSettle();
+        expect(scene, findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets('input finish stops voice and saves the late final once', (
     t,
   ) async {
