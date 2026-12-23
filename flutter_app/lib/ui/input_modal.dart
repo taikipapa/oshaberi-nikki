@@ -379,9 +379,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
             hintMaxLines: 2,
             isDense: inlineVoice ? true : null,
             labelText: inlineVoice ? null : '日記の内容',
-            hintText: inlineVoice
-                ? voicePrompts[widget.character] ?? "ゆっくり話してね"
-                : 'ここに入力',
+            // A silent take leaves the stopped transcript visibly empty.
+            hintText: !inlineVoice
+                ? 'ここに入力'
+                : stopped
+                ? null
+                : voicePrompts[widget.character] ?? "ゆっくり話してね",
           ),
         ),
         if (showPen)

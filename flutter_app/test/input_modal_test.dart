@@ -1247,6 +1247,39 @@ void main() {
     },
   );
 
+  for (final paid in [false, true]) {
+    testWidgets(
+      'silent voice prompt stays out of editor and saved diary paid=$paid',
+      (t) async {
+        await verifiedMembership(paid: paid);
+        final store = await mount(t);
+        await open(t, 'voice');
+        final id = tokens.single;
+        await event(id, '', ready: true);
+        await t.pumpAndSettle();
+        expect(field(t).decoration!.hintText, voicePrompts['miria']);
+        expect(field(t).controller!.text, isEmpty);
+        await t.tap(find.byKey(const ValueKey('voice-stop')));
+        await t.pumpAndSettle();
+        expect(field(t).decoration!.hintText, isNull);
+        expect(field(t).controller!.text, isEmpty);
+        expect(find.text('やり直す'), findsNothing);
+        await t.tap(find.byKey(const ValueKey('voice-edit-pen')));
+        await t.pumpAndSettle();
+        expect(field(t).controller!.text, isEmpty);
+        expect(find.text(voicePrompts['miria']!), findsNothing);
+        await t.tap(find.byKey(const ValueKey('input-ok')));
+        await t.pumpAndSettle();
+        expect(store.attempts, isEmpty);
+        expect(field(t).decoration!.hintText, isNull);
+        await t.tap(find.byKey(const ValueKey('input-ok')));
+        await t.pumpAndSettle();
+        expect(store.attempts.single.content, isEmpty);
+        await t.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   testWidgets(
     'empty stopped take returns without saving and can restart when free',
     (t) async {
