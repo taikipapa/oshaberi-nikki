@@ -26,6 +26,24 @@ import 'package:oshaberi_nikki/services/ads.dart';
 import 'editor_test.dart' show MemoryStore;
 
 void main() {
+  test(
+    'meter keeps each amplitude as it travels left and expires missing audio',
+    () {
+      final meter = VoiceMeterHistory();
+      addTearDown(meter.dispose);
+      expect(meter.silent, isTrue);
+      for (final (i, level) in [.12, .95, .3, 0.0].indexed) {
+        meter.sample(level);
+        meter.advance(Duration(milliseconds: 50 * (i + 1)));
+      }
+      expect(List.generate(5, meter.at), [0, .3, .95, .12, 0]);
+      meter.advance(const Duration(milliseconds: 225));
+      expect(meter.fraction, .5);
+      meter.advance(const Duration(seconds: 12));
+      expect(meter.silent, isTrue);
+      expect(List.generate(192, meter.at), everyElement(0));
+    },
+  );
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -41,7 +59,7 @@ void main() {
     String text, {
     bool done = false,
     bool ready = false,
-    bool? speaking,
+    double? level,
   }) async {
     final complete = Completer<void>();
     messenger.handlePlatformMessage(
@@ -53,7 +71,7 @@ void main() {
           'done': done,
           'final': done,
           'ready': ready,
-          'speaking': speaking,
+          'level': level,
         }),
       ),
       (_) => complete.complete(),
@@ -328,7 +346,7 @@ void main() {
       await capture(t, '${kind.name}-start');
       await t.tap(find.byKey(const ValueKey('voice-start')));
       await t.pumpAndSettle();
-      await event(tokens.single, '今日は海まで散歩したよ', ready: true, speaking: true);
+      await event(tokens.single, '今日は海まで散歩したよ', ready: true, level: .6);
       await t.pump();
       await t.pump(const Duration(milliseconds: 130));
       expect(t.widget<Icon>(find.byIcon(Icons.mic_off_rounded)).color, ink);
@@ -878,7 +896,7 @@ void main() {
         );
         bool moving() => t.binding.transientCallbackCount > 0;
         expect(moving(), isFalse);
-        await event(original, part, speaking: true);
+        await event(original, part, level: .6);
         await t.pump();
         await t.pump(const Duration(milliseconds: 130));
         expect(moving(), isTrue);
@@ -895,7 +913,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
         await t.pumpAndSettle();
         expect(moving(), isFalse);
-        await event(original, part, speaking: false);
+        await event(original, part, level: 0);
         await t.pumpAndSettle();
         finalText = '$part\nまた行こう。';
         expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
@@ -1224,19 +1242,39 @@ void main() {
     ];
     for (int part = 0; part < 2; part++) {
       for (int frame = 0; frame < 42; frame++) {
+        const levels = [
+          0.0,
+          .12,
+          .3,
+          .68,
+          .85,
+          .37,
+          .2,
+          .1,
+          .24,
+          .55,
+          1.0,
+          .7,
+          .33,
+          .06,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+        ];
+        await event(
+          id,
+          lines[part * 4 + frame ~/ 11],
+          level: levels[frame % levels.length],
+        );
         if (frame % 11 == 0) {
-          await event(
-            id,
-            lines[part * 4 + frame ~/ 11],
-            ready: true,
-            speaking: true,
-          );
+          await event(id, lines[part * 4 + frame ~/ 11], ready: true);
         }
         await t.pump(const Duration(milliseconds: 40));
         await capture(t, 'movie-$part-$frame', settle: false);
       }
-      await event(id, lines[part * 4 + 3], speaking: false);
-      await t.pumpAndSettle();
+      await event(id, lines[part * 4 + 3], level: 0);
+      await t.pump(const Duration(milliseconds: 50));
       await capture(t, 'movie-pause$part');
     }
     finalText = lines.last;

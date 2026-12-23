@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:flutter/scheduler.dart' show Ticker;
+
 import 'dart:math' as math;
 
 import 'diary_scene.dart';
@@ -391,7 +394,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                     ? SizedBox.expand(
                         key: const ValueKey('voice-stop'),
                         child: _ListeningGauge(
-                          speaking: voice.speaking,
+                          levels: voice.levels,
                           color: micColor,
                         ),
                       )
@@ -653,8 +656,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 }
 
 class _ListeningGauge extends StatefulWidget {
-  const _ListeningGauge({required this.speaking, required this.color});
-  final bool speaking;
+  const _ListeningGauge({required this.levels, required this.color});
+  final Stream<double> levels;
   final Color color;
   @override
   State<_ListeningGauge> createState() => _ListeningGaugeState();
@@ -662,28 +665,46 @@ class _ListeningGauge extends StatefulWidget {
 
 class _ListeningGaugeState extends State<_ListeningGauge>
     with SingleTickerProviderStateMixin {
-  late final _motion = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-  void _sync() {
-    if (widget.speaking && !MediaQuery.disableAnimationsOf(context)) {
-      if (!_motion.isAnimating) _motion.repeat();
-    } else {
-      _motion.reset();
+  final history = VoiceMeterHistory();
+  late final Ticker ticker = createTicker((elapsed) {
+    history.advance(elapsed);
+    if (history.silent) ticker.stop();
+  });
+  late StreamSubscription<double> subscription;
+  bool reduceMotion = false;
+
+  void sample(double level) {
+    if (reduceMotion) {
+      history.push(level);
+      return;
     }
+    if (!ticker.isActive && level > 0) {
+      history.resetClock();
+      ticker.start();
+    }
+    history.sample(level);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    subscription = widget.levels.listen(sample);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sync();
+    reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) ticker.stop();
   }
 
   @override
   void didUpdateWidget(_ListeningGauge oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _sync();
+    if (widget.levels != oldWidget.levels) {
+      subscription.cancel();
+      subscription = widget.levels.listen(sample);
+    }
   }
 
   @override
@@ -705,7 +726,7 @@ class _ListeningGaugeState extends State<_ListeningGauge>
               child: RepaintBoundary(
                 child: CustomPaint(
                   key: const ValueKey('voice-wave'),
-                  painter: _VoiceWave(_motion, widget.speaking, widget.color),
+                  painter: _VoiceWave(history, widget.color),
                 ),
               ),
             ),
@@ -723,47 +744,96 @@ class _ListeningGaugeState extends State<_ListeningGauge>
   );
   @override
   void dispose() {
-    _motion.dispose();
+    subscription.cancel();
+    ticker.dispose();
+    history.dispose();
     super.dispose();
   }
 }
 
+// Age zero is the rightmost column. Hold a sparse native sample for
+// at most two columns and never synthesize speech from transcription.
+class VoiceMeterHistory extends ChangeNotifier {
+  static const interval = 50000;
+  final _values = List<double>.filled(192, 0);
+  int _head = 0, _tick = 0, _remaining = 0;
+  double _peak = 0, _held = 0, fraction = 0;
+  bool _fresh = false;
+  bool get silent => _remaining == 0 && _peak == 0;
+  double at(int age) =>
+      age >= _values.length ? 0 : _values[(_head - age) % _values.length];
+
+  void resetClock() {
+    _tick = 0;
+    fraction = _peak = _held = 0;
+  }
+
+  void sample(double level) {
+    _peak = _fresh ? math.max(_peak, level) : level;
+    _fresh = true;
+    _held = level;
+  }
+
+  void push(double value) {
+    _head = (_head + 1) % _values.length;
+    _values[_head] = value;
+    _remaining = value > 0 ? _values.length : math.max(0, _remaining - 1);
+    notifyListeners();
+  }
+
+  void advance(Duration elapsed) {
+    final t = elapsed.inMicroseconds / interval;
+    final target = t.floor();
+    fraction = t - target;
+    if (target == _tick) {
+      notifyListeners();
+      return;
+    }
+    _tick = math.max(_tick, target - _values.length);
+    while (_tick < target) {
+      _tick++;
+      push(_peak);
+      _fresh = false;
+      _peak = _held;
+      _held = 0;
+    }
+  }
+}
+
 class _VoiceWave extends CustomPainter {
-  _VoiceWave(this.phase, this.speaking, this.color) : super(repaint: phase);
-  final Animation<double> phase;
-  final bool speaking;
+  _VoiceWave(this.history, this.color) : super(repaint: history);
+  final VoiceMeterHistory history;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final count = math.max(1, (size.width / 5.5).round());
-    final step = size.width / count;
+    const step = 5.5;
     final paint = Paint()
       ..color = color
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = step * .61;
-    for (int i = 0; i < count; i++) {
-      final x = (i + .5) * step;
-      // Increasing phase advances the same envelope toward the left.
-      final a = 2 * math.pi * (x / 165 + phase.value);
-      final signal =
-          (math.sin(a * 2) +
-                  .58 * math.sin(a * 5 + .6) +
-                  .32 * math.sin(a * 11))
-              .abs() /
-          1.9;
-      final height = speaking ? size.height * (.022 + .43 * signal) : .25;
-      canvas.drawLine(
-        Offset(x, size.height / 2 - height),
-        Offset(x, size.height / 2 + height),
-        paint,
-      );
+      ..strokeWidth = 3.4;
+    final mid = size.height / 2;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (int age = 0; age * step < size.width + step; age++) {
+      final x = size.width - (age + .5 + history.fraction) * step;
+      final height = history.at(age) * math.max(0.0, mid - 2);
+      if (height == 0) {
+        canvas.drawCircle(Offset(x, mid), paint.strokeWidth / 2, paint);
+      } else {
+        canvas.drawLine(
+          Offset(x, mid - height),
+          Offset(x, mid + height),
+          paint,
+        );
+      }
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_VoiceWave old) =>
-      old.speaking != speaking || old.color != color || old.phase != phase;
+      old.color != color || old.history != history;
 }
 
 class _PortraitClip extends CustomClipper<Rect> {

@@ -383,13 +383,11 @@ final class VoiceBridge {
     private var cancelAnalyzer: (() -> Void)?
     private var preparing: Task<Void, Never>?
     private var ending = false
-    private var speaking = false
-    private var lastHypothesis: TimeInterval = 0
-    private func activity(_ id: String, _ value: Bool) {
-        guard token == id, !ending, speaking != value else { return }
-        speaking = value
-        emit(["token": id, "speaking": value])
+    private func meter(_ id: String, _ level: Double) {
+        guard token == id, !ending else { return }
+        emit(["token": id, "level": level])
     }
+
     private func started(_ id: String, _ seconds: TimeInterval) {
         emit(["token": id, "ready": true])
         timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in self?.stop(id) }
@@ -400,8 +398,6 @@ final class VoiceBridge {
         guard token == nil else { completion(false); return }
         token = id
         ending = false
-        speaking = false
-        lastHypothesis = 0
         let seconds = Double(max(1, min(remainingMs, longForm ? 300000 : 60000))) / 1000
         SFSpeechRecognizer.requestAuthorization { [weak self] auth in
             DispatchQueue.main.async {
@@ -452,7 +448,7 @@ final class VoiceBridge {
             guard let self, self.token == id, analyzer != nil, self.stopAnalyzer != nil else { return }
             self.emit(["token": id, "text": words, "final": final])
         }, speech: { [weak self] value in
-            if self?.stopAnalyzer != nil { self?.activity(id, value) }
+            if self?.stopAnalyzer != nil { self?.meter(id, value) }
         }, ended: { [weak self] error in
             if self?.stopAnalyzer != nil { self?.finish(id, error: error) }
         })
@@ -476,21 +472,14 @@ final class VoiceBridge {
         guard format.sampleRate > 0, format.channelCount > 0 else { throw LegacyReadError.invalid }
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
-            guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
-            var energy: Float = 0
-            for i in 0..<Int(buffer.frameLength) { energy += samples[i] * samples[i] }
-            let audible = energy / Float(buffer.frameLength) > 0.00008
-            DispatchQueue.main.async {
-                guard let self, self.token == id else { return }
-                self.activity(id, audible && ProcessInfo.processInfo.systemUptime - self.lastHypothesis < 0.8)
-            }
+            let level = microphoneLevel(buffer)
+            DispatchQueue.main.async { self?.meter(id, level) }
         }
         tapInstalled = true
         task = recognizer.recognitionTask(with: request) { [weak self] result, error in
             DispatchQueue.main.async {
                 guard let self, self.token == id else { return }
                 if let result {
-                    self.lastHypothesis = ProcessInfo.processInfo.systemUptime
                     self.emit(["token": id, "text": result.bestTranscription.formattedString, "final": result.isFinal])
                     if result.isFinal { self.finish(id); return }
                 }
@@ -539,16 +528,27 @@ final class VoiceBridge {
     }
 }
 
+// Meter the original input before either recognition path processes it.
+private func microphoneLevel(_ buffer: AVAudioPCMBuffer) -> Double {
+    guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+    var energy: Float = 0
+    for i in 0..<Int(buffer.frameLength) {
+        let value = samples[i * buffer.stride]
+        energy += value * value
+    }
+    guard energy.isFinite, energy > 0 else { return 0 }
+    let db = 10 * log10(Double(energy) / Double(buffer.frameLength))
+    return min(1, max(0, (db + 52) / 40))
+}
+
 // No file, model download, or replay. Only use an installed Japanese model.
 @available(iOS 26.0, *)
 private final class VoiceAnalyzer {
     private let analyzer: SpeechAnalyzer
     private let transcriber: SpeechTranscriber
-    private let detector: SpeechDetector
     private let format: AVAudioFormat
     private let stream = AsyncStream<AnalyzerInput>.makeStream(bufferingPolicy: .bufferingOldest(120))
     private var reader: Task<Void, Never>?
-    private var activity: Task<Void, Never>?
     private var finishing: Task<Void, Never>?
 
     static func available() async -> VoiceAnalyzer? {
@@ -556,16 +556,14 @@ private final class VoiceAnalyzer {
               let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "ja-JP")),
               await SpeechTranscriber.installedLocales.contains(locale) else { return nil }
         let text = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
-        let detector = SpeechDetector(detectionOptions: .init(sensitivityLevel: .medium), reportResults: true)
-        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [text, detector]) else { return nil }
-        return VoiceAnalyzer(text, detector, format)
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [text]) else { return nil }
+        return VoiceAnalyzer(text, format)
     }
 
-    private init(_ text: SpeechTranscriber, _ detector: SpeechDetector, _ format: AVAudioFormat) {
+    private init(_ text: SpeechTranscriber, _ format: AVAudioFormat) {
         transcriber = text
-        self.detector = detector
         self.format = format
-        analyzer = SpeechAnalyzer(modules: [text, detector])
+        analyzer = SpeechAnalyzer(modules: [text])
     }
 
     func prepare() async throws {
@@ -573,7 +571,7 @@ private final class VoiceAnalyzer {
     }
 
     func install(_ input: AVAudioInputNode, text: @escaping (String, Bool) -> Void,
-                 speech: @escaping (Bool) -> Void, ended: @escaping (Bool) -> Void) throws {
+                 speech: @escaping (Double) -> Void, ended: @escaping (Bool) -> Void) throws {
         let source = input.outputFormat(forBus: 0)
         guard source.sampleRate > 0, source.channelCount > 0,
               let converter = AVAudioConverter(from: source, to: format) else { throw LegacyReadError.invalid }
@@ -582,6 +580,8 @@ private final class VoiceAnalyzer {
         // The tap owns conversion. Do not pass the engine's reusable memory
         // to the asynchronous consumer or silently drop a full queue.
         input.installTap(onBus: 0, bufferSize: 2048, format: source) { buffer, _ in
+            let level = microphoneLevel(buffer)
+            DispatchQueue.main.async { speech(level) }
             let capacity = AVAudioFrameCount(ceil(Double(buffer.frameLength) * output.sampleRate / source.sampleRate)) + 32
             guard let converted = AVAudioPCMBuffer(pcmFormat: output, frameCapacity: capacity) else {
                 DispatchQueue.main.async { ended(true) }
@@ -620,14 +620,7 @@ private final class VoiceAnalyzer {
                 if !Task.isCancelled { ended(true) }
             }
         }
-        activity = Task { @MainActor [detector] in
-            do {
-                for try await result in detector.results {
-                    if Task.isCancelled { return }
-                    speech(result.speechDetected)
-                }
-            } catch { speech(false) }
-        }
+
     }
 
     func stop() {
@@ -641,7 +634,6 @@ private final class VoiceAnalyzer {
     func cancel() {
         stream.continuation.finish()
         reader?.cancel()
-        activity?.cancel()
         finishing?.cancel()
         Task { [analyzer] in await analyzer.cancelAndFinishNow() }
     }

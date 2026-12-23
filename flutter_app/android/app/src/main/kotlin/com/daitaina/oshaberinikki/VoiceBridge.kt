@@ -20,24 +20,8 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var timer: Runnable? = null
     private var committed = ""
     private var preview = ""
-    private var speaking = false
     private var stopping = false
     private var segmented = false
-    private var quiet: Runnable? = null
-
-    private fun activityChanged(id: String, active: Boolean) {
-        if (token != id || stopping) return
-        quiet?.let { handler.removeCallbacks(it) }
-        quiet = null
-        if (speaking != active) {
-            speaking = active
-            emit(mapOf("token" to id, "speaking" to active))
-        }
-        if (active) {
-            quiet = Runnable { activityChanged(id, false) }.also { handler.postDelayed(it, 340) }
-        }
-    }
-
     private var longForm = false
     private var remainingMs = 60000L
     private var ready = false
@@ -78,24 +62,20 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             preview = ""
             stopping = false
             segmented = false
-            speaking = false
             val instance = SpeechRecognizer.createSpeechRecognizer(activity)
             recognizer = instance
             instance.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) { ready(id) }
-                private var inSpeech = false
                 override fun onBeginningOfSpeech() {
                     ready(id)
-                    inSpeech = true
-                    activityChanged(id, true)
                 }
                 override fun onRmsChanged(rmsdB: Float) {
-                    if (inSpeech && rmsdB > 2f) activityChanged(id, true)
+                    if (token != id || stopping || !ready || !rmsdB.isFinite()) return
+                    val level = ((rmsdB - 2.0) / 10.0).coerceIn(0.0, 1.0)
+                    emit(mapOf("token" to id, "level" to level))
                 }
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {
-                    inSpeech = false
-                    activityChanged(id, false)
                     if (token == id && !longForm) ending(id)
                 }
                 override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -153,7 +133,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     }
     private fun ending(id: String) {
         if (token != id || stopping) return
-        activityChanged(id, false)
         stopping = true
         emit(mapOf("token" to id, "ending" to true))
         timer?.let { handler.removeCallbacks(it) }
@@ -171,8 +150,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun finish(id: String, error: Boolean = false) {
         if (token != id) return
         token = null
-        quiet?.let { handler.removeCallbacks(it) }
-        quiet = null
         committed = ""
         preview = ""
         timer?.let { handler.removeCallbacks(it) }; timer = null

@@ -23,10 +23,10 @@ class VoiceInput extends ChangeNotifier {
   bool _disposed = false;
   bool _finalReceived = false;
   bool _ready = false;
-  bool _speaking = false;
+  final _levels = StreamController<double>.broadcast(sync: true);
+  late final Stream<double> levels = _levels.stream;
   bool _ending = false;
   bool get ending => active && _ending;
-  bool get speaking => recognizing && _speaking;
 
   String? message;
   Completer<void>? _terminal;
@@ -47,7 +47,13 @@ class VoiceInput extends ChangeNotifier {
     final token = _draftToken;
     if (token == null) return;
     if (args['ready'] == true) _ready = true;
-    if (args['speaking'] is bool) _speaking = args['speaking'] == true;
+    final level = args['level'];
+    if (level is num) {
+      if (recognizing && level.isFinite) {
+        _levels.add(level.clamp(0, 1).toDouble());
+      }
+      if (args.length == 2) return; // Meter samples never rebuild the editor.
+    }
     if (args['ending'] == true) _ending = true;
     if (args['text'] is String) {
       final words = args['text'] as String;
@@ -81,7 +87,7 @@ class VoiceInput extends ChangeNotifier {
     message = null;
     _finalReceived = false;
     _ready = false;
-    _speaking = _ending = false;
+    _ending = false;
     draft.replace(baseline);
     final token = draft.begin(
       selectionStart: selectionStart,
@@ -165,6 +171,7 @@ class VoiceInput extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_levels.close());
     final nativeToken = _nativeToken;
     final token = _draftToken;
     _nativeToken = null;
