@@ -19,6 +19,8 @@ import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
 import 'package:oshaberi_nikki/ui/input_modal.dart';
 import 'package:oshaberi_nikki/ui/theme.dart';
+import 'package:oshaberi_nikki/ui/theme_catalog.dart';
+import 'package:oshaberi_nikki/domain/ui_theme.dart';
 import 'package:oshaberi_nikki/services/ads.dart';
 
 import 'editor_test.dart' show MemoryStore;
@@ -123,6 +125,7 @@ void main() {
     int score = 50,
     Size size = const Size(390, 844),
     double scale = 1,
+    UiThemeKind? kind,
   }) async {
     t.view.physicalSize = size * 2;
     t.view.devicePixelRatio = 2;
@@ -144,7 +147,7 @@ void main() {
       }),
       drafts: const {},
     );
-    final theme = DiaryTheme.light;
+    final theme = DiaryTheme.forKind(kind);
     await t.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('modal-screen'),
@@ -290,6 +293,52 @@ void main() {
     }
   }
 
+  test('mic and wave stay visible on every theme', () {
+    for (final kind in [null, ...UiThemeKind.values]) {
+      final theme = DiaryTheme.forKind(kind);
+      final bg = theme.scaffoldBackgroundColor;
+      final accent = theme.extension<DiaryColours>()!.accent;
+      final ink = voiceControlInk(accent, bg, theme.colorScheme.surface);
+      for (final surface in [
+        bg,
+        theme.colorScheme.surface,
+        Color.alphaBlend(accent.withValues(alpha: .09), bg),
+      ]) {
+        expect(
+          uiContrast(ink, surface),
+          greaterThanOrEqualTo(3),
+          reason: '$kind',
+        );
+      }
+    }
+  });
+  for (final kind in [UiThemeKind.mint, UiThemeKind.pink, UiThemeKind.navy]) {
+    testWidgets('voice controls follow theme $kind', (t) async {
+      await verifiedMembership();
+      await mount(t, kind: kind);
+      await t.tap(find.byKey(const ValueKey('choose-voice')));
+      await t.pumpAndSettle();
+      final theme = DiaryTheme.forKind(kind);
+      final ink = voiceControlInk(
+        theme.extension<DiaryColours>()!.accent,
+        theme.scaffoldBackgroundColor,
+        theme.colorScheme.surface,
+      );
+      expect(t.widget<Icon>(find.byIcon(Icons.mic)).color, ink);
+      await capture(t, '${kind.name}-start');
+      await t.tap(find.byKey(const ValueKey('voice-start')));
+      await t.pumpAndSettle();
+      await event(tokens.single, '今日は海まで散歩したよ', ready: true, speaking: true);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 130));
+      expect(t.widget<Icon>(find.byIcon(Icons.mic_off_rounded)).color, ink);
+      await capture(t, '${kind.name}-wave', settle: false);
+      await t.tapAt(const Offset(50, 100));
+      await t.pumpAndSettle();
+      expect(t.widget<Icon>(find.byIcon(Icons.mic)).color, ink);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
   for (final small in [true, false]) {
     testWidgets(
       'manual clear respects Japanese composing, pointer cancellation and release small=$small',

@@ -299,10 +299,13 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               : '続けて話す'
         : '';
     final label = action.isEmpty ? status : '$status　$action';
-    final micColor =
-        uiForeground(Theme.of(context).colorScheme.surface) == Colors.white
-        ? const Color(0xffffa33c)
-        : const Color(0xffcd5100);
+    final theme = Theme.of(context);
+    final accent = DiaryTheme.colours(context).accent;
+    final micColor = voiceControlInk(
+      accent,
+      theme.scaffoldBackgroundColor,
+      theme.colorScheme.surface,
+    );
     final large = !_used || voice.active || _listening;
     final showPen = _voiceMode && !large && !tight && !finishing;
     final diameter = large ? 124.0 : 80.0;
@@ -420,19 +423,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                           height: diameter,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              width: 2.5,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                            border: Border.all(width: 2.5, color: micColor),
                             color: Theme.of(context).colorScheme.surface,
                           ),
                           child: Icon(
                             Icons.mic,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color: micColor,
                             size: diameter * .54,
                           ),
                         ),
@@ -701,7 +697,7 @@ class _ListeningGaugeState extends State<_ListeningGauge>
           bottom: 44,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: widget.color.withValues(alpha: .09),
+              color: DiaryTheme.colours(context).accent.withValues(alpha: .09),
               borderRadius: BorderRadius.circular(28),
             ),
             child: Padding(

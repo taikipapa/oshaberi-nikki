@@ -64,11 +64,18 @@ Color? calendarInk(int weekday, Color surface, {bool holiday = false}) {
   return _actionInk(base, [surface]);
 }
 
-Color _actionInk(Color primary, List<Color> surfaces) {
+Color voiceControlInk(Color accent, Color background, Color surface) =>
+    _actionInk(accent, [
+      background,
+      surface,
+      Color.alphaBlend(accent.withValues(alpha: .09), background),
+    ], minimum: 3);
+
+Color _actionInk(Color primary, List<Color> surfaces, {double minimum = 4.5}) {
   final end = uiForeground(surfaces.first);
   for (var i = 0; i <= 100; i++) {
     final value = Color.lerp(primary, end, i / 100)!;
-    if (surfaces.every((bg) => uiContrast(value, bg) >= 4.5)) return value;
+    if (surfaces.every((bg) => uiContrast(value, bg) >= minimum)) return value;
   }
   return end;
 }
