@@ -4125,6 +4125,12 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     final now = DateTime.now().toUtc().toIso8601String();
     final score = parseJapaneseScore(_score.text)!;
     final old = widget.entry;
+    // A retry of the same write keeps its identity. Revising after a
+    // failed write must use the values now visible in the editor.
+    if (_saveCandidate?.score != score ||
+        _saveCandidate?.content != _content.text) {
+      _saveCandidate = null;
+    }
     final entry = _saveCandidate ??= DiaryEntry({
       ...?old?.fields,
       'id': old?.id ?? 'flutter-${DateTime.now().microsecondsSinceEpoch}',

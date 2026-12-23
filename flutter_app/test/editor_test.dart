@@ -172,6 +172,47 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('audit changed score after failed save', (t) async {
+    final store = MemoryStore();
+    await mount(t, store);
+    t.widget<Slider>(find.byType(Slider)).onChanged!(22);
+    await t.pump();
+    await click(t, 'この点数で次へ');
+    store.fail = true;
+    await click(t, '日記は書かない');
+    expect(find.text('もう一度保存する'), findsOneWidget);
+    for (int i = 0; i < 2; i++) {
+      await t.tap(find.byKey(const ValueKey('editor-back')));
+      await t.pumpAndSettle();
+    }
+    t.widget<Slider>(find.byType(Slider)).onChanged!(88);
+    await t.pump();
+    await click(t, 'この点数で次へ');
+    store.fail = false;
+    await click(t, '日記は書かない');
+    final saved = store.state.entries['2026-12-14']!;
+    expect(store.attempts.first.score, 22);
+    await t.pumpWidget(const SizedBox());
+    expect(saved.score, 88);
+  });
+  testWidgets('revised text replaces the failed save candidate', (t) async {
+    final store = MemoryStore();
+    await mount(t, store);
+    await click(t, 'この点数で次へ');
+    for (final text in ['最初', '修正後']) {
+      store.fail = text == '最初';
+      await click(t, '手入力');
+      await t.enterText(find.byKey(const ValueKey('modal-input')), text);
+      await click(t, 'OK');
+      if (store.fail) {
+        await t.tap(find.byKey(const ValueKey('editor-back')));
+        await t.pumpAndSettle();
+      }
+    }
+    expect(store.state.entries['2026-12-14']!.content, '修正後');
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'existing entry beats a legacy draft and retry preserves text and identity',
     (t) async {
