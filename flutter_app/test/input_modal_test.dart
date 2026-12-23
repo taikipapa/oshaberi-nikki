@@ -606,7 +606,7 @@ void main() {
       await t.pumpAndSettle();
       expect(
         t.getSize(find.byKey(const ValueKey('voice-continue'))),
-        const Size.square(80),
+        const Size.square(124),
       );
       final redo = find.byKey(const ValueKey('input-redo'));
       expect(find.byIcon(Icons.mic), findsOneWidget);
@@ -1029,7 +1029,7 @@ void main() {
         expect(field(t).controller!.text, corrected);
         expect(resume, findsOneWidget);
         expect(find.byKey(const ValueKey('voice-shade')), findsNothing);
-        expect(t.getSize(resume), const Size.square(80));
+        expect(t.getSize(resume), const Size.square(124));
         expect(find.text('やり直す'), findsOneWidget);
         expect(find.text('長押し'), findsNothing);
         expect(find.text('保存'), findsOneWidget);
@@ -1039,6 +1039,17 @@ void main() {
           find.descendant(of: resume, matching: find.byIcon(Icons.mic)),
           findsOneWidget,
         );
+        final left = t.getRect(find.byKey(const ValueKey('input-redo')));
+        final right = t.getRect(ok);
+        final mic = t.getRect(resume);
+        expect(left.center.dy, right.center.dy);
+        expect(
+          left.center.dx + right.center.dx,
+          closeTo(mic.center.dx * 2, .1),
+        );
+        expect(left.right, lessThan(mic.left));
+        expect(right.left, greaterThan(mic.right));
+        expect(right.width, lessThanOrEqualTo(74));
         await capture(t, '$name-stopped');
         {
           await t.tap(resume);

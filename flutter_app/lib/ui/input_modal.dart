@@ -335,9 +335,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     // Keep the gauge mounted until the final transcript and stop callback
     // have both arrived. Never show the start microphone in between.
     final showGauge = voice.recognizing || voice.ending || _pausing;
-    final large = !_used || voice.active || _listening || _pausing;
-    final showPen = _voiceMode && !large && !tight && !finishing;
-    final diameter = large ? 124.0 : 80.0;
+    final stopped = _used && !voice.active && !_listening && !finishing;
+    final showPen = inlineVoice && stopped;
+    const diameter = 124.0;
+    final sideWidth = math.min(74.0, (scene.width - diameter) / 2 - 6);
     // Keep the same editable state and iOS text input connection when
     // moving from the comment bubble into the keyboard overlay.
     final field = Stack(
@@ -400,7 +401,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       if (_voiceMode && !tight) ...[
         const SizedBox(height: 8),
         SizedBox(
-          height: large ? 136 : 80,
+          height: 136,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -457,19 +458,37 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                         ),
                       ),
               ),
-              if (!_used)
+              if (!_used || stopped)
                 Positioned(
                   left: 0,
                   bottom: 0,
-                  child: SizedBox(
-                    width: 74,
-                    child: TextButton(
-                      key: const ValueKey('input-close'),
-                      onPressed: () => _finish(false),
-                      child: const FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text('戻る'),
-                      ),
+                  width: sideWidth,
+                  height: 50,
+                  child: stopped && undo
+                      ? TextButton(
+                          key: const ValueKey('input-redo'),
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                          onPressed: _redo,
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('やり直す'),
+                          ),
+                        )
+                      : _back(context),
+                ),
+              if (stopped)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  width: sideWidth,
+                  height: 50,
+                  child: FilledButton(
+                    key: const ValueKey('input-ok'),
+                    style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () => _finish(true),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('保存'),
                     ),
                   ),
                 ),
@@ -477,33 +496,23 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           ),
         ),
       ],
-      if (!inlineVoice || (!large && !finishing)) ...[
-        SizedBox(height: inlineVoice ? 6 : 8),
+      if (!inlineVoice) ...[
+        const SizedBox(height: 8),
         SizedBox(
-          height: inlineVoice ? 50 : 56,
+          height: 56,
           child: Row(
             children: [
               Expanded(
-                child: inlineVoice
-                    ? undo
-                          ? Center(
-                              child: TextButton(
-                                key: const ValueKey('input-redo'),
-                                onPressed: _redo,
-                                child: const Text('やり直す'),
-                              ),
-                            )
-                          : _back(context)
-                    : ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _buffer,
-                        builder: (context, value, _) => value.text.isEmpty
-                            ? _back(context)
-                            : TextButton(
-                                key: const ValueKey('input-redo'),
-                                onPressed: _redo,
-                                child: const Text('やり直す'),
-                              ),
-                      ),
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _buffer,
+                  builder: (context, value, _) => value.text.isEmpty
+                      ? _back(context)
+                      : TextButton(
+                          key: const ValueKey('input-redo'),
+                          onPressed: _redo,
+                          child: const Text('やり直す'),
+                        ),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -514,12 +523,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                       : tight
                       ? _applyEdit
                       : () => _finish(true),
-                  child: inlineVoice
-                      ? const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text('保存'),
-                        )
-                      : const Text('OK'),
+                  child: const Text('OK'),
                 ),
               ),
             ],
