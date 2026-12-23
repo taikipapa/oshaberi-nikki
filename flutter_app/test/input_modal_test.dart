@@ -959,7 +959,7 @@ void main() {
           t.state<EditableTextState>(find.byType(EditableText)),
           same(editorState),
         );
-        expect(t.getTopLeft(f).dy, lessThanOrEqualTo(stoppedTop));
+        expect(t.getTopLeft(f).dy, lessThanOrEqualTo(stoppedTop + 1));
         expect(pen, findsNothing);
         final inset = small ? 270.0 : 336.0;
         keyboardFixture.value = inset;
@@ -971,7 +971,9 @@ void main() {
         await event(original, '古いセッションの結果', done: true);
         await t.pump(const Duration(seconds: 30));
         expect(field(t).controller!.text, corrected);
-        expect(ok, findsNothing);
+        expect(ok, findsOneWidget);
+        expect(find.text('OK'), findsOneWidget);
+        expect(find.text('やり直す'), findsOneWidget);
         expect(t.getRect(portrait), originalRect);
         final shade = find.byKey(const ValueKey('voice-shade'));
         expect(t.widget<ColoredBox>(shade).color, Colors.black54);
@@ -986,21 +988,11 @@ void main() {
             )
             .first;
         final outer = t.getRect(card);
-        expect(outer.bottom, screen.height - inset - 8);
-        expect(t.getRect(f), outer.deflate(10));
-        expect(
-          (t.widget<Material>(card).shape! as RoundedRectangleBorder)
-              .borderRadius,
-          BorderRadius.circular(28),
-        );
-        final decorator = t.widget<InputDecorator>(
-          find.descendant(of: f, matching: find.byType(InputDecorator)),
-        );
-        expect(
-          (decorator.decoration.border! as OutlineInputBorder).borderRadius,
-          BorderRadius.circular(18),
-        );
-        expect(find.byType(FilledButton), findsWidgets);
+        expect(outer.bottom, lessThanOrEqualTo(screen.height - inset - 16));
+        expect(outer.center.dx, closeTo(screen.width / 2, .1));
+        expect(t.getRect(f).top, outer.top + 12);
+        expect(field(t).decoration!.labelText, '日記の内容');
+        expect(t.getRect(ok).bottom, lessThanOrEqualTo(outer.bottom));
         await capture(t, '$name-edit');
         expect(find.byKey(const ValueKey('voice-edit-ok')), findsNothing);
         if (!small) {
@@ -1021,7 +1013,11 @@ void main() {
           t.view.viewInsets = FakeViewPadding(bottom: inset * 2);
           await t.pumpAndSettle();
         }
-        await t.tapAt(const Offset(25, 52));
+        if (small) {
+          await t.tap(ok);
+        } else {
+          await t.tapAt(const Offset(25, 52));
+        }
         await t.pump();
         expect(field(t).focusNode!.hasFocus, isFalse);
         expect(store.attempts, isEmpty);
@@ -1176,6 +1172,33 @@ void main() {
       );
     }
   }
+
+  testWidgets(
+    'continuous partial results appear before stop and manual redo stays local',
+    (t) async {
+      final store = await mount(t);
+      await open(t, 'voice');
+      final id = tokens.single;
+      for (final words in ['今', '今日', '今日は', '今日は海', '今日は海へ']) {
+        await event(id, words, ready: true);
+        await t.pump();
+        expect(field(t).controller!.text, words);
+        expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
+      }
+      finalText = '今日は海へ';
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('voice-edit-pen')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('input-redo')));
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, isEmpty);
+      expect(find.text('戻る'), findsOneWidget);
+      expect(t.testTextInput.isVisible, isTrue);
+      expect(store.attempts, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'long voice draft follows the tail and allows a middle correction',

@@ -555,7 +555,9 @@ private final class VoiceAnalyzer {
         guard SpeechTranscriber.isAvailable,
               let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: "ja-JP")),
               await SpeechTranscriber.installedLocales.contains(locale) else { return nil }
-        let text = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
+        var preset = SpeechTranscriber.Preset.progressiveTranscription
+        preset.reportingOptions.formUnion([.volatileResults, .fastResults])
+        let text = SpeechTranscriber(locale: locale, preset: preset)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [text]) else { return nil }
         return VoiceAnalyzer(text, format)
     }
@@ -579,7 +581,7 @@ private final class VoiceAnalyzer {
         let output = format
         // The tap owns conversion. Do not pass the engine's reusable memory
         // to the asynchronous consumer or silently drop a full queue.
-        input.installTap(onBus: 0, bufferSize: 2048, format: source) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: source) { buffer, _ in
             let level = microphoneLevel(buffer)
             DispatchQueue.main.async { speech(level) }
             let capacity = AVAudioFrameCount(ceil(Double(buffer.frameLength) * output.sampleRate / source.sampleRate)) + 32

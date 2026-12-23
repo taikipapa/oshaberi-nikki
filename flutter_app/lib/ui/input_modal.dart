@@ -230,7 +230,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   Future<void> _redo() async {
     if (_operation) return;
-    if (!_voiceMode) {
+    if (!_voiceMode || _editing) {
       // Clear composing text and selection together without touching the saved entry.
       _buffer.clear();
       _focus.requestFocus();
@@ -266,12 +266,16 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   Widget _back(BuildContext context) => TextButton(
     key: const ValueKey('input-close'),
-    style: _voiceMode
+    style: _voiceMode && !_editing
         ? null
         : TextButton.styleFrom(
             foregroundColor: DiaryTheme.colours(context).muted,
           ),
-    onPressed: _operation ? null : () => _finish(false),
+    onPressed: _operation
+        ? null
+        : _editing
+        ? _applyEdit
+        : () => _finish(false),
     child: const FittedBox(fit: BoxFit.scaleDown, child: Text('戻る')),
   );
 
@@ -293,6 +297,14 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     final tight =
         _voiceMode && (_editing || MediaQuery.viewInsetsOf(context).bottom > 0);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final safe = MediaQuery.paddingOf(context);
+    const editorHeight = 440.0;
+    final availableBottom =
+        MediaQuery.sizeOf(context).height - keyboard - safe.bottom;
+    final editorBottom = math.min(
+      availableBottom - 16,
+      (safe.top + availableBottom + editorHeight) / 2,
+    );
     final scene = widget.scene;
     final showMessage =
         _voiceMode &&
@@ -301,20 +313,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         voice.message != null &&
         !tight &&
         !_operation;
-    final panelHeight = MediaQuery.sizeOf(context).height < 650 ? 196.0 : 240.0;
-    final anchorInset = math.max(
-      keyboard,
-      MediaQuery.sizeOf(context).height -
-          scene.bubbleRect.top -
-          panelHeight +
-          2,
-    );
-    // On compact screens fill the gap to a shorter keyboard without
-    // moving the top of the editor down during the keyboard animation.
-    final extraHeight = keyboard > 0
-        ? math.min(64.0, anchorInset - keyboard)
-        : 0.0;
-    final editInset = anchorInset - extraHeight;
+    final inlineVoice = _voiceMode && !tight;
     final undo =
         _voiceMode && _buffer.text != _takeBase && _buffer.text.isNotEmpty;
     final enabled = !finishing && (voice.active || (_canStart && !voice.busy));
@@ -352,8 +351,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           scrollController: _scroll,
           autofocus: !_voiceMode,
           readOnly: _listening || _operation || (_voiceMode && !_used),
-          onTapOutside: _voiceMode && _editing ? (_) => _applyEdit() : null,
-          style: _voiceMode
+          style: inlineVoice
               ? const TextStyle(fontSize: 16, height: 1.45)
               : null,
           showCursor: !_listening && !_operation,
@@ -378,9 +376,9 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 ? EdgeInsets.fromLTRB(14, 12, showPen ? 52 : 14, 10)
                 : null,
             hintMaxLines: 2,
-            isDense: _voiceMode ? true : null,
-            labelText: _voiceMode ? null : '日記の内容',
-            hintText: _voiceMode
+            isDense: inlineVoice ? true : null,
+            labelText: inlineVoice ? null : '日記の内容',
+            hintText: inlineVoice
                 ? voicePrompts[widget.character] ?? "ゆっくり話してね"
                 : 'ここに入力',
           ),
@@ -479,14 +477,14 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           ),
         ),
       ],
-      if (!_voiceMode || (!tight && !large && !finishing)) ...[
-        SizedBox(height: _voiceMode ? 6 : 8),
+      if (!inlineVoice || (!large && !finishing)) ...[
+        SizedBox(height: inlineVoice ? 6 : 8),
         SizedBox(
-          height: _voiceMode ? 50 : 56,
+          height: inlineVoice ? 50 : 56,
           child: Row(
             children: [
               Expanded(
-                child: _voiceMode
+                child: inlineVoice
                     ? undo
                           ? Center(
                               child: TextButton(
@@ -511,8 +509,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               Expanded(
                 child: FilledButton(
                   key: const ValueKey('input-ok'),
-                  onPressed: _operation ? null : () => _finish(true),
-                  child: _voiceMode
+                  onPressed: _operation
+                      ? null
+                      : tight
+                      ? _applyEdit
+                      : () => _finish(true),
+                  child: inlineVoice
                       ? const FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text('保存'),
@@ -527,18 +529,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     ];
     final dialog = Dialog(
       key: const ValueKey('input-modal'),
-      insetAnimationDuration: _voiceMode
-          ? Duration.zero
-          : const Duration(milliseconds: 100),
-      alignment: _voiceMode ? Alignment.bottomCenter : null,
-      insetPadding: _voiceMode
-          ? const EdgeInsets.fromLTRB(10, 0, 10, 8)
-          : const EdgeInsets.all(16),
+      insetPadding: const EdgeInsets.all(16),
       child: SizedBox(
         width: 520,
-        height: _voiceMode ? panelHeight + extraHeight : 440,
+        height: editorHeight,
         child: Padding(
-          padding: EdgeInsets.all(tight ? 10 : 12),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -585,10 +581,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                             tight
                                 ? math.max(
                                     0,
-                                    scene.portraitRect.bottom -
-                                        (MediaQuery.sizeOf(context).height -
-                                            editInset -
-                                            8),
+                                    scene.portraitRect.bottom - editorBottom,
                                   )
                                 : 0,
                           ),
@@ -647,21 +640,14 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                           ),
                         ),
                       ] else ...[
-                        const IgnorePointer(
-                          child: ColoredBox(
+                        GestureDetector(
+                          onTap: _applyEdit,
+                          child: const ColoredBox(
                             key: ValueKey('voice-shade'),
                             color: Colors.black54,
                           ),
                         ),
-                        SafeArea(
-                          bottom: false,
-                          child: MediaQuery(
-                            data: MediaQuery.of(context).copyWith(
-                              viewInsets: EdgeInsets.only(bottom: editInset),
-                            ),
-                            child: dialog,
-                          ),
-                        ),
+                        SafeArea(child: dialog),
                       ],
                     ],
                   ),
