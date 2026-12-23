@@ -7,6 +7,7 @@ import 'billing_fixture.dart' show verifiedMembership;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -46,6 +47,39 @@ void main() {
       expect(List.generate(192, meter.at), everyElement(0));
     },
   );
+  test('room noise stays a dot and speech above it becomes a bar', () {
+    final random = math.Random(7);
+    double noise(double floor) => floor + random.nextDouble() * .1;
+    for (final floor in [0.0, .15, .3, .45, .55]) {
+      final gate = VoiceNoiseGate();
+      expect(gate.apply(.95), 0, reason: 'microphone pop');
+      for (int i = 0; i < 80; i++) {
+        expect(gate.apply(noise(floor)), 0, reason: '$floor $i');
+      }
+      final soft = gate.apply(floor + .25), loud = gate.apply(floor + .4);
+      expect(soft, greaterThan(0), reason: '$floor');
+      expect(loud, greaterThan(soft), reason: '$floor');
+      expect(gate.apply(1), 1);
+      expect(gate.apply(noise(floor)), 0);
+    }
+    // Speech from the first moment, and long speech without a pause.
+    final gate = VoiceNoiseGate();
+    for (int i = 0; i < 200; i++) {
+      final bar = gate.apply(.85);
+      if (i >= VoiceNoiseGate.warmup) expect(bar, greaterThan(.3));
+    }
+    // A louder room is learned instead of filling the gauge forever.
+    final moved = VoiceNoiseGate();
+    for (int i = 0; i < 60; i++) {
+      moved.apply(noise(.05));
+    }
+    expect(moved.apply(.45), greaterThan(0));
+    for (int i = 0; i < 60; i++) {
+      moved.apply(noise(.4));
+    }
+    expect(moved.apply(.45), 0);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -1434,12 +1468,20 @@ void main() {
     await t.pump(const Duration(milliseconds: 20));
     expect(meter().fraction, isNot(before));
     expect(t.binding.transientCallbackCount, greaterThan(0));
+    // Room noise reported by the phone is still a dot.
+    for (final level in [.9, .3, .34, .29, .36, .31]) {
+      await event(id, '', level: level);
+      await t.pump(const Duration(milliseconds: 50));
+      expect(meter().at(0), 0);
+    }
+    await capture(t, 'flow-noise', settle: false);
     await event(id, '', level: .8);
     await t.pump(const Duration(milliseconds: 50));
-    expect(meter().at(0), .8);
-    await event(id, '', level: 0);
+    final bar = meter().at(0);
+    expect(bar, inInclusiveRange(.5, .8));
+    await event(id, '', level: .3);
     await t.pump(const Duration(milliseconds: 500));
-    expect(meter().at(10), .8);
+    expect(meter().at(10), bar);
     await capture(t, 'flow-voice', settle: false);
     await t.tap(find.byKey(const ValueKey('voice-stop')));
     await t.pumpAndSettle();

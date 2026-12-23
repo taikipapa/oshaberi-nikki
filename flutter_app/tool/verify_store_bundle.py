@@ -86,8 +86,8 @@ with zipfile.ZipFile(aab) as z:
             require('購入する'.encode('utf-16le') in binary, 'Missing purchase UI')
         else:
             require(all(m in binary for m in markers), 'Missing owner-test UI')
-    require(sum(n.endswith('.webp') and "/assets/characters/" in n for n in z.namelist()) == 260,
+    require(sum(n.endswith('.webp') and "/assets/characters/" in n for n in z.namelist()) == 410,
             'Missing portraits')
 print(f'{version_name} ({version_code})  com.daitaina.oshaberinikki  Play Billing  upload signature OK')
-print('Play production' if args.production else 'Owner test', '3 ABIs, checkout, client, 260 portraits OK')
+print('Play production' if args.production else 'Owner test', '3 ABIs, checkout, client, 410 portraits OK')
 print('SHA256', hashlib.sha256(aab.read_bytes()).hexdigest())

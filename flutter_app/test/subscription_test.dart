@@ -584,7 +584,7 @@ void main() {
       expect(await marker.exists(), isFalse);
       expect(second.canBuy, isTrue);
       api.error = rc.PurchasesErrorCode.purchaseCancelledError;
-      await second.buy();
+      expect(await second.buy(), 'キャンセルしました');
       expect(await marker.exists(), isFalse);
       api.error = null;
       await second.buy();

@@ -54,7 +54,7 @@ s=gradle.read_text()
 s=re.sub(r'namespace = "[^"]+"','namespace = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'applicationId = "[^"]+"','applicationId = "com.daitaina.oshaberinikki"',s)
 s=re.sub(r'minSdk = (?:maxOf\(23, flutter.minSdkVersion\)|flutter.minSdkVersion)', 'minSdk = maxOf(24, flutter.minSdkVersion)', s)
-s=s.replace('versionCode = flutter.versionCode', 'versionCode = 13')
+s=s.replace('versionCode = flutter.versionCode', 'versionCode = 14')
 gradle.write_text(s)
 kt='''package com.daitaina.oshaberinikki
 

@@ -1125,7 +1125,7 @@ class Subscription extends ChangeNotifier {
             return '購入状況を再確認するため購入を復元してください';
           }
         }
-        return '購入をキャンセルしました';
+        return 'キャンセルしました';
       }
       if (code == rc.PurchasesErrorCode.paymentPendingError) {
         pending = true;
