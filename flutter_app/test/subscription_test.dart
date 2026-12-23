@@ -995,7 +995,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.textContaining('無料'), findsNothing);
       expect(find.text('月額480円'), findsOneWidget);
-      expect(find.text('毎月自動更新'), findsOneWidget);
+      expect(find.textContaining('自動更新'), findsNothing);
       expect(c.canBuy, isTrue);
       api.eligible = true;
       api.period = const rc.Period(rc.PeriodUnit.unknown, 0, 'invalid');

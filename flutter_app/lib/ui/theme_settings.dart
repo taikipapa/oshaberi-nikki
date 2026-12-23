@@ -344,7 +344,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     height: 1.2,
                   ),
                 );
-                final showBadge = pending || offer != null;
+                final showBadge = pending || offer?.trialPeriod != null;
                 final trial = DecoratedBox(
                   decoration: BoxDecoration(
                     color: colours.selected,
@@ -358,9 +358,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     child: Text(
                       offer?.trialPeriod != null
                           ? '初回${offer!.trialPeriod}無料'
-                          : pending
-                          ? '承認待ち'
-                          : '毎月自動更新',
+                          : '承認待ち',
                       style: TextStyle(
                         fontSize: compact ? 14 : 16,
                         fontWeight: FontWeight.w600,

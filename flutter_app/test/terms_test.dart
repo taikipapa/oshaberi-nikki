@@ -124,7 +124,10 @@ void main() {
           expect(find.textContaining('無料'), findsNothing);
         }
         expect(t.takeException(), isNull);
-        expect(find.textContaining('無料体験後は'), findsNothing);
+        expect(find.textContaining('自動更新'), findsNothing);
+        if (!api.eligible) {
+          expect(t.getCenter(price).dx, closeTo(small ? 160 : 196.5, 1));
+        }
         expect(find.textContaining('解約は'), findsNothing);
         await capture('plan-$phase');
         await t.tap(find.byKey(const ValueKey('premium-buy')));
