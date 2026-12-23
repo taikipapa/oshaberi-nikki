@@ -527,7 +527,7 @@ void main() {
       expect(find.byKey(const ValueKey('input-ok')), findsNothing);
       final stop = find.byKey(const ValueKey('voice-stop'));
       final rect = t.getRect(stop);
-      expect(rect.size, const Size.square(124));
+      expect(rect.width, greaterThan(280));
       final finger = await t.startGesture(rect.center + const Offset(34, 0));
       await finger.up();
       await t.pumpAndSettle();
@@ -813,7 +813,13 @@ void main() {
         final pen = find.byKey(const ValueKey('voice-edit-pen'));
         expect(pen, findsNothing);
         final micRect = t.getRect(stop);
-        expect(micRect.size, const Size.square(124));
+        expect(micRect.height, 136);
+        final wave = find.byKey(const ValueKey('voice-wave'));
+        final gauge = t.getRect(wave);
+        final indicator = t.getRect(find.byIcon(Icons.mic_off_rounded));
+        expect(gauge.width, greaterThan(t.getSize(f).width * .85));
+        expect(indicator.top, greaterThan(gauge.bottom));
+        expect(indicator.center.dx, greaterThan(gauge.right - 12));
         expect(t.getCenter(stop).dx, closeTo(t.getCenter(f).dx, 0.1));
         await capture(t, '$name-listen');
         expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
@@ -821,8 +827,7 @@ void main() {
           find.descendant(of: stop, matching: find.byIcon(Icons.mic)),
           findsNothing,
         );
-        final motion = find.byKey(const ValueKey('voice-motion'));
-        bool moving() => !t.widget<Transform>(motion).transform.isIdentity();
+        bool moving() => t.binding.transientCallbackCount > 0;
         expect(moving(), isFalse);
         await event(original, part, speaking: true);
         await t.pump();

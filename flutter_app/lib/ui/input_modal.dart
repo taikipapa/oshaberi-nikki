@@ -383,36 +383,60 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 button: true,
                 enabled: enabled,
                 liveRegion: true,
-                child: IconButton(
-                  key: ValueKey(
-                    voice.active
-                        ? 'voice-stop'
-                        : !_used
-                        ? 'voice-start'
-                        : _canStart
-                        ? 'voice-continue'
-                        : 'voice-off',
-                  ),
-                  onPressed: !enabled
-                      ? null
-                      : voice.active
-                      ? () => _pause()
-                      : _startTake,
-                  style: IconButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.square(diameter),
-                    maximumSize: Size.square(diameter),
-                    fixedSize: Size.square(diameter),
-                    iconSize: diameter,
-                    shape: const CircleBorder(),
-                  ),
-                  icon: _VoiceMic(
-                    active: voice.recognizing,
-                    speaking: voice.recognizing && voice.speaking,
-                    color: micColor,
-                    diameter: diameter,
-                  ),
-                ),
+                onTap: voice.recognizing && enabled ? _pause : null,
+                child: voice.recognizing
+                    ? SizedBox.expand(
+                        key: const ValueKey('voice-stop'),
+                        child: _ListeningGauge(
+                          speaking: voice.speaking,
+                          color: micColor,
+                        ),
+                      )
+                    : IconButton(
+                        key: ValueKey(
+                          voice.active
+                              ? 'voice-stop'
+                              : !_used
+                              ? 'voice-start'
+                              : _canStart
+                              ? 'voice-continue'
+                              : 'voice-off',
+                        ),
+                        onPressed: !enabled
+                            ? null
+                            : voice.active
+                            ? () => _pause()
+                            : _startTake,
+                        style: IconButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.square(diameter),
+                          maximumSize: Size.square(diameter),
+                          fixedSize: Size.square(diameter),
+                          iconSize: diameter,
+                          shape: const CircleBorder(),
+                        ),
+                        icon: Container(
+                          width: diameter,
+                          height: diameter,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              width: 2.5,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                            color: Theme.of(context).colorScheme.surface,
+                          ),
+                          child: Icon(
+                            Icons.mic,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                            size: diameter * .54,
+                          ),
+                        ),
+                      ),
               ),
               if (!_used)
                 Positioned(
@@ -632,25 +656,19 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   }
 }
 
-class _VoiceMic extends StatefulWidget {
-  const _VoiceMic({
-    required this.active,
-    required this.speaking,
-    required this.diameter,
-    required this.color,
-  });
-  final double diameter;
-  final bool active, speaking;
+class _ListeningGauge extends StatefulWidget {
+  const _ListeningGauge({required this.speaking, required this.color});
+  final bool speaking;
   final Color color;
   @override
-  State<_VoiceMic> createState() => _VoiceMicState();
+  State<_ListeningGauge> createState() => _ListeningGaugeState();
 }
 
-class _VoiceMicState extends State<_VoiceMic>
+class _ListeningGaugeState extends State<_ListeningGauge>
     with SingleTickerProviderStateMixin {
   late final _motion = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 560),
+    duration: const Duration(milliseconds: 1600),
   );
   void _sync() {
     if (widget.speaking && !MediaQuery.disableAnimationsOf(context)) {
@@ -667,69 +685,44 @@ class _VoiceMicState extends State<_VoiceMic>
   }
 
   @override
-  void didUpdateWidget(_VoiceMic oldWidget) {
+  void didUpdateWidget(_ListeningGauge oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
   }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: AnimatedBuilder(
-      animation: _motion,
-      builder: (_, child) => Transform.scale(
-        key: const ValueKey('voice-motion'),
-        scale: 1 + .032 * (1 - math.cos(_motion.value * math.pi * 2)),
-        transformHitTests: false,
-        child: child,
-      ),
-      child: Container(
-        width: widget.diameter,
-        height: widget.diameter,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            width: 2.5,
-            color: widget.active
-                ? widget.color
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          color: widget.active
-              ? Color.alphaBlend(
-                  widget.color.withValues(alpha: .14),
-                  Theme.of(context).colorScheme.surface,
-                )
-              : Theme.of(context).colorScheme.surface,
-        ),
-        child: widget.active
-            ? CustomPaint(
-                key: const ValueKey('voice-wave'),
-                painter: _VoiceWave(_motion, widget.speaking, widget.color),
-                child: Align(
-                  alignment: const Alignment(.86, .86),
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: widget.color,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.mic_off_rounded,
-                          size: 20,
-                          color: uiForeground(widget.color),
-                        ),
-                      ),
-                    ),
-                  ),
+    child: Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 44,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: widget.color.withValues(alpha: .09),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: const ValueKey('voice-wave'),
+                  painter: _VoiceWave(_motion, widget.speaking, widget.color),
                 ),
-              )
-            : Icon(
-                Icons.mic,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                size: widget.diameter * .54,
               ),
-      ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 6,
+          bottom: 0,
+          child: IgnorePointer(
+            child: Icon(Icons.mic_off_rounded, size: 32, color: widget.color),
+          ),
+        ),
+      ],
     ),
   );
   @override
@@ -747,21 +740,23 @@ class _VoiceWave extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final step = size.width / 22;
+    final count = math.max(1, (size.width / 5.5).round());
+    final step = size.width / count;
     final paint = Paint()
       ..color = color
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = step * .62;
-    for (int i = -7; i <= 7; i++) {
-      final x = size.width / 2 + i * step;
-      final a = 2 * math.pi * (i / 10 + phase.value);
+      ..strokeWidth = step * .61;
+    for (int i = 0; i < count; i++) {
+      final x = (i + .5) * step;
+      // Increasing phase advances the same envelope toward the left.
+      final a = 2 * math.pi * (x / 165 + phase.value);
       final signal =
-          (math.sin(a) + .55 * math.sin(2 * a + .6) + .3 * math.sin(3 * a))
+          (math.sin(a * 2) +
+                  .58 * math.sin(a * 5 + .6) +
+                  .32 * math.sin(a * 11))
               .abs() /
-          1.85;
-      final height = speaking
-          ? size.height * (.025 + .24 * signal) * (1 - .006 * i * i)
-          : 0.1;
+          1.9;
+      final height = speaking ? size.height * (.022 + .43 * signal) : .25;
       canvas.drawLine(
         Offset(x, size.height / 2 - height),
         Offset(x, size.height / 2 + height),
