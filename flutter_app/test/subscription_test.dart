@@ -803,6 +803,21 @@ void main() {
       final terms = '無料体験後は月額${c.quote!.price}で自動更新\n解約はストアの定期購入管理から行えます';
       expect(find.text(terms), findsOneWidget);
       expect(find.bySemanticsLabel(terms), findsOneWidget);
+      api.price = 1200;
+      api.label = '¥1,200';
+      await t.tap(find.text(ownerStoreTest ? 'ストアでテスト購入' : '購入する'));
+      await t.pumpAndSettle();
+      if (ownerStoreTest) {
+        await t.tap(find.text('決済画面へ'));
+        await t.pumpAndSettle();
+      }
+      expect(api.orders, 0);
+      expect(find.text('購入条件をもう一度ご確認ください'), findsOneWidget);
+      await t.tap(find.text('閉じる'));
+      await t.pumpAndSettle();
+      expect(find.text('月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('無料体験後は月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('￥300'), findsNothing);
       if (ownerStoreTest) {
         expect(find.byType(Switch), findsNothing);
         expect(c.active, false);
@@ -822,6 +837,7 @@ void main() {
         await t.tap(find.text('購入する'));
       }
       await t.pumpAndSettle();
+      expect(api.purchased!.price, '¥1,200');
       expect(api.orders, 1);
       expect(find.text('プレミアムへようこそ'), findsOneWidget);
       await t.tap(find.text('閉じる'));
@@ -954,14 +970,30 @@ void main() {
       expect(find.bySemanticsLabel(checking), findsOneWidget);
       await t.pumpAndSettle();
       expect(find.text('初回7日間無料'), findsOneWidget);
+      expect(find.text('月額￥300'), findsOneWidget);
+      api.price = 1200;
+      api.label = '¥1,200';
       api.period = month;
       await c.refresh();
       await t.pumpAndSettle();
       expect(find.text('初回1か月無料'), findsOneWidget);
+      expect(find.text('月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('無料体験後は月額¥1,200'), findsOneWidget);
+      expect(find.textContaining('￥300'), findsNothing);
+      api.quoteFailed = true;
+      await c.refresh();
+      await t.pumpAndSettle();
+      expect(find.textContaining('¥1,200'), findsNothing);
+      expect(find.textContaining('￥300'), findsNothing);
+      expect(c.canBuy, isFalse);
+      api.quoteFailed = false;
+      api.price = 480;
+      api.label = '480円';
       api.eligible = false;
       await c.refresh();
       await t.pumpAndSettle();
       expect(find.textContaining('無料'), findsNothing);
+      expect(find.text('月額480円'), findsOneWidget);
       const recurring = '毎月自動更新\n解約はストアで行えます';
       expect(find.text(recurring), findsOneWidget);
       expect(find.bySemanticsLabel(recurring), findsOneWidget);
@@ -973,6 +1005,80 @@ void main() {
       expect(find.textContaining('無料'), findsNothing);
       expect(c.canBuy, isTrue);
     });
+    for (final trial in [false, true]) {
+      test(
+        'renewal change requires another tap apple=$apple trial=$trial',
+        () async {
+          final api = Fake(apple)..eligible = trial;
+          final c = Subscription(api, sales: true, clock: () => start);
+          addTearDown(c.dispose);
+          await c.refresh();
+          final shown = c.quote!;
+          api.price = 1200;
+          api.label = '¥1,200';
+          expect(await c.buy(displayed: shown), contains('購入条件'));
+          expect(api.orders, 0);
+          expect(c.pending, isFalse);
+          expect(c.quote!.price, '¥1,200');
+          expect(c.quote!.trialPeriod, trial ? '1か月' : null);
+          expect(await c.buy(displayed: shown), contains('購入条件'));
+          expect(api.orders, 0);
+          await c.buy(displayed: c.quote);
+          expect(api.orders, 1);
+          expect(c.active, isTrue);
+          final order = api.purchased!;
+          expect(order.price, '¥1,200');
+          expect(order.currency, 'JPY');
+          if (apple) {
+            expect(order.params.package!.storeProduct.price, 1200);
+          } else {
+            final option = order.params.subscriptionOption!;
+            expect(option.id, trial ? currentTrialId : 'monthly');
+            expect(option.pricingPhases.last.price.amountMicros, 1200000000);
+          }
+        },
+      );
+    }
+    test(
+      'numeric price change blocks checkout even for an unchanged label apple=$apple',
+      () async {
+        final api = Fake(apple);
+        final c = Subscription(api, sales: true, clock: () => start);
+        addTearDown(c.dispose);
+        await c.refresh();
+        api.label = c.quote!.price;
+        api.price = 480;
+        await c.buy();
+        expect(api.orders, 0);
+        expect(c.pending, isFalse);
+        expect(c.quote, isNull);
+        await c.refresh();
+        expect(c.canBuy, isFalse);
+        api.label = '￥480';
+        await c.refresh();
+        expect(c.quote!.price, '￥480');
+        expect(c.canBuy, isTrue);
+      },
+    );
+    test(
+      'product outage leaves restore and access usable apple=$apple',
+      () async {
+        final api = Fake(apple);
+        final c = Subscription(api, sales: true, clock: () => start);
+        addTearDown(c.dispose);
+        await c.refresh();
+        api.quoteFailed = true;
+        await c.refresh();
+        expect(c.quote, isNull);
+        expect(c.canBuy, isFalse);
+        api.current = info(apple: apple);
+        await c.restore();
+        expect(api.restores, 1);
+        expect(c.active, isTrue);
+        expect(c.suppressAds, isTrue);
+        expect(api.orders, 0);
+      },
+    );
     test('changed trial requires reconfirmation apple=$apple', () async {
       final api = Fake(apple);
       final c = Subscription(api, sales: true, clock: () => start);
@@ -993,7 +1099,57 @@ void main() {
         expect(select(product(apple))!.trialPeriod, '1か月');
         expect(select(product(apple, trial: false))!.trialPeriod, isNull);
         expect(select(product(apple, id: 'other')), isNull);
-        expect(select(product(apple, price: 299)), isNull);
+        expect(select(product(apple, price: 299))!.price, '￥299');
+        for (final value in [
+          0.0,
+          -1.0,
+          0.5,
+          double.nan,
+          double.infinity,
+          double.maxFinite,
+        ]) {
+          expect(
+            select(product(apple, price: value)),
+            isNull,
+            reason: '$value',
+          );
+        }
+        for (final invalid in ['  ', '無料', '￥0', '￥480', 'USD 300', '-300円']) {
+          expect(select(product(apple, label: invalid)), isNull);
+        }
+        for (final display in [
+          '￥１，２００',
+          'JPY 1,200',
+          '1.200 ¥',
+          '¥1,200.00',
+          '1 200 円',
+        ]) {
+          expect(
+            select(product(apple, price: 1200, label: display))!.price,
+            display,
+          );
+        }
+        expect(select(product(apple, currency: 'USD')), isNull);
+        if (!apple) {
+          expect(select(product(false, trialCurrency: 'USD')), isNull);
+          for (final price in const [
+            rc.Price('￥0', 0, 'JPY'),
+            rc.Price('￥480', 480000000, 'JPY'),
+            rc.Price('￥300', 300000001, 'JPY'),
+            rc.Price('', 300000000, 'JPY'),
+            rc.Price('USD 300', 300000000, 'USD'),
+          ]) {
+            final phase = rc.PricingPhase(
+              month,
+              rc.RecurrenceMode.infiniteRecurring,
+              0,
+              price,
+              null,
+            );
+            expect(select(product(false, baseRenewal: phase)), isNull);
+            expect(select(product(false, trialRenewal: phase)), isNull);
+          }
+        }
         if (apple) {
           expect(monthlyQuote(product(true), apple: true)!.trialPeriod, isNull);
         } else {

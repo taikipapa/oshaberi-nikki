@@ -110,8 +110,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     super.dispose();
   }
 
-  Future<void> _transaction(bool restore) async {
-    if (_busy || (!restore && !_billing.canBuy)) return;
+  Future<void> _transaction(bool restore, {Quote? displayed}) async {
+    if (_busy || (!restore && (displayed == null || !_billing.canBuy))) return;
     // Reserve the action before the confirmation dialog or banner frame.
     setState(() => _locked = true);
     final String? message;
@@ -152,6 +152,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
         () => restore
             ? _billing.restore()
             : _billing.buy(
+                displayed: displayed,
                 stillVisible: () =>
                     mounted && ModalRoute.of(context)?.isCurrent == true,
               ),
@@ -561,7 +562,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                 : retry
                                 ? _billing.refresh
                                 : _billing.canBuy
-                                ? () => _transaction(false)
+                                ? () => _transaction(false, displayed: offer)
                                 : null,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,

@@ -26,16 +26,17 @@ rc.SubscriptionOption option(
   bool trial, {
   String id = trialId,
   rc.PricingPhase phase = intro,
+  rc.PricingPhase renewal = normal,
 }) => rc.SubscriptionOption(
   trial ? id : 'monthly',
   playMonthly,
   monthlyId,
-  [if (trial) phase, normal],
+  [if (trial) phase, renewal],
   [],
   !trial,
   month,
   false,
-  normal,
+  renewal,
   trial ? phase : null,
   null,
   ctx,
@@ -45,54 +46,75 @@ rc.Package product(
   bool apple, {
   String? id,
   double price = 300,
+  String? label,
+  String currency = 'JPY',
+  rc.PricingPhase? baseRenewal,
+  rc.PricingPhase? trialRenewal,
+  String trialCurrency = 'JPY',
   bool trial = true,
   bool base = true,
   rc.Period period = month,
   bool includeLegacy = false,
   String billing = 'P1M',
-}) => rc.Package(
-  r'$rc_monthly',
-  rc.PackageType.monthly,
-  rc.StoreProduct(
-    id ?? (apple ? appleMonthly : playMonthly),
-    '',
-    '',
-    price,
-    '￥300',
-    'JPY',
-    productCategory: rc.ProductCategory.subscription,
-    subscriptionPeriod: billing,
-    introductoryPrice: apple && trial
-        ? rc.IntroductoryPrice(
-            0,
-            '無料',
-            period.iso8601,
-            1,
-            period.unit,
-            period.value,
-          )
-        : null,
-    subscriptionOptions: apple
-        ? null
-        : [
-            if (base) option(false),
-            if (includeLegacy) option(true),
-            if (trial)
-              option(
-                true,
-                id: currentTrialId,
-                phase: rc.PricingPhase(
-                  period,
-                  rc.RecurrenceMode.finiteRecurring,
-                  1,
-                  rc.Price('￥0', 0, 'JPY'),
-                  null,
+}) {
+  final formatted = label ?? '￥${price.toStringAsFixed(0)}';
+  final renewal = rc.PricingPhase(
+    month,
+    rc.RecurrenceMode.infiniteRecurring,
+    0,
+    rc.Price(
+      formatted,
+      price.isFinite && price.abs() < 1e10 ? (price * 1000000).round() : 0,
+      currency,
+    ),
+    null,
+  );
+  return rc.Package(
+    r'$rc_monthly',
+    rc.PackageType.monthly,
+    rc.StoreProduct(
+      id ?? (apple ? appleMonthly : playMonthly),
+      '',
+      '',
+      price,
+      formatted,
+      currency,
+      productCategory: rc.ProductCategory.subscription,
+      subscriptionPeriod: billing,
+      introductoryPrice: apple && trial
+          ? rc.IntroductoryPrice(
+              0,
+              '無料',
+              period.iso8601,
+              1,
+              period.unit,
+              period.value,
+            )
+          : null,
+      subscriptionOptions: apple
+          ? null
+          : [
+              if (base) option(false, renewal: baseRenewal ?? renewal),
+              if (includeLegacy) option(true, renewal: renewal),
+              if (trial)
+                option(
+                  true,
+                  id: currentTrialId,
+                  renewal: trialRenewal ?? renewal,
+                  phase: rc.PricingPhase(
+                    period,
+                    rc.RecurrenceMode.finiteRecurring,
+                    1,
+                    rc.Price('￥0', 0, trialCurrency),
+                    null,
+                  ),
                 ),
-              ),
-          ],
-  ),
-  ctx,
-);
+            ],
+    ),
+    ctx,
+  );
+}
+
 rc.CustomerInfo info({
   bool apple = true,
   bool paid = true,
@@ -151,6 +173,9 @@ class Fake implements SubscriptionStore {
     paid: false,
     sandbox: sandbox,
   );
+  double price = 300;
+  String? label;
+  Quote? purchased;
   int orders = 0, restores = 0, manages = 0;
   bool eligible = true, offline = false;
   rc.Period period = month;
@@ -174,7 +199,13 @@ class Fake implements SubscriptionStore {
     await quoteGate?.future;
     if (quoteFailed) throw StateError('product unavailable');
     return monthlyQuote(
-      product(apple, trial: eligible, period: period),
+      product(
+        apple,
+        trial: eligible,
+        period: period,
+        price: price,
+        label: label,
+      ),
       apple: apple,
       eligible: eligible,
     );
@@ -184,6 +215,7 @@ class Fake implements SubscriptionStore {
   bool quoteFailed = false;
   @override
   Future<rc.CustomerInfo> purchase(Quote q) async {
+    purchased = q;
     orders++;
     await pause?.future;
     if (error != null) throw PlatformException(code: error!.index.toString());

@@ -21,10 +21,20 @@ const trialId = 'monthly:free-trial-1month';
 const currentTrialId = 'monthly:free-trial-current';
 typedef Quote = ({
   String price,
+  double amount,
+  String currency,
   String? trialPeriod,
   String optionId,
   rc.PurchaseParams params,
 });
+
+bool _sameTerms(Quote? shown, Quote current) =>
+    shown != null &&
+    shown.amount == current.amount &&
+    shown.currency == current.currency &&
+    shown.price == current.price &&
+    shown.trialPeriod == current.trialPeriod &&
+    shown.optionId == current.optionId;
 
 typedef Access = ({
   DateTime observed,
@@ -152,21 +162,50 @@ Future<bool> trialEligibility(
   Future<rc.IntroEligibilityStatus?> Function() read,
 ) async => await readTrialEligibility(read) == TrialEligibility.eligible;
 
+// Compare the displayed yen amount with the SDK value, but always render
+// the original localized store text. A stale label must not enable a retry.
+bool _matchesYenLabel(String label, double amount) {
+  final compact = label
+      .replaceAllMapped(
+        RegExp('[０-９]'),
+        (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0xfee0),
+      )
+      .replaceAll(RegExp(r'[\s\u200e\u200f\u061c]'), '')
+      .replaceAll('，', ',')
+      .replaceAll('．', '.');
+  final digits = compact
+      .replaceFirst(RegExp(r'^(?:JP)?[¥￥]|^JPY'), '')
+      .replaceFirst(RegExp(r'(?:円|JPY|(?:JP)?[¥￥])$'), '')
+      .replaceFirst(RegExp(r'[.,]00?$'), '');
+  if (!RegExp(r'^(?:[0-9]+|[0-9]{1,3}(?:[.,ʼ’\x27][0-9]{3})+)$')
+      .hasMatch(digits)) {
+    return false;
+  }
+  return digits.replaceAll(RegExp('[^0-9]'), '') == amount.toStringAsFixed(0);
+}
+
 Quote? monthlyQuote(
   rc.Package package, {
   required bool apple,
   bool eligible = false,
 }) {
   final product = package.storeProduct;
+  // Both stores sell this plan in whole yen. Keep the micros conversion
+  // within the exact integer range of the SDK's double-valued price.
+  const microsPerYen = 1000000;
+  const maxExactMicros = (1 << 53) - 1;
   if (package.identifier != r'$rc_monthly' ||
       package.packageType != rc.PackageType.monthly ||
       package.presentedOfferingContext.offeringIdentifier != 'default' ||
       product.identifier != (apple ? appleMonthly : playMonthly) ||
       product.subscriptionPeriod != 'P1M' ||
       product.productCategory != rc.ProductCategory.subscription ||
-      product.price != 300 ||
+      !product.price.isFinite ||
+      product.price <= 0 ||
+      product.price.truncateToDouble() != product.price ||
+      product.price > maxExactMicros ~/ microsPerYen ||
       product.currencyCode != 'JPY' ||
-      product.priceString.trim().isEmpty) {
+      !_matchesYenLabel(product.priceString, product.price)) {
     return null;
   }
   if (apple) {
@@ -174,6 +213,8 @@ Quote? monthlyQuote(
     if (intro != null && intro.price != 0) return null;
     return (
       price: product.priceString,
+      amount: product.price,
+      currency: product.currencyCode,
       trialPeriod: eligible && intro != null && intro.cycles == 1
           ? trialDuration(intro.period)
           : null,
@@ -201,9 +242,10 @@ Quote? monthlyQuote(
       return null;
     }
     final last = phases.last;
-    if (last.price.currencyCode != 'JPY' ||
-        last.price.amountMicros != 300000000 ||
-        last.price.formatted.trim().isEmpty ||
+    if (last.price.currencyCode != product.currencyCode ||
+        last.price.amountMicros <= 0 ||
+        last.price.amountMicros != product.price.toInt() * microsPerYen ||
+        !_matchesYenLabel(last.price.formatted, product.price) ||
         last.billingPeriod?.iso8601 != 'P1M' ||
         last.recurrenceMode != rc.RecurrenceMode.infiniteRecurring) {
       return null;
@@ -215,7 +257,7 @@ Quote? monthlyQuote(
       final first = phases.first;
       if (trials.containsKey(option.id) ||
           first.price.amountMicros != 0 ||
-          first.price.currencyCode != 'JPY' ||
+          first.price.currencyCode != last.price.currencyCode ||
           !((first.recurrenceMode == rc.RecurrenceMode.finiteRecurring &&
                   first.billingCycleCount == 1) ||
               (first.recurrenceMode == rc.RecurrenceMode.nonRecurring &&
@@ -230,8 +272,11 @@ Quote? monthlyQuote(
   // the SDK default, so checkout uses exactly the price phases shown.
   final trial = trials[currentTrialId] ?? trials[trialId];
   final selected = trial ?? normal;
+  final renewal = selected.pricingPhases.last.price;
   return (
-    price: selected.pricingPhases.last.price.formatted,
+    price: renewal.formatted,
+    amount: product.price,
+    currency: renewal.currencyCode,
     trialPeriod: trialDuration(
       trial?.pricingPhases.first.billingPeriod?.iso8601,
     ),
@@ -865,8 +910,16 @@ class Subscription extends ChangeNotifier {
     await _run(PlanAction.refresh);
   }
 
-  Future<String?> buy({bool Function()? stillVisible}) =>
-      _run(PlanAction.buy, stillVisible: stillVisible);
+  Future<String?> buy({Quote? displayed, bool Function()? stillVisible}) {
+    // A refresh can finish between the last rendered frame and the tap,
+    // or while the system banner or confirmation dialog is closing.
+    if (displayed != null &&
+        (quote == null || !_sameTerms(displayed, quote!))) {
+      return Future.value('購入条件をもう一度ご確認ください');
+    }
+    return _run(PlanAction.buy, stillVisible: stillVisible);
+  }
+
   Future<String?> restore() => _run(PlanAction.restore);
   Future<bool> manage() async {
     if (_disposed ||
@@ -970,11 +1023,11 @@ class Subscription extends ChangeNotifier {
         rethrow;
       } catch (_) {
         if (api is TrialReader) (api as TrialReader).clearTrial(failed: true);
-        problem = '購入条件を取得できません。再試行してください。';
+        problem = '購入条件を取得できません\n再試行してください';
         return problem;
       }
       if (quote == null) {
-        problem = '月額プランを確認できません。';
+        problem = '月額プランを確認できません';
         return problem;
       }
       if (action != PlanAction.buy) return null;
@@ -985,10 +1038,8 @@ class Subscription extends ChangeNotifier {
           (_eventDate?.isAfter(_observed!) ?? false) ||
           !checked ||
           active ||
-          prior?.price != quote!.price ||
-          prior?.trialPeriod != quote!.trialPeriod ||
-          prior?.optionId != quote!.optionId) {
-        return '購入条件をもう一度ご確認ください。';
+          !_sameTerms(prior, quote!)) {
+        return '購入条件をもう一度ご確認ください';
       }
       // Write before opening the store so an interrupted checkout survives relaunch.
       final file = _marker;
@@ -1002,7 +1053,7 @@ class Subscription extends ChangeNotifier {
             stillVisible?.call() == false ||
             (_eventDate?.isAfter(_observed!) ?? false)) {
           await _clearPending();
-          return '購入条件をもう一度ご確認ください。';
+          return '購入条件をもう一度ご確認ください';
         }
       }
       _checkout = CheckoutStage.store;
