@@ -1,0 +1,9 @@
+No account or login is required. An internet connection is required on the free plan. On first launch, choose 新しく始める to start without importing data.
+
+Writing: tap 今日の日記を書く on the home screen, select a score, then この点数で次へ. Before 9:00 local time (until 15:00 if yesterday has no entry and earlier entries exist) the same button reads 昨日の日記を書く and opens yesterday's entry. 日記は書かない saves the score alone. 手入力 lets you type.
+
+Voice: 音声入力 uses the microphone and speech recognition. Tap the large microphone to start, tap anywhere to stop, edit the text if needed, then tap 保存. The limit is 60 seconds per entry, or 5 minutes with the subscription. Saved entries can be reviewed in カレンダー.
+
+キャラクター lists the 82-character cast. Long press a card to preview expressions. Some characters can be unlocked with optional rewarded ads for seven calendar days. Free users may see a banner or an interstitial after saving, subject to availability.
+
+設定 > プレミアムプラン offers the monthly subscription and purchase restoration. It removes ads, unlocks all characters, adds color themes, extends voice input, enables monthly analysis in カレンダー and allows offline use for up to 72 hours after the last online membership check. 設定 > バックアップ allows manual export and restore, optional automatic backup and password protection. No sample account or existing backup is needed.
