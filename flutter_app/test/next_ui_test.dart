@@ -98,6 +98,9 @@ void main() {
         await t.pumpAndSettle();
         await t.tap(key('home-write'));
         await t.pumpAndSettle();
+        final nextRect = t.getRect(
+          find.widgetWithText(FilledButton, 'この点数で次へ'),
+        );
         await t.tap(find.text('この点数で次へ'));
         await t.pumpAndSettle();
         final skip = key('skip-content');
@@ -107,7 +110,8 @@ void main() {
         expect(bottom.left, left.left);
         expect(bottom.right, right.right);
         expect(bottom.top, left.bottom + 8);
-        expect(bottom.height, closeTo(left.height, 0.01));
+        expect(bottom, nextRect);
+        expect(bottom.height, 56);
         expect(key('diary-banner-slot'), paid ? findsNothing : findsOneWidget);
         final theme = Theme.of(t.element(skip));
         expect(

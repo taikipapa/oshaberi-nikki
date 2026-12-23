@@ -4309,6 +4309,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
 
   Completer<void>? _keyboardClosed;
   Widget _controls() {
+    const primaryHeight = 56.0;
     final score = parseJapaneseScore(_score.text) ?? 50;
     if (_phase == 'score') {
       return Column(
@@ -4367,7 +4368,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             ),
           ),
           SizedBox(
-            height: 56,
+            height: primaryHeight,
             child: FilledButton(
               onPressed: _busy ? null : _next,
               child: const Text('この点数で次へ'),
@@ -4421,7 +4422,8 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height: 8),
-          Expanded(
+          SizedBox(
+            height: primaryHeight,
             child: FilledButton(
               key: const ValueKey('skip-content'),
               style: FilledButton.styleFrom(
