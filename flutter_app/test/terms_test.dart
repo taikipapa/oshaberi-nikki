@@ -1,3 +1,8 @@
+import 'billing_fixture.dart' as data;
+
+import 'package:oshaberi_nikki/services/subscription.dart';
+import 'package:purchases_flutter/purchases_flutter.dart' as rc;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -44,6 +49,85 @@ void main() {
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
   for (final small in [false, true]) {
+    testWidgets('price header with and without trial small=$small', (t) async {
+      final original = subscription;
+      final api = data.Fake(!small);
+      final billing = Subscription(api, sales: true, clock: () => data.start);
+      useSubscriptionForTest(billing);
+      addTearDown(() {
+        billing.dispose();
+        useSubscriptionForTest(original);
+      });
+      await billing.refresh();
+      t.view.physicalSize = small ? const Size(320, 568) : const Size(393, 852);
+      t.view.devicePixelRatio = 1;
+      final padding = FakeViewPadding(
+        top: small ? 20 : 59,
+        bottom: small ? 0 : 34,
+      );
+      t.view.padding = padding;
+      t.view.viewPadding = padding;
+      t.platformDispatcher.textScaleFactorTestValue = small ? 1.6 : 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.view.resetPadding);
+      addTearDown(t.view.resetViewPadding);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final store = ThemeStore();
+
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: const ValueKey('capture'),
+          child: DiaryApp(
+            store: store,
+            catalog: catalog,
+            ads: PreviewAds(store),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+
+      Future<void> capture(String name) async {
+        final output = Platform.environment['PLAN_QA'];
+        if (output == null) return;
+        final boundary = t.renderObject<RenderRepaintBoundary>(
+          find.byKey(const ValueKey('capture')),
+        );
+        await t.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 3);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File('$output/$name${small ? '-small' : ''}.png')
+              .writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
+      await t.pumpAndSettle();
+      for (final phase in ['month', 'week', 'regular']) {
+        api.period = phase == 'month'
+            ? data.month
+            : const rc.Period(rc.PeriodUnit.week, 1, 'P1W');
+        api.eligible = phase != 'regular';
+        await billing.refresh();
+        await t.pumpAndSettle();
+        final price = find.text('月額￥300');
+        expect(price, findsOneWidget);
+        expect(find.text('月額プラン'), findsNothing);
+        if (api.eligible) {
+          final trial = find.text(phase == 'month' ? '初回1か月無料' : '初回7日間無料');
+          expect(t.getCenter(trial).dy, closeTo(t.getCenter(price).dy, 1));
+          expect(t.getTopRight(price).dx, lessThan(t.getTopLeft(trial).dx));
+        } else {
+          expect(find.textContaining('無料'), findsNothing);
+        }
+        expect(t.takeException(), isNull);
+        await capture('plan-$phase');
+      }
+      await t.pumpWidget(const SizedBox());
+    });
     testWidgets(
       'terms from settings and plan, complete text, ad settings and report small=$small',
       (t) async {
@@ -247,7 +331,7 @@ void main() {
             await t.tap(offline);
             await t.pumpAndSettle();
             expect(find.text('利用条件'), findsNothing);
-            await capture('plan');
+
             await t.tap(find.text('利用規約'));
             await t.pumpAndSettle();
           } else {

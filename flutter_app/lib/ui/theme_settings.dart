@@ -315,7 +315,11 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                 final price = Text(
                   live
                       ? (offer == null
-                            ? (_billing.busy ? '確認中…' : '月額プラン')
+                            ? (_billing.busy
+                                  ? '料金を確認中…'
+                                  : pending
+                                  ? '月額プラン'
+                                  : '料金を取得できません')
                             : '月額${offer.price}')
                       : '月額プラン',
                   style: TextStyle(
@@ -451,7 +455,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        flex: !active && !showBadge
+                        flex: !active && !compact
                             ? 2
                             : (thanking || compact ? 3 : 5),
                         child: Center(
@@ -480,20 +484,11 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                   )
                                 : !showBadge
                                 ? price
-                                : compact
-                                ? Row(
+                                : Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       price,
                                       const SizedBox(width: 12),
-                                      trial,
-                                    ],
-                                  )
-                                : Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      price,
-                                      const SizedBox(height: 10),
                                       trial,
                                     ],
                                   ),
@@ -522,6 +517,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                             key: const ValueKey('store-entitlement-status'),
                           ),
                         ),
+                      if (live && !active && !compact)
+                        const SizedBox(height: 10),
                       if (live && !active)
                         FittedBox(
                           fit: BoxFit.scaleDown,
