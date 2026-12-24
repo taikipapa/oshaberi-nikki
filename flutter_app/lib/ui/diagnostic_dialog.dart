@@ -22,8 +22,17 @@ bool matchesDiagnosticKey(String text, String digest) {
   return diff == 0;
 }
 
+/// Only for a build made to investigate ads. The release checks accept an exact
+/// set of flags, so a build with this one cannot pass as a store candidate.
+const openDiagnostics = bool.fromEnvironment('OSHABERI_OPEN_DIAGNOSTICS');
+
 class AboutDiary extends StatefulWidget {
-  const AboutDiary({super.key, required this.report});
+  const AboutDiary({
+    super.key,
+    required this.report,
+    this.skipPassword = openDiagnostics,
+  });
+  final bool skipPassword;
   final DiagnosticReport Function() report;
   @override
   State<AboutDiary> createState() => _AboutDiaryState();
@@ -132,11 +141,14 @@ class _AboutDiaryState extends State<AboutDiary> with WidgetsBindingObserver {
     if (_busy || ModalRoute.of(context)?.isCurrent != true) return;
     _busy = true;
     try {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (_) => const DiagnosticPrompt(),
-      );
-      if (ok != true || !mounted || ModalRoute.of(context)?.isCurrent != true) {
+      final ok =
+          widget.skipPassword ||
+          await showDialog<bool>(
+                context: context,
+                builder: (_) => const DiagnosticPrompt(),
+              ) ==
+              true;
+      if (!ok || !mounted || ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
       final report = widget.report();

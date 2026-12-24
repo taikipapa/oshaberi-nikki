@@ -256,6 +256,25 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     },
   );
+  testWidgets(
+    'only an investigation build opens diagnostics by corners alone',
+    (t) async {
+      expect(openDiagnostics, isFalse);
+      expect(const AboutDiary(report: report).skipPassword, isFalse);
+      await launch(
+        t,
+        (_) => const AboutDiary(report: report, skipPassword: true),
+      );
+      for (final i in [0, 1, 2]) {
+        await corner(t, i);
+      }
+      expect(find.byType(DiagnosticSummary), findsNothing);
+      await corner(t, 3);
+      await t.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(DiagnosticSummary), findsOneWidget);
+    },
+  );
   testWidgets('masked prompt accepts valid paste and forgets it on close', (
     t,
   ) async {
