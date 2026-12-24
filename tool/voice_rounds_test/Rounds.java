@@ -15,10 +15,11 @@ public class Rounds extends Activity {
     private long began, ended;
     private int failed;
 
+    /** Last piece of every round. The app joins them in Dart. */
     private String text() {
-        String last = "";
-        for (Map<String, Object> e : events) if (e.get("text") != null) last = (String) e.get("text");
-        return last;
+        Map<Object, String> last = new LinkedHashMap<>();
+        for (Map<String, Object> e : events) if (e.get("piece") != null) last.put(e.get("round"), (String) e.get("piece"));
+        return String.join("", last.values());
     }
     private int count(String key) {
         int n = 0;
@@ -43,6 +44,7 @@ public class Rounds extends Activity {
             if (e.get("done") != null) ended = SystemClock.elapsedRealtime();
             return Unit.INSTANCE;
         });
+        bridge.setLostResultMs(3000);
         final String quiet = "50:ready,900:error:7";
         String mode = getIntent().getStringExtra("mode");
         if ("repeat".equals(mode)) {
@@ -81,7 +83,16 @@ public class Rounds extends Activity {
             check("unconfirmed words stay and a missing result is replaced", count("done") == 0
                 && Fake.rounds >= 3 && Fake.rounds <= 4 && text().startsWith("あめです"));
             bridge.cancel("t" + began);
-            Log.i("ROUNDS", "FINISHED failed=" + failed);
+            // Google's recognizer stays open and sends only the new sentence.
+            run(60000, new String[] {"50:ready,50:begin,100:partial:今日は公園に行った,300:end,1500:begin,100:partial: とても,60000:end"});
         }, 25000);
+        handler.postDelayed(() -> {
+            Object last = null;
+            for (Map<String, Object> e : events) if (e.get("piece") != null) last = e.get("utterance");
+            check("a new sentence in the same round is marked", count("done") == 0 && Fake.rounds == 1
+                && Integer.valueOf(1).equals(last) && text().equals(" とても"));
+            bridge.cancel("t" + began);
+            Log.i("ROUNDS", "FINISHED failed=" + failed);
+        }, 28000);
     }
 }

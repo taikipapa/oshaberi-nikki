@@ -19,11 +19,9 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var pending: ((Boolean) -> Unit)? = null
     private val handler = Handler(Looper.getMainLooper())
     private var timer: Runnable? = null
-    private var committed = ""
-    private var preview = ""
     private var stopping = false
     private var segmented = false
-    private var longForm = false
+    private var extended = false
     private var remainingMs = 60000L
     private var ready = false
     // The recognizer ends by itself after a short silence. Only the person or
@@ -32,6 +30,12 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var roundAt = 0L
     private var quickEnds = 0
     private var watch: Runnable? = null
+    // Some recognizers stay open after a sentence and say nothing while it is
+    // quiet. Only a much longer silence means that the result was lost.
+    var lostResultMs = 20000L
+    // Counts sentences, so words of a new one never replace the last one.
+    private var utterance = 0
+    private var ended = false
 
     private fun watch(id: String, delay: Long) {
         unwatch()
@@ -44,9 +48,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun again(id: String) {
         if (token != id) return
         if (stopping) { finish(id); return }
-        // Keep words that were shown but never confirmed in this round.
-        committed += preview
-        preview = ""
         // Right after a stop the recognizer can still be busy, even before the
         // first round is ready. A few short retries cover that.
         quickEnds = if (SystemClock.elapsedRealtime() - roundAt < 700) quickEnds + 1 else 0
@@ -72,12 +73,12 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         emit(mapOf("token" to id, "ready" to true))
     }
 
-    fun start(id: String, budget: Int, extended: Boolean, complete: (Boolean) -> Unit) {
+    fun start(id: String, budget: Int, long: Boolean, complete: (Boolean) -> Unit) {
         if (token != null || !SpeechRecognizer.isRecognitionAvailable(activity)) { complete(false); return }
         token = id
         ready = false
-        longForm = extended && Build.VERSION.SDK_INT >= 33
-        remainingMs = budget.coerceIn(1, if (extended) 300000 else 60000).toLong()
+        extended = long
+        remainingMs = budget.coerceIn(1, if (long) 300000 else 60000).toLong()
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pending = complete
             activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 4319)
@@ -96,8 +97,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun listen(id: String, complete: (Boolean) -> Unit) {
         if (token != id) { complete(false); return }
         try {
-            committed = ""
-            preview = ""
             stopping = false
             quickEnds = 0
             timer = Runnable { finish(id, true) }.also { handler.postDelayed(it, 15000) }
@@ -107,6 +106,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     }
     private fun openRound(id: String) {
         segmented = false
+        ended = false
         roundAt = SystemClock.elapsedRealtime()
         val mine = round
         fun live() = token == id && round == mine
@@ -114,7 +114,12 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         recognizer = instance
         instance.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) { if (live()) { unwatch(); ready(id) } }
-            override fun onBeginningOfSpeech() { if (live()) { unwatch(); ready(id) } }
+            override fun onBeginningOfSpeech() {
+                if (!live()) return
+                unwatch()
+                if (ended) { utterance++; ended = false }
+                ready(id)
+            }
             override fun onRmsChanged(rmsdB: Float) {
                 if (!live() || stopping || !ready || !rmsdB.isFinite()) return
                 val level = ((rmsdB - 2.0) / 10.0).coerceIn(0.0, 1.0)
@@ -123,7 +128,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {
                 // The result normally follows. Do not wait forever for it.
-                if (live() && !longForm && !stopping) watch(id, 3000)
+                if (live() && !stopping) { ended = true; watch(id, lostResultMs) }
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
             override fun onError(error: Int) {
@@ -143,9 +148,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             }
             override fun onEndOfSegmentedSession() {
                 if (!live()) return
-                if (preview.isEmpty() && committed.isNotEmpty()) {
-                    emit(mapOf("token" to id, "text" to committed, "final" to true))
-                }
                 again(id)
             }
             override fun onResults(results: Bundle?) {
@@ -162,8 +164,9 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             // A provider may ignore these hints or provide only one result.
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000)
-            if (longForm && Build.VERSION.SDK_INT >= 33) {
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
+                if (extended) 300000 else 60000)
+            if (Build.VERSION.SDK_INT >= 33) {
                 putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
                     RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
             }
@@ -176,13 +179,9 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
         if (text.isBlank()) return
         ready(id)
-        if (isFinal) {
-            committed += text
-            preview = ""
-        } else {
-            preview = text
-        }
-        emit(mapOf("token" to id, "text" to committed + preview, "final" to isFinal))
+        // Dart joins the rounds, and keeps words a recognizer forgets.
+        emit(mapOf("token" to id, "piece" to text, "round" to round,
+            "utterance" to utterance, "final" to isFinal))
     }
     private fun ending(id: String) {
         if (token != id || stopping) return
@@ -208,8 +207,6 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         token = null
         round++
         unwatch()
-        committed = ""
-        preview = ""
         timer?.let { handler.removeCallbacks(it) }; timer = null
         val reply = pending; pending = null
         recognizer?.cancel(); recognizer?.destroy(); recognizer = null

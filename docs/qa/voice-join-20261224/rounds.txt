@@ -1,0 +1,8 @@
+ok   silence keeps listening and joins words rounds=4 done=0 after=-345667 text=今日は公園また明日
+ok   a tap ends it at once rounds=4 done=1 after=6005 text=今日は公園また明日
+ok   the time limit still ends it rounds=3 done=1 after=3130 text=
+ok   a broken recognizer gives up rounds=4 done=1 after=936 text=
+ok   no network ends it rounds=1 done=1 after=961 text=
+ok   unconfirmed words stay and a missing result is replaced rounds=3 done=0 after=-363672 text=あめですです
+ok   a new sentence in the same round is marked rounds=1 done=0 after=-370674 text= とても
+FINISHED failed=0

@@ -26,6 +26,7 @@ public class Fake extends RecognitionService {
                         SpeechRecognizer.RESULTS_RECOGNITION, new ArrayList<>(List.of(part[2])));
                     switch (part[1]) {
                         case "ready": out.readyForSpeech(new Bundle()); break;
+                        case "begin": out.beginningOfSpeech(); break;
                         case "partial": out.partialResults(words); break;
                         case "end": out.endOfSpeech(); break;
                         case "result": out.results(words); break;

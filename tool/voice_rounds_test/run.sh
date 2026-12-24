@@ -18,5 +18,5 @@ $BT/aapt2 link -I "$AJ" --manifest tool/voice_rounds_test/AndroidManifest.xml -o
 $BT/apksigner sign --ks "$OUT/k.jks" --ks-pass pass:testonly --out "$OUT/t.apk" "$OUT/a.apk"
 adb() { $SDK/platform-tools/adb -e "$@"; }
 adb install -r -g "$OUT/t.apk" >/dev/null; adb shell settings put secure voice_recognition_service test.voicerounds/.Fake
-adb logcat -c; adb shell am start -W -n test.voicerounds/.Rounds >/dev/null; sleep 27
+adb logcat -c; adb shell am start -W -n test.voicerounds/.Rounds >/dev/null; sleep 30
 adb logcat -d -s ROUNDS:I AndroidRuntime:E | tee "$OUT/result.txt"; grep -q "FINISHED failed=0" "$OUT/result.txt"

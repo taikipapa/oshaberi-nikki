@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/speech_draft.dart';
+import '../domain/speech_join.dart';
 
 /// Both native implementations attach the originating token to every callback.
 /// A permission dialog, stale result or error cannot take over a later session.
@@ -17,6 +18,7 @@ class VoiceInput extends ChangeNotifier {
   static final _owners = <String, VoiceInput>{};
   final MethodChannel channel;
   final SpeechDraft draft = SpeechDraft();
+  final SpeechJoin _join = SpeechJoin();
   int? _draftToken;
   String? _nativeToken;
   bool _busy = false;
@@ -59,6 +61,20 @@ class VoiceInput extends ChangeNotifier {
         draft.result(token, words);
       }
     }
+    // One recognizer round's own words. Rounds and pauses are joined here so
+    // both systems behave the same.
+    if (args['piece'] is String) {
+      final words = _join.add(
+        args['piece'] as String,
+        round: args['round'] as int,
+        utterance: args['utterance'] as int? ?? 0,
+        last: args['final'] == true,
+      );
+      if (words.isNotEmpty) {
+        _ready = true;
+        draft.result(token, words);
+      }
+    }
     if (args['done'] == true) {
       draft.finish(token);
       _draftToken = null;
@@ -79,6 +95,7 @@ class VoiceInput extends ChangeNotifier {
     message = null;
     _ready = false;
     _ending = false;
+    _join.clear();
     draft.replace(baseline);
     final token = draft.begin(
       selectionStart: selectionStart,

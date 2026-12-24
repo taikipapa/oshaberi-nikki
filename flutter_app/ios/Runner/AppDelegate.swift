@@ -398,16 +398,12 @@ final class VoiceBridge {
     // A recognition request can end by itself after silence. Only the person
     // or the time limit ends the session, so another request takes its place.
     private let audio = SpeechAudio()
-    private var committed = ""
-    private var shown = ""
     private var round = 0
     private var roundAt = Date()
     private var quickEnds = 0
     private func again(_ id: String) {
         guard token == id else { return }
         guard !ending else { finish(id); return }
-        committed += shown
-        shown = ""
         quickEnds = Date().timeIntervalSince(roundAt) < 0.7 ? quickEnds + 1 : 0
         guard quickEnds <= 3 else { finish(id, error: true); return }
         recognize(id)
@@ -428,8 +424,8 @@ final class VoiceBridge {
                 guard let self, self.token == id, self.round == mine else { return }
                 if let result {
                     let words = result.bestTranscription.formattedString
-                    if !words.isEmpty || !result.isFinal { self.shown = words }
-                    self.emit(["token": id, "text": self.committed + self.shown, "final": result.isFinal])
+                    // Dart joins the rounds, and keeps words a recognizer forgets.
+                    self.emit(["token": id, "piece": words, "round": mine, "final": result.isFinal])
                     if result.isFinal { self.again(id); return }
                 }
                 if error != nil { self.again(id) }
@@ -517,7 +513,7 @@ final class VoiceBridge {
         try session.setActive(true)
         let engine = AVAudioEngine()
         self.engine = engine
-        committed = ""; shown = ""; quickEnds = 0
+        quickEnds = 0
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw LegacyReadError.invalid }

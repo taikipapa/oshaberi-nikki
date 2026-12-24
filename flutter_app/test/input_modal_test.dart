@@ -397,7 +397,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 130));
       expect(t.widget<Icon>(find.byIcon(Icons.mic_off_rounded)).color, ink);
       await capture(t, '${kind.name}-wave', settle: false);
-      await t.tapAt(const Offset(50, 100));
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
       await t.pumpAndSettle();
       expect(t.widget<Icon>(find.byIcon(Icons.mic)).color, ink);
       await t.pumpWidget(const SizedBox());
@@ -1265,6 +1265,41 @@ void main() {
       expect(field(t).controller!.text, paid ? '最初の言葉最後の言葉' : '最初の言葉');
       expect(field(t).readOnly, isFalse);
       expect(store.attempts, isEmpty);
+      // Used up: a slashed microphone that cannot be pressed.
+      final off = find.byKey(const ValueKey('voice-off'));
+      expect(t.widget<IconButton>(off).onPressed, isNull);
+      expect(
+        find.descendant(of: off, matching: find.byIcon(Icons.mic_off_rounded)),
+        findsOneWidget,
+      );
+      if (!paid) await capture(t, 'voice-limit');
+      // Undoing gives back only the time of the words that were removed.
+      final started = tokens.length;
+      await t.tap(find.byKey(const ValueKey('input-redo')));
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, paid ? '最初の言葉' : '');
+      expect(off, findsNothing);
+      expect(find.byIcon(Icons.mic_off_rounded), findsNothing);
+      await t.tap(resume);
+      await t.pumpAndSettle();
+      expect(tokens.length, started + 1);
+      expect(capacities.last, paid ? 120000 : 60000);
+      await event(tokens.last, 'もう一度', ready: true);
+      await t.pump();
+      expect(field(t).controller!.text, paid ? '最初の言葉もう一度' : 'もう一度');
+      await t.pump(Duration(seconds: paid ? 120 : 60));
+      await t.pumpAndSettle();
+      expect(off, findsOneWidget);
+      if (paid) {
+        await t.tap(find.byKey(const ValueKey('input-redo')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('input-redo')));
+        await t.pumpAndSettle();
+        expect(field(t).controller!.text, '');
+        await t.tap(resume);
+        await t.pumpAndSettle();
+        expect(capacities.last, 300000);
+      }
       await t.pumpWidget(const SizedBox());
     });
   }

@@ -86,11 +86,17 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   bool _operation = false, _canPop = false, _listening = false;
   // The text before each take. The first one is where this visit started.
   late final _takes = [widget.baseline];
+  // The time already used when each of those texts was reached.
+  final _takeUsed = [Duration.zero];
   bool _foreground = true;
   final _elapsed = Stopwatch();
   Duration _minimumUsed = Duration.zero;
-  Duration get _usedTime =>
-      _elapsed.elapsed > _minimumUsed ? _elapsed.elapsed : _minimumUsed;
+  Duration _usedBefore = Duration.zero;
+  Duration get _usedTime {
+    final used = _usedBefore + _elapsed.elapsed;
+    return used > _minimumUsed ? used : _minimumUsed;
+  }
+
   Timer? _deadline, _ticker;
   late final Subscription _billing = subscription;
   bool _used = false;
@@ -340,7 +346,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     _focus.unfocus();
     _paidTake = _billing.active;
     _used = true;
-    if (_takes.last != _buffer.text) _takes.add(_buffer.text);
+    if (_takes.last != _buffer.text) {
+      _takes.add(_buffer.text);
+      _takeUsed.add(_usedTime);
+    }
     _listening = true;
     unawaited(
       widget.voice.start(
@@ -434,7 +443,11 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     // Undo one take at a time so earlier takes never vanish together.
     while (_takes.length > 1 && _takes.last == _buffer.text) {
       _takes.removeLast();
+      _takeUsed.removeLast();
     }
+    // Undone words give their time back, so speaking again works at once.
+    _elapsed.reset();
+    _usedBefore = _minimumUsed = _takeUsed.last;
     _buffer.value = TextEditingValue(
       text: _takes.last,
       selection: TextSelection.collapsed(offset: _takes.last.length),
@@ -549,6 +562,11 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       theme.scaffoldBackgroundColor,
       theme.colorScheme.surface,
     );
+    // The time is used up, so the microphone cannot be started again.
+    final spent = _used && !voice.active && !_canStart;
+    final startColor = spent
+        ? theme.colorScheme.onSurface.withValues(alpha: .45)
+        : micColor;
     // Keep the gauge mounted until the final transcript and stop callback
     // have both arrived. Never show the start microphone in between.
     final showGauge = voice.recognizing || voice.ending || _pausing;
@@ -680,12 +698,12 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                           height: diameter,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(width: 2.5, color: micColor),
+                            border: Border.all(width: 2.5, color: startColor),
                             color: Theme.of(context).colorScheme.surface,
                           ),
                           child: Icon(
-                            Icons.mic,
-                            color: micColor,
+                            spent ? Icons.mic_off_rounded : Icons.mic,
+                            color: startColor,
                             size: diameter * .54,
                           ),
                         ),
