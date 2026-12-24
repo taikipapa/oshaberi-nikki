@@ -392,6 +392,23 @@ void main() {
     );
   }
 
+  // An owner's expired license test must not lock the public Android build
+  // out of prices and ads, while a live test purchase still grants nothing.
+  for (final paid in [false, true]) {
+    test('Android release reads past test purchase paid=$paid', () async {
+      final api = Fake(false)
+        ..current = info(apple: false, sandbox: true, paid: paid);
+      final session = Subscription(api, sales: true, clock: () => start);
+      addTearDown(session.dispose);
+      await session.refresh();
+      expect(session.active, false);
+      expect(session.checked, !paid);
+      expect(session.canBuy, !paid);
+      expect(session.freeForAds, !paid);
+      expect(session.quote, paid ? isNull : isNotNull);
+    });
+  }
+
   for (final apple in [true, false]) {
     test('owner release accepts only its own test store apple=$apple', () {
       bool allowed(

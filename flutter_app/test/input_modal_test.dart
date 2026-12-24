@@ -1132,7 +1132,9 @@ void main() {
         expect(field(t).controller!.text, corrected);
         expect(ok, findsOneWidget);
         expect(find.text('OK'), findsOneWidget);
-        expect(find.text('やり直す'), findsOneWidget);
+        expect(find.text('やり直す'), findsNothing);
+        expect(find.byKey(const ValueKey('edit-undo')), findsOneWidget);
+        expect(find.byKey(const ValueKey('edit-redo')), findsOneWidget);
         expect(t.getRect(portrait), originalRect);
         final shade = find.byKey(const ValueKey('voice-shade'));
         expect(t.widget<ColoredBox>(shade).color, Colors.black54);
@@ -1358,13 +1360,89 @@ void main() {
       finalText = '今日は海へ';
       await t.tap(find.byKey(const ValueKey('voice-stop')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('voice-edit-pen')));
+      final f = find.byKey(const ValueKey('modal-input'));
+      final pen = find.byKey(const ValueKey('voice-edit-pen'));
+      final undo = find.byKey(const ValueKey('edit-undo'));
+      final redo = find.byKey(const ValueKey('edit-redo'));
+      bool on(Finder b) => t.widget<IconButton>(b).onPressed != null;
+      String text() => field(t).controller!.text;
+      await t.tap(pen);
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('input-redo')));
-      await t.pumpAndSettle();
-      expect(field(t).controller!.text, isEmpty);
+      // Nothing typed yet: only a way back, never a way to erase.
+      expect(find.text('やり直す'), findsNothing);
+      expect(undo, findsNothing);
       expect(find.text('戻る'), findsOneWidget);
+      await t.tap(find.text('戻る'));
+      await t.pumpAndSettle();
+      expect(text(), '今日は海へ');
+      expect(find.byType(DiaryInputModal), findsOneWidget);
+
+      await t.tap(pen);
+      await t.pumpAndSettle();
+      Future<void> type(String value, {bool composing = false}) async {
+        t.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: value,
+            selection: TextSelection.collapsed(offset: value.length),
+            composing: composing
+                ? TextRange(start: 5, end: value.length)
+                : TextRange.empty,
+          ),
+        );
+        await t.pump(const Duration(milliseconds: 600));
+      }
+
+      await type('今日は海へ行った');
+      await type('今日は海へ行った。楽しい');
+      expect(on(undo), isTrue);
+      expect(on(redo), isFalse);
+      await capture(t, 'undo-redo');
+      await t.tap(undo);
+      await t.pump();
+      expect(text(), '今日は海へ行った');
+      await t.tap(undo);
+      await t.pump();
+      expect(text(), '今日は海へ');
+      // The spoken words are the end of the line, on every route.
+      expect(on(undo), isFalse);
+      expect(on(redo), isTrue);
+      expect(UndoManager.client, isA<State<DiaryInputModal>>());
+      UndoManager.client!.handlePlatformUndo(UndoDirection.undo);
+      await t.pump();
+      expect(text(), '今日は海へ');
+      await t.tap(redo);
+      await t.pump();
+      await t.tap(redo);
+      await t.pump();
+      expect(text(), '今日は海へ行った。楽しい');
+      expect(on(redo), isFalse);
+      await t.tap(undo);
+      await t.pump();
+      await t.tap(undo);
+      await t.pump();
+      // An unconfirmed conversion can be undone as well.
+      await type('今日は海へよる', composing: true);
+      expect(on(undo), isTrue);
+      expect(on(redo), isFalse);
+      await t.tap(undo);
+      await t.pump();
+      expect(text(), '今日は海へ');
+      // Only the keyboard's own delete key removes the spoken words.
+      await type('');
+      expect(text(), isEmpty);
+      await t.tap(undo);
+      await t.pump();
+      expect(text(), '今日は海へ');
       expect(t.testTextInput.isVisible, isTrue);
+      await t.tap(find.byKey(const ValueKey('input-ok')));
+      await t.pumpAndSettle();
+      expect(text(), '今日は海へ');
+      // A later edit starts its own history.
+      await t.tap(pen);
+      await t.pumpAndSettle();
+      expect(undo, findsNothing);
+      expect(find.text('戻る'), findsOneWidget);
+      expect(f, findsOneWidget);
       expect(store.attempts, isEmpty);
       await t.pumpWidget(const SizedBox());
     },

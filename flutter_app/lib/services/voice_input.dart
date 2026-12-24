@@ -21,7 +21,6 @@ class VoiceInput extends ChangeNotifier {
   String? _nativeToken;
   bool _busy = false;
   bool _disposed = false;
-  bool _finalReceived = false;
   bool _ready = false;
   final _levels = StreamController<double>.broadcast(sync: true);
   late final Stream<double> levels = _levels.stream;
@@ -61,12 +60,8 @@ class VoiceInput extends ChangeNotifier {
       if (words.trim().isNotEmpty || draft.preview.isEmpty) {
         draft.result(token, words);
       }
-      _finalReceived = args['final'] == true && words.trim().isNotEmpty;
     }
     if (args['done'] == true) {
-      if (!_finalReceived && draft.preview.isNotEmpty) {
-        message = '途中の文字を残しました\n内容を確認してください';
-      }
       draft.finish(token);
       _draftToken = null;
       _nativeToken = null;
@@ -85,7 +80,6 @@ class VoiceInput extends ChangeNotifier {
     if (busy || active || _disposed) return;
     _busy = true;
     message = null;
-    _finalReceived = false;
     _ready = false;
     _ending = false;
     draft.replace(baseline);
@@ -150,7 +144,7 @@ class VoiceInput extends ChangeNotifier {
         await _terminal!.future.timeout(const Duration(seconds: 5));
       }
     } catch (_) {
-      if (draft.preview.isNotEmpty) message = '途中の文字を残しました\n内容を確認してください';
+      // The words heard so far stay in the draft, so no notice is needed.
     } finally {
       // Invalidate before cancel; its callbacks cannot alter this or a new draft.
       if (_nativeToken == nativeToken) {

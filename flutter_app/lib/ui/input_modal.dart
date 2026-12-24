@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/scheduler.dart' show Ticker;
+import 'package:flutter/services.dart'
+    show UndoDirection, UndoManager, UndoManagerClient;
 
 import 'dart:math' as math;
 
@@ -73,7 +76,7 @@ class DiaryInputModal extends StatefulWidget {
 }
 
 class _DiaryInputModalState extends State<DiaryInputModal>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, UndoManagerClient {
   late final TextEditingController _buffer;
   TextEditingController? _frozen;
   final _focus = FocusNode();
@@ -98,11 +101,104 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   final _voiceField = GlobalKey();
   void _beginEdit() {
     if (_operation || !_used || _listening || _editing) return;
+    _resetEdits();
     setState(() => _editing = true);
     // Request focus on the mounted editor, including taps on the pen.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _editing && !_focus.hasFocus) _focus.requestFocus();
     });
+  }
+
+  // Steps made with the keyboard since this edit began. The first one is the
+  // spoken text, so undo can never go behind it and erase what was said.
+  final _edits = <TextEditingValue>[];
+  int _editAt = 0;
+  bool _stepping = false;
+  Timer? _editGroup;
+  @override
+  bool get canUndo =>
+      _editing &&
+      !_operation &&
+      _edits.isNotEmpty &&
+      (_editAt > 0 || _buffer.text != _edits[_editAt].text);
+  @override
+  bool get canRedo =>
+      _editing &&
+      !_operation &&
+      _edits.isNotEmpty &&
+      _editAt < _edits.length - 1 &&
+      _buffer.text == _edits[_editAt].text;
+
+  void _resetEdits() {
+    _editGroup?.cancel();
+    _edits
+      ..clear()
+      ..add(_buffer.value.copyWith(composing: TextRange.empty));
+    _editAt = 0;
+  }
+
+  void _recordEdit() {
+    if (!_editing || _stepping || _operation || _edits.isEmpty) return;
+    final value = _buffer.value;
+    // Unconfirmed kana become one step once the conversion is settled.
+    if (value.composing.isValid && !value.composing.isCollapsed) return;
+    _commitEdit();
+    _ownPlatformUndo();
+  }
+
+  void _commitEdit() {
+    if (_buffer.text == _edits[_editAt].text) return;
+    final value = _buffer.value.copyWith(composing: TextRange.empty);
+    _edits.removeRange(_editAt + 1, _edits.length);
+    // Holding delete or typing quickly makes one step, not one per letter.
+    if (_editAt > 0 && (_editGroup?.isActive ?? false)) {
+      _edits[_editAt] = value;
+    } else {
+      _edits.add(value);
+      _editAt++;
+      _editGroup = Timer(const Duration(milliseconds: 500), () {});
+    }
+  }
+
+  void _step(int by) {
+    _editGroup?.cancel();
+    _editAt += by;
+    _stepping = true;
+    _buffer.value = _edits[_editAt];
+    _stepping = false;
+    _focus.requestFocus();
+    _ownPlatformUndo();
+    setState(() {});
+  }
+
+  @override
+  void undo() {
+    if (!canUndo) return;
+    _editGroup?.cancel();
+    _commitEdit();
+    _step(-1);
+  }
+
+  @override
+  void redo() {
+    if (canRedo) _step(1);
+  }
+
+  @override
+  void handlePlatformUndo(UndoDirection direction) =>
+      direction == UndoDirection.undo ? undo() : redo();
+
+  // The text field keeps its own history, which includes the words as they
+  // were being recognized. Send the shake and three-finger gestures here.
+  void _ownPlatformUndo() {
+    if (_focus.hasFocus) {
+      UndoManager.client = this;
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        UndoManager.setUndoState(canUndo: canUndo, canRedo: canRedo);
+      }
+    } else if (UndoManager.client == this) {
+      UndoManager.client = null;
+    }
   }
 
   void _applyEdit() {
@@ -155,12 +251,18 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     super.initState();
     _buffer = TextEditingController(text: widget.initialText);
     widget.voice.addListener(_onVoice);
-    if (_voiceMode) _billing.addListener(_accessChanged);
+    if (_voiceMode) {
+      _billing.addListener(_accessChanged);
+      _buffer.addListener(_recordEdit);
+    }
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (!_voiceMode) {
         _focus.requestFocus();
+      } else {
+        // Registered after the text field's own listener so this one wins.
+        _focus.addListener(_ownPlatformUndo);
       }
     });
   }
@@ -283,7 +385,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
 
   Future<void> _redo() async {
     if (_operation) return;
-    if (!_voiceMode || _editing) {
+    if (!_voiceMode) {
       // Clear composing text and selection together without touching the saved entry.
       _buffer.clear();
       _focus.requestFocus();
@@ -321,7 +423,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     unawaited(_stop());
   }
 
-  Widget _back(BuildContext context) => TextButton(
+  // While the keyboard is still closing this must not leave the whole screen.
+  Widget _back(BuildContext context, {bool overlay = false}) => TextButton(
     key: const ValueKey('input-close'),
     style: _voiceMode && !_editing
         ? null
@@ -330,10 +433,28 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           ),
     onPressed: _operation
         ? null
-        : _editing
+        : _editing || overlay
         ? _applyEdit
         : () => _finish(false),
     child: const FittedBox(fit: BoxFit.scaleDown, child: Text('戻る')),
+  );
+
+  Widget _steps() => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    children: [
+      IconButton(
+        key: const ValueKey('edit-undo'),
+        tooltip: '元に戻す',
+        onPressed: canUndo ? undo : null,
+        icon: const Icon(Icons.undo_rounded, size: 28),
+      ),
+      IconButton(
+        key: const ValueKey('edit-redo'),
+        tooltip: '元に戻した操作をもう一度行う',
+        onPressed: canRedo ? redo : null,
+        icon: const Icon(Icons.redo_rounded, size: 28),
+      ),
+    ],
   );
 
   @override
@@ -418,7 +539,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
           enableInteractiveSelection: !_operation,
           onTap: _voiceMode ? _beginEdit : null,
           onChanged: _voiceMode
-              ? (value) => setState(() => _editing = true)
+              ? (value) => setState(() {
+                  _editing = true;
+                  _ownPlatformUndo();
+                })
               : null,
           expands: true,
           minLines: null,
@@ -574,7 +698,11 @@ class _DiaryInputModalState extends State<DiaryInputModal>
               Expanded(
                 child: ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _buffer,
-                  builder: (context, value, _) => value.text.isEmpty
+                  builder: (context, value, _) => _voiceMode
+                      ? canUndo || canRedo
+                            ? _steps()
+                            : _back(context, overlay: true)
+                      : value.text.isEmpty
                       ? _back(context)
                       : TextButton(
                           key: const ValueKey('input-redo'),
@@ -734,6 +862,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _stopClock();
+    _editGroup?.cancel();
+    if (UndoManager.client == this) UndoManager.client = null;
     if (_voiceMode) _billing.removeListener(_accessChanged);
     widget.voice.removeListener(_onVoice);
     if (widget.voice.active || widget.voice.busy) {

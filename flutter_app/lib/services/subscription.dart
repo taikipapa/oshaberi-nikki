@@ -870,8 +870,7 @@ class Subscription extends ChangeNotifier {
       apple: store!.apple,
       now: _clock().toUtc(),
       since: since,
-      sandbox:
-          appleEnvironment != null && previous != null && !previous.isActive
+      sandbox: previous != null && !previous.isActive
           ? previous.isSandbox
           : usesSandbox,
     );

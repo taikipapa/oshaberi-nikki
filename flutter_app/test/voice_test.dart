@@ -109,26 +109,23 @@ void main() {
       voice.dispose();
     },
   );
-  test(
-    'partial-only natural ending remains visible with explicit review message',
-    () async {
-      var token = '';
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'start') {
-          token = (call.arguments as Map)['token'] as String;
-          return true;
-        }
-        return null;
-      });
-      final voice = VoiceInput();
-      await voice.start('');
-      await event({'token': token, 'text': '七十'});
-      await event({'token': token, 'done': true});
-      expect(voice.text, '七十');
-      expect(voice.message, contains('確認'));
-      voice.dispose();
-    },
-  );
+  test('partial-only natural ending stays visible without a notice', () async {
+    var token = '';
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'start') {
+        token = (call.arguments as Map)['token'] as String;
+        return true;
+      }
+      return null;
+    });
+    final voice = VoiceInput();
+    await voice.start('');
+    await event({'token': token, 'text': '七十'});
+    await event({'token': token, 'done': true});
+    expect(voice.text, '七十');
+    expect(voice.message, isNull);
+    voice.dispose();
+  });
   test('empty OS final cannot discard an already visible partial', () async {
     var token = '';
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -143,7 +140,7 @@ void main() {
     await event({'token': token, 'text': '途中の音声'});
     await event({'token': token, 'text': '', 'final': true, 'done': true});
     expect(voice.text, '既存の本文途中の音声');
-    expect(voice.message, contains('確認'));
+    expect(voice.message, isNull);
     voice.dispose();
   });
 }
