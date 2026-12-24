@@ -4,6 +4,7 @@
 - 17からの変更は [黙った後の文章と上限後のマイク](../voice-join-20261224/README.md)。
 - ソース 268f18a。通常販売・本番広告。`verify_store_bundle.py --production` 合格。アップロード鍵の署名も合格。
 - AAB SHA-256 `79b68dae8c1e670e43e53558f02138438c414a19ea6fe33cb8e9eaa4194807ca`。証跡は `~/Library/Developer/OshaberiNikkiQA/android18-268f18a/`。
+- 12月24日22:55 JSTに内部テストへ公開（本人がコーデックスに依頼）。Play Consoleで 18 (1.0.4)「内部テスターに公開」を確認。
 
 ## 使い捨てエミュレーター（API 36）での確認
 
