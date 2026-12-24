@@ -1241,6 +1241,25 @@ void main() {
         await t.pumpWidget(const SizedBox());
       });
     }
+    testWidgets('restarting the microphone adds no hint paid=$paid', (t) async {
+      await verifiedMembership(paid: paid);
+      await mount(t);
+      await open(t, 'voice');
+      expect(field(t).decoration!.hintText, isNotNull);
+      await event(tokens.single, '最初の言葉', ready: true);
+      await t.pump();
+      expect(field(t).decoration!.hintText, isNull);
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
+      await t.pump();
+      expect(field(t).decoration!.hintText, isNull);
+      await event(tokens.last, '', ready: true);
+      await t.pump();
+      expect(field(t).decoration!.hintText, isNull);
+      expect(field(t).controller!.text, '最初の言葉');
+      await t.pumpWidget(const SizedBox());
+    });
     testWidgets('voice session limit and OS completion paid=$paid', (t) async {
       await verifiedMembership(paid: paid);
       final store = await mount(t);

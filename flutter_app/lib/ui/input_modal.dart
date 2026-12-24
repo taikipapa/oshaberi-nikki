@@ -627,7 +627,9 @@ class _DiaryInputModalState extends State<DiaryInputModal>
             // A silent take leaves the stopped transcript visibly empty.
             hintText: !inlineVoice
                 ? 'ここに入力'
-                : stopped
+                // A hidden hint still takes part in the layout. Its taller
+                // fallback font would push existing words down.
+                : stopped || _buffer.text.isNotEmpty
                 ? null
                 : voicePrompts[widget.character] ?? "ゆっくり話してね",
           ),
