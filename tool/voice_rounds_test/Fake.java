@@ -13,6 +13,7 @@ public class Fake extends RecognitionService {
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override protected void onStartListening(Intent intent, Callback out) {
+        android.util.Log.i("ROUNDS", "start " + (rounds + 1));
         String steps = script[Math.min(rounds++, script.length - 1)];
         long at = 0;
         for (String step : steps.split(",")) {
@@ -34,6 +35,6 @@ public class Fake extends RecognitionService {
             }, at);
         }
     }
-    @Override protected void onCancel(Callback out) { handler.removeCallbacksAndMessages(null); }
+    @Override protected void onCancel(Callback out) { android.util.Log.i("ROUNDS", "cancel"); handler.removeCallbacksAndMessages(null); }
     @Override protected void onStopListening(Callback out) {}
 }

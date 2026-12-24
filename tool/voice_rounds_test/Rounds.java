@@ -44,6 +44,17 @@ public class Rounds extends Activity {
             return Unit.INSTANCE;
         });
         final String quiet = "50:ready,900:error:7";
+        String mode = getIntent().getStringExtra("mode");
+        if ("repeat".equals(mode)) {
+            for (int i = 0; i < 4; i++) handler.postDelayed(() -> {
+                run(60000, new String[] {"50:ready,100:partial:あめ,900:error:7", "50:ready,100:partial:です,900:end"});
+                handler.postDelayed(() -> {
+                    Log.i("ROUNDS", "REPEAT rounds=" + Fake.rounds + " done=" + count("done") + " text=" + text());
+                    bridge.cancel("t" + began);
+                }, 7000);
+            }, i * 7500L);
+            return;
+        }
         run(60000, new String[] {quiet, "50:ready,100:partial:今日は,800:end,100:result:今日は公園",
             "50:ready,900:end,50:error:6", "50:ready,100:partial:また明日,60000:end"});
         handler.postDelayed(() -> {
@@ -66,8 +77,9 @@ public class Rounds extends Activity {
             run(60000, new String[] {"50:ready,100:partial:あめ,900:error:7", "50:ready,100:partial:です,900:end"});
         }, 18000);
         handler.postDelayed(() -> {
+            // One extra round is a refused start that was retried after 250 ms.
             check("unconfirmed words stay and a missing result is replaced", count("done") == 0
-                && Fake.rounds == 3 && text().startsWith("あめです"));
+                && Fake.rounds >= 3 && Fake.rounds <= 4 && text().startsWith("あめです"));
             bridge.cancel("t" + began);
             Log.i("ROUNDS", "FINISHED failed=" + failed);
         }, 25000);

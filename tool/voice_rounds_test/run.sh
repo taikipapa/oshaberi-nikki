@@ -1,5 +1,7 @@
 #!/bin/bash
 # Usage: run.sh <output dir>. Needs one booted emulator (never a real phone).
+# Force-stopping the test app makes Android go back to the real recognizer.
+# Set voice_recognition_service again before starting it by hand.
 set -e
 cd "$(dirname "$0")/../.."; OUT=$1; mkdir -p "$OUT/c"
 SDK=~/Library/Android/sdk; BT=$SDK/build-tools/36.0.0; AJ=$SDK/platforms/android-36/android.jar
