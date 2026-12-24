@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart'
     show UndoDirection, UndoManager, UndoManagerClient;
@@ -108,6 +109,42 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       if (mounted && _editing && !_focus.hasFocus) _focus.requestFocus();
     });
   }
+
+  // Lifting the finger inside the bubble opens the editor, however long it was
+  // held. Only a gesture that actually scrolled the words is left alone.
+  final _bubble = GlobalKey();
+  int? _press;
+  double _pressOffset = 0;
+  double get _offset => _scroll.hasClients ? _scroll.offset : 0;
+  void _bubbleDown(PointerDownEvent e) {
+    _press = _press == null ? e.pointer : -1;
+    _pressOffset = _offset;
+  }
+
+  void _bubbleUp(PointerUpEvent e) {
+    final own = _press == e.pointer;
+    _press = null;
+    final box = _bubble.currentContext?.findRenderObject() as RenderBox?;
+    if (!own ||
+        box == null ||
+        !(Offset.zero & box.size).contains(box.globalToLocal(e.position)) ||
+        (_offset - _pressOffset).abs() > 1) {
+      return;
+    }
+    _beginEdit();
+  }
+
+  // Claim a held press before the field does, or it would select a word that
+  // the next key would then replace.
+  late final _holdGestures = <Type, GestureRecognizerFactory>{
+    LongPressGestureRecognizer:
+        GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+          () => LongPressGestureRecognizer(
+            duration: const Duration(milliseconds: 400),
+          ),
+          (press) => press.onLongPress = () {},
+        ),
+  };
 
   // Steps made with the keyboard since this edit began. The first one is the
   // spoken text, so undo can never go behind it and erase what was said.
@@ -603,12 +640,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 button: true,
                 enabled: enabled,
                 liveRegion: true,
-                onTap: voice.recognizing && enabled ? _pause : null,
+                onTap: showGauge && _listening ? _pause : null,
                 child: showGauge
                     ? SizedBox.expand(
                         key: const ValueKey('voice-stop'),
                         child: _ListeningGauge(
                           levels: voice.levels,
+                          // Freeze once the system stops listening by itself.
+                          onStop: _pause,
+                          live: !finishing,
                           color: micColor,
                         ),
                       )
@@ -762,10 +802,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
             ? dialog
             : Material(
                 type: MaterialType.transparency,
-                child: GestureDetector(
+                child: Listener(
                   behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTap: _listening && !finishing ? _pause : null,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -794,37 +832,48 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                       if (!tight) ...[
                         Positioned.fromRect(
                           rect: scene.bubbleRect,
-                          child: DecoratedBox(
-                            key: const ValueKey('voice-comment'),
-                            decoration: BoxDecoration(
-                              color: DiaryTheme.colours(context).card,
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: DiaryTheme.colours(context).border,
-                              ),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(1),
-                              child: Column(
-                                children: [
-                                  if (showMessage)
-                                    SizedBox(
-                                      height: 36,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          voice.message!,
-                                          textAlign: TextAlign.center,
+                          child: Listener(
+                            key: _bubble,
+                            onPointerDown: showPen ? _bubbleDown : null,
+                            onPointerUp: showPen ? _bubbleUp : null,
+                            onPointerCancel: (_) => _press = null,
+                            child: RawGestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              gestures: showPen ? _holdGestures : const {},
+                              child: DecoratedBox(
+                                key: const ValueKey('voice-comment'),
+                                decoration: BoxDecoration(
+                                  color: DiaryTheme.colours(context).card,
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    color: DiaryTheme.colours(context).border,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(1),
+                                  child: Column(
+                                    children: [
+                                      if (showMessage)
+                                        SizedBox(
+                                          height: 36,
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              voice.message!,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                      Expanded(
+                                        child: IgnorePointer(
+                                          ignoring: _listening,
+                                          child: field,
                                         ),
                                       ),
-                                    ),
-                                  Expanded(
-                                    child: IgnorePointer(
-                                      ignoring: _listening,
-                                      child: field,
-                                    ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -877,8 +926,45 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   }
 }
 
+// Reacts when a finger that came down inside is also lifted inside, whatever
+// it did in between and however long it stayed.
+class _LiftArea extends StatefulWidget {
+  const _LiftArea({required this.onLift, required this.child});
+  final VoidCallback onLift;
+  final Widget child;
+  @override
+  State<_LiftArea> createState() => _LiftAreaState();
+}
+
+class _LiftAreaState extends State<_LiftArea> {
+  int? _pointer;
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.opaque,
+    onPointerDown: (e) => _pointer = e.pointer,
+    onPointerCancel: (_) => _pointer = null,
+    onPointerUp: (e) {
+      final own = _pointer == e.pointer;
+      _pointer = null;
+      final box = context.findRenderObject()! as RenderBox;
+      if (own &&
+          (Offset.zero & box.size).contains(box.globalToLocal(e.position))) {
+        widget.onLift();
+      }
+    },
+    child: widget.child,
+  );
+}
+
 class _ListeningGauge extends StatefulWidget {
-  const _ListeningGauge({required this.levels, required this.color});
+  const _ListeningGauge({
+    required this.levels,
+    required this.live,
+    required this.onStop,
+    required this.color,
+  });
+  final bool live;
+  final VoidCallback onStop;
   final Stream<double> levels;
   final Color color;
   @override
@@ -896,6 +982,7 @@ class _ListeningGaugeState extends State<_ListeningGauge>
   final gate = VoiceNoiseGate();
 
   void sample(double level) {
+    if (!widget.live) return;
     final voice = gate.apply(level);
     if (reduceMotion) {
       history.push(voice);
@@ -914,9 +1001,13 @@ class _ListeningGaugeState extends State<_ListeningGauge>
   void didChangeDependencies() {
     super.didChangeDependencies();
     reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) {
+    if (reduceMotion) history.columns = VoiceMeterHistory.capacity;
+    _flow();
+  }
+
+  void _flow() {
+    if (reduceMotion || !widget.live) {
       ticker.stop();
-      history.columns = VoiceMeterHistory.capacity;
     } else if (!ticker.isActive) {
       history.resetClock();
       ticker.start();
@@ -930,41 +1021,57 @@ class _ListeningGaugeState extends State<_ListeningGauge>
       subscription.cancel();
       subscription = widget.levels.listen(sample);
     }
+    if (widget.live != oldWidget.live) _flow();
   }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 44,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: DiaryTheme.colours(context).accent.withValues(alpha: .09),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  key: const ValueKey('voice-wave'),
-                  painter: _VoiceWave(history, widget.color),
+    child: _LiftArea(
+      onLift: widget.onStop,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 44,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: DiaryTheme.colours(context).accent
+                    .withValues(alpha: .09),
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 6,
+                ),
+                child: RepaintBoundary(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        key: const ValueKey('voice-wave'),
+                        painter: _VoiceWave(
+                          history,
+                          widget.live
+                              ? widget.color
+                              : widget.color.withValues(alpha: .2),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        Positioned(
-          right: 6,
-          bottom: 0,
-          child: IgnorePointer(
+          Positioned(
+            right: 6,
+            bottom: 0,
             child: Icon(Icons.mic_off_rounded, size: 32, color: widget.color),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
   @override

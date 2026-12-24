@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,7 +91,6 @@ void main() {
   final capacities = <int>[], longForms = <bool>[];
   String finalText = '';
   Completer<bool>? permission;
-  Completer<void>? stopDelay;
   Future<void> event(
     String token,
     String text, {
@@ -152,10 +152,7 @@ void main() {
         longForms.add((call.arguments as Map)['longForm'] as bool);
         return permission?.future ?? true;
       }
-      if (call.method == 'stop') {
-        if (stopDelay != null) await stopDelay!.future;
-        await event(token, finalText, done: true);
-      }
+      if (call.method == 'cancel') await event(token, '遅れた結果', done: true);
       return null;
     });
     messenger.setMockMethodCallHandler(instanceManager.channel, (call) async {
@@ -668,9 +665,11 @@ void main() {
       await event(old, '\u53e4\u3044\u78ba\u5b9a', done: true);
       await t.pump();
       expect(field(t).controller!.text, isEmpty);
-      await event(tokens.last, '\u65b0\u3057\u3044\u672c\u6587');
+      await event(
+        tokens.last,
+        '\u65b0\u3057\u3044\u672c\u6587\u306e\u78ba\u5b9a',
+      );
       await t.pump();
-      finalText = '\u65b0\u3057\u3044\u672c\u6587\u306e\u78ba\u5b9a';
       await t.tap(stop);
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('input-ok')));
@@ -866,8 +865,7 @@ void main() {
       final store = await mount(t);
       await open(t, mode);
       if (mode == 'voice') {
-        finalText = '残したい本文';
-        await event(tokens.single, '残したい', ready: true);
+        await event(tokens.single, '残したい本文', ready: true);
         await t.pump();
       } else {
         await t.enterText(find.byKey(const ValueKey('modal-input')), '残したい本文');
@@ -902,10 +900,9 @@ void main() {
       await mount(t);
       await open(t, 'voice');
       Future<void> take(String text) async {
-        finalText = text;
         await event(tokens.last, text, ready: true);
         await t.pump();
-        await t.tap(find.byKey(const ValueKey('voice-stop')));
+        await t.tap(find.byKey(const ValueKey('voice-wave')));
         await t.pumpAndSettle();
       }
 
@@ -1081,11 +1078,13 @@ void main() {
         await event(original, part, level: 0);
         await t.pumpAndSettle();
         finalText = '$part\nまた行こう。';
+        await event(original, finalText);
+        await t.pump();
         expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
         if (small) {
-          await t.tapAt(paid ? originalRect.center : const Offset(25, 540));
+          await t.tap(find.byIcon(Icons.mic_off_rounded));
         } else {
-          await t.tapAt(t.getTopLeft(f) + const Offset(50, 36));
+          await t.tap(wave);
         }
         await t.pumpAndSettle();
         expect(field(t).readOnly, isFalse);
@@ -1228,6 +1227,8 @@ void main() {
           await t.pumpAndSettle();
           expect(field(t).controller!.text, '$corrected夕日もきれい');
           finalText = '夕日もきれいだった。';
+          await event(second, finalText);
+          await t.pump();
           await t.tap(stop);
           await t.pumpAndSettle();
           expect(store.attempts, isEmpty);
@@ -1302,47 +1303,34 @@ void main() {
   });
 
   for (final paid in [false, true]) {
-    for (final automatic in [false, true]) {
-      testWidgets(
-        'voice stop skips start mic paid=$paid automatic=$automatic',
-        (t) async {
-          if (paid) await verifiedMembership();
-          await mount(t);
-          await open(t, 'voice');
-          final id = tokens.single;
-          await event(id, '途中', ready: true);
-          await t.pump();
-          final wave = find.byKey(const ValueKey('voice-wave'));
-          final original = t.getRect(wave);
-          finalText = '確定した本文';
-          if (automatic) {
-            await event(id, '途中', ending: true);
-          } else {
-            stopDelay = Completer<void>();
-            addTearDown(() => stopDelay = null);
-            await t.tap(wave);
-          }
-          for (final ms in [0, 16, 150, 350]) {
-            await t.pump(Duration(milliseconds: ms));
-            expect(t.getRect(wave), original);
-            expect(find.byIcon(Icons.mic), findsNothing);
-            expect(find.byKey(const ValueKey('input-ok')), findsNothing);
-          }
-          if (automatic) {
-            await event(id, finalText, done: true);
-          } else {
-            stopDelay!.complete();
-          }
-          await t.pump();
-          await t.pump();
-          expect(wave, findsNothing);
-          expect(find.text('保存'), findsOneWidget);
-          expect(find.text('やり直す'), findsOneWidget);
-          expect(field(t).controller!.text, finalText);
-          await t.pumpWidget(const SizedBox());
-        },
-      );
-    }
+    testWidgets('voice stopping by itself skips start mic paid=$paid', (
+      t,
+    ) async {
+      if (paid) await verifiedMembership();
+      await mount(t);
+      await open(t, 'voice');
+      final id = tokens.single;
+      await event(id, '途中', ready: true);
+      await t.pump();
+      final wave = find.byKey(const ValueKey('voice-wave'));
+      final original = t.getRect(wave);
+      finalText = '確定した本文';
+      await event(id, '途中', ending: true);
+      for (final ms in [0, 16, 150, 350]) {
+        await t.pump(Duration(milliseconds: ms));
+        expect(t.getRect(wave), original);
+        expect(find.byIcon(Icons.mic), findsNothing);
+        expect(find.byKey(const ValueKey('input-ok')), findsNothing);
+      }
+      await event(id, finalText, done: true);
+      await t.pump();
+      await t.pump();
+      expect(wave, findsNothing);
+      expect(find.text('保存'), findsOneWidget);
+      expect(find.text('やり直す'), findsOneWidget);
+      expect(field(t).controller!.text, finalText);
+      await t.pumpWidget(const SizedBox());
+    });
   }
 
   testWidgets(
@@ -1357,8 +1345,7 @@ void main() {
         expect(field(t).controller!.text, words);
         expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
       }
-      finalText = '今日は海へ';
-      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.tap(find.byKey(const ValueKey('voice-wave')));
       await t.pumpAndSettle();
       final f = find.byKey(const ValueKey('modal-input'));
       final pen = find.byKey(const ValueKey('voice-edit-pen'));
@@ -1448,6 +1435,176 @@ void main() {
     },
   );
 
+  for (final ms in [30, 450, 700]) {
+    testWidgets(
+      'pressing anywhere in the stopped bubble for ${ms}ms opens the editor',
+      (t) async {
+        await mount(t);
+        await open(t, 'voice');
+        const words = '今日は海へ行って楽しかった';
+        await event(tokens.single, words, ready: true);
+        await t.pump();
+        // A slow press also stops listening.
+        final stop = await t.startGesture(
+          t.getCenter(find.byKey(const ValueKey('voice-wave'))),
+        );
+        await t.pump(Duration(milliseconds: ms));
+        await stop.up();
+        await t.pumpAndSettle();
+        final bubble = find.byKey(const ValueKey('voice-comment'));
+        final box = t.getRect(bubble);
+        for (final fy in [.02, .3, .6, .97]) {
+          for (final fx in [.02, .3, .7, .97]) {
+            final press = await t.startGesture(
+              Offset(box.left + box.width * fx, box.top + box.height * fy),
+            );
+            await t.pump(Duration(milliseconds: ms));
+            await press.up();
+            await t.pump(const Duration(milliseconds: 400));
+            await t.pumpAndSettle();
+            final at = '$fx $fy';
+            expect(
+              find.byKey(const ValueKey('voice-shade')),
+              findsOneWidget,
+              reason: at,
+            );
+            expect(field(t).focusNode!.hasFocus, isTrue, reason: at);
+            // No word may be left selected, or typing would replace it.
+            expect(
+              field(t).controller!.selection.isCollapsed,
+              isTrue,
+              reason: at,
+            );
+            await t.tap(find.byKey(const ValueKey('input-ok')));
+            await t.pumpAndSettle();
+            expect(field(t).controller!.text, words);
+            expect(bubble, findsOneWidget);
+          }
+        }
+        await t.pumpWidget(const SizedBox());
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
+
+  testWidgets(
+    'only lifting inside the bubble opens the editor',
+    (t) async {
+      await mount(t);
+      await open(t, 'voice');
+      const words = '今日は海へ行って楽しかった';
+      await event(tokens.single, words, ready: true);
+      await t.pump();
+      // Sliding along the gauge still stops on release.
+      await t.drag(
+        find.byKey(const ValueKey('voice-wave')),
+        const Offset(60, 5),
+      );
+      await t.pumpAndSettle();
+      final shade = find.byKey(const ValueKey('voice-shade'));
+      final box = t.getRect(find.byKey(const ValueKey('voice-comment')));
+      for (final wait in [0, 600]) {
+        Future<void> slide(Offset by) async {
+          final g = await t.startGesture(box.center);
+          await t.pump(Duration(milliseconds: wait));
+          await g.moveBy(by / 2);
+          await g.moveBy(by / 2);
+          await g.up();
+          await t.pumpAndSettle();
+        }
+
+        await slide(Offset(0, box.height));
+        expect(shade, findsNothing);
+        for (final by in [const Offset(90, 0), const Offset(0, 40)]) {
+          await slide(by);
+          expect(shade, findsOneWidget, reason: '$wait $by');
+          expect(field(t).controller!.selection.isCollapsed, isTrue);
+          await t.tap(find.byKey(const ValueKey('input-ok')));
+          await t.pumpAndSettle();
+        }
+      }
+      expect(field(t).controller!.text, words);
+      await t.pumpWidget(const SizedBox());
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets('dragging stopped words scrolls without opening the editor', (
+    t,
+  ) async {
+    await mount(t);
+    await open(t, 'voice');
+    final long = List.generate(25, (i) => '散歩の記録$i').join('\n');
+    await event(tokens.single, long, ready: true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('voice-wave')));
+    await t.pumpAndSettle();
+    final scroll = field(t).scrollController!;
+    final before = scroll.offset;
+    await t.drag(
+      find.byKey(const ValueKey('modal-input')),
+      const Offset(0, 80),
+    );
+    await t.pumpAndSettle();
+    expect(scroll.offset, lessThan(before));
+    expect(find.byKey(const ValueKey('voice-shade')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('one box from gauge to icon stops listening at once', (t) async {
+    for (final ended in [false, true]) {
+      for (final part in ['gauge', 'icon', 'beside', 'corner']) {
+        await mount(t);
+        await open(t, 'voice');
+        final id = tokens.last;
+        await event(id, '今日は海へ', ready: true);
+        await listen(t);
+        final wave = find.byKey(const ValueKey('voice-wave'));
+        final box = t.getRect(find.byKey(const ValueKey('voice-stop')));
+        final icon = t.getRect(find.byIcon(Icons.mic_off_rounded));
+        for (final at in [
+          const Offset(200, 200),
+          t.getCenter(find.byKey(const ValueKey('voice-comment'))),
+          box.topCenter - const Offset(0, 4),
+          box.bottomCenter + const Offset(0, 4),
+          for (final tab in ['ホーム', 'カレンダー', 'キャラクター', '設定'])
+            t.getCenter(find.text(tab).last),
+        ]) {
+          await t.tapAt(at);
+          await t.pump(const Duration(milliseconds: 400));
+          expect(wave.hitTestable(), findsOneWidget, reason: '$at');
+        }
+        // Also while the system is finishing by itself.
+        if (ended) await event(id, '今日は海へ', ending: true);
+        await t.pump();
+        final press = await t.startGesture(switch (part) {
+          'gauge' => t.getCenter(wave),
+          'icon' => icon.center,
+          'beside' => icon.centerLeft - const Offset(200, 0),
+          _ => box.topLeft + const Offset(2, 2),
+        });
+        await t.pump(const Duration(milliseconds: 700));
+        expect(wave, findsOneWidget);
+        await press.up();
+        await t.pump();
+        await t.pump();
+        expect(wave, findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.text('保存'), findsOneWidget);
+        await event(id, '今日は海へ行った', done: true);
+        await t.pump(const Duration(seconds: 6));
+        expect(field(t).controller!.text, '今日は海へ');
+        await t.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
   testWidgets(
     'long voice draft follows the tail and allows a middle correction',
     (t) async {
@@ -1461,7 +1618,7 @@ void main() {
       final scroll = field(t).scrollController!;
       expect(scroll.position.maxScrollExtent, greaterThan(0));
       expect(scroll.offset, scroll.position.maxScrollExtent);
-      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.tap(find.byKey(const ValueKey('voice-wave')));
       await t.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp('停止中.*続けて話す')), findsOneWidget);
       await t.tap(find.byKey(const ValueKey('modal-input')));
@@ -1499,7 +1656,7 @@ void main() {
         final hint = field(t).decoration!.hintStyle!.color!;
         expect(uiContrast(hint, Colors.white), inInclusiveRange(3, 3.5));
         final padding = field(t).decoration!.contentPadding;
-        await t.tap(find.byKey(const ValueKey('voice-stop')));
+        await t.tap(find.byKey(const ValueKey('voice-wave')));
         await t.pumpAndSettle();
         expect(field(t).decoration!.hintText, isNull);
         expect(field(t).decoration!.contentPadding, padding);
@@ -1561,7 +1718,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(meter().at(10), bar);
     await capture(t, 'flow-voice', settle: false);
-    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.tap(find.byKey(const ValueKey('voice-wave')));
     await t.pumpAndSettle();
     expect(wave, findsNothing);
     // Another take starts from an empty gauge again.
@@ -1583,7 +1740,7 @@ void main() {
       await listen(t);
       expect(find.text('戻る'), findsNothing);
       expect(find.bySemanticsLabel('OK（保存）'), findsNothing);
-      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.tap(find.byKey(const ValueKey('voice-wave')));
       await t.pumpAndSettle();
       expect(find.text('戻る'), findsOneWidget);
       expect(find.text('やり直す'), findsNothing);
@@ -1697,8 +1854,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
       await capture(t, 'movie-pause$part');
     }
-    finalText = lines.last;
-    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.tap(find.byKey(const ValueKey('voice-wave')));
     await t.pumpAndSettle();
     await capture(t, 'movie-stop');
     await t.pumpWidget(const SizedBox());

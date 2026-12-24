@@ -568,7 +568,7 @@ void main() {
       },
     );
   }
-  testWidgets('input finish stops voice and saves the late final once', (
+  testWidgets('input finish stops voice and saves only the shown words once', (
     t,
   ) async {
     String? token;
@@ -590,7 +590,7 @@ void main() {
     expect(find.byKey(const ValueKey('input-ok')), findsNothing);
     await t.tap(find.byKey(const ValueKey('voice-stop')));
     await t.pump();
-    await event(token!, '最後まで確定した本文', done: true);
+    await event(token!, '遅れて届いた本文', done: true);
     await t.pumpAndSettle();
     expect(store.attempts, isEmpty);
     await t.tap(find.byKey(const ValueKey('input-ok')));
@@ -603,18 +603,18 @@ void main() {
       expect(find.byKey(const ValueKey('voice-comment')), findsOneWidget);
       expect(find.byKey(const ValueKey('result-score')), findsNothing);
       expect(
-        find.byWidgetPredicate((w) => w is Text && w.data == '最後まで確定した本文'),
+        find.byWidgetPredicate((w) => w is Text && w.data == '途中の文字'),
         findsNothing,
       );
     }
     expect(ads.returns, 1);
     ads.returning!.complete();
     await t.pumpAndSettle();
-    expect(store.state.entries['2026-12-14']!.content, '最後まで確定した本文');
+    expect(store.state.entries['2026-12-14']!.content, '途中の文字');
     expect(store.attempts.length, 1);
     await event(token!, '古い通知', done: true);
     await t.pump();
-    expect(store.state.entries['2026-12-14']!.content, '最後まで確定した本文');
+    expect(store.state.entries['2026-12-14']!.content, '途中の文字');
     await t.pumpWidget(const SizedBox());
   });
 }

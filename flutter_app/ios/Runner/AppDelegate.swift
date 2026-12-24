@@ -499,7 +499,7 @@ final class VoiceBridge {
         request?.endAudio()
         stopAnalyzer?()
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 4.5, repeats: false) { [weak self] _ in self?.finish(id) }
+        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: false) { [weak self] _ in self?.finish(id) }
     }
     private func removeTap() {
         if tapInstalled { engine?.inputNode.removeTap(onBus: 0); tapInstalled = false }

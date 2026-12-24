@@ -28,12 +28,10 @@ class VoiceInput extends ChangeNotifier {
   bool get ending => active && _ending;
 
   String? message;
-  Completer<void>? _terminal;
-  Future<void>? _stopping;
   bool get active => draft.active;
   bool get recognizing => active && _ready && !_ending;
-  bool get busy => _busy || _stopping != null;
-  bool get preparing => _busy && _stopping == null && active;
+  bool get busy => _busy;
+  bool get preparing => _busy && active;
   String get text => draft.visible;
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -65,7 +63,6 @@ class VoiceInput extends ChangeNotifier {
       draft.finish(token);
       _draftToken = null;
       _nativeToken = null;
-      if (!(_terminal?.isCompleted ?? true)) _terminal!.complete();
     }
     _notify();
   }
@@ -90,7 +87,6 @@ class VoiceInput extends ChangeNotifier {
     final nativeToken = '${DateTime.now().microsecondsSinceEpoch}-$token';
     _draftToken = token;
     _nativeToken = nativeToken;
-    _terminal = Completer<void>();
     _notify();
     try {
       final started = await channel.invokeMethod<bool>('start', {
@@ -119,47 +115,22 @@ class VoiceInput extends ChangeNotifier {
     }
   }
 
-  Future<void> stop() {
-    final current = _stopping;
-    if (current != null) return current;
-    final future = _stop();
-    _stopping = future;
-    return future.whenComplete(() {
-      _stopping = null;
-      _notify();
-    });
-  }
-
-  Future<void> _stop() async {
+  /// Stops at once and keeps exactly the words already shown. Late results
+  /// are dropped because their token is no longer current.
+  Future<void> stop() async {
     final nativeToken = _nativeToken;
     final token = _draftToken;
     if (nativeToken == null || token == null) return;
-    _busy = _ending = true;
+    draft.finish(token);
+    _draftToken = null;
+    _nativeToken = null;
+    _busy = false;
+    unawaited(
+      channel
+          .invokeMethod<void>('cancel', {'token': nativeToken})
+          .catchError((_) {}),
+    );
     _notify();
-    try {
-      await channel
-          .invokeMethod<void>('stop', {'token': nativeToken})
-          .timeout(const Duration(seconds: 1));
-      if (!(_terminal?.isCompleted ?? true)) {
-        await _terminal!.future.timeout(const Duration(seconds: 5));
-      }
-    } catch (_) {
-      // The words heard so far stay in the draft, so no notice is needed.
-    } finally {
-      // Invalidate before cancel; its callbacks cannot alter this or a new draft.
-      if (_nativeToken == nativeToken) {
-        draft.finish(token);
-        _draftToken = null;
-        _nativeToken = null;
-      }
-      try {
-        await channel
-            .invokeMethod<void>('cancel', {'token': nativeToken})
-            .timeout(const Duration(seconds: 1));
-      } catch (_) {}
-      _busy = false;
-      _notify();
-    }
   }
 
   @override

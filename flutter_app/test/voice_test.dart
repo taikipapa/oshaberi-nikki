@@ -21,7 +21,7 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
   test(
-    'late final during stop is retained; old tokens cannot edit next session',
+    'stop keeps the shown words at once and drops every later result',
     () async {
       var token = '';
       messenger.setMockMethodCallHandler(channel, (call) async {
@@ -30,9 +30,10 @@ void main() {
           token = args['token'] as String;
           return true;
         }
-        if (call.method == 'stop') {
-          await event({'token': token, 'text': '公園に行った', 'final': true});
-          await event({'token': token, 'done': true});
+        if (call.method == 'cancel') {
+          final id = args['token'];
+          await event({'token': id, 'text': '公園に行った', 'final': true});
+          await event({'token': id, 'done': true});
         }
         return null;
       });
@@ -41,19 +42,22 @@ void main() {
       final old = token;
       await event({'token': old, 'text': '公園'});
       expect(voice.text, '今日は公園');
-      await voice.stop();
-      expect(voice.text, '今日は公園に行った');
+      final stopping = voice.stop();
+      expect(voice.active, isFalse);
+      expect(voice.busy, isFalse);
+      await stopping;
+      expect(voice.text, '今日は公園');
       await voice.start(voice.text);
       await event({'token': old, 'text': '古い結果', 'final': true, 'done': true});
       expect(voice.active, isTrue);
-      expect(voice.text, '今日は公園に行った');
+      expect(voice.text, '今日は公園');
       await event({
         'token': token,
         'text': 'また明日',
         'final': true,
         'done': true,
       });
-      expect(voice.text, '今日は公園に行ったまた明日');
+      expect(voice.text, '今日は公園また明日');
       voice.dispose();
     },
   );

@@ -136,7 +136,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         stopping = true
         emit(mapOf("token" to id, "ending" to true))
         timer?.let { handler.removeCallbacks(it) }
-        timer = Runnable { finish(id) }.also { handler.postDelayed(it, 4500) }
+        timer = Runnable { finish(id) }.also { handler.postDelayed(it, 1500) }
     }
     fun stop(id: String) {
         if (token != id) return
