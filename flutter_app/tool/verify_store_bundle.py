@@ -28,7 +28,10 @@ mode = parser.add_mutually_exclusive_group(required=True)
 mode.add_argument('--owner-test', action='store_true', help='Explicit test-only build, never promote')
 mode.add_argument('--production', action='store_true',
                     help='Require normal Play sales and reject all owner-test UI')
+mode.add_argument('--investigation', action='store_true',
+                  help='Production settings plus open ad diagnostics, internal testing only')
 args = parser.parse_args()
+args.production = args.production or args.investigation
 aab = args.bundle
 root = Path(__file__).resolve().parents[1]
 gradle = (root / 'android/app/build.gradle.kts').read_text()
@@ -75,6 +78,8 @@ with zipfile.ZipFile(aab) as z:
                                               b'owner-store-status')), 'Legacy premium UI')
         require(key in binary and b'premium_monthly' in binary, 'Wrong Play product or client')
         markers = (b'owner-store-confirm', b'store-entitlement-status')
+        require((b'investigation-build' in binary) == args.investigation,
+                'Open diagnostics do not match the requested mode')
         if args.production:
             require(all(b'ca-app-pub-2833241675946579/' + unit in binary
                         for unit in (b'8906630640', b'9675384460', b'7068568270')),
@@ -89,5 +94,5 @@ with zipfile.ZipFile(aab) as z:
     require(sum(n.endswith('.webp') and "/assets/characters/" in n for n in z.namelist()) == 410,
             'Missing portraits')
 print(f'{version_name} ({version_code})  com.daitaina.oshaberinikki  Play Billing  upload signature OK')
-print('Play production' if args.production else 'Owner test', '3 ABIs, checkout, client, 410 portraits OK')
+print('Investigation only, never promote' if args.investigation else 'Play production' if args.production else 'Owner test', '3 ABIs, checkout, client, 410 portraits OK')
 print('SHA256', hashlib.sha256(aab.read_bytes()).hexdigest())

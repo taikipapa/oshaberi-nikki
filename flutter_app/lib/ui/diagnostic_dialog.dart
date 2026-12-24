@@ -213,6 +213,9 @@ class _AboutContent extends StatelessWidget {
           Text('おしゃべり日記', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           const DiaryVersionLabel(),
+          // The key is also the mark that store checks look for in the binary.
+          if (openDiagnostics)
+            const Text('確認用', key: ValueKey('investigation-build')),
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerRight,

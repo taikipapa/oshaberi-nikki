@@ -16,7 +16,7 @@
 
 ## 広告の調査用ビルド（2026-12-24 本人指定）
 
-`--dart-define=OSHABERI_OPEN_DIAGNOSTICS=true` を付けたビルドだけ 四隅の長押し後のパスワードを省く。内部テスト専用で 製品版の審査や公開に使わない。原因が分かったら この指定を外し 新しい番号で本番用を作り直す。通常のビルドでは今までどおり毎回パスワードが必要。`check_play_production.py` と `verify_premium_release.py` は決まった指定以外を拒否するため この指定が付いた候補は本番の検査に通らない。
+`--dart-define=OSHABERI_OPEN_DIAGNOSTICS=true` を付けたビルドだけ 四隅の長押し後のパスワードを省く。内部テスト専用で 製品版の審査や公開に使わない。原因が分かったら この指定を外し 新しい番号で本番用を作り直す。通常のビルドでは今までどおり毎回パスワードが必要。`check_play_production.py` と `verify_premium_release.py` は決まった指定以外を拒否するため この指定が付いた候補は本番の検査に通らない。アプリ情報に「確認用」と表示し `verify_store_bundle.py --production` は完成したAABの中の印も見て拒否する。調査用の検査は `--investigation` を使う。
 
 ## ストアの無料体験と対象可否（2026-12-22）
 
