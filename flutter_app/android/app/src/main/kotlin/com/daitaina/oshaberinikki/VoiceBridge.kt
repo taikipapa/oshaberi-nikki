@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -25,6 +26,43 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var longForm = false
     private var remainingMs = 60000L
     private var ready = false
+    // The recognizer ends by itself after a short silence. Only the person or
+    // the time limit ends the session, so another round starts in its place.
+    private var round = 0
+    private var roundAt = 0L
+    private var quickEnds = 0
+    private var watch: Runnable? = null
+
+    private fun watch(id: String, delay: Long) {
+        unwatch()
+        val current = round
+        watch = Runnable { if (token == id && round == current) again(id) }
+            .also { handler.postDelayed(it, delay) }
+    }
+    private fun unwatch() { watch?.let { handler.removeCallbacks(it) }; watch = null }
+
+    private fun again(id: String) {
+        if (token != id) return
+        if (stopping) { finish(id); return }
+        // Keep words that were shown but never confirmed in this round.
+        committed += preview
+        preview = ""
+        // Right after a stop the recognizer can still be busy, even before the
+        // first round is ready. A few short retries cover that.
+        quickEnds = if (SystemClock.elapsedRealtime() - roundAt < 700) quickEnds + 1 else 0
+        if (quickEnds > 3) { finish(id, true); return }
+        unwatch()
+        round++
+        val next = round
+        val old = recognizer
+        recognizer = null
+        old?.cancel(); old?.destroy()
+        handler.postDelayed({
+            if (token == id && round == next && !stopping) {
+                try { openRound(id) } catch (_: Exception) { finish(id, true) }
+            }
+        }, if (quickEnds == 0) 0L else 250L)
+    }
 
     private fun ready(id: String) {
         if (token != id || stopping || ready) return
@@ -61,62 +99,77 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             committed = ""
             preview = ""
             stopping = false
-            segmented = false
-            val instance = SpeechRecognizer.createSpeechRecognizer(activity)
-            recognizer = instance
-            instance.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { ready(id) }
-                override fun onBeginningOfSpeech() {
-                    ready(id)
-                }
-                override fun onRmsChanged(rmsdB: Float) {
-                    if (token != id || stopping || !ready || !rmsdB.isFinite()) return
-                    val level = ((rmsdB - 2.0) / 10.0).coerceIn(0.0, 1.0)
-                    emit(mapOf("token" to id, "level" to level))
-                }
-                override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() {
-                    if (token == id && !longForm) ending(id)
-                }
-                override fun onEvent(eventType: Int, params: Bundle?) {}
-                override fun onError(error: Int) { if (token == id) finish(id, true) }
-                override fun onPartialResults(results: Bundle?) { result(id, results, false) }
-                override fun onSegmentResults(segmentResults: Bundle) {
-                    if (token != id) return
-                    segmented = true
-                    result(id, segmentResults, true)
-                }
-                override fun onEndOfSegmentedSession() {
-                    if (token != id) return
-                    if (preview.isEmpty() && committed.isNotEmpty()) {
-                        emit(mapOf("token" to id, "text" to committed, "final" to true))
-                    }
-                    finish(id)
-                }
-                override fun onResults(results: Bundle?) {
-                    if (token != id) return
-                    // The ordinary final callback is a whole-request result.
-                    // Never append it to an already delivered segment stream.
-                    if (!segmented) result(id, results, true)
-                    finish(id)
-                }
-            })
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ja-JP")
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                // A provider may ignore these hints or provide only one result.
-                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000)
-                if (longForm && Build.VERSION.SDK_INT >= 33) {
-                    putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
-                        RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
-                }
-            }
+            quickEnds = 0
             timer = Runnable { finish(id, true) }.also { handler.postDelayed(it, 15000) }
-            instance.startListening(intent)
+            openRound(id)
             complete(true)
         } catch (_: Exception) { finish(id, true); complete(false) }
+    }
+    private fun openRound(id: String) {
+        segmented = false
+        roundAt = SystemClock.elapsedRealtime()
+        val mine = round
+        fun live() = token == id && round == mine
+        val instance = SpeechRecognizer.createSpeechRecognizer(activity)
+        recognizer = instance
+        instance.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { if (live()) { unwatch(); ready(id) } }
+            override fun onBeginningOfSpeech() { if (live()) { unwatch(); ready(id) } }
+            override fun onRmsChanged(rmsdB: Float) {
+                if (!live() || stopping || !ready || !rmsdB.isFinite()) return
+                val level = ((rmsdB - 2.0) / 10.0).coerceIn(0.0, 1.0)
+                emit(mapOf("token" to id, "level" to level))
+            }
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {
+                // The result normally follows. Do not wait forever for it.
+                if (live() && !longForm && !stopping) watch(id, 3000)
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+            override fun onError(error: Int) {
+                if (!live()) return
+                when (error) {
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
+                    SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
+                    SpeechRecognizer.ERROR_SERVER, 11 /* ERROR_SERVER_DISCONNECTED */ -> again(id)
+                    else -> finish(id, true)
+                }
+            }
+            override fun onPartialResults(results: Bundle?) { if (live()) result(id, results, false) }
+            override fun onSegmentResults(segmentResults: Bundle) {
+                if (!live()) return
+                segmented = true
+                result(id, segmentResults, true)
+            }
+            override fun onEndOfSegmentedSession() {
+                if (!live()) return
+                if (preview.isEmpty() && committed.isNotEmpty()) {
+                    emit(mapOf("token" to id, "text" to committed, "final" to true))
+                }
+                again(id)
+            }
+            override fun onResults(results: Bundle?) {
+                if (!live()) return
+                // The ordinary final callback is a whole-request result.
+                // Never append it to an already delivered segment stream.
+                if (!segmented) result(id, results, true)
+                again(id)
+            }
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ja-JP")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            // A provider may ignore these hints or provide only one result.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000)
+            if (longForm && Build.VERSION.SDK_INT >= 33) {
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
+                    RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
+            }
+        }
+        if (ready) watch(id, 8000)
+        instance.startListening(intent)
     }
     private fun result(id: String, results: Bundle?, isFinal: Boolean) {
         if (token != id) return
@@ -134,6 +187,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun ending(id: String) {
         if (token != id || stopping) return
         stopping = true
+        unwatch()
         emit(mapOf("token" to id, "ending" to true))
         timer?.let { handler.removeCallbacks(it) }
         timer = Runnable { finish(id) }.also { handler.postDelayed(it, 1500) }
@@ -143,6 +197,8 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         if (pending != null) { val reply = pending; pending = null; finish(id); reply?.invoke(false); return }
         if (stopping) return
         ending(id)
+        // Between two rounds there is nothing left to wait for.
+        if (recognizer == null) { finish(id); return }
         try { recognizer?.stopListening() } catch (_: Exception) { finish(id, true) }
     }
     fun cancel(id: String) { if (token == id) finish(id) }
@@ -150,6 +206,8 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun finish(id: String, error: Boolean = false) {
         if (token != id) return
         token = null
+        round++
+        unwatch()
         committed = ""
         preview = ""
         timer?.let { handler.removeCallbacks(it) }; timer = null

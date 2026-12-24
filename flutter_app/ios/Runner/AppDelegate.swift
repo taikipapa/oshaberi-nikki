@@ -371,6 +371,18 @@ enum LegacyReadError: Error { case invalid, missing, changed, conflict }
 import AVFoundation
 import Speech
 
+// The microphone tap runs off the main thread while requests are replaced on it.
+private final class SpeechAudio {
+    private let lock = NSLock()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    func target(_ next: SFSpeechAudioBufferRecognitionRequest?) {
+        lock.lock(); request = next; lock.unlock()
+    }
+    func append(_ buffer: AVAudioPCMBuffer) {
+        lock.lock(); request?.append(buffer); lock.unlock()
+    }
+}
+
 final class VoiceBridge {
     private var token: String?
     private var engine: AVAudioEngine?
@@ -383,6 +395,47 @@ final class VoiceBridge {
     private var cancelAnalyzer: (() -> Void)?
     private var preparing: Task<Void, Never>?
     private var ending = false
+    // A recognition request can end by itself after silence. Only the person
+    // or the time limit ends the session, so another request takes its place.
+    private let audio = SpeechAudio()
+    private var committed = ""
+    private var shown = ""
+    private var round = 0
+    private var roundAt = Date()
+    private var quickEnds = 0
+    private func again(_ id: String) {
+        guard token == id else { return }
+        guard !ending else { finish(id); return }
+        committed += shown
+        shown = ""
+        quickEnds = Date().timeIntervalSince(roundAt) < 0.7 ? quickEnds + 1 : 0
+        guard quickEnds <= 3 else { finish(id, error: true); return }
+        recognize(id)
+    }
+    private func recognize(_ id: String) {
+        round += 1
+        let mine = round
+        roundAt = Date()
+        task?.cancel()
+        request?.endAudio()
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        request.taskHint = .dictation
+        self.request = request
+        audio.target(request)
+        task = recognizer?.recognitionTask(with: request) { [weak self] result, error in
+            DispatchQueue.main.async {
+                guard let self, self.token == id, self.round == mine else { return }
+                if let result {
+                    let words = result.bestTranscription.formattedString
+                    if !words.isEmpty || !result.isFinal { self.shown = words }
+                    self.emit(["token": id, "text": self.committed + self.shown, "final": result.isFinal])
+                    if result.isFinal { self.again(id); return }
+                }
+                if error != nil { self.again(id) }
+            }
+        }
+    }
     private func meter(_ id: String, _ level: Double) {
         guard token == id, !ending else { return }
         emit(["token": id, "level": level])
@@ -463,29 +516,18 @@ final class VoiceBridge {
         try session.setCategory(.record, mode: .measurement, options: [])
         try session.setActive(true)
         let engine = AVAudioEngine()
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.shouldReportPartialResults = true
-        request.taskHint = .dictation
-        self.engine = engine; self.request = request
+        self.engine = engine
+        committed = ""; shown = ""; quickEnds = 0
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw LegacyReadError.invalid }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-            request.append(buffer)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self, audio] buffer, _ in
+            audio.append(buffer)
             let level = microphoneLevel(buffer)
             DispatchQueue.main.async { self?.meter(id, level) }
         }
         tapInstalled = true
-        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-            DispatchQueue.main.async {
-                guard let self, self.token == id else { return }
-                if let result {
-                    self.emit(["token": id, "text": result.bestTranscription.formattedString, "final": result.isFinal])
-                    if result.isFinal { self.finish(id); return }
-                }
-                if error != nil { self.finish(id, error: true) }
-            }
-        }
+        recognize(id)
         engine.prepare()
         try engine.start()
     }
@@ -521,6 +563,8 @@ final class VoiceBridge {
         preparing?.cancel()
         preparing = nil
         releaseAudio()
+        audio.target(nil)
+        round += 1
         request?.endAudio(); request = nil
         task?.cancel(); task = nil; recognizer = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
