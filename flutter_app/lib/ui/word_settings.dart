@@ -512,7 +512,7 @@ class _MistakeDialogState extends State<_MistakeDialog> {
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    title: const FitText('まちがって出る漢字'),
+    title: const FitText('まちがって出る漢字', textAlign: TextAlign.center),
     content: SizedBox(
       width: 400,
       child: TextField(

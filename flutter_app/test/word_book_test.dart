@@ -430,6 +430,14 @@ void main() {
           find.descendant(of: popup, matching: find.textContaining('追加')),
           findsNothing,
         );
+        final heading = find.descendant(
+          of: popup,
+          matching: find.text('まちがって出る漢字'),
+        );
+        expect(
+          t.getCenter(heading).dx,
+          closeTo(t.getCenter(find.byKey(const Key('mistake-text'))).dx, .5),
+        );
         await shot(t, 'mistake-add-${size.width.toInt()}');
         for (final (bad, message) in [
           ('', '漢字を入力してください'),
