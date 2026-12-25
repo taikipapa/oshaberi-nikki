@@ -969,8 +969,10 @@ void main() {
 
     await sentence('今日は泰生と公園に行きました', 1);
     await sentence('帰りにアイスを食べました', 2);
-    await sentence('明日は買い物に行きます', 3);
-    const lines = '今日は泰生と公園に行きました\n帰りにアイスを食べました\n明日は買い物に行きます';
+    await sentence('明日は雨が降りそうなので家で映画を見ます', 3);
+    const lines =
+        '今日は泰生と公園に行きました\n帰りにアイスを食べました\n'
+        '明日は雨が降りそうなので\n家で映画を見ます';
     expect(field(t).controller!.text, lines);
     await listen(t);
     await capture(t, 'voice-lines', settle: false);
@@ -1112,6 +1114,8 @@ void main() {
         await t.pumpAndSettle();
         finalText = '$part\nまた行こう。';
         await event(original, finalText);
+        // Too wide for one line, so it is divided after the comma.
+        finalText = finalText.replaceFirst('て、', 'て、\n');
         await t.pump();
         expect(find.byIcon(Icons.mic_off_rounded), findsOneWidget);
         if (small) {

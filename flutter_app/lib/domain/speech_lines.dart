@@ -19,8 +19,8 @@ class SpeechLines {
   /// A line shorter than this goes on, so "えーと" is not left alone.
   static const shortest = 10;
 
-  /// Speech without a pause breaks at the first sentence end after this.
-  static const longest = 40;
+  /// Letters in one line of the voice screen on an ordinary phone.
+  static const width = 17;
 
   VoiceNoiseGate _gate = VoiceNoiseGate();
   String _before = '';
@@ -88,27 +88,92 @@ class SpeechLines {
   );
   static final _never = RegExp('^(?:$_ending|[ーっゃゅょぁぃぅぇぉんをッャュョァィゥェォン、。！？])');
 
+  // Good places to divide a sentence that is wider than one line.
+  static final _clause = RegExp(
+    '(?:けれども|けれど|けども|けど|ので|のに|から|たら|ながら|(?:です|ます|した)が|、)\$',
+  );
+  static final _te = RegExp('(?:て|んで)\$');
+  static final _casual = RegExp('(?:った|した|んだ|いた|きた|べた|だよ|だね|たよ|たね)\$');
+  static final _particle = RegExp('(?:[はがにへとでも]|まで|より)\$');
+
+  /// Words that start a sentence although they are written in kana.
+  static final _opens = RegExp(
+    '^(?:とても|でも|もう|また|すごく|しかし|しかも|だから|それ|そして|その|あと|'
+    'ちょっと|やっぱり|めっちゃ|たくさん|いっぱい|きょう|あした)',
+  );
+  static final _solid = RegExp('^[一-鿿々ァ-ヺA-Za-z0-9０-９]');
+  static final _suffix = RegExp('^(?:[君様達方]|先生|さん|くん|ちゃん|さま|たち)');
+  static final _clauseGoesOn = RegExp('^[はがをにへもねよなのかだっん、。！？ー]');
+  // 待って来る and 持って行く are one phrase.
+  static final _helper = RegExp('^[来行見欲下頂貰置]');
+
+  /// How well a line may end at [at]. Zero is inside a word or phrase.
+  static int _place(String raw, int from, int at) {
+    final said = raw.substring(math.max(from, at - 8), at);
+    final next = raw.substring(at, math.min(raw.length, at + 8));
+    if (_ended.hasMatch(said) && !_continues.hasMatch(next)) return 30;
+    final opens = _opens.hasMatch(next);
+    if (_clause.hasMatch(said) && (opens || !_clauseGoesOn.hasMatch(next))) {
+      return 20;
+    }
+    if (_suffix.hasMatch(next)) return 0;
+    if (said.endsWith('を')) return 8;
+    if (!opens && !_solid.hasMatch(next)) return 0;
+    if (_te.hasMatch(said)) return _helper.hasMatch(next) ? 0 : 18;
+    if (_casual.hasMatch(said)) return opens ? 28 : 12;
+    return _particle.hasMatch(said) ? 8 : 0;
+  }
+
   String _render() {
     final raw = _raw;
-    final cuts = {for (final mark in _marks) _tidy(raw, mark.at)};
-    final out = StringBuffer();
-    var line = _before.length;
-    if (line >= shortest && raw.isNotEmpty) {
-      out.write('\n');
-      line = 0;
+    if (raw.isEmpty) return '';
+    final pauses = {for (final mark in _marks) _tidy(raw, mark.at)};
+    final cuts = <int>{};
+    var from = 0;
+    var used = _before.length;
+    if (used >= shortest) {
+      if (raw[0] != '\n') cuts.add(0);
+      used = 0;
     }
-    for (var i = 0; i < raw.length; i++) {
-      final paused = line >= shortest && cuts.contains(i);
-      if (paused ||
-          line >= longest &&
-              _ended.hasMatch(raw.substring(math.max(0, i - 8), i)) &&
-              !_continues.hasMatch(raw.substring(i))) {
-        out.write('\n');
-        line = 0;
+    for (var i = 1; i < raw.length; i++) {
+      // A recognizer may divide lines itself.
+      if (raw[i] == '\n') continue;
+      if (raw[i - 1] == '\n') {
+        from = i;
+        used = 0;
+        continue;
       }
-      if (line == 0 && raw[i] == ' ') continue;
+      final line = used + i - from;
+      final place = _place(raw, from, i);
+      int? cut;
+      if (line >= shortest && (pauses.contains(i) || place == 30)) {
+        cut = i;
+      } else if (line >= width) {
+        // The next letter would leave the line. Go back to the best place,
+        // away from both ends so neither part is a scrap.
+        var best = 0;
+        for (var k = from + 1; k <= i; k++) {
+          final length = used + k - from;
+          if (length < 5) continue;
+          final worth = pauses.contains(k) ? 25 : _place(raw, from, k);
+          if (worth == 0) continue;
+          final score = 40 + worth - (length - 12).abs() * 2;
+          if (score >= best) {
+            best = score;
+            cut = k;
+          }
+        }
+      }
+      if (cut == null) continue;
+      cuts.add(cut);
+      from = i = cut;
+      used = 0;
+    }
+    final out = StringBuffer();
+    for (var i = 0; i < raw.length; i++) {
+      if (cuts.contains(i)) out.write('\n');
+      if (raw[i] == ' ' && cuts.contains(i)) continue;
       out.write(raw[i]);
-      line++;
     }
     return out.toString();
   }

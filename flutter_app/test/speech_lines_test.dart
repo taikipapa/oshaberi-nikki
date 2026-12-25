@@ -29,12 +29,12 @@ void main() {
     speak(600);
     expect(lines.words('今日は泰生と公園に行きました帰りに'), '今日は泰生と公園に行きました\n帰りに');
     speak();
-    lines.words('今日は泰生と公園に行きました帰りにアイスを食べました');
+    lines.words('今日は泰生と公園に行きました帰りに駅でアイスを');
     quiet(600);
     speak(600);
     expect(
-      lines.words('今日は泰生と公園に行きました帰りにアイスを食べましたおいしい'),
-      '今日は泰生と公園に行きました\n帰りにアイスを食べましたおいしい',
+      lines.words('今日は泰生と公園に行きました帰りに駅でアイスを食べた'),
+      '今日は泰生と公園に行きました\n帰りに駅でアイスを食べた',
     );
   });
 
@@ -85,18 +85,50 @@ void main() {
     expect(lines.words('今日は泰生と公園へ行きました帰りにアイス'), '今日は泰生と公園へ行きました\n帰りにアイス');
   });
 
-  test('long speech without a pause breaks after a sentence only', () {
-    const long = '今日は朝から家族みんなで少し遠くにある大きな公園まで車で出かけてお弁当を食べました';
-    expect(long.length, greaterThan(SpeechLines.longest));
-    expect(lines.words(long), long);
-    expect(lines.words('$longが少し'), '$longが少し');
-    expect(lines.words('$longけど少し'), '$longけど少し');
-    expect(lines.words('$long帰りに'), '$long\n帰りに');
-    expect(lines.words('$longで'), '$longで');
-    expect(lines.words('$longでも少し'), '$long\nでも少し');
-    expect(lines.words('$longよね帰りに'), '$longよね\n帰りに');
-    lines.begin('');
-    expect(lines.words('楽しいです明日も行きます'), '楽しいです明日も行きます');
+  // Said in one breath. Every line fits the voice screen.
+  for (final spoken in [
+    '今日は公園に行きました\nとても楽しかったです',
+    '今日は朝から家族みんなで\n少し遠くにある大きな公園まで\n車で出かけてお弁当を食べました',
+    '朝起きたら雨が降っていたので\n家でゆっくり映画を見ました\nでも午後から晴れたので\n散歩に行きました',
+    '仕事が忙しくて疲れたけど\n友達とご飯を食べに行けたから\n元気になりました',
+    '今日は食べ物を買いに行って\n引っ越しの準備をしました\n男の子が手伝ってくれました',
+    '今日はコーヒーを飲みながら\n本を読みました\nすごく面白かったですが\n少し難しかったです',
+    '田中先生と佐藤君たちが家に来たので\nみんなでゲームをしました\n負けて悔しかった',
+    '今日は天気がよかったから\n公園に行ったとても楽しかった\nまた行きたいなと思った',
+    '楽しいです明日も行きます',
+  ]) {
+    test('one breath reads well: ${spoken.split('\n').first}', () {
+      final raw = spoken.replaceAll('\n', '');
+      for (var i = 1; i < raw.length; i++) {
+        final shown = lines.words(raw.substring(0, i));
+        expect(shown.replaceAll('\n', ''), raw.substring(0, i));
+      }
+      expect(lines.words(raw), spoken);
+      for (final line in spoken.split('\n')) {
+        expect(line.length, lessThanOrEqualTo(SpeechLines.width));
+      }
+    });
+  }
+
+  test('a sentence that goes on is not cut after its verb', () {
+    const said = '今日は公園に行きました';
+    for (final more in ['が', 'けど', 'から', 'って', 'で', 'よ']) {
+      expect(lines.words('$said$more'), '$said$more');
+    }
+    expect(lines.words('$saidよね帰りに'), '$saidよね\n帰りに');
+    expect(lines.words('$saidでも雨'), '$said\nでも雨');
+  });
+
+  test('lines the recognizer divided are not divided twice', () {
+    expect(lines.words('海まで散歩した。\nまた行こう。'), '海まで散歩した。\nまた行こう。');
+    expect(lines.words('今日は公園に行きました\n楽しい'), '今日は公園に行きました\n楽しい');
+  });
+
+  test('five minutes of speech stays fast', () {
+    final raw = '今日は朝から家族みんなで少し遠くの公園まで出かけて' * 80;
+    final watch = Stopwatch()..start();
+    lines.words(raw);
+    expect(watch.elapsedMilliseconds, lessThan(200));
   });
 
   test('speaking again continues on a new line unless the line is short', () {
