@@ -18,9 +18,7 @@ class RegisteredWord {
 }
 
 const wordsKey = 'voiceWords';
-const wordLimit = 100;
 const wordLength = 30;
-const mistakeLimit = 20;
 
 String toHiragana(String text) => String.fromCharCodes([
   for (final c in text.runes) c >= 0x30a1 && c <= 0x30f6 ? c - 0x60 : c,
@@ -45,7 +43,6 @@ List<RegisteredWord> readWords(Object? stored) {
   final words = <String, RegisteredWord>{};
   if (stored is List) {
     for (final item in stored) {
-      if (words.length == wordLimit) break;
       if (item is! Map) continue;
       final word = item['word'], reading = item['reading'];
       if (word is String &&
@@ -71,9 +68,7 @@ List<RegisteredWord> readWords(Object? stored) {
         word.word,
         word.reading,
         List.unmodifiable(
-          word.mistakes
-              .where((text) => validMistake(text) && taken.add(text))
-              .take(mistakeLimit),
+          word.mistakes.where((text) => validMistake(text) && taken.add(text)),
         ),
       ),
   ]);

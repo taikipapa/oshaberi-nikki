@@ -142,7 +142,7 @@ void main() {
         },
     ];
     final words = readWords(many);
-    expect(words.length, wordLimit);
+    expect(words.length, 121); // No limit, only the repeated reading left out.
     expect(words.first.word, '優菜');
   });
 
@@ -356,6 +356,13 @@ void main() {
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         await tap(t, 'setting-words');
+        final sample = find.byKey(const ValueKey('word-sample'));
+        expect(sample, findsOneWidget);
+        expect(
+          find.descendant(of: sample, matching: find.text('まちがって出る漢字')),
+          findsOneWidget,
+        );
+        await shot(t, 'sample-${size.width.toInt()}');
         await tap(t, 'word-add');
         if (large) {
           t.view.viewInsets = const FakeViewPadding(bottom: 336);
@@ -384,6 +391,9 @@ void main() {
         await tap(t, 'word-save');
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.text('ゆうな'), findsOneWidget);
+        expect(sample, findsNothing);
+        expect(find.textContaining('例'), findsNothing);
+        expect(find.textContaining('個'), findsNothing);
         await tap(t, 'word-add');
         await t.enterText(word, '夕菜');
         await t.enterText(reading, 'ゆうな');
@@ -405,7 +415,8 @@ void main() {
         // Mistakes stay closed until the word is opened, then join one by one.
         expect(find.text('まちがって出る漢字'), findsNothing);
         await tap(t, 'word-ゆな');
-        expect(find.text('まちがって出る漢字'), findsOneWidget);
+        expect(find.text('まちがって出る漢字を追加'), findsOneWidget);
+        expect(find.text('まちがって出る漢字'), findsNothing);
         List<String> mistakes() =>
             registeredWords(store.state.settings).last.mistakes;
         final text = find.byKey(const ValueKey('mistake-text'));
@@ -433,6 +444,7 @@ void main() {
         await t.enterText(text, '結奈');
         await tap(t, 'mistake-save');
         expect(mistakes(), ['由奈子', '結奈']);
+        expect(find.text('まちがって出る漢字'), findsOneWidget);
         await shot(t, 'open-${size.width.toInt()}');
         // Correcting the word keeps its list, and one item can be removed.
         await tap(t, 'word-edit-ゆな');
@@ -442,7 +454,7 @@ void main() {
         await tap(t, 'mistake-delete-由奈子');
         expect(mistakes(), ['結奈']);
         await tap(t, 'word-ゆいな');
-        expect(find.text('まちがって出る漢字'), findsNothing);
+        expect(find.textContaining('まちがって出る漢字'), findsNothing);
         await tap(t, 'word-edit-ゆいな');
         await tap(t, 'word-delete');
         expect(registeredWords(store.state.settings).single.word, '優菜');
@@ -546,7 +558,7 @@ void main() {
       });
     }
 
-    testWidgets('one hundred words is the limit', (t) async {
+    testWidgets('more than one hundred words can be registered', (t) async {
       final store = ThemeStore();
       await store.updateSettings(
         (_) => {
@@ -563,9 +575,12 @@ void main() {
       );
       await mount(t, store, true, const Size(393, 852), 1);
       await tap(t, 'setting-words');
-      expect(find.text('登録は100個までです'), findsOneWidget);
       await tap(t, 'word-add');
+      await t.enterText(find.byKey(const ValueKey('word-text')), '優菜');
+      await t.enterText(find.byKey(const ValueKey('word-reading')), 'ゆうな');
+      await tap(t, 'word-save');
       expect(find.byType(AlertDialog), findsNothing);
+      expect(registeredWords(store.state.settings), hasLength(101));
     });
   });
 }

@@ -5,6 +5,7 @@ import '../domain/word_book.dart';
 import '../services/subscription.dart';
 import 'fit_text.dart';
 import 'settings_divider.dart';
+import 'theme.dart';
 import 'theme_settings.dart' show showPremiumOffer;
 
 /// Only members can open this page. Words stay on the device after the plan
@@ -121,10 +122,11 @@ class _WordSettingsState extends State<WordSettings> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const FitText(
-                  'まちがって出る漢字',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
+                if (word.mistakes.isNotEmpty)
+                  const FitText(
+                    'まちがって出る漢字',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 for (final text in word.mistakes)
                   Row(
                     children: [
@@ -137,22 +139,19 @@ class _WordSettingsState extends State<WordSettings> {
                       ),
                     ],
                   ),
-                if (word.mistakes.length < mistakeLimit)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: ValueKey('mistake-add-$id'),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.only(right: 12),
-                        minimumSize: const Size(0, 48),
-                      ),
-                      onPressed: () => _addMistake(word),
-                      icon: const Icon(Icons.add, size: 20),
-                      label: const FitText('漢字を追加'),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: ValueKey('mistake-add-$id'),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.only(right: 12),
+                      minimumSize: const Size(0, 48),
                     ),
-                  )
-                else
-                  const FitText('登録は$mistakeLimit個までです'),
+                    onPressed: () => _addMistake(word),
+                    icon: const Icon(Icons.add, size: 20),
+                    label: const FitText('まちがって出る漢字を追加'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -164,7 +163,6 @@ class _WordSettingsState extends State<WordSettings> {
   @override
   Widget build(BuildContext context) {
     final words = registeredWords(widget.store.state.settings);
-    final full = words.length >= wordLimit;
     return Scaffold(
       appBar: AppBar(
         bottom: const SettingsDivider(),
@@ -186,7 +184,7 @@ class _WordSettingsState extends State<WordSettings> {
                       children: [
                         _fit(
                           const Text(
-                            'よく使う言葉を登録すると\n音声入力でその言葉になります\n\n例 ゆうな → 優菜',
+                            'よく使う言葉を登録すると\n音声入力でその言葉になります',
                             style: TextStyle(height: 1.45),
                           ),
                         ),
@@ -209,8 +207,8 @@ class _WordSettingsState extends State<WordSettings> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        Text('${words.length} / $wordLimit個'),
-                        const Divider(height: 17),
+                        const Divider(height: 1),
+                        if (words.isEmpty) const _Sample(),
                         for (final word in words) _item(word),
                       ],
                     ),
@@ -225,9 +223,9 @@ class _WordSettingsState extends State<WordSettings> {
                       style: FilledButton.styleFrom(
                         textStyle: Theme.of(context).textTheme.labelLarge,
                       ),
-                      onPressed: full ? null : () => _edit(),
+                      onPressed: () => _edit(),
                       icon: const Icon(Icons.add),
-                      label: FitText(full ? '登録は$wordLimit個までです' : '言葉を追加'),
+                      label: const FitText('言葉を追加'),
                     ),
                   ),
                 ),
@@ -236,6 +234,42 @@ class _WordSettingsState extends State<WordSettings> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shows what an entry looks like until the first word is registered.
+class _Sample extends StatelessWidget {
+  const _Sample();
+  @override
+  Widget build(BuildContext context) {
+    final muted = DiaryTheme.colours(context).muted;
+    return Column(
+      key: const ValueKey('word-sample'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          textColor: muted,
+          title: const FitText('例　優菜'),
+          subtitle: const FitText('ゆうな'),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 16, bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FitText(
+                'まちがって出る漢字',
+                style: TextStyle(color: muted, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              FitText('優奈', style: TextStyle(color: muted)),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -327,7 +361,6 @@ class _WordDialogState extends State<_WordDialog> {
         } else if (at >= 0) {
           words[at] = item;
         } else {
-          if (words.length >= wordLimit) throw StateError('Word limit');
           words.add(item);
         }
         return {wordsKey: storedWords(words)};
@@ -479,7 +512,7 @@ class _MistakeDialogState extends State<_MistakeDialog> {
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    title: const FitText('漢字を追加'),
+    title: const FitText('まちがって出る漢字を追加'),
     content: SizedBox(
       width: 400,
       child: TextField(
@@ -487,11 +520,7 @@ class _MistakeDialogState extends State<_MistakeDialog> {
         controller: _text,
         autofocus: true,
         textInputAction: TextInputAction.done,
-        decoration: InputDecoration(
-          labelText: 'まちがって出る漢字',
-          errorText: _error,
-          errorMaxLines: 2,
-        ),
+        decoration: InputDecoration(errorText: _error, errorMaxLines: 2),
       ),
     ),
     actions: [
