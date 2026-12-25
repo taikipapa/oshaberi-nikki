@@ -583,8 +583,6 @@ void main() {
     final store = await mount(t, phase: 'content', ads: ads);
     await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('voice-start')));
-    await t.pumpAndSettle();
     await event(token!, '途中の文字');
     await t.pump();
     expect(find.byKey(const ValueKey('input-ok')), findsNothing);

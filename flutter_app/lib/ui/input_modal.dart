@@ -293,6 +293,9 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   }
 
   bool get _voiceMode => widget.mode == 'voice';
+  // Choosing voice input is the request to listen. Show the gauge from the
+  // first frame, not a start microphone that would only flash past.
+  late bool _opening = _voiceMode;
   @override
   void initState() {
     super.initState();
@@ -310,12 +313,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       } else {
         // Registered after the text field's own listener so this one wins.
         _focus.addListener(_ownPlatformUndo);
+        _startTake();
+        if (!_listening) setState(() => _opening = false);
       }
     });
   }
 
   void _onVoice() {
     if (!mounted) return;
+    if (widget.voice.recognizing || !widget.voice.active) _opening = false;
     if (_listening) {
       _syncClock();
       final text = widget.voice.text;
@@ -574,7 +580,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         : micColor;
     // Keep the gauge mounted until the final transcript and stop callback
     // have both arrived. Never show the start microphone in between.
-    final showGauge = voice.recognizing || voice.ending || _pausing;
+    final showGauge = _opening || voice.recognizing || voice.ending || _pausing;
     final stopped = _used && !voice.active && !_listening && !finishing;
     final showPen = inlineVoice && stopped;
     const diameter = 124.0;
@@ -673,7 +679,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                           levels: voice.levels,
                           // Freeze once the system stops listening by itself.
                           onStop: _pause,
-                          live: !finishing,
+                          live: !finishing && !_opening,
                           color: micColor,
                         ),
                       )
@@ -716,7 +722,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                         ),
                       ),
               ),
-              if (!_used || stopped)
+              if ((!_used && !_opening) || stopped)
                 Positioned(
                   left: 0,
                   bottom: 0,

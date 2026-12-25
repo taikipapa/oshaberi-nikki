@@ -378,7 +378,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                   final row = Row(
                     children: [
                       CircleAvatar(
-                        radius: compact ? 15 : 21,
+                        radius: compact ? 13 : 17,
                         backgroundColor: colours.selected,
                         foregroundColor:
                             uiContrast(
@@ -388,36 +388,39 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                                 3
                             ? theme.colorScheme.primary
                             : uiForeground(colours.selected),
-                        child: Icon(icon, size: compact ? 20 : 24),
+                        child: Icon(icon, size: compact ? 17 : 20),
                       ),
                       SizedBox(width: compact ? 10 : 14),
                       Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  fontSize: compact ? 15 : 17,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
-                                ),
-                              ),
-                              if (!compact && !interactive) ...[
-                                const SizedBox(height: 3),
+                        // Keeps a visible gap to the rows above and below.
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  detail,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.35,
+                                  name,
+                                  style: TextStyle(
+                                    fontSize: compact ? 15 : 16,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.3,
                                   ),
                                 ),
+                                if (!compact && !interactive) ...[
+                                  Text(
+                                    detail,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -461,7 +464,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                     children: [
                       Expanded(
                         flex: !active && !compact
-                            ? 2
+                            ? 3
                             : (thanking || compact ? 3 : 5),
                         child: Center(
                           child: FittedBox(
@@ -501,7 +504,11 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                         ),
                       ),
                       Expanded(
-                        flex: compact ? 8 : 9,
+                        flex: compact
+                            ? 8
+                            : active
+                            ? 9
+                            : 17,
                         child: Column(
                           children: [
                             for (final item in _benefits) benefit(item),
@@ -524,19 +531,18 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                         ),
                       if (live &&
                           !active &&
-                          (pending ||
-                              _billing.problem != null ||
-                              offer == null))
+                          ((pending && !purchasing) ||
+                              _billing.problem != null))
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             !purchasing && pending
                                 ? 'お支払いの承認を待っています'
-                                : _billing.problem ?? '購入条件はストアで確認します',
+                                : _billing.problem!,
                             textAlign: TextAlign.center,
                           ),
                         ),
-                      SizedBox(height: compact ? 6 : 18),
+                      SizedBox(height: compact ? 6 : 12),
                       if (active) ...[
                         SizedBox(
                           height: 48,

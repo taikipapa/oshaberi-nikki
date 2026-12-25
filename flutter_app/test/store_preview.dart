@@ -243,8 +243,6 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('voice-start')));
-    await t.pumpAndSettle();
     for (var i = 0; i < 90; i++) {
       final level =
           (.18 + .8 * (math.sin(i * .31) * math.sin(i * .83)).abs()) *

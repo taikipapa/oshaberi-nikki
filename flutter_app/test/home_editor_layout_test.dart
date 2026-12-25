@@ -586,8 +586,6 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('voice-start')));
-    await t.pumpAndSettle();
     Future<void> event(String text, {bool done = false}) async {
       final complete = Completer<void>();
       messenger.handlePlatformMessage(
@@ -1009,8 +1007,6 @@ void main() {
     });
     await capture('choice');
     await t.tap(find.byKey(const ValueKey('choose-voice')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('voice-start')));
     await t.pumpAndSettle();
     final finalReceived = Completer<void>();
     messenger.handlePlatformMessage(

@@ -6,7 +6,9 @@ import 'grid_order.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide Fake;
 import 'package:oshaberi_nikki/services/subscription.dart';
@@ -82,6 +84,78 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  for (final paid in [false, true]) {
+    testWidgets('benefits keep a gap between every row paid=$paid', (t) async {
+      final old = subscription;
+      final api = Fake(true);
+      if (paid) api.current = info(apple: true);
+      final c = Subscription(api, sales: true, clock: () => start);
+      useSubscriptionForTest(c);
+      addTearDown(() {
+        c.dispose();
+        useSubscriptionForTest(old);
+      });
+      await c.refresh();
+      t.view.padding = t.view.viewPadding = const FakeViewPadding(
+        top: 59,
+        bottom: 34,
+      );
+      addTearDown(t.view.resetPadding);
+      addTearDown(t.view.resetViewPadding);
+      final qa = Platform.environment['PREMIUM_QA'];
+      if (qa != null) {
+        final font = Directory('/System/Library/Fonts').listSync().firstWhere(
+          (f) => f.path.contains(' W3.ttc') && f.path.contains('\u89d2'),
+        );
+        await t.runAsync(() async {
+          final bytes = await File(font.path).readAsBytes();
+          for (final name in ['Roboto', 'CupertinoSystemText']) {
+            await (FontLoader(
+              name,
+            )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+          }
+          await (FontLoader('MaterialIcons')
+                ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
+              .load();
+        });
+      }
+      // NoAds has no banner. Take away the 75 points a free phone reserves.
+      await mount(t, TestSettingsStore(), size: Size(393, paid ? 852 : 777));
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('setting-premium')));
+      await t.pumpAndSettle();
+      final page = find.byType(PremiumPlanPage);
+      final icons = find.descendant(
+        of: page,
+        matching: find.byType(CircleAvatar),
+      );
+      expect(icons, findsNWidgets(7));
+      for (var i = 1; i < 7; i++) {
+        expect(
+          t.getRect(icons.at(i)).top - t.getRect(icons.at(i - 1)).bottom,
+          greaterThanOrEqualTo(10),
+        );
+      }
+      expect(find.text('購入条件はストアで確認します'), findsNothing);
+      if (qa != null) {
+        await t.runAsync(() async {
+          final view = t.binding.renderViews.first;
+          // ignore: invalid_use_of_protected_member
+          final layer = view.layer! as OffsetLayer;
+          final shot = await layer.toImage(
+            Offset.zero & Size(393, paid ? 852 : 777),
+            pixelRatio: 2,
+          );
+          final png = await shot.toByteData(format: ui.ImageByteFormat.png);
+          await File('$qa/plan-${paid ? 'paid' : 'free'}.png')
+              .writeAsBytes(png!.buffer.asUint8List());
+          shot.dispose();
+        });
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
   testWidgets('plan links slide in from the right like the guide', (t) async {
     final old = subscription;
     final c = Subscription(

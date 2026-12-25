@@ -330,6 +330,8 @@ void main() {
       for (final ms in [0, 16, 50, 100]) {
         await t.pump(Duration(milliseconds: ms));
         if (find.byKey(const ValueKey('voice-comment')).evaluate().isNotEmpty) {
+          expect(find.byKey(const ValueKey('voice-start')), findsNothing);
+          expect(find.byKey(const ValueKey('input-close')), findsNothing);
           expect(
             t.getRect(find.byKey(const ValueKey('voice-portrait'))),
             frame,
@@ -343,17 +345,12 @@ void main() {
     }
     await t.pumpAndSettle();
     if (mode == 'voice') {
-      expect(tokens.length, before);
+      // Choosing voice input already started the microphone, exactly once.
+      expect(tokens.length, before + 1);
       expect(t.getRect(find.byKey(const ValueKey('voice-portrait'))), frame);
       expect(t.getRect(find.byKey(const ValueKey('voice-comment'))), comment);
       expect(find.byKey(const ValueKey('voice-edit-pen')), findsNothing);
-      final start = find.byKey(const ValueKey('voice-start'));
-      expect(t.getSize(start), const Size.square(124));
-      expect(find.byKey(const ValueKey('input-close')), findsOneWidget);
-      expect(find.byKey(const ValueKey('input-ok')), findsNothing);
       if (sample != null) await capture(t, '$sample-wait');
-      await t.tap(start);
-      await t.pumpAndSettle();
     }
   }
 
@@ -388,10 +385,8 @@ void main() {
         theme.scaffoldBackgroundColor,
         theme.colorScheme.surface,
       );
-      expect(t.widget<Icon>(find.byIcon(Icons.mic)).color, ink);
+      expect(find.byIcon(Icons.mic), findsNothing);
       await capture(t, '${kind.name}-start');
-      await t.tap(find.byKey(const ValueKey('voice-start')));
-      await t.pumpAndSettle();
       await event(tokens.single, '今日は海まで散歩したよ', ready: true, level: .6);
       await t.pump();
       await t.pump(const Duration(milliseconds: 130));
@@ -1732,17 +1727,44 @@ void main() {
     );
   }
 
+  testWidgets(
+    'voice input can be stopped while the phone is still opening it',
+    (t) async {
+      final store = await mount(t);
+      await open(t, 'voice');
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('voice-wave')), findsNothing);
+      await event(tokens.single, '遅れた文字', ready: true);
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, isEmpty);
+      expect(tokens, hasLength(1));
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
+      await t.pumpAndSettle();
+      expect(tokens, hasLength(2));
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('input-close')));
+      await t.pumpAndSettle();
+      expect(find.byType(DiaryInputModal), findsNothing);
+      expect(store.attempts, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('dots flow in from the right before any sound', (t) async {
     await mount(t);
     await open(t, 'voice');
     final id = tokens.single;
     final wave = find.byKey(const ValueKey('voice-wave'));
-    expect(wave, findsNothing);
-    await event(id, '', ready: true);
-    await t.pump();
     VoiceMeterHistory meter() =>
         (t.widget<CustomPaint>(wave).painter as dynamic).history
             as VoiceMeterHistory;
+    // The gauge is already there but stays empty until the phone listens.
+    await t.pump(const Duration(seconds: 1));
+    expect(meter().columns, 0);
+    await event(id, '', ready: true);
+    await t.pump();
     expect(meter().columns, 0);
     await capture(t, 'flow-0', settle: false);
     for (final (i, columns) in [10, 30, 80].indexed) {
@@ -1849,14 +1871,7 @@ void main() {
     );
     await t.tap(find.byKey(const ValueKey('choose-voice')));
     await t.pumpAndSettle();
-    expect(tokens, isEmpty);
     await capture(t, 'movie-wait');
-    final start = find.byKey(const ValueKey('voice-start'));
-    final g = await t.startGesture(t.getCenter(start));
-    await t.pump(const Duration(milliseconds: 110));
-    await capture(t, 'movie-tap', settle: false);
-    await g.up();
-    await t.pumpAndSettle();
     final id = tokens.single;
     await event(id, '', ready: true);
     await t.pumpAndSettle();
