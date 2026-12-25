@@ -421,6 +421,15 @@ void main() {
             registeredWords(store.state.settings).last.mistakes;
         final text = find.byKey(const ValueKey('mistake-text'));
         await tap(t, 'mistake-add-ゆな');
+        final popup = find.byType(AlertDialog);
+        expect(
+          find.descendant(of: popup, matching: find.text('まちがって出る漢字')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: popup, matching: find.textContaining('追加')),
+          findsNothing,
+        );
         await shot(t, 'mistake-add-${size.width.toInt()}');
         for (final (bad, message) in [
           ('', '漢字を入力してください'),
