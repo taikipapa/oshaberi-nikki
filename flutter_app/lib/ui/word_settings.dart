@@ -73,13 +73,14 @@ class _WordSettingsState extends State<WordSettings> {
                       children: [
                         _fit(
                           const Text(
-                            'よく使う名前や言葉を登録すると\n音声入力の「ゆうな」が「優菜」になります',
+                            'よく使う言葉を登録すると\n音声入力でその言葉になります\n\n例 ゆうな → 優菜',
                             style: TextStyle(height: 1.45),
                           ),
                         ),
                         const SizedBox(height: 10),
                         _fit(
                           const Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
                                 Icons.warning_rounded,
@@ -87,7 +88,10 @@ class _WordSettingsState extends State<WordSettings> {
                                 size: 20,
                               ),
                               SizedBox(width: 8),
-                              Text('別の漢字で出たときは変わりません'),
+                              Text(
+                                'ひらがなやカタカナで出た時のみです\n別の漢字で出た時は変わりません',
+                                style: TextStyle(height: 1.45),
+                              ),
                             ],
                           ),
                         ),
