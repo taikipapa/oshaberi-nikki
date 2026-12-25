@@ -16,6 +16,7 @@ import 'theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/word_book.dart';
+import '../domain/word_fix.dart';
 import '../domain/voice_noise.dart';
 import '../services/voice_input.dart';
 import '../services/subscription.dart';
@@ -69,7 +70,12 @@ class DiaryInputModal extends StatefulWidget {
     this.onKeepInput,
     this.words = const [],
     this.tip,
+    this.onWordFixed,
   });
+
+  /// Asks whether to register a corrected word, and gives the words to use.
+  final Future<List<RegisteredWord>> Function(BuildContext, WordFix)?
+  onWordFixed;
   final String? tip;
   final List<RegisteredWord> words;
   final Future<void> Function(String)? onAccepting;
@@ -187,13 +193,21 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       ..clear()
       ..add(_buffer.value.copyWith(composing: TextRange.empty));
     _editAt = 0;
+    _typed.clear();
   }
 
   void _recordEdit() {
     if (!_editing || _stepping || _operation || _edits.isEmpty) return;
     final value = _buffer.value;
+    final typing = value.composing.isValid && !value.composing.isCollapsed;
+    _typed.see(
+      value.text,
+      typing ? value.composing.start : null,
+      typing ? value.composing.end : null,
+      value.selection.extentOffset,
+    );
     // Unconfirmed kana become one step once the conversion is settled.
-    if (value.composing.isValid && !value.composing.isCollapsed) return;
+    if (typing) return;
     _commitEdit();
     _ownPlatformUndo();
   }
@@ -257,6 +271,28 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     if (_operation || !_editing) return;
     _focus.unfocus();
     setState(() => _editing = false);
+    if (_edits.isNotEmpty) unawaited(_offerWord(_edits.first.text));
+  }
+
+  late List<RegisteredWord> _words = widget.words;
+  final _typed = TypedReadings();
+
+  // Asked once for each correction while the app is running.
+  static final _asked = <WordFix>{};
+  Future<void> _offerWord(String before) async {
+    final ask = widget.onWordFixed;
+    if (ask == null || !_billing.active) return;
+    final fix = findWordFix(
+      before,
+      _buffer.text,
+      words: _words,
+      typed: _typed,
+      declined: _asked,
+    );
+    if (fix == null) return;
+    _asked.add(fix);
+    final words = await ask(context, fix);
+    if (mounted) _words = words;
   }
 
   void _stopClock() {
@@ -382,7 +418,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         _buffer.text,
         remainingMs: _remaining.inMilliseconds.clamp(1, 300000),
         longForm: _paidTake,
-        words: _paidTake ? widget.words : const [],
+        words: _paidTake ? _words : const [],
         selectionStart: _buffer.text.length,
         selectionEnd: _buffer.text.length,
       ),

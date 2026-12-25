@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
 import '../domain/word_book.dart';
+import '../domain/word_fix.dart';
 import '../services/subscription.dart';
 import 'fit_text.dart';
 import 'settings_divider.dart';
@@ -440,6 +441,150 @@ class _WordDialogState extends State<_WordDialog> {
 
   Widget _action(String key, String label, VoidCallback onPressed) =>
       _dialogAction(key, label, _busy ? null : onPressed);
+}
+
+/// Offers to register a word corrected after speaking. Returns the words to
+/// use from now on.
+Future<List<RegisteredWord>> offerWord(
+  BuildContext context,
+  DiaryStore store,
+  WordFix fix,
+) async {
+  await showDialog<void>(
+    context: context,
+    builder: (_) => _FixDialog(store: store, fix: fix),
+  );
+  return registeredWords(store.state.settings);
+}
+
+class _FixDialog extends StatefulWidget {
+  const _FixDialog({required this.store, required this.fix});
+  final DiaryStore store;
+  final WordFix fix;
+  @override
+  State<_FixDialog> createState() => _FixDialogState();
+}
+
+class _FixDialogState extends State<_FixDialog> {
+  late final _reading = TextEditingController(text: widget.fix.reading);
+  late final _known = registeredWords(widget.store.state.settings)
+      .any((w) => w.word == widget.fix.word);
+  late final _ask = !widget.fix.kana && !_known;
+  String? _error;
+  bool _busy = false;
+  @override
+  void dispose() {
+    _reading.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    final fix = widget.fix;
+    final reading = fix.kana
+        ? toHiragana(fix.heard)
+        : cleanReading(_reading.text);
+    if (_ask) {
+      final taken = registeredWords(widget.store.state.settings)
+          .any((w) => w.reading == reading);
+      final error = reading.isEmpty
+          ? 'ふりがなを入力してください'
+          : reading.length > wordLength
+          ? '$wordLength文字までです'
+          : !validReading(reading)
+          ? 'ひらがな2文字以上で\n入力してください'
+          : taken
+          ? '同じふりがなの言葉があります'
+          : null;
+      setState(() => _error = error);
+      if (error != null) return;
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.store.updateSettings((settings) {
+        final words = registeredWords(settings).toList();
+        final at = words.indexWhere((w) => w.word == fix.word);
+        if (at < 0 || fix.kana) {
+          words.add(
+            RegisteredWord(fix.word, reading, [if (!fix.kana) fix.heard]),
+          );
+        } else {
+          final old = words[at];
+          words[at] = RegisteredWord(old.word, old.reading, [
+            ...old.mistakes,
+            fix.heard,
+          ]);
+        }
+        return {wordsKey: storedWords(words)};
+      });
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = '保存できませんでした\nもう一度お試しください';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      title: const FitText('次からこう出しますか？', textAlign: TextAlign.center),
+      content: SizedBox(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FitText(
+              '${widget.fix.heard} → ${widget.fix.word}',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
+            if (_ask) ...[
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('fix-reading'),
+                controller: _reading,
+                autofocus: widget.fix.reading.isEmpty,
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: '${widget.fix.word}のふりがな',
+                  errorText: _error,
+                  errorMaxLines: 2,
+                ),
+              ),
+            ] else if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+            ],
+            const SizedBox(height: 14),
+            const FitText('設定の「言葉の登録」で変更できます', textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+      actions: [
+        Row(
+          children: [
+            _dialogAction(
+              'fix-no',
+              'いいえ',
+              _busy ? null : () => Navigator.pop(context),
+            ),
+            _dialogAction('fix-yes', '登録', _busy ? null : _save),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 Widget _dialogAction(String key, String label, VoidCallback? onPressed) =>

@@ -1,0 +1,226 @@
+import 'dart:math' as math;
+
+import 'word_book.dart';
+
+/// A word the writer corrected by hand after speaking.
+class WordFix {
+  const WordFix(this.heard, this.word, {this.reading = ''});
+
+  /// What the phone wrote.
+  final String heard;
+  final String word;
+
+  /// What was typed for [word], when the keyboard showed it.
+  final String reading;
+
+  /// Words heard as kana need no reading. The kana are the reading.
+  bool get kana => validReading(toHiragana(heard));
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordFix && other.heard == heard && other.word == word;
+  @override
+  int get hashCode => Object.hash(heard, word);
+}
+
+/// Remembers the kana that were typed before a word was converted.
+class TypedReadings {
+  final _readings = <String, String>{};
+  int _start = 0;
+  String? _kana;
+
+  void clear() {
+    _readings.clear();
+    _kana = null;
+  }
+
+  /// [from] and [to] are the unconfirmed letters, or null when there are none.
+  void see(String text, int? from, int? to, int cursor) {
+    if (from != null && to != null && to > from) {
+      final part = text.substring(from, to);
+      if (validReading(toHiragana(part))) {
+        _start = from;
+        _kana = toHiragana(part);
+        return;
+      }
+    }
+    final kana = _kana;
+    final end = to ?? cursor;
+    if (kana == null || end <= _start || end > text.length) {
+      if (from == null) _kana = null;
+      return;
+    }
+    final word = text.substring(_start, end);
+    if (_kanji.hasMatch(word) && !_latin.hasMatch(word)) _readings[word] = kana;
+    if (from == null) _kana = null;
+  }
+
+  Iterable<MapEntry<String, String>> get entries => _readings.entries;
+}
+
+final _kanji = RegExp('[㐀-䶿一-鿿豈-﫿々〆]');
+final _latin = RegExp('[A-Za-zＡ-Ｚａ-ｚ]');
+final _allKanji = RegExp(r'^[㐀-䶿一-鿿豈-﫿々〆]+$');
+final _allHiragana = RegExp(r'^[ぁ-ゖー]+$');
+final _allKatakana = RegExp(r'^[ァ-ヶー]+$');
+final _name = RegExp(r'^[㐀-䶿一-鿿豈-﫿々〆ぁ-ゖァ-ヶー]+$');
+final _title = RegExp('^(?:くん|ちゃん|さん|さま|せんせい|君|様|先生)');
+final _titleEnd = RegExp(r'(?:くん|ちゃん|さん|さま|せんせい|君|様|先生)$');
+final _after = RegExp(
+  '^(?:[はがをにへとでものやねよ、。！？\\s]|たち|から|まで|より|です|だ|なら|など|って|らしい|みたい|\$)',
+);
+const _longest = 10;
+
+/// The first correction that looks like one word written wrongly. Changes to
+/// what was said, such as another verb, are not offered.
+WordFix? findWordFix(
+  String before,
+  String after, {
+  List<RegisteredWord> words = const [],
+  TypedReadings? typed,
+  Set<WordFix> declined = const {},
+}) {
+  for (final (a, b, c, d) in _changes(before, after)) {
+    final fix = _fix(before, after, a, b, c, d, typed);
+    if (fix == null || declined.contains(fix)) continue;
+    final taken = words.any(
+      (w) =>
+          w.word == fix.heard ||
+          w.mistakes.contains(fix.heard) ||
+          w.mistakes.contains(fix.word) ||
+          (fix.kana && w.reading == toHiragana(fix.heard)),
+    );
+    if (!taken) return fix;
+  }
+  return null;
+}
+
+WordFix? _fix(
+  String before,
+  String after,
+  int a,
+  int b,
+  int c,
+  int d,
+  TypedReadings? typed,
+) {
+  if (a == b || c == d) return null;
+  var reading = '';
+  // The keyboard converted a whole word, even when both share a letter.
+  for (final entry in typed?.entries ?? const <MapEntry<String, String>>[]) {
+    var word = entry.key, kana = entry.value;
+    final title = _titleEnd.firstMatch(word)?[0];
+    if (title != null && title.length < word.length) {
+      final spoken = const {'君': 'くん', '様': 'さま', '先生': 'せんせい'}[title] ?? title;
+      if (!kana.endsWith(spoken)) continue;
+      word = word.substring(0, word.length - title.length);
+      kana = kana.substring(0, kana.length - spoken.length);
+    }
+    for (final match in word.allMatches(after)) {
+      final left = c - match.start, right = match.end - d;
+      if (left < 0 || right < 0 || a - left < 0) continue;
+      if (b + right > before.length ||
+          before.substring(a - left, a) != after.substring(c - left, c) ||
+          before.substring(b, b + right) != after.substring(d, d + right)) {
+        continue;
+      }
+      a -= left;
+      c -= left;
+      b += right;
+      d += right;
+      reading = kana;
+      break;
+    }
+    if (reading.isNotEmpty) break;
+  }
+  if (reading.isEmpty && d - c == 1 && b - a == 1) {
+    // One changed letter of 大樹 is not a word by itself.
+    bool kanji(int at) =>
+        at >= 0 && at < after.length && _kanji.hasMatch(after[at]);
+    if (kanji(c - 1) && a > 0) {
+      a--;
+      c--;
+    } else if (kanji(d) && !_title.hasMatch(after.substring(d))) {
+      b++;
+      d++;
+    }
+  }
+  final heard = before.substring(a, b), word = after.substring(c, d);
+  final rest = after.substring(d);
+  if (heard == word ||
+      heard.length > _longest ||
+      word.length > _longest ||
+      !_name.hasMatch(heard) ||
+      !_name.hasMatch(word)) {
+    return null;
+  }
+  final titled = _title.hasMatch(rest);
+  if (!titled) {
+    bool plain(String s) =>
+        s.length > 1 &&
+        (_allKanji.hasMatch(s) ||
+            _allHiragana.hasMatch(s) ||
+            _allKatakana.hasMatch(s));
+    if (!plain(heard) || !plain(word) || !_after.hasMatch(rest)) return null;
+    if (_allHiragana.hasMatch(heard) && _allHiragana.hasMatch(word)) {
+      return null;
+    }
+  }
+  final fix = WordFix(
+    heard,
+    word,
+    reading: reading.isNotEmpty
+        ? reading
+        : validReading(toHiragana(word))
+        ? toHiragana(word)
+        : '',
+  );
+  return fix.kana || validMistake(heard) ? fix : null;
+}
+
+/// Changed parts as (start, end) in [a] and (start, end) in [b].
+List<(int, int, int, int)> _changes(String a, String b) {
+  final most = math.min(a.length, b.length);
+  var head = 0;
+  while (head < most && a[head] == b[head]) {
+    head++;
+  }
+  var tail = 0;
+  while (tail < most - head &&
+      a[a.length - 1 - tail] == b[b.length - 1 - tail]) {
+    tail++;
+  }
+  final n = a.length - tail - head, m = b.length - tail - head;
+  if (n * m > 1000000) return const [];
+  final same = [for (var i = 0; i <= n; i++) List.filled(m + 1, 0)];
+  for (var i = n - 1; i >= 0; i--) {
+    for (var j = m - 1; j >= 0; j--) {
+      same[i][j] = a[head + i] == b[head + j]
+          ? same[i + 1][j + 1] + 1
+          : math.max(same[i + 1][j], same[i][j + 1]);
+    }
+  }
+  final out = <(int, int, int, int)>[];
+  var i = 0, j = 0, x = 0, y = 0;
+  void close() {
+    if (i > x || j > y) out.add((head + x, head + i, head + y, head + j));
+  }
+
+  while (i < n && j < m) {
+    if (a[head + i] == b[head + j]) {
+      close();
+      i++;
+      j++;
+      x = i;
+      y = j;
+    } else if (same[i + 1][j] >= same[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  i = n;
+  j = m;
+  close();
+  return out;
+}

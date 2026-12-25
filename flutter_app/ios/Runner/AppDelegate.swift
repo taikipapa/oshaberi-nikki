@@ -293,7 +293,7 @@ import UIKit
     channel.setMethodCallHandler { call, result in
       guard let args = call.arguments as? [String: Any], let token = args["token"] as? String else { result(FlutterError(code: "invalid_voice_request", message: nil, details: nil)); return }
       switch call.method {
-      case "start": bridge.start(token, remainingMs: args["remainingMs"] as? Int ?? 60000, longForm: args["longForm"] as? Bool == true) { started in result(started) }
+      case "start": bridge.start(token, remainingMs: args["remainingMs"] as? Int ?? 60000, longForm: args["longForm"] as? Bool == true, hints: args["hints"] as? [String] ?? []) { started in result(started) }
       case "stop": bridge.stop(token); result(nil)
       case "cancel": bridge.cancel(token); result(nil)
       default: result(FlutterMethodNotImplemented)
@@ -417,6 +417,7 @@ final class VoiceBridge {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
+        request.contextualStrings = hints
         self.request = request
         audio.target(request)
         task = recognizer?.recognitionTask(with: request) { [weak self] result, error in
@@ -446,6 +447,7 @@ final class VoiceBridge {
         emit(["token": id, "ready": true])
     }
     private var budget: TimeInterval?
+    private var hints: [String] = []
     private func heard(_ id: String, _ words: String) {
         guard token == id, !ending, let seconds = budget,
               !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -455,11 +457,12 @@ final class VoiceBridge {
     }
     private let emit: ([String: Any]) -> Void
     init(emit: @escaping ([String: Any]) -> Void) { self.emit = emit }
-    func start(_ id: String, remainingMs: Int, longForm: Bool, completion: @escaping (Bool) -> Void) {
+    func start(_ id: String, remainingMs: Int, longForm: Bool, hints: [String], completion: @escaping (Bool) -> Void) {
         guard token == nil else { completion(false); return }
         token = id
         ending = false
         budget = nil
+        self.hints = hints
         let seconds = Double(max(1, min(remainingMs, longForm ? 300000 : 60000))) / 1000
         SFSpeechRecognizer.requestAuthorization { [weak self] auth in
             DispatchQueue.main.async {
@@ -475,7 +478,7 @@ final class VoiceBridge {
                                 guard self.token == id else { completion(false); return }
                                 self.cancelAnalyzer = { analyzer.cancel() }
                                 do {
-                                    try await analyzer.prepare()
+                                    try await analyzer.prepare(self.hints)
                                     guard self.token == id else { analyzer.cancel(); completion(false); return }
                                     try self.listenLong(id, analyzer: analyzer)
                                     self.started(id, seconds)
@@ -622,7 +625,13 @@ private final class VoiceAnalyzer {
         analyzer = SpeechAnalyzer(modules: [text])
     }
 
-    func prepare() async throws {
+    func prepare(_ hints: [String]) async throws {
+        if !hints.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings = [.general: hints]
+            // Only a hint. Listening must start without it.
+            try? await analyzer.setContext(context)
+        }
         try await analyzer.start(inputSequence: stream.stream)
     }
 

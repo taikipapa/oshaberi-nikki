@@ -1,0 +1,69 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oshaberi_nikki/domain/word_book.dart';
+import 'package:oshaberi_nikki/domain/word_fix.dart';
+
+void main() {
+  (String, String)? fix(
+    String a,
+    String b, {
+    List<RegisteredWord> words = const [],
+    TypedReadings? typed,
+  }) {
+    final found = findWordFix(a, b, words: words, typed: typed);
+    return found == null ? null : (found.heard, found.word);
+  }
+
+  test('a corrected name is found', () {
+    expect(fix('今日は大樹くんと公園', '今日は泰生くんと公園'), ('大樹', '泰生'));
+    expect(fix('大樹と遊んだ', '大輝と遊んだ'), ('大樹', '大輝'));
+    expect(fix('今日大樹と遊んだ', '今日大輝と遊んだ'), ('大樹', '大輝'));
+    expect(fix('ひまりちゃんと', '陽葵ちゃんと'), ('ひまり', '陽葵'));
+    expect(fix('優奈と遊んだ', 'ゆうなと遊んだ'), ('優奈', 'ゆうな'));
+    expect(fix('鈴さんが来た', '凛さんが来た'), ('鈴', '凛'));
+    // Typing more in the same edit does not hide the name.
+    expect(fix('大樹くんと公園', '泰生くんと大きな公園に行った'), ('大樹', '泰生'));
+  });
+
+  test('changes to what was said are not offered', () {
+    for (final (a, b) in [
+      ('公園に行った', '公園に寄った'),
+      ('とても楽しかった', 'すごく楽しかった'),
+      ('公園に行った', '公園に行った。楽しかった'),
+      ('公園に行った', '行った'),
+      ('今日は雨', '今日は雨'),
+      ('学校に行きました', '学校から帰りました'),
+      ('5時に起きた', '6時に起きた'),
+    ]) {
+      expect(fix(a, b), isNull, reason: '$a / $b');
+    }
+  });
+
+  test('registered words and refused ones are not asked again', () {
+    const word = RegisteredWord('泰生', 'たいき', ['大樹']);
+    expect(fix('大樹くん', '泰生くん', words: const [word]), isNull);
+    expect(fix('大輝くん', '泰生くん', words: const [word]), ('大輝', '泰生'));
+    expect(
+      findWordFix('大樹くん', '泰生くん', declined: {const WordFix('大樹', '泰生')}),
+      isNull,
+    );
+  });
+
+  test('the reading comes from the keyboard', () {
+    final typed = TypedReadings();
+    void type(String text, int? from, int? to) =>
+        typed.see(text, from, to, to ?? text.indexOf('と'));
+    type('今日はたと', 3, 4);
+    type('今日はたいkと', 3, 6);
+    type('今日はたいきと', 3, 6);
+    type('今日は泰生と', null, null);
+    var found = findWordFix('今日は大樹と', '今日は泰生と', typed: typed)!;
+    expect(found.reading, 'たいき');
+
+    typed.clear();
+    typed.see('けんたろうくんと', 0, 7, 7);
+    typed.see('健太朗くんと', 0, 5, 5);
+    typed.see('健太朗くんと', null, null, 5);
+    found = findWordFix('健太郎くんと', '健太朗くんと', typed: typed)!;
+    expect((found.heard, found.word, found.reading), ('健太郎', '健太朗', 'けんたろう'));
+  });
+}

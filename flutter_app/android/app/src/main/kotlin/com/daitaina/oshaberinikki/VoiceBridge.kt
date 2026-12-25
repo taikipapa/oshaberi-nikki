@@ -25,6 +25,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var remainingMs = 60000L
     private var ready = false
     private var heard = false
+    private var hints = emptyList<String>()
     // The time counts from the first words. Dart ends a silent wait after 60
     // seconds, and this is only the backstop.
     var silentMs = 65000L
@@ -80,12 +81,13 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         timer = Runnable { stop(id) }.also { handler.postDelayed(it, delay) }
     }
 
-    fun start(id: String, budget: Int, long: Boolean, complete: (Boolean) -> Unit) {
+    fun start(id: String, budget: Int, long: Boolean, words: List<String>, complete: (Boolean) -> Unit) {
         if (token != null || !SpeechRecognizer.isRecognitionAvailable(activity)) { complete(false); return }
         token = id
         ready = false
         heard = false
         extended = long
+        hints = words
         remainingMs = budget.coerceIn(1, if (long) 300000 else 60000).toLong()
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             pending = complete
@@ -175,6 +177,9 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
                 if (extended) 300000 else 60000)
             if (Build.VERSION.SDK_INT >= 33) {
+                if (hints.isNotEmpty()) {
+                    putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(hints))
+                }
                 putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
                     RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
             }

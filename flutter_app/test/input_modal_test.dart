@@ -1,6 +1,7 @@
 import 'billing_fixture.dart' as fixture show Fake, info, start;
 
 import 'package:oshaberi_nikki/domain/voice_tips.dart';
+import 'package:oshaberi_nikki/domain/word_book.dart';
 import 'package:oshaberi_nikki/domain/voice_tips_data.dart';
 import 'package:oshaberi_nikki/domain/voice_noise.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
@@ -92,6 +93,7 @@ void main() {
   final tokens = <String>[], loads = <int>[];
   final keyboardFixture = ValueNotifier<double>(0);
   final capacities = <int>[], longForms = <bool>[];
+  final hints = <List>[];
   String finalText = '';
   Completer<bool>? permission;
   Future<void> event(
@@ -153,6 +155,7 @@ void main() {
         tokens.add(token);
         capacities.add((call.arguments as Map)['remainingMs'] as int);
         longForms.add((call.arguments as Map)['longForm'] as bool);
+        hints.add((call.arguments as Map)['hints'] as List);
         return permission?.future ?? true;
       }
       if (call.method == 'cancel') await event(token, '遅れた結果', done: true);
@@ -1011,6 +1014,59 @@ void main() {
       if (size.width == 393) expect(least, greaterThan(.9));
       expect(t.takeException(), isNull);
       await capture(t, 'voice-tip-${size.width.toInt()}-$scale', settle: false);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  for (final paid in [true, false]) {
+    testWidgets('a corrected name can be registered on the spot paid=$paid', (
+      t,
+    ) async {
+      if (paid) await verifiedMembership();
+      final store = await mount(t, size: const Size(393, 852));
+      await open(t, 'voice');
+      await event(tokens.last, 'えーと今日は大樹くんと遊んだ', ready: true);
+      await t.pump();
+      expect(field(t).controller!.text, '今日は大樹くんと遊んだ');
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('modal-input')));
+      await t.pumpAndSettle();
+      final f = find.byKey(const ValueKey('modal-input'));
+      await t.enterText(f, '今日は大輝くんと遊んだ');
+      await t.enterText(f, '今日は泰生くんと遊んだ');
+      await t.pump();
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      final ask = find.text('次からこう出しますか？');
+      if (!paid) {
+        expect(ask, findsNothing);
+        await t.pumpWidget(const SizedBox());
+        return;
+      }
+      expect(ask, findsOneWidget);
+      expect(find.text('大樹 → 泰生'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('fix-yes')));
+      await t.pumpAndSettle();
+      expect(find.text('ふりがなを入力してください'), findsOneWidget);
+      await t.enterText(find.byKey(const ValueKey('fix-reading')), 'たいき');
+      await t.pump();
+      expect(find.text('ふりがなを入力してください'), findsNothing);
+      await capture(t, 'word-fix');
+      await t.tap(find.byKey(const ValueKey('fix-yes')));
+      await t.pumpAndSettle();
+      expect(ask, findsNothing);
+      final word = registeredWords(store.state.settings).single;
+      expect(
+        (word.word, word.reading, word.mistakes.single),
+        ('泰生', 'たいき', '大樹'),
+      );
+      // The very next words already use it, and the phone is told as well.
+      await t.tap(find.byKey(const ValueKey('voice-continue')));
+      await t.pump();
+      expect(hints.last, ['泰生']);
+      await event(tokens.last, '大樹くんは元気', ready: true);
+      await t.pump();
+      expect(field(t).controller!.text, endsWith('泰生くんは元気'));
       await t.pumpWidget(const SizedBox());
     });
   }

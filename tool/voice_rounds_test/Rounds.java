@@ -34,7 +34,7 @@ public class Rounds extends Activity {
     private void run(int budget, String[] script) {
         events.clear(); ended = 0; Fake.rounds = 0; Fake.script = script;
         began = SystemClock.elapsedRealtime();
-        bridge.start("t" + began, budget, false, ok -> Unit.INSTANCE);
+        bridge.start("t" + began, budget, false, List.of(), ok -> Unit.INSTANCE);
     }
 
     @Override protected void onCreate(Bundle state) {

@@ -121,7 +121,7 @@ class MainActivity: FlutterActivity() {
             if (token == null) { result.error("invalid_voice_request", null, null); return@setMethodCallHandler }
             when (call.method) {
                 "start" -> bridge.start(token, call.argument<Int>("remainingMs") ?: 60000,
-                    call.argument<Boolean>("longForm") == true) { result.success(it) }
+                    call.argument<Boolean>("longForm") == true, call.argument<List<String>>("hints") ?: emptyList()) { result.success(it) }
                 "stop" -> { bridge.stop(token); result.success(null) }
                 "cancel" -> { bridge.cancel(token); result.success(null) }
                 else -> result.notImplemented()

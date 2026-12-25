@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/speech_draft.dart';
+import '../domain/speech_fillers.dart';
 import '../domain/speech_join.dart';
 import '../domain/speech_lines.dart';
 import '../domain/word_book.dart';
@@ -49,6 +50,14 @@ class VoiceInput extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  String _shown(String raw, {int start = 0}) {
+    final words = withoutFillers(raw);
+    final said = withoutFillers(raw.substring(0, start)).length;
+    return _book.apply(
+      _lines.words(words, start: said < words.length ? said : words.length),
+    );
+  }
+
   Future<void> _event(MethodCall call) async {
     if (_disposed || call.method != 'event') return;
     final args = Map<String, dynamic>.from(call.arguments as Map);
@@ -70,7 +79,7 @@ class VoiceInput extends ChangeNotifier {
       final words = args['text'] as String;
       if (words.trim().isNotEmpty) _ready = true;
       if (words.trim().isNotEmpty || draft.preview.isEmpty) {
-        draft.result(token, _book.apply(_lines.words(words)));
+        draft.result(token, _shown(words));
       }
     }
     // One recognizer round's own words. Rounds and pauses are joined here so
@@ -84,10 +93,7 @@ class VoiceInput extends ChangeNotifier {
       );
       if (words.isNotEmpty) {
         _ready = true;
-        draft.result(
-          token,
-          _book.apply(_lines.words(words, start: _join.start)),
-        );
+        draft.result(token, _shown(words, start: _join.start));
       }
     }
     if (args['done'] == true) {
@@ -134,6 +140,8 @@ class VoiceInput extends ChangeNotifier {
         'locale': 'ja-JP',
         'remainingMs': remainingMs,
         'longForm': longForm,
+        // A recognizer may ignore these. The word book does the real work.
+        'hints': [for (final word in words.take(100)) word.word],
       });
       if (_disposed || _nativeToken != nativeToken) return;
       if (started != true) {
