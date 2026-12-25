@@ -77,7 +77,9 @@ void main() {
       expect(book.apply(said), shown);
     }
     expect(validMistake('た'), isFalse);
-    expect(validMistake('Taiki'), isFalse);
+    expect(validMistake('Taiki'), isTrue);
+    expect(validMistake('M'), isFalse);
+    expect(validMistake('12'), isFalse);
     // Both kinds of kana are one entry, and a reading always wins.
     final words = readWords([
       {
@@ -88,6 +90,31 @@ void main() {
       {'word': '優菜', 'reading': 'ゆうな'},
     ]);
     expect(words.first.mistakes, ['たいち', '大樹']);
+  });
+
+  test('letters and numbers change only as a whole word', () {
+    final book = WordBook(const [
+      RegisteredWord('M-1', 'えむわん', ['M1', 'エム1', 'm1']),
+      RegisteredWord('YouTube', 'ゆーちゅーぶ', ['youtube', 'You Tube']),
+      RegisteredWord('YouTube Music', 'ようつべ', ['YouTube']),
+      RegisteredWord('LINE', 'らいん'),
+    ]);
+    for (final (said, shown) in [
+      ('今日はM1を見た', '今日はM-1を見た'),
+      ('M1グランプリ', 'M-1グランプリ'),
+      ('エムワンを見た', 'M-1を見た'),
+      ('エム1を見た', 'M-1を見た'),
+      ('M-1を見た', 'M-1を見た'),
+      ('youtubeを見た', 'YouTubeを見た'),
+      ('ラインで話した', 'LINEで話した'),
+      ('YouTube Musicを聞く', 'YouTube Musicを聞く'),
+      for (final same in [
+        ...['M10の車', 'AM1時に寝た', 'M12', 'HM1', 'M-10', 'オンラインで話した', 'ラインナップ'],
+      ])
+        (same, same),
+    ]) {
+      expect(book.apply(said), shown);
+    }
   });
 
   test('ordinary sentences stay as they are', () {
@@ -523,8 +550,8 @@ void main() {
         await shot(t, 'mistake-add-${size.width.toInt()}');
         for (final (bad, message) in [
           ('', '言葉を入力してください'),
-          ('ゆ', 'ひらがなとカタカナは\n2文字以上で入力してください'),
-          ('yuna', '漢字かひらがなかカタカナで\n入力してください'),
+          ('ゆ', '漢字のほかは\n2文字以上で入力してください'),
+          ('123', '数字や記号だけでは\n登録できません'),
           ('ユナ', '登録したふりがなと同じです'),
           ('優菜', '登録した言葉と同じです'),
         ]) {

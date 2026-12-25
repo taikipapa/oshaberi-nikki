@@ -750,9 +750,9 @@ class _MistakeDialogState extends State<_MistakeDialog> {
         : text.length > wordLength
         ? '$wordLength文字までです'
         : !validMistake(text)
-        ? onlyKana(text)
-              ? 'ひらがなとカタカナは\n2文字以上で入力してください'
-              : '漢字かひらがなかカタカナで\n入力してください'
+        ? text.length < 2
+              ? '漢字のほかは\n2文字以上で入力してください'
+              : '数字や記号だけでは\n登録できません'
         : words.any((w) => mistakeKey(w.word) == mistakeKey(text))
         ? '登録した言葉と同じです'
         : words.any((w) => w.reading == mistakeKey(text))

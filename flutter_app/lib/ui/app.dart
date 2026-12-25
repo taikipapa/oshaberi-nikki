@@ -3825,7 +3825,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         Icons.record_voice_over_outlined,
         '言葉の登録',
         _openWords,
-        subtitle: '名前やお店などの漢字',
+        subtitle: '名前やお店などの言葉',
       ),
       row(
         'notifications',

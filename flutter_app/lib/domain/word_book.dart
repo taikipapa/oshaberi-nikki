@@ -42,7 +42,12 @@ bool onlyKana(String text) => _onlyKana.hasMatch(text);
 String mistakeKey(String text) => onlyKana(text) ? toHiragana(text) : text;
 bool validMistake(String text) =>
     validWord(text) &&
-    (onlyKana(text) ? validReading(toHiragana(text)) : _kanji(text));
+    (onlyKana(text)
+        ? validReading(toHiragana(text))
+        : _kanji(text) || (text.length > 1 && _letter.hasMatch(text)));
+
+/// Numbers alone are never a mistake for a word. M1 and エム1 are.
+final _letter = RegExp('[A-Za-zＡ-Ｚａ-ｚぁ-ゖァ-ヶ]');
 
 /// Settings are never refused because of this list. Unusable items are left
 /// out so the diary always opens.
@@ -179,6 +184,10 @@ class WordBook {
     for (final mistake in _mistakes) {
       if (!text.startsWith(mistake.$1, at)) continue;
       final rest = text.substring(at + mistake.$1.length);
+      if (_partOfWord(text, at, mistake.$1, rest) ||
+          _written(text, at, mistake)) {
+        continue;
+      }
       if (!_mixedFits(text.substring(0, at), mistake.$1, rest)) continue;
       // 待機 inside 待機中 is another word, but 大樹 before 先生 is not.
       final ends =
@@ -192,6 +201,31 @@ class WordBook {
       if (starts && ends) return mistake;
     }
     return null;
+  }
+
+  static final _latin = RegExp('[A-Za-zＡ-Ｚａ-ｚ]');
+  static final _digit = RegExp('[0-9０-９]');
+
+  /// M1 inside AM1 or M10 is something else.
+  static bool _partOfWord(String text, int at, String mistake, String rest) {
+    bool joined(String a, String b) => [
+      _latin.hasMatch,
+      _digit.hasMatch,
+      _katakana,
+    ].any((kind) => kind(a) && kind(b));
+    return at > 0 && joined(text[at - 1], mistake[0]) ||
+        rest.isNotEmpty && joined(mistake[mistake.length - 1], rest[0]);
+  }
+
+  /// The right word is already there, such as M-1グランプリ for M-1.
+  static bool _written(String text, int at, (String, String) mistake) {
+    final (heard, word) = mistake;
+    for (final match in heard.allMatches(word)) {
+      if (at >= match.start && text.startsWith(word, at - match.start)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// 大き may stand for a name, but never inside 大きい or 大きな. Kana at either

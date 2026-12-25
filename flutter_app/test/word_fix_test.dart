@@ -94,6 +94,47 @@ void main() {
     expect(fix('泰生い犬がいた', '大きい犬がいた', words: words), isNull);
   });
 
+  test('letters of the alphabet are found', () {
+    for (final (a, b, heard, word) in [
+      ('今日はM1を見た', '今日はM-1を見た', 'M1', 'M-1'),
+      ('M1', 'M-1', 'M1', 'M-1'),
+      ('M1グランプリ', 'M-1グランプリ', 'M1', 'M-1'),
+      ('M1を見た', 'M-1グランプリを見た', 'M1', 'M-1'),
+      ('エム1を見た', 'M-1を見た', 'エム1', 'M-1'),
+      ('エムワンを見た', 'M-1を見た', 'エムワン', 'M-1'),
+      ('ユーチューブを見た', 'YouTubeを見た', 'ユーチューブ', 'YouTube'),
+      ('youtubeを見た', 'YouTubeを見た', 'youtube', 'YouTube'),
+      ('You Tubeを見た', 'YouTubeを見た', 'You Tube', 'YouTube'),
+      ('ラインした', 'LINEした', 'ライン', 'LINE'),
+      ('LINEした', 'ラインした', 'LINE', 'ライン'),
+      ('Iphone15を買った', 'iPhone15を買った', 'Iphone', 'iPhone'),
+      ('5キロ走った', '5km走った', 'キロ', 'km'),
+    ]) {
+      expect(fix(a, b), (heard, word), reason: '$a / $b');
+    }
+    for (final (a, b) in [
+      ('3時に起きた', '4時に起きた'),
+      ('10分歩いた', '100分歩いた'),
+      ('5kgやせた', '6kgやせた'),
+      ('M1見た', 'M1を見た'),
+      ('M1を見た', 'M1、を見た'),
+      ('M1を見た', 'M1 を見た'),
+      ('M1を見た', 'M2を見た'),
+      ('を見た', 'M-1を見た'),
+      ('M1を見た', 'を見た'),
+      ('PCを買った', '机を買った'),
+      ('Aに行った', 'Bに行った'),
+    ]) {
+      expect(fix(a, b), isNull, reason: '$a / $b');
+    }
+    const words = [
+      RegisteredWord('M-1', 'えむわん', ['M1']),
+    ];
+    expect(fix('m1を', 'M-1を', words: words), ('m1', 'M-1'));
+    expect(fix('M1を', 'M-1を', words: words), isNull);
+    expect(findWrongWord('M-1の車', 'M1の車', words: words)?.heard, 'M1');
+  });
+
   test('mixed letters are found for a new word as well', () {
     expect(fix('大きと遊んだ', '泰生と遊んだ'), ('大き', '泰生'));
     expect(fix('大きい犬がいた', '小さい犬がいた'), isNull);

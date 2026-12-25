@@ -1123,6 +1123,32 @@ void main() {
     expect(words.single.mistakes, ['大樹', '大輝', '大き']);
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets('letters and numbers can be registered after OK', (t) async {
+    await verifiedMembership();
+    final store = await mount(t, size: const Size(393, 852));
+    await open(t, 'voice');
+    await event(tokens.last, '今日はM1を見た', ready: true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.pumpAndSettle();
+    final f = find.byKey(const ValueKey('modal-input'));
+    await t.tap(f);
+    await t.pumpAndSettle();
+    await t.enterText(f, '今日はM-1を見た');
+    await t.pump();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.text('M1 → M-1'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('fix-reading')), 'えむわん');
+    await capture(t, 'word-latin');
+    await t.tap(find.byKey(const ValueKey('fix-yes')));
+    await t.pumpAndSettle();
+    final word = registeredWords(store.state.settings).single;
+    expect((word.word, word.reading), ('M-1', 'えむわん'));
+    expect(word.mistakes, ['M1']);
+    await t.pumpWidget(const SizedBox());
+  });
+
   // Each question is asked once while the app runs.
   for (final (said, remove) in [('待機', false), ('大気', true)]) {
     testWidgets('a wrong entry can be removed after OK $remove', (t) async {

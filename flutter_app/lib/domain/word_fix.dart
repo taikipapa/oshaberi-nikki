@@ -90,6 +90,7 @@ WordFix? findWordFix(
   for (final (a, b, c, d) in _changes(before, after)) {
     final fix =
         _known(before, after, a, b, c, d, words) ??
+        _latinFix(before, after, a, b, c, d) ??
         _fix(before, after, a, b, c, d, typed);
     if (fix == null || declined.contains(fix)) continue;
     final taken = words.any(
@@ -155,9 +156,11 @@ WordFix? _known(
   int d,
   List<RegisteredWord> words,
 ) {
-  if (a == b || c == d) return null;
+  final only = a == b || c == d;
   for (final item in words) {
     final word = item.word;
+    // M1 and M-1 differ by one added letter.
+    if (only && !_latin.hasMatch(word)) continue;
     for (final match in word.allMatches(after)) {
       final left = c - match.start;
       var right = match.end - d;
@@ -182,7 +185,7 @@ WordFix? _known(
       // text was rewritten, not misheard.
       if (heard == word ||
           heard.length > item.reading.length ||
-          !_name.hasMatch(heard)) {
+          !(_name.hasMatch(heard) || _latinName.hasMatch(heard))) {
         continue;
       }
       final fix = WordFix(heard, word, reading: item.reading);
@@ -190,6 +193,75 @@ WordFix? _known(
     }
   }
   return null;
+}
+
+final _token = RegExp("[A-Za-zＡ-Ｚａ-ｚ0-9０-９\\-‐‑–−－.&'’+]");
+final _digits = RegExp('[0-9０-９]');
+final _latinName = RegExp(
+  "^[A-Za-zＡ-Ｚａ-ｚ0-9０-９\\-‐‑–−－.&'’+ 㐀-䶿一-鿿豈-﫿々〆ぁ-ゖァ-ヶー]+\$",
+);
+
+/// Corrections with letters of the alphabet, such as M1 to M-1.
+WordFix? _latinFix(String before, String after, int a, int b, int c, int d) {
+  final added = '${before.substring(a, b)}${after.substring(c, d)}';
+  // Adding a particle after M1 does not correct it.
+  if ((a == b || c == d) &&
+      added.split('').any((l) => l != ' ' && !_token.hasMatch(l))) {
+    return null;
+  }
+  while (a > 0 &&
+      c > 0 &&
+      before[a - 1] == after[c - 1] &&
+      _token.hasMatch(before[a - 1])) {
+    a--;
+    c--;
+  }
+  while (b < before.length &&
+      d < after.length &&
+      before[b] == after[d] &&
+      _token.hasMatch(before[b])) {
+    b++;
+    d++;
+  }
+  var heard = before.substring(a, b).trim(),
+      word = after.substring(c, d).trim();
+  // Words typed after M-1 in the same edit are not part of it.
+  if (heard.split('').every(_token.hasMatch)) {
+    final own = RegExp('(?:${_token.pattern})+').stringMatch(word);
+    if (own != null && _latin.hasMatch(own)) word = own;
+  }
+  // A number next to the word stays free. iPhone is right for every number.
+  while (heard.length > 2 &&
+      word.length > 2 &&
+      heard[0] == word[0] &&
+      _digits.hasMatch(word[0])) {
+    heard = heard.substring(1);
+    word = word.substring(1);
+  }
+  final number = RegExp('[0-9０-９]+\$').stringMatch(word);
+  if (number != null && heard.endsWith(number)) {
+    final h = heard.substring(0, heard.length - number.length);
+    final w = word.substring(0, word.length - number.length);
+    if (h.length > 1 && w.length > 1 && _latin.hasMatch(w[w.length - 1])) {
+      heard = h;
+      word = w;
+    }
+  }
+  if (heard == word ||
+      word.length < 2 ||
+      heard.length > _longest * 2 ||
+      word.length > _longest * 2 ||
+      !_latin.hasMatch('$heard$word') ||
+      _kanji.hasMatch('$heard$word') ||
+      !_latinName.hasMatch(heard) ||
+      !_latinName.hasMatch(word) ||
+      // 5kg to 6kg changes what was said.
+      heard.replaceAll(_digits, '') == word.replaceAll(_digits, '')) {
+    return null;
+  }
+  final kana = toHiragana(word);
+  final fix = WordFix(heard, word, reading: validReading(kana) ? kana : '');
+  return fix.kana || validMistake(heard) ? fix : null;
 }
 
 WordFix? _fix(
@@ -306,9 +378,25 @@ List<(int, int, int, int)> _changes(String a, String b) {
     }
   }
   final out = <(int, int, int, int)>[];
+  // Changes inside one word such as youtube are one correction.
+  void add(int i, int j, int k, int l) {
+    if (out.isNotEmpty) {
+      final (x, y, z, w) = out.last;
+      final gap = a.substring(y, i);
+      if (gap.isNotEmpty &&
+          _latin.hasMatch(a.substring(x, j) + b.substring(z, l)) &&
+          gap.split('').every(_token.hasMatch)) {
+        out.last = (x, j, z, l);
+        return;
+      }
+      assert(w <= k);
+    }
+    out.add((i, j, k, l));
+  }
+
   var i = 0, j = 0, x = 0, y = 0;
   void close() {
-    if (i > x || j > y) out.add((head + x, head + i, head + y, head + j));
+    if (i > x || j > y) add(head + x, head + i, head + y, head + j);
   }
 
   while (i < n && j < m) {
