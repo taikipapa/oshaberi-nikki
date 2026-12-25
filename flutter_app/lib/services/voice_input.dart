@@ -5,13 +5,16 @@ import 'package:flutter/services.dart';
 
 import '../domain/speech_draft.dart';
 import '../domain/speech_join.dart';
+import '../domain/speech_lines.dart';
 import '../domain/word_book.dart';
 
 /// Both native implementations attach the originating token to every callback.
 /// A permission dialog, stale result or error cannot take over a later session.
 class VoiceInput extends ChangeNotifier {
-  VoiceInput({MethodChannel? channel})
-    : channel = channel ?? const MethodChannel('com.daitaina.oshaberi/voice') {
+  VoiceInput({MethodChannel? channel, DateTime Function()? now})
+    : channel = channel ?? const MethodChannel('com.daitaina.oshaberi/voice'),
+      _join = SpeechJoin(now: now),
+      _lines = SpeechLines(now: now) {
     // A replacement editor can mount before the previous editor disposes.
     _owners[this.channel.name] = this;
     this.channel.setMethodCallHandler(_event);
@@ -19,7 +22,8 @@ class VoiceInput extends ChangeNotifier {
   static final _owners = <String, VoiceInput>{};
   final MethodChannel channel;
   final SpeechDraft draft = SpeechDraft();
-  final SpeechJoin _join = SpeechJoin();
+  final SpeechJoin _join;
+  final SpeechLines _lines;
   // Applied to this take's display only. Joining always sees the raw words.
   WordBook _book = WordBook();
   int? _draftToken;
@@ -52,7 +56,9 @@ class VoiceInput extends ChangeNotifier {
     final level = args['level'];
     if (level is num) {
       if (recognizing && level.isFinite) {
-        _levels.add(level.clamp(0, 1).toDouble());
+        final value = level.clamp(0, 1).toDouble();
+        _lines.level(value);
+        _levels.add(value);
       }
       if (args.length == 2) return; // Meter samples never rebuild the editor.
     }
@@ -61,7 +67,7 @@ class VoiceInput extends ChangeNotifier {
       final words = args['text'] as String;
       if (words.trim().isNotEmpty) _ready = true;
       if (words.trim().isNotEmpty || draft.preview.isEmpty) {
-        draft.result(token, _book.apply(words));
+        draft.result(token, _book.apply(_lines.words(words)));
       }
     }
     // One recognizer round's own words. Rounds and pauses are joined here so
@@ -75,7 +81,10 @@ class VoiceInput extends ChangeNotifier {
       );
       if (words.isNotEmpty) {
         _ready = true;
-        draft.result(token, _book.apply(words));
+        draft.result(
+          token,
+          _book.apply(_lines.words(words, start: _join.start)),
+        );
       }
     }
     if (args['done'] == true) {
@@ -100,6 +109,12 @@ class VoiceInput extends ChangeNotifier {
     _ready = false;
     _ending = false;
     _join.clear();
+    _lines.begin(
+      baseline.substring(
+        0,
+        (selectionStart ?? baseline.length).clamp(0, baseline.length),
+      ),
+    );
     _book = WordBook(words);
     draft.replace(baseline);
     final token = draft.begin(

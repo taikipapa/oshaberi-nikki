@@ -19,6 +19,9 @@ class SpeechJoin {
 
   String get text => '$_committed$_kept$_piece';
 
+  /// Where the sentence being recognized now began.
+  int get start => _committed.length + _kept.length;
+
   void clear() {
     _committed = _kept = _piece = '';
     _round = null;

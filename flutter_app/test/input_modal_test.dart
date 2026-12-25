@@ -1,5 +1,6 @@
 import 'billing_fixture.dart' as fixture show Fake, info, start;
 
+import 'package:oshaberi_nikki/domain/voice_noise.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
 
 import 'billing_fixture.dart' show verifiedMembership;
@@ -943,6 +944,43 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('spoken sentences are shown and saved on their own lines', (
+    t,
+  ) async {
+    final store = await mount(t);
+    await open(t, 'voice');
+    Future<void> sentence(String words, int round) async {
+      final message = const StandardMethodCodec().encodeMethodCall(
+        MethodCall('event', {
+          'token': tokens.last,
+          'ready': true,
+          'piece': words,
+          'round': round,
+          'final': true,
+        }),
+      );
+      await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+        voice.name,
+        message,
+        (_) {},
+      );
+      await t.pump();
+    }
+
+    await sentence('今日は泰生と公園に行きました', 1);
+    await sentence('帰りにアイスを食べました', 2);
+    await sentence('明日は買い物に行きます', 3);
+    const lines = '今日は泰生と公園に行きました\n帰りにアイスを食べました\n明日は買い物に行きます';
+    expect(field(t).controller!.text, lines);
+    await listen(t);
+    await capture(t, 'voice-lines', settle: false);
+    await t.tap(find.byKey(const ValueKey('voice-wave')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('input-ok')));
+    await t.pumpAndSettle();
+    expect(store.attempts.single.content, lines);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('review two mock voice partial frames through the real modal', (
     t,
   ) async {
@@ -1220,19 +1258,19 @@ void main() {
           await event(second, '夕日もきれい', ready: true);
           await event(original, '上書き禁止', done: true);
           await t.pumpAndSettle();
-          expect(field(t).controller!.text, '$corrected夕日もきれい');
+          expect(field(t).controller!.text, '$corrected\n夕日もきれい');
           finalText = '夕日もきれいだった。';
           await event(second, finalText);
           await t.pump();
           await t.tap(stop);
           await t.pumpAndSettle();
           expect(store.attempts, isEmpty);
-          expect(field(t).controller!.text, '$corrected$finalText');
+          expect(field(t).controller!.text, '$corrected\n$finalText');
           expect(resume.hitTestable(), findsOneWidget);
         }
         await t.tap(ok);
         await t.pumpAndSettle();
-        expect(store.attempts.single.content, '$corrected$finalText');
+        expect(store.attempts.single.content, '$corrected\n$finalText');
         await t.pumpWidget(const SizedBox());
       });
     }
