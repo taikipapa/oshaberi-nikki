@@ -55,6 +55,66 @@ void main() {
     }
   });
 
+  test('kana mistakes change only the word itself', () {
+    final book = WordBook(const [
+      RegisteredWord('泰生', 'たいき', ['だいき', 'タイチ', 'たい', '大き', 'たい樹']),
+    ]);
+    for (final (said, shown) in [
+      ('だいきと遊んだ', '泰生と遊んだ'),
+      ('ダイキくんが来た', '泰生くんが来た'),
+      ('今日たいちと遊んだ', '今日泰生と遊んだ'),
+      ('昨日はタイチの家に行った', '昨日は泰生の家に行った'),
+      ('たいき', '泰生'),
+      ('だいき君', '泰生君'),
+      ('たいくんと遊んだ', '泰生くんと遊んだ'),
+      // Everyday words that only contain it.
+      for (final same in [
+        ...['見たいと思う', '行きたいと思った', '食べたいな', '出たいのに', 'たいへんだった'],
+        ...['タイチーム', '体育館にいた', 'だいきらい', 'ぜったいに行く', 'タイ料理', 'めでたいね'],
+      ])
+        (same, same),
+    ]) {
+      expect(book.apply(said), shown);
+    }
+    expect(validMistake('た'), isFalse);
+    expect(validMistake('Taiki'), isFalse);
+    // Both kinds of kana are one entry, and a reading always wins.
+    final words = readWords([
+      {
+        'word': '泰生',
+        'reading': 'たいき',
+        'mistakes': ['たいち', 'タイチ', 'タイキ', 'ゆうな', '大樹'],
+      },
+      {'word': '優菜', 'reading': 'ゆうな'},
+    ]);
+    expect(words.first.mistakes, ['たいち', '大樹']);
+  });
+
+  test('ordinary sentences stay as they are', () {
+    final speech = jsonDecode(
+      File('assets/characters.json').readAsStringSync(),
+    )['speech'];
+    final lines = <String>[];
+    void collect(Object? value) {
+      if (value is String) lines.add(value);
+      if (value is List) value.forEach(collect);
+      if (value is Map) value.values.forEach(collect);
+    }
+
+    collect(speech);
+    expect(lines.length, greaterThan(7000));
+    final book = WordBook(const [
+      RegisteredWord('泰生', 'たいき', [
+        ...['だいき', 'たいち', 'たい', 'タイ', '大き', '大きい', 'たい樹', '大樹'],
+      ]),
+      RegisteredWord('結菜', 'ゆいな', ['ゆいの', 'ゆな', '結い', '言いな']),
+    ]);
+    expect({
+      for (final line in lines)
+        if (book.apply(line) != line) line: book.apply(line),
+    }, isEmpty);
+  });
+
   test('words are written only where their reading was heard as kana', () {
     final book = WordBook(_list);
     for (final (heard, shown) in [
@@ -209,7 +269,7 @@ void main() {
         {
           'word': '優菜',
           'reading': 'ゆうな',
-          'mistakes': ['ゆな'],
+          'mistakes': ['ゆ'],
         },
       ],
       [
@@ -381,7 +441,7 @@ void main() {
         final sample = find.byKey(const ValueKey('word-sample'));
         expect(sample, findsOneWidget);
         expect(
-          find.descendant(of: sample, matching: find.text('まちがって出る漢字')),
+          find.descendant(of: sample, matching: find.text('間違って出る言葉')),
           findsOneWidget,
         );
         await shot(t, 'sample-${size.width.toInt()}');
@@ -435,17 +495,17 @@ void main() {
           '由奈',
         ]);
         // Mistakes stay closed until the word is opened, then join one by one.
-        expect(find.text('まちがって出る漢字'), findsNothing);
+        expect(find.text('間違って出る言葉'), findsNothing);
         await tap(t, 'word-ゆな');
-        expect(find.text('まちがって出る漢字を追加'), findsOneWidget);
-        expect(find.text('まちがって出る漢字'), findsNothing);
+        expect(find.text('間違って出る言葉を追加'), findsOneWidget);
+        expect(find.text('間違って出る言葉'), findsNothing);
         List<String> mistakes() =>
             registeredWords(store.state.settings).last.mistakes;
         final text = find.byKey(const ValueKey('mistake-text'));
         await tap(t, 'mistake-add-ゆな');
         final popup = find.byType(AlertDialog);
         expect(
-          find.descendant(of: popup, matching: find.text('まちがって出る漢字')),
+          find.descendant(of: popup, matching: find.text('間違って出る言葉')),
           findsOneWidget,
         );
         expect(
@@ -454,7 +514,7 @@ void main() {
         );
         final heading = find.descendant(
           of: popup,
-          matching: find.text('まちがって出る漢字'),
+          matching: find.text('間違って出る言葉'),
         );
         expect(
           t.getCenter(heading).dx,
@@ -462,8 +522,10 @@ void main() {
         );
         await shot(t, 'mistake-add-${size.width.toInt()}');
         for (final (bad, message) in [
-          ('', '漢字を入力してください'),
-          ('ゆな', '漢字の入った言葉を\n入力してください'),
+          ('', '言葉を入力してください'),
+          ('ゆ', 'ひらがなとカタカナは\n2文字以上で入力してください'),
+          ('yuna', '漢字かひらがなかカタカナで\n入力してください'),
+          ('ユナ', '登録したふりがなと同じです'),
           ('優菜', '登録した言葉と同じです'),
         ]) {
           await t.enterText(text, bad);
@@ -483,7 +545,7 @@ void main() {
         await t.enterText(text, '結奈');
         await tap(t, 'mistake-save');
         expect(mistakes(), ['由奈子', '結奈']);
-        expect(find.text('まちがって出る漢字'), findsOneWidget);
+        expect(find.text('間違って出る言葉'), findsOneWidget);
         await shot(t, 'open-${size.width.toInt()}');
         // Correcting the word keeps its list, and one item can be removed.
         await tap(t, 'word-edit-ゆな');
@@ -493,7 +555,7 @@ void main() {
         await tap(t, 'mistake-delete-由奈子');
         expect(mistakes(), ['結奈']);
         await tap(t, 'word-ゆいな');
-        expect(find.textContaining('まちがって出る漢字'), findsNothing);
+        expect(find.textContaining('間違って出る言葉'), findsNothing);
         await tap(t, 'word-edit-ゆいな');
         expect(find.text('削除'), findsNothing);
         await tap(t, 'word-cancel');

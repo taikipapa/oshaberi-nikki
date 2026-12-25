@@ -1123,6 +1123,46 @@ void main() {
     expect(words.single.mistakes, ['大樹', '大輝', '大き']);
     await t.pumpWidget(const SizedBox());
   });
+  // Each question is asked once while the app runs.
+  for (final (said, remove) in [('待機', false), ('大気', true)]) {
+    testWidgets('a wrong entry can be removed after OK $remove', (t) async {
+      await verifiedMembership();
+      final store = await mount(t, size: const Size(393, 852));
+      await store.updateSettings(
+        (_) => {
+          wordsKey: storedWords([
+            RegisteredWord('泰生', 'たいき', ['大樹', said]),
+          ]),
+        },
+      );
+      await open(t, 'voice');
+      await event(tokens.last, '家で$saidしていた', ready: true);
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('voice-stop')));
+      await t.pumpAndSettle();
+      final f = find.byKey(const ValueKey('modal-input'));
+      await t.tap(f);
+      await t.pumpAndSettle();
+      expect(field(t).controller!.text, '家で泰生していた');
+      await t.enterText(f, '家で$saidしていた');
+      await t.pump();
+      expect(find.text('この登録を消しますか？'), findsNothing);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(find.text('この登録を消しますか？'), findsOneWidget);
+      expect(find.text('$said → 泰生'), findsOneWidget);
+      if (!remove) await capture(t, 'word-wrong');
+      await t.tap(find.byKey(ValueKey(remove ? 'wrong-yes' : 'wrong-no')));
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(registeredWords(store.state.settings).single.mistakes, [
+        '大樹',
+        if (!remove) said,
+      ]);
+      expect(find.textContaining('家で$saidしていた'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
   testWidgets('every corrected word is asked about in turn after OK', (
     t,
   ) async {

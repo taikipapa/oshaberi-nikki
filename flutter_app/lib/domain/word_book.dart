@@ -8,7 +8,7 @@ class RegisteredWord {
   /// Always hiragana, so one entry covers both kinds of kana.
   final String reading;
 
-  /// Kanji the phone writes instead, such as a more common name.
+  /// What the phone writes instead, such as a more common name.
   final List<String> mistakes;
   Map<String, dynamic> toJson() => {
     'word': word,
@@ -35,7 +35,14 @@ bool validWord(String word) =>
     word.isNotEmpty && word.length <= wordLength && cleanWord(word) == word;
 
 bool _kanji(String c) => RegExp(r'[㐀-䶿一-鿿豈-﫿々〆ヶ]').hasMatch(c);
-bool validMistake(String text) => validWord(text) && _kanji(text);
+final _onlyKana = RegExp(r'^[ぁ-ゖァ-ヶー]+$');
+bool onlyKana(String text) => _onlyKana.hasMatch(text);
+
+/// Kana are compared as hiragana, so タイチ and たいち are one entry.
+String mistakeKey(String text) => onlyKana(text) ? toHiragana(text) : text;
+bool validMistake(String text) =>
+    validWord(text) &&
+    (onlyKana(text) ? validReading(toHiragana(text)) : _kanji(text));
 
 /// Settings are never refused because of this list. Unusable items are left
 /// out so the diary always opens.
@@ -61,14 +68,18 @@ List<RegisteredWord> readWords(Object? stored) {
   }
   // One spelling can lead to one word only, and never away from a word that
   // is itself registered.
-  final taken = {for (final word in words.values) word.word};
+  final taken = {
+    for (final word in words.values) ...[mistakeKey(word.word), word.reading],
+  };
   return List.unmodifiable([
     for (final word in words.values)
       RegisteredWord(
         word.word,
         word.reading,
         List.unmodifiable(
-          word.mistakes.where((text) => validMistake(text) && taken.add(text)),
+          word.mistakes.where(
+            (text) => validMistake(text) && taken.add(mistakeKey(text)),
+          ),
         ),
       ),
   ]);
@@ -104,18 +115,29 @@ List<Map<String, dynamic>> storedWords(Iterable<RegisteredWord> words) => [
   for (final word in words) word.toJson(),
 ];
 
+typedef _Reading = ({String reading, String word, bool listed});
+
 /// Writes registered words where their reading was heard as kana, or where
-/// the phone wrote kanji the writer listed as a mistake. Other kanji stay.
+/// the phone wrote something the writer listed as a mistake.
 class WordBook {
   WordBook([Iterable<RegisteredWord> words = const []])
     // The longest reading wins, so はると is not taken as はる.
-    : _words = words.toList()
-        ..sort((a, b) => b.reading.length.compareTo(a.reading.length)),
+    : _words = [
+        for (final word in words) ...[
+          (reading: word.reading, word: word.word, listed: false),
+          for (final text in word.mistakes)
+            if (_oneKana(text))
+              (reading: toHiragana(text), word: word.word, listed: true),
+        ],
+      ]..sort((a, b) => b.reading.length.compareTo(a.reading.length)),
       _mistakes = [
         for (final word in words)
-          for (final text in word.mistakes) (text, word.word),
+          for (final text in word.mistakes)
+            if (!_oneKana(text)) (text, word.word),
       ]..sort((a, b) => b.$1.length.compareTo(a.$1.length));
-  final List<RegisteredWord> _words;
+  final List<_Reading> _words;
+  static bool _oneKana(String text) =>
+      text.split('').every(_hiragana) || text.split('').every(_katakana);
   final List<(String, String)> _mistakes;
 
   static const _titles = ['ちゃん', 'くん', 'さん', 'さま', 'せんせい'];
@@ -194,10 +216,21 @@ class WordBook {
     return true;
   }
 
+  /// たい in 見たい or タイ in タイ料理 is not the listed mistake.
+  static bool _kanaFits(String before, String text, String rest) {
+    if (_titles.any(rest.startsWith) || _kanjiTitles.any(rest.startsWith)) {
+      return true;
+    }
+    // Two kana are part of everyday words such as たいへん or めでたい.
+    if (text.length < 3) return false;
+    if (rest.isNotEmpty && _kanji(rest[0])) return false;
+    return before.isEmpty || !_kanji(before) || _when.hasMatch(before);
+  }
+
   static final _adjective = RegExp(r'[㐀-䶿一-鿿豈-﫿々][ぁ-ゖ]{0,2}い$');
   static final _when = RegExp('[日時今朝昼夜晩週月年]');
 
-  RegisteredWord? _at(String text, String plain, int at) {
+  _Reading? _at(String text, String plain, int at) {
     for (final word in _words) {
       if (!plain.startsWith(word.reading, at)) continue;
       final end = at + word.reading.length;
@@ -205,6 +238,7 @@ class WordBook {
       final before = at == 0 ? '' : text[at - 1];
       final rest = text.substring(end);
       final next = rest.isEmpty ? '' : rest[0];
+      if (word.listed && !_kanaFits(before, word.reading, rest)) continue;
       if (heard.every(_katakana)) {
         // Part of a longer katakana word is a different word.
         if (!_katakana(before) && !_katakana(next)) return word;

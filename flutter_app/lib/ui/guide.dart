@@ -55,7 +55,7 @@ class GuidePage extends StatelessWidget {
     (
       Icons.record_voice_over_outlined,
       '言葉の登録（プレミアム）',
-      'まちがった漢字を正しく出せます\n直した時にその場で登録もできます',
+      '間違って出た言葉を正しく出せます\n直した時にその場で登録もできます',
     ),
     ..._connection,
   ];

@@ -284,13 +284,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     final after = _buffer.text;
     // One question for each corrected word, in the order they were written.
     while (mounted && ask != null && _billing.active) {
-      final fix = findWordFix(
-        before,
-        after,
-        words: _words,
-        typed: _typed,
-        declined: _asked,
-      );
+      final fix =
+          findWordFix(
+            before,
+            after,
+            words: _words,
+            typed: _typed,
+            declined: _asked,
+          ) ??
+          findWrongWord(before, after, words: _words, declined: _asked);
       if (fix == null) return;
       _asked.add(fix);
       _words = await ask(context, fix);

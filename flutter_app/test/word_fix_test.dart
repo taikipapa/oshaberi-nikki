@@ -68,6 +68,32 @@ void main() {
     expect(fix('と遊んだ', '泰生と遊んだ', words: words), isNull);
   });
 
+  test('kana corrected to a registered word are found', () {
+    const words = [
+      RegisteredWord('泰生', 'たいき', ['たいち']),
+    ];
+    expect(fix('だいきと', '泰生と', words: words), ('だいき', '泰生'));
+    expect(fix('タイチと', '泰生と', words: words), isNull);
+  });
+
+  test('a registered word changed back to its mistake is found', () {
+    const words = [
+      RegisteredWord('泰生', 'たいき', ['大き', '待機', 'だいき']),
+    ];
+    String? wrong(String a, String b, [Set<WordFix> declined = const {}]) =>
+        findWrongWord(a, b, words: words, declined: declined)?.heard;
+    expect(wrong('泰生い犬がいた', '大きい犬がいた'), '大き');
+    expect(wrong('泰生と遊んだ', '大きい犬と遊んだ'), '大き');
+    expect(wrong('家で泰生していた', '家で待機していた'), '待機');
+    expect(wrong('泰生と遊んだ', 'ダイキと遊んだ'), 'だいき');
+    expect(wrong('泰生と遊んだ', '大樹と遊んだ'), isNull);
+    expect(wrong('泰生と遊んだ', '遊んだ'), isNull);
+    expect(wrong('泰生と遊んだ', '泰生と大きい犬と遊んだ'), isNull);
+    expect(wrong('泰生い犬', '大きい犬', {const WordFix.wrong('大き', '泰生')}), isNull);
+    // It is never offered the other way round as well.
+    expect(fix('泰生い犬がいた', '大きい犬がいた', words: words), isNull);
+  });
+
   test('mixed letters are found for a new word as well', () {
     expect(fix('大きと遊んだ', '泰生と遊んだ'), ('大き', '泰生'));
     expect(fix('大きい犬がいた', '小さい犬がいた'), isNull);

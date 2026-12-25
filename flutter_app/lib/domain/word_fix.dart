@@ -4,7 +4,11 @@ import 'word_book.dart';
 
 /// A word the writer corrected by hand after speaking.
 class WordFix {
-  const WordFix(this.heard, this.word, {this.reading = ''});
+  const WordFix(this.heard, this.word, {this.reading = ''}) : wrong = false;
+
+  /// [word] was written for [heard] by mistake and was changed back.
+  const WordFix.wrong(this.heard, this.word) : reading = '', wrong = true;
+  final bool wrong;
 
   /// What the phone wrote.
   final String heard;
@@ -18,9 +22,12 @@ class WordFix {
 
   @override
   bool operator ==(Object other) =>
-      other is WordFix && other.heard == heard && other.word == word;
+      other is WordFix &&
+      other.heard == heard &&
+      other.word == word &&
+      other.wrong == wrong;
   @override
-  int get hashCode => Object.hash(heard, word);
+  int get hashCode => Object.hash(heard, word, wrong);
 }
 
 /// Remembers the kana that were typed before a word was converted.
@@ -88,11 +95,51 @@ WordFix? findWordFix(
     final taken = words.any(
       (w) =>
           w.word == fix.heard ||
-          w.mistakes.contains(fix.heard) ||
-          w.mistakes.contains(fix.word) ||
+          w.mistakes.any(
+            (text) =>
+                mistakeKey(text) == mistakeKey(fix.heard) ||
+                mistakeKey(text) == mistakeKey(fix.word),
+          ) ||
           (fix.kana && w.reading == toHiragana(fix.heard)),
     );
     if (!taken) return fix;
+  }
+  return null;
+}
+
+/// The first registered word that was changed back to one of its mistakes,
+/// so the writer really said that. 泰生い犬 corrected to 大きい犬 finds 大き.
+WordFix? findWrongWord(
+  String before,
+  String after, {
+  List<RegisteredWord> words = const [],
+  Set<WordFix> declined = const {},
+}) {
+  for (final (a, b, c, d) in _changes(before, after)) {
+    for (final item in words) {
+      for (final match in item.word.allMatches(before)) {
+        final left = a - match.start, right = match.end - b;
+        if (left < 0 || right < 0 || c < left || d + right > after.length) {
+          continue;
+        }
+        if (before.substring(match.start, a) != after.substring(c - left, c) ||
+            before.substring(b, match.end) != after.substring(d, d + right)) {
+          continue;
+        }
+        final said = mistakeKey(after.substring(c - left, d + right));
+        // The longest entry is the one that was used.
+        final texts = item.mistakes.toList()
+          ..sort((x, y) => y.length.compareTo(x.length));
+        for (final text in texts) {
+          final key = mistakeKey(text);
+          if (said != key && !(key.length > 1 && said.startsWith(key))) {
+            continue;
+          }
+          final fix = WordFix.wrong(text, item.word);
+          if (!declined.contains(fix)) return fix;
+        }
+      }
+    }
   }
   return null;
 }
