@@ -2,17 +2,25 @@ import 'models.dart';
 
 /// A word the writer wants to see when its reading is heard.
 class RegisteredWord {
-  const RegisteredWord(this.word, this.reading);
+  const RegisteredWord(this.word, this.reading, [this.mistakes = const []]);
   final String word;
 
   /// Always hiragana, so one entry covers both kinds of kana.
   final String reading;
-  Map<String, dynamic> toJson() => {'word': word, 'reading': reading};
+
+  /// Kanji the phone writes instead, such as a more common name.
+  final List<String> mistakes;
+  Map<String, dynamic> toJson() => {
+    'word': word,
+    'reading': reading,
+    if (mistakes.isNotEmpty) 'mistakes': mistakes,
+  };
 }
 
 const wordsKey = 'voiceWords';
 const wordLimit = 100;
 const wordLength = 30;
+const mistakeLimit = 20;
 
 String toHiragana(String text) => String.fromCharCodes([
   for (final c in text.runes) c >= 0x30a1 && c <= 0x30f6 ? c - 0x60 : c,
@@ -28,6 +36,9 @@ bool validReading(String reading) =>
 bool validWord(String word) =>
     word.isNotEmpty && word.length <= wordLength && cleanWord(word) == word;
 
+bool _kanji(String c) => RegExp(r'[㐀-䶿一-鿿豈-﫿々〆ヶ]').hasMatch(c);
+bool validMistake(String text) => validWord(text) && _kanji(text);
+
 /// Settings are never refused because of this list. Unusable items are left
 /// out so the diary always opens.
 List<RegisteredWord> readWords(Object? stored) {
@@ -41,12 +52,50 @@ List<RegisteredWord> readWords(Object? stored) {
           reading is String &&
           validWord(word) &&
           validReading(reading)) {
-        words.putIfAbsent(reading, () => RegisteredWord(word, reading));
+        final mistakes = item['mistakes'];
+        words.putIfAbsent(
+          reading,
+          () => RegisteredWord(word, reading, [
+            if (mistakes is List) ...mistakes.whereType<String>(),
+          ]),
+        );
       }
     }
   }
-  return List.unmodifiable(words.values);
+  // One spelling can lead to one word only, and never away from a word that
+  // is itself registered.
+  final taken = {for (final word in words.values) word.word};
+  return List.unmodifiable([
+    for (final word in words.values)
+      RegisteredWord(
+        word.word,
+        word.reading,
+        List.unmodifiable(
+          word.mistakes
+              .where((text) => validMistake(text) && taken.add(text))
+              .take(mistakeLimit),
+        ),
+      ),
+  ]);
 }
+
+/// Adds restored words. What this device already has wins, and a word both
+/// sides know keeps the mistakes from both.
+List<RegisteredWord> mergeWords(
+  List<RegisteredWord> own,
+  List<RegisteredWord> added,
+) => readWords(
+  storedWords([
+    for (final word in own)
+      RegisteredWord(word.word, word.reading, [
+        ...word.mistakes,
+        for (final other in added)
+          if (other.reading == word.reading && other.word == word.word)
+            ...other.mistakes,
+      ]),
+    ...added,
+  ]),
+);
 
 List<RegisteredWord> registeredWords(DiarySettings settings) =>
     readWords(settings.fields[wordsKey]);
@@ -54,16 +103,22 @@ List<Map<String, dynamic>> storedWords(Iterable<RegisteredWord> words) => [
   for (final word in words) word.toJson(),
 ];
 
-/// Writes registered words where their reading was heard as kana. Text that
-/// already has kanji is never touched.
+/// Writes registered words where their reading was heard as kana, or where
+/// the phone wrote kanji the writer listed as a mistake. Other kanji stay.
 class WordBook {
   WordBook([Iterable<RegisteredWord> words = const []])
     // The longest reading wins, so はると is not taken as はる.
     : _words = words.toList()
-        ..sort((a, b) => b.reading.length.compareTo(a.reading.length));
+        ..sort((a, b) => b.reading.length.compareTo(a.reading.length)),
+      _mistakes = [
+        for (final word in words)
+          for (final text in word.mistakes) (text, word.word),
+      ]..sort((a, b) => b.$1.length.compareTo(a.$1.length));
   final List<RegisteredWord> _words;
+  final List<(String, String)> _mistakes;
 
   static const _titles = ['ちゃん', 'くん', 'さん', 'さま', 'せんせい'];
+  static const _kanjiTitles = ['君', '様', '先生', '達', '兄', '姉'];
   static const _before = [
     ..._titles,
     ...['した', 'です', 'ます', 'から', 'ので', 'けど', 'は', 'が', 'を', 'に', 'へ'],
@@ -84,11 +139,35 @@ class WordBook {
     final out = StringBuffer();
     var at = 0;
     while (at < text.length) {
+      final mistake = _mistakeAt(text, at);
+      if (mistake != null) {
+        out.write(mistake.$2);
+        at += mistake.$1.length;
+        continue;
+      }
       final found = _at(text, plain, at);
       out.write(found?.word ?? text[at]);
       at += found?.reading.length ?? 1;
     }
     return out.toString();
+  }
+
+  (String, String)? _mistakeAt(String text, int at) {
+    for (final mistake in _mistakes) {
+      if (!text.startsWith(mistake.$1, at)) continue;
+      final rest = text.substring(at + mistake.$1.length);
+      // 待機 inside 待機中 is another word, but 大樹 before 先生 is not.
+      final ends =
+          rest.isEmpty ||
+          !_kanji(rest[0]) ||
+          !_kanji(mistake.$1[mistake.$1.length - 1]) ||
+          _kanjiTitles.any(rest.startsWith) ||
+          _mistakes.any((other) => rest.startsWith(other.$1));
+      // A single kanji is part of too many words to change after another one.
+      final starts = mistake.$1.length > 1 || at == 0 || !_kanji(text[at - 1]);
+      if (starts && ends) return mistake;
+    }
+    return null;
   }
 
   RegisteredWord? _at(String text, String plain, int at) {

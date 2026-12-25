@@ -35,18 +35,130 @@ class _WordSettingsState extends State<WordSettings> {
     if (mounted) setState(() {});
   }
 
+  // Readings of the words whose mistakes are shown. All start closed.
+  final _open = <String>{};
+
+  // The plan can end while this page is open.
+  Future<bool> _member() async {
+    if (_billing.active) return true;
+    final join = await showPremiumOffer(context, '言葉の登録');
+    if (join == true && mounted) await widget.openPlan();
+    return false;
+  }
+
   Future<void> _edit([RegisteredWord? word]) async {
-    // The plan can end while this page is open.
-    if (!_billing.active) {
-      final join = await showPremiumOffer(context, '言葉の登録');
-      if (join == true && mounted) await widget.openPlan();
-      return;
-    }
-    await showDialog<void>(
+    if (!await _member() || !mounted) return;
+    final reading = await showDialog<String>(
       context: context,
       builder: (_) => _WordDialog(store: widget.store, word: word),
     );
+    // Keep an open word open when its reading is corrected.
+    if (word != null && reading != null && _open.remove(word.reading)) {
+      _open.add(reading);
+    }
     _changed();
+  }
+
+  Future<void> _addMistake(RegisteredWord word) async {
+    if (!await _member() || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _MistakeDialog(store: widget.store, word: word),
+    );
+    _changed();
+  }
+
+  Future<void> _removeMistake(RegisteredWord word, String text) async {
+    if (!await _member()) return;
+    try {
+      await _changeMistakes(
+        widget.store,
+        word.reading,
+        (list) => list.where((item) => item != text).toList(),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('保存できませんでした\nもう一度お試しください')),
+        );
+      }
+    }
+    _changed();
+  }
+
+  Widget _item(RegisteredWord word) {
+    final open = _open.contains(word.reading);
+    final id = word.reading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: open,
+          child: ListTile(
+            key: ValueKey('word-$id'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(word.word),
+            subtitle: Text(word.reading),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  key: ValueKey('word-edit-$id'),
+                  tooltip: '${word.word}を編集',
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  onPressed: () => _edit(word),
+                ),
+                Icon(open ? Icons.expand_less : Icons.expand_more),
+              ],
+            ),
+            onTap: () =>
+                setState(() => open ? _open.remove(id) : _open.add(id)),
+          ),
+        ),
+        if (open)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const FitText(
+                  'まちがって出る漢字',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                for (final text in word.mistakes)
+                  Row(
+                    children: [
+                      Expanded(child: Text(text)),
+                      IconButton(
+                        key: ValueKey('mistake-delete-$text'),
+                        tooltip: '$textを削除',
+                        icon: const Icon(Icons.close, size: 20),
+                        onPressed: () => _removeMistake(word, text),
+                      ),
+                    ],
+                  ),
+                if (word.mistakes.length < mistakeLimit)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: ValueKey('mistake-add-$id'),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.only(right: 12),
+                        minimumSize: const Size(0, 48),
+                      ),
+                      onPressed: () => _addMistake(word),
+                      icon: const Icon(Icons.add, size: 20),
+                      label: const FitText('漢字を追加'),
+                    ),
+                  )
+                else
+                  const FitText('登録は$mistakeLimit個までです'),
+              ],
+            ),
+          ),
+        const Divider(height: 1),
+      ],
+    );
   }
 
   @override
@@ -90,7 +202,7 @@ class _WordSettingsState extends State<WordSettings> {
                               ),
                               SizedBox(width: 8),
                               Text(
-                                'ひらがなやカタカナで出た時のみです\n別の漢字で出た時は変わりません',
+                                '別の漢字で出てしまう時は\n言葉を開いてその漢字も登録してください',
                                 style: TextStyle(height: 1.45),
                               ),
                             ],
@@ -98,16 +210,8 @@ class _WordSettingsState extends State<WordSettings> {
                         ),
                         const SizedBox(height: 14),
                         Text('${words.length} / $wordLimit個'),
-                        const Divider(),
-                        for (final word in words)
-                          ListTile(
-                            key: ValueKey('word-${word.reading}'),
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(word.word),
-                            subtitle: Text(word.reading),
-                            trailing: const Icon(Icons.chevron_right, size: 20),
-                            onTap: () => _edit(word),
-                          ),
+                        const Divider(height: 17),
+                        for (final word in words) _item(word),
                       ],
                     ),
                   ),
@@ -143,6 +247,21 @@ Widget _fit(Widget child) => FittedBox(
   child: child,
 );
 
+Future<void> _changeMistakes(
+  DiaryStore store,
+  String reading,
+  List<String> Function(List<String>) change,
+) => store.updateSettings(
+  (settings) => {
+    wordsKey: storedWords([
+      for (final word in registeredWords(settings))
+        word.reading == reading
+            ? RegisteredWord(word.word, reading, change(word.mistakes))
+            : word,
+    ]),
+  },
+);
+
 class _WordDialog extends StatefulWidget {
   const _WordDialog({required this.store, this.word});
   final DiaryStore store;
@@ -170,14 +289,18 @@ class _WordDialogState extends State<_WordDialog> {
     final word = cleanWord(_word.text), reading = cleanReading(_reading.text);
     final old = widget.word?.reading;
     if (!delete) {
-      final taken = registeredWords(widget.store.state.settings)
-          .any((w) => w.reading == reading && w.reading != old);
+      final others = registeredWords(widget.store.state.settings)
+          .where((w) => w.reading != old);
+      final taken = others.any((w) => w.reading == reading);
+      final mistaken = others.any((w) => w.mistakes.contains(word));
       setState(() {
         _saveError = null;
         _wordError = word.isEmpty
             ? '言葉を入力してください'
             : !validWord(word)
             ? '$wordLength文字までです'
+            : mistaken
+            ? 'まちがって出る漢字に\n登録されています'
             : null;
         _readingError = reading.isEmpty
             ? 'ふりがなを入力してください'
@@ -194,9 +317,11 @@ class _WordDialogState extends State<_WordDialog> {
     setState(() => _busy = true);
     try {
       await widget.store.updateSettings((settings) {
-        final item = RegisteredWord(word, reading);
         final words = registeredWords(settings).toList();
         final at = words.indexWhere((w) => w.reading == old);
+        final item = RegisteredWord(word, reading, [
+          if (at >= 0) ...words[at].mistakes.where((text) => text != word),
+        ]);
         if (delete) {
           if (at >= 0) words.removeAt(at);
         } else if (at >= 0) {
@@ -207,7 +332,7 @@ class _WordDialogState extends State<_WordDialog> {
         }
         return {wordsKey: storedWords(words)};
       });
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, delete ? null : reading);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -280,12 +405,106 @@ class _WordDialogState extends State<_WordDialog> {
     ],
   );
 
-  Widget _action(String key, String label, VoidCallback onPressed) => Expanded(
-    child: TextButton(
-      key: ValueKey(key),
-      style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-      onPressed: _busy ? null : onPressed,
-      child: FitText(label),
+  Widget _action(String key, String label, VoidCallback onPressed) =>
+      _dialogAction(key, label, _busy ? null : onPressed);
+}
+
+Widget _dialogAction(String key, String label, VoidCallback? onPressed) =>
+    Expanded(
+      child: TextButton(
+        key: ValueKey(key),
+        style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+        onPressed: onPressed,
+        child: FitText(label),
+      ),
+    );
+
+/// Adds one spelling at a time, so no separator has to be explained.
+class _MistakeDialog extends StatefulWidget {
+  const _MistakeDialog({required this.store, required this.word});
+  final DiaryStore store;
+  final RegisteredWord word;
+  @override
+  State<_MistakeDialog> createState() => _MistakeDialogState();
+}
+
+class _MistakeDialogState extends State<_MistakeDialog> {
+  final _text = TextEditingController();
+  String? _error;
+  bool _busy = false;
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    final text = cleanWord(_text.text);
+    final words = registeredWords(widget.store.state.settings);
+    final error = text.isEmpty
+        ? '漢字を入力してください'
+        : text.length > wordLength
+        ? '$wordLength文字までです'
+        : !validMistake(text)
+        ? '漢字の入った言葉を\n入力してください'
+        : words.any((w) => w.word == text)
+        ? '登録した言葉と同じです'
+        : words.any((w) => w.mistakes.contains(text))
+        ? 'すでに登録されています'
+        : null;
+    setState(() {
+      _error = error;
+      _busy = error == null;
+    });
+    if (error != null) return;
+    try {
+      await _changeMistakes(
+        widget.store,
+        widget.word.reading,
+        (list) => [...list, text],
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = '保存できませんでした\nもう一度お試しください';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    title: const FitText('漢字を追加'),
+    content: SizedBox(
+      width: 400,
+      child: TextField(
+        key: const ValueKey('mistake-text'),
+        controller: _text,
+        autofocus: true,
+        textInputAction: TextInputAction.done,
+        decoration: InputDecoration(
+          labelText: 'まちがって出る漢字',
+          errorText: _error,
+          errorMaxLines: 2,
+        ),
+      ),
     ),
+    actions: [
+      Row(
+        children: [
+          _dialogAction(
+            'mistake-cancel',
+            'キャンセル',
+            _busy ? null : () => Navigator.pop(context),
+          ),
+          _dialogAction('mistake-save', '登録', _busy ? null : _save),
+        ],
+      ),
+    ],
   );
 }

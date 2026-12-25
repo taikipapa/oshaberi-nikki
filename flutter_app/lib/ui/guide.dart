@@ -55,7 +55,7 @@ class GuidePage extends StatelessWidget {
     (
       Icons.record_voice_over_outlined,
       '言葉の登録（プレミアム）',
-      'ひらがなやカタカナで出たとき\n登録した言葉に変わります',
+      'かなやまちがった漢字で出た時\n登録した言葉に変えられます',
     ),
     ..._connection,
   ];

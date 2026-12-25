@@ -309,9 +309,16 @@ class BackupData {
       final raw = prefs[wordsKey];
       _require(raw is List && raw.isNotEmpty);
       for (final item in raw) {
-        _strict(item, {'word', 'reading'});
+        _strict(item, {
+          'word',
+          'reading',
+          if (item is Map && item.containsKey('mistakes')) 'mistakes',
+        });
       }
-      _require(readWords(raw).length == raw.length);
+      // Nothing may be dropped or changed silently while restoring.
+      _require(
+        canonicalJson(storedWords(readWords(raw))) == canonicalJson(raw),
+      );
     }
     return BackupData._(entries, prefs);
   }
@@ -360,10 +367,10 @@ class RestorePlan {
               // Words on this device stay and win over the same reading.
               if (source.preferences[wordsKey] != null)
                 wordsKey: storedWords(
-                  readWords([
-                    ...storedWords(registeredWords(current.settings)),
-                    ...source.preferences[wordsKey] as List,
-                  ]),
+                  mergeWords(
+                    registeredWords(current.settings),
+                    readWords(source.preferences[wordsKey]),
+                  ),
                 ),
             })
           : null,

@@ -68,6 +68,60 @@ void main() {
     );
   });
 
+  test('listed mistakes become the registered word', () {
+    final book = WordBook(const [
+      RegisteredWord('泰生', 'たいき', ['大樹', '待機', '大気']),
+      RegisteredWord('巧海', 'たくみ', ['匠']),
+    ]);
+    for (final (heard, shown) in [
+      ('大樹大樹大樹くん', '泰生泰生泰生くん'),
+      ('今日大樹と遊びました', '今日泰生と遊びました'),
+      ('山田大樹です', '山田泰生です'),
+      ('大樹先生と大樹君', '泰生先生と泰生君'),
+      ('たいきと大樹', '泰生と泰生'),
+      ('大樹匠', '泰生匠'),
+      ('匠が来た', '巧海が来た'),
+      // Other words that only contain the same kanji.
+      ('待機中でした', '待機中でした'),
+      ('大気汚染のニュース', '大気汚染のニュース'),
+      ('巨匠の映画', '巨匠の映画'),
+      ('大輝と遊んだ', '大輝と遊んだ'),
+    ]) {
+      expect(book.apply(heard), shown, reason: heard);
+    }
+    final words = readWords([
+      {
+        'word': '泰生',
+        'reading': 'たいき',
+        'mistakes': ['大樹', '大樹', 'たいき', 3, '泰生', '優菜'],
+      },
+      {
+        'word': '優菜',
+        'reading': 'ゆうな',
+        'mistakes': ['大樹', '優奈'],
+      },
+      {'word': '莉子', 'reading': 'りこ', 'mistakes': 'broken'},
+    ]);
+    expect(words.map((w) => w.mistakes), [
+      ['大樹'],
+      ['優奈'],
+      isEmpty,
+    ]);
+    expect(
+      mergeWords(
+        const [
+          RegisteredWord('泰生', 'たいき', ['大樹']),
+          RegisteredWord('夕菜', 'ゆうな'),
+        ],
+        const [
+          RegisteredWord('泰生', 'たいき', ['大樹', '大輝']),
+          RegisteredWord('優菜', 'ゆうな', ['優奈']),
+        ],
+      ).map((w) => (w.word, w.mistakes.join())),
+      [('泰生', '大樹大輝'), ('夕菜', '')],
+    );
+  });
+
   test('readings and stored lists are checked without losing the diary', () {
     expect(cleanReading(' ユウ　ナ '), 'ゆうな');
     expect(validReading('らーめん'), isTrue);
@@ -105,12 +159,16 @@ void main() {
     expect(utf8.decode(backupBytes(plain)), isNot(contains(wordsKey)));
     final source = BackupData.decode(
       backupBytes(
-        state(const [RegisteredWord('優菜', 'ゆうな'), RegisteredWord('莉子', 'りこ')]),
+        state(const [
+          RegisteredWord('優菜', 'ゆうな'),
+          RegisteredWord('莉子', 'りこ', ['理子']),
+        ]),
       ),
     );
     final own = state(const [RegisteredWord('夕菜', 'ゆうな')]);
     final merged = RestorePlan(own, source).apply(own, preferences: true);
     expect(registeredWords(merged.settings).map((w) => w.word), ['夕菜', '莉子']);
+    expect(registeredWords(merged.settings).last.mistakes, ['理子']);
     final kept = RestorePlan(own, source).apply(own, preferences: false);
     expect(registeredWords(kept.settings).single.word, '夕菜');
     final old = BackupData.decode(backupBytes(plain));
@@ -124,6 +182,16 @@ void main() {
       ],
       [
         {'word': '優菜', 'reading': 'ゆうな', 'extra': 1},
+      ],
+      [
+        {
+          'word': '優菜',
+          'reading': 'ゆうな',
+          'mistakes': ['ゆな'],
+        },
+      ],
+      [
+        {'word': '優菜', 'reading': 'ゆうな', 'mistakes': <Object>[]},
       ],
     ]) {
       final raw = portableData(plain);
@@ -326,7 +394,7 @@ void main() {
         t.view.viewInsets = FakeViewPadding.zero;
         await t.pumpAndSettle();
         await shot(t, 'words-${size.width.toInt()}');
-        await tap(t, 'word-ゆな');
+        await tap(t, 'word-edit-ゆな');
         await shot(t, 'edit-${size.width.toInt()}');
         await t.enterText(word, '由奈');
         await tap(t, 'word-save');
@@ -334,7 +402,48 @@ void main() {
           '優菜',
           '由奈',
         ]);
+        // Mistakes stay closed until the word is opened, then join one by one.
+        expect(find.text('まちがって出る漢字'), findsNothing);
         await tap(t, 'word-ゆな');
+        expect(find.text('まちがって出る漢字'), findsOneWidget);
+        List<String> mistakes() =>
+            registeredWords(store.state.settings).last.mistakes;
+        final text = find.byKey(const ValueKey('mistake-text'));
+        await tap(t, 'mistake-add-ゆな');
+        await shot(t, 'mistake-add-${size.width.toInt()}');
+        for (final (bad, message) in [
+          ('', '漢字を入力してください'),
+          ('ゆな', '漢字の入った言葉を\n入力してください'),
+          ('優菜', '登録した言葉と同じです'),
+        ]) {
+          await t.enterText(text, bad);
+          await tap(t, 'mistake-save');
+          expect(find.text(message), findsOneWidget);
+        }
+        await t.enterText(text, '由奈子');
+        store.fail = true;
+        await tap(t, 'mistake-save');
+        expect(find.text('保存できませんでした\nもう一度お試しください'), findsOneWidget);
+        store.fail = false;
+        await tap(t, 'mistake-save');
+        await tap(t, 'mistake-add-ゆな');
+        await t.enterText(text, '由奈子');
+        await tap(t, 'mistake-save');
+        expect(find.text('すでに登録されています'), findsOneWidget);
+        await t.enterText(text, '結奈');
+        await tap(t, 'mistake-save');
+        expect(mistakes(), ['由奈子', '結奈']);
+        await shot(t, 'open-${size.width.toInt()}');
+        // Correcting the word keeps its list, and one item can be removed.
+        await tap(t, 'word-edit-ゆな');
+        await t.enterText(reading, 'ゆいな');
+        await tap(t, 'word-save');
+        expect(mistakes(), ['由奈子', '結奈']);
+        await tap(t, 'mistake-delete-由奈子');
+        expect(mistakes(), ['結奈']);
+        await tap(t, 'word-ゆいな');
+        expect(find.text('まちがって出る漢字'), findsNothing);
+        await tap(t, 'word-edit-ゆいな');
         await tap(t, 'word-delete');
         expect(registeredWords(store.state.settings).single.word, '優菜');
         expect(store.state.settings.fields['futureSetting'], 'keep');
@@ -396,7 +505,15 @@ void main() {
           expect(t.takeException(), isNull, reason: page);
         }
 
-        await mount(t, ThemeStore(), true, size, scale);
+        final store = ThemeStore();
+        await store.updateSettings(
+          (_) => {
+            wordsKey: storedWords(const [
+              RegisteredWord('泰生', 'たいき', ['大樹']),
+            ]),
+          },
+        );
+        await mount(t, store, true, size, scale);
         check('settings');
         for (final id in [
           'premium',
@@ -410,6 +527,13 @@ void main() {
         ]) {
           await tap(t, 'setting-$id');
           check(id);
+          if (id == 'words') {
+            await tap(t, 'word-たいき');
+            check('mistakes');
+            await tap(t, 'mistake-add-たいき');
+            await t.binding.handlePopRoute();
+            await t.pumpAndSettle();
+          }
           await t.binding.handlePopRoute();
           await t.pumpAndSettle();
         }
