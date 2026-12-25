@@ -1,5 +1,7 @@
 import 'billing_fixture.dart' as fixture show Fake, info, start;
 
+import 'package:oshaberi_nikki/domain/voice_tips.dart';
+import 'package:oshaberi_nikki/domain/voice_tips_data.dart';
 import 'package:oshaberi_nikki/domain/voice_noise.dart';
 import 'package:oshaberi_nikki/services/subscription.dart';
 
@@ -944,6 +946,89 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('advice stays until the first words and time starts there', (
+    t,
+  ) async {
+    final store = await mount(t);
+    await open(t, 'voice');
+    final tip = find.byKey(const ValueKey('voice-tip'));
+    await event(tokens.last, '', ready: true);
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
+    expect(tip, findsOneWidget);
+    await capture(t, 'voice-tip', settle: false);
+    await event(tokens.last, '今日は');
+    await t.pump();
+    expect(tip, findsNothing);
+    // Forty silent seconds were not charged, so fifty more still fit.
+    for (var i = 0; i < 50; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(find.byKey(const ValueKey('voice-wave')), findsOneWidget);
+    for (var i = 0; i < 11; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('voice-wave')), findsNothing);
+    expect(field(t).controller!.text, '今日は');
+    expect(voiceTipsShown(store.state.settings.fields), 1);
+    await t.pumpWidget(const SizedBox());
+  });
+  for (final (size, scale) in [
+    (const Size(393, 852), 1.0),
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+  ]) {
+    testWidgets('all advice fits on one line $size x$scale', (t) async {
+      await mount(t, size: size, scale: scale);
+      await open(t, 'voice');
+      final tip = find.byKey(const ValueKey('voice-tip'));
+      final frame = t.getRect(find.byKey(const ValueKey('voice-comment')));
+      final box = t.getRect(tip);
+      expect(box.top, greaterThan(frame.top));
+      expect(box.bottom, lessThan(frame.bottom));
+      final words = t.widget<Text>(
+        find.descendant(of: tip, matching: find.byType(Text)),
+      );
+      final room = t.getRect(find.byType(TextField)).width - 14 - 52;
+      var least = 1.0;
+      for (final line in [
+        ...voicePrompts.values,
+        for (final tips in voiceTips.values) ...tips,
+      ]) {
+        final painter = TextPainter(
+          text: TextSpan(text: line, style: words.style),
+          textDirection: TextDirection.ltr,
+          textScaler: TextScaler.linear(scale),
+        )..layout();
+        least = math.min(least, room / painter.width);
+        painter.dispose();
+      }
+      debugPrint('ADVICE $size x$scale room=$room least=$least');
+      // The longest lines shrink a little on an ordinary iPhone.
+      if (size.width == 393) expect(least, greaterThan(.9));
+      expect(t.takeException(), isNull);
+      await capture(t, 'voice-tip-${size.width.toInt()}-$scale', settle: false);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('a minute of silence closes the microphone for free', (t) async {
+    await mount(t);
+    await open(t, 'voice');
+    await event(tokens.last, '', ready: true);
+    for (var i = 0; i < 61; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('voice-wave')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('voice-continue')));
+    await t.pumpAndSettle();
+    expect(tokens, hasLength(2));
+    expect(capacities.last, 60000);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('spoken sentences are shown and saved on their own lines', (
     t,
   ) async {
@@ -1282,18 +1367,18 @@ void main() {
       await verifiedMembership(paid: paid);
       await mount(t);
       await open(t, 'voice');
-      expect(field(t).decoration!.hintText, isNotNull);
+      expect(field(t).decoration!.hint, isNotNull);
       await event(tokens.single, '最初の言葉', ready: true);
       await t.pump();
-      expect(field(t).decoration!.hintText, isNull);
+      expect(field(t).decoration!.hint, isNull);
       await t.tap(find.byKey(const ValueKey('voice-stop')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('voice-continue')));
       await t.pump();
-      expect(field(t).decoration!.hintText, isNull);
+      expect(field(t).decoration!.hint, isNull);
       await event(tokens.last, '', ready: true);
       await t.pump();
-      expect(field(t).decoration!.hintText, isNull);
+      expect(field(t).decoration!.hint, isNull);
       expect(field(t).controller!.text, '最初の言葉');
       await t.pumpWidget(const SizedBox());
     });
@@ -1742,14 +1827,16 @@ void main() {
         final id = tokens.single;
         await event(id, '', ready: true);
         await listen(t);
-        expect(field(t).decoration!.hintText, voicePrompts['miria']);
+        expect(find.text(voicePrompts['miria']!), findsOneWidget);
+        expect(find.text(voiceTips['miria']!.first), findsOneWidget);
         expect(field(t).controller!.text, isEmpty);
         final hint = field(t).decoration!.hintStyle!.color!;
         expect(uiContrast(hint, Colors.white), inInclusiveRange(3, 3.5));
         final padding = field(t).decoration!.contentPadding;
         await t.tap(find.byKey(const ValueKey('voice-wave')));
         await t.pumpAndSettle();
-        expect(field(t).decoration!.hintText, isNull);
+        expect(field(t).decoration!.hint, isNull);
+        expect(find.text(voiceTips['miria']!.first), findsNothing);
         expect(field(t).decoration!.contentPadding, padding);
         expect(field(t).controller!.text, isEmpty);
         expect(find.text('やり直す'), findsNothing);

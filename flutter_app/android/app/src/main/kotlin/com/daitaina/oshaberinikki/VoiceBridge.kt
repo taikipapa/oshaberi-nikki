@@ -24,6 +24,10 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private var extended = false
     private var remainingMs = 60000L
     private var ready = false
+    private var heard = false
+    // The time counts from the first words. Dart ends a silent wait after 60
+    // seconds, and this is only the backstop.
+    var silentMs = 65000L
     // The recognizer ends by itself after a short silence. Only the person or
     // the time limit ends the session, so another round starts in its place.
     private var round = 0
@@ -68,15 +72,19 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
     private fun ready(id: String) {
         if (token != id || stopping || ready) return
         ready = true
-        timer?.let { handler.removeCallbacks(it) }
-        timer = Runnable { stop(id) }.also { handler.postDelayed(it, remainingMs) }
+        limit(id, silentMs)
         emit(mapOf("token" to id, "ready" to true))
+    }
+    private fun limit(id: String, delay: Long) {
+        timer?.let { handler.removeCallbacks(it) }
+        timer = Runnable { stop(id) }.also { handler.postDelayed(it, delay) }
     }
 
     fun start(id: String, budget: Int, long: Boolean, complete: (Boolean) -> Unit) {
         if (token != null || !SpeechRecognizer.isRecognitionAvailable(activity)) { complete(false); return }
         token = id
         ready = false
+        heard = false
         extended = long
         remainingMs = budget.coerceIn(1, if (long) 300000 else 60000).toLong()
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -179,6 +187,7 @@ class VoiceBridge(private val activity: Activity, private val emit: (Map<String,
         val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
         if (text.isBlank()) return
         ready(id)
+        if (!heard && !stopping) { heard = true; limit(id, remainingMs) }
         // Dart joins the rounds, and keeps words a recognizer forgets.
         emit(mapOf("token" to id, "piece" to text, "round" to round,
             "utterance" to utterance, "final" to isFinal))

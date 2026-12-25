@@ -424,6 +424,7 @@ final class VoiceBridge {
                 guard let self, self.token == id, self.round == mine else { return }
                 if let result {
                     let words = result.bestTranscription.formattedString
+                    self.heard(id, words)
                     // Dart joins the rounds, and keeps words a recognizer forgets.
                     self.emit(["token": id, "piece": words, "round": mine, "final": result.isFinal])
                     if result.isFinal { self.again(id); return }
@@ -438,7 +439,18 @@ final class VoiceBridge {
     }
 
     private func started(_ id: String, _ seconds: TimeInterval) {
+        // The time counts from the first words. Dart ends a silent wait after
+        // 60 seconds, and this is only the backstop.
+        budget = seconds
+        timer = Timer.scheduledTimer(withTimeInterval: 65, repeats: false) { [weak self] _ in self?.stop(id) }
         emit(["token": id, "ready": true])
+    }
+    private var budget: TimeInterval?
+    private func heard(_ id: String, _ words: String) {
+        guard token == id, !ending, let seconds = budget,
+              !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        budget = nil
+        timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in self?.stop(id) }
     }
     private let emit: ([String: Any]) -> Void
@@ -447,6 +459,7 @@ final class VoiceBridge {
         guard token == nil else { completion(false); return }
         token = id
         ending = false
+        budget = nil
         let seconds = Double(max(1, min(remainingMs, longForm ? 300000 : 60000))) / 1000
         SFSpeechRecognizer.requestAuthorization { [weak self] auth in
             DispatchQueue.main.async {
@@ -495,6 +508,7 @@ final class VoiceBridge {
         stopAnalyzer = { analyzer.stop() }
         try analyzer.install(engine.inputNode, text: { [weak self, weak analyzer] words, final in
             guard let self, self.token == id, analyzer != nil, self.stopAnalyzer != nil else { return }
+            self.heard(id, words)
             self.emit(["token": id, "text": words, "final": final])
         }, speech: { [weak self] value in
             if self?.stopAnalyzer != nil { self?.meter(id, value) }

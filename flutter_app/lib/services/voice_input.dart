@@ -42,6 +42,9 @@ class VoiceInput extends ChangeNotifier {
   bool get busy => _busy;
   bool get preparing => _busy && active;
   String get text => draft.visible;
+
+  /// Words of this take are on screen.
+  bool get heard => active && draft.preview.trim().isNotEmpty;
   void _notify() {
     if (!_disposed) notifyListeners();
   }

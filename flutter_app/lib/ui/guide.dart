@@ -50,7 +50,7 @@ class GuidePage extends StatelessWidget {
     (Icons.sort, 'ジャンルの並び替え', '右上で先頭のジャンルを変更'),
     (Icons.today, 'キャラの順番', '選択中が先頭\nジャンル内は使用日数順'),
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
-    (Icons.mic, '音声入力の時間', '無料は合計1分\nプレミアムは合計5分'),
+    (Icons.mic, '音声入力の時間', '話し始めてから無料は合計1分\nプレミアムは合計5分'),
     (Icons.mic, '音声入力の再開', '端末により早く止まることがあります\n残り時間があればマイクで再開'),
     (
       Icons.record_voice_over_outlined,

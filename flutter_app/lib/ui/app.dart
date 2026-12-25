@@ -22,6 +22,7 @@ import '../data/backup_data.dart';
 import '../services/backup_service.dart';
 import 'backup_page.dart';
 import '../domain/models.dart';
+import '../domain/voice_tips.dart';
 import '../domain/word_book.dart';
 import '../services/ads.dart';
 import '../services/diary_prompts.dart';
@@ -4575,6 +4576,24 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
     if (!mounted) return;
     final initial = _content.text;
     final face = resultExpression(parseJapaneseScore(_score.text) ?? 50);
+    String? tip;
+    if (mode == 'voice') {
+      final settings = widget.store.state.settings;
+      tip = voiceTip(
+        _character,
+        voiceTipsShown(settings.fields),
+        premium: subscription.active,
+        registered: registeredWords(settings).isNotEmpty,
+      );
+      // Advice is not worth an error if the count cannot be kept.
+      unawaited(
+        widget.store
+            .updateSettings(
+              (now) => {voiceTipKey: voiceTipsShown(now.fields) + 1},
+            )
+            .then<void>((_) {}, onError: (_) {}),
+      );
+    }
     Widget input(BuildContext _) => DiaryInputModal(
       scene: geometry,
       character: _character,
@@ -4591,6 +4610,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       initialText: initial,
       voice: _voice,
       words: registeredWords(widget.store.state.settings),
+      tip: tip,
       onKeepInput: widget.onKeepInput,
       onAccepting: (text) async {
         if (!mounted) return;

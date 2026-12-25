@@ -64,10 +64,10 @@ public class Rounds extends Activity {
                 && count("ready") == 1 && Fake.rounds == 4 && text().equals("今日は公園また明日"));
             bridge.cancel("t" + began);
             check("a tap ends it at once", count("done") == 1 && ended - began < 6100);
-            run(2500, new String[] {quiet});
+            run(1500, new String[] {"50:ready,900:partial:あめ,60000:end"});
         }, 6000);
         handler.postDelayed(() -> {
-            check("the time limit still ends it", count("done") == 1 && ended - began >= 2500 && ended - began < 4400);
+            check("the time limit counts from the first words", count("done") == 1 && ended - began >= 3700 && ended - began < 4800);
             run(60000, new String[] {"20:ready,20:error:8"});
         }, 11000);
         handler.postDelayed(() -> {

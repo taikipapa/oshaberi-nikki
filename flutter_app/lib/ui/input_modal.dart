@@ -68,7 +68,9 @@ class DiaryInputModal extends StatefulWidget {
     this.onAccepting,
     this.onKeepInput,
     this.words = const [],
+    this.tip,
   });
+  final String? tip;
   final List<RegisteredWord> words;
   final Future<void> Function(String)? onAccepting;
   final VoidCallback? onKeepInput;
@@ -101,7 +103,10 @@ class _DiaryInputModalState extends State<DiaryInputModal>
     return used > _minimumUsed ? used : _minimumUsed;
   }
 
-  Timer? _deadline, _ticker;
+  Timer? _deadline, _ticker, _waiting;
+
+  // Nothing is charged for silence, but the microphone is not left open.
+  static const _patience = Duration(seconds: 60);
   late final Subscription _billing = subscription;
   bool _used = false;
   bool _paidTake = false;
@@ -255,6 +260,8 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   }
 
   void _stopClock() {
+    _waiting?.cancel();
+    _waiting = null;
     _elapsed.stop();
     _deadline?.cancel();
     _ticker?.cancel();
@@ -274,6 +281,15 @@ class _DiaryInputModalState extends State<DiaryInputModal>
       return;
     }
     if (_elapsed.isRunning) return;
+    // The time counts from the first words, so the advice can be read.
+    if (!widget.voice.heard) {
+      _waiting ??= Timer(_patience, () {
+        if (mounted && _listening) unawaited(_pause());
+      });
+      return;
+    }
+    _waiting?.cancel();
+    _waiting = null;
     final startedAt = _usedTime;
     final cap = _limit;
     _elapsed.start();
@@ -567,6 +583,14 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         : '';
     final label = finishing || action.isEmpty ? status : '$status　$action';
     final theme = Theme.of(context);
+    final hintStyle = TextStyle(
+      color: hintInk(
+        theme.textTheme.bodyLarge?.color ?? theme.colorScheme.onSurface,
+        DiaryTheme.colours(context).card,
+      ),
+      fontSize: inlineVoice ? 16 : null,
+      height: inlineVoice ? 1.45 : null,
+    );
     final accent = DiaryTheme.colours(context).accent;
     final micColor = voiceControlInk(
       accent,
@@ -627,22 +651,33 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                 ? const EdgeInsets.fromLTRB(14, 12, 52, 10)
                 : null,
             hintMaxLines: 2,
-            hintStyle: TextStyle(
-              color: hintInk(
-                theme.textTheme.bodyLarge?.color ?? theme.colorScheme.onSurface,
-                DiaryTheme.colours(context).card,
-              ),
-            ),
+            hintStyle: hintStyle,
             isDense: inlineVoice ? true : null,
             labelText: inlineVoice ? null : '日記の内容',
             // A silent take leaves the stopped transcript visibly empty.
-            hintText: !inlineVoice
-                ? 'ここに入力'
-                // A hidden hint still takes part in the layout. Its taller
-                // fallback font would push existing words down.
-                : stopped || _buffer.text.isNotEmpty
+            hintText: inlineVoice ? null : 'ここに入力',
+            // A hidden hint still takes part in the layout. Its taller
+            // fallback font would push existing words down.
+            hint: !inlineVoice || stopped || _buffer.text.isNotEmpty
                 ? null
-                : voicePrompts[widget.character] ?? "ゆっくり話してね",
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FitText(
+                        voicePrompts[widget.character] ?? 'ゆっくり話してね',
+                        style: hintStyle,
+                      ),
+                      if (widget.tip != null) ...[
+                        const SizedBox(height: 12),
+                        FitText(
+                          widget.tip!,
+                          key: const ValueKey('voice-tip'),
+                          style: hintStyle,
+                        ),
+                      ],
+                    ],
+                  ),
           ),
         ),
         if (showPen)
