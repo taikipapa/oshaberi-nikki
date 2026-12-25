@@ -110,7 +110,8 @@ void main() {
       expect(await ads.initialize(), true);
       answer = Completer<String>()..complete('restricted');
       expect(await ads.reward(), false);
-      expect(calls, [
+      // The ad SDK sends _init once per process, before its first use.
+      expect(calls.where((c) => c != '_init'), [
         'resolve',
         'resolve',
         'MobileAds#updateRequestConfiguration',
