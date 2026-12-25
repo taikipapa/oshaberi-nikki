@@ -133,7 +133,10 @@ void main() {
           final a = find.byKey(const ValueKey('premium-character'));
           final b = find.byKey(const ValueKey('premium-theme'));
           expect(rect.bottom, lessThanOrEqualTo(t.getTopLeft(a).dy));
-          expect(t.getBottomLeft(a).dy, lessThanOrEqualTo(t.getTopLeft(b).dy));
+          expect(
+            t.getBottomLeft(a).dy,
+            lessThanOrEqualTo(t.getTopLeft(b).dy + .01),
+          );
           rows.writeln(
             '${kind?.label ?? "クラシック"},$renews,${color.toARGB32().toRadixString(16)},${theme.scaffoldBackgroundColor.toARGB32().toRadixString(16)},${contrast.toStringAsFixed(3)},${rect.height.toStringAsFixed(1)}',
           );

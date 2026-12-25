@@ -15,6 +15,7 @@ import 'theme.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/word_book.dart';
 import '../services/voice_input.dart';
 import '../services/subscription.dart';
 
@@ -65,7 +66,9 @@ class DiaryInputModal extends StatefulWidget {
     required this.character,
     this.onAccepting,
     this.onKeepInput,
+    this.words = const [],
   });
+  final List<RegisteredWord> words;
   final Future<void> Function(String)? onAccepting;
   final VoidCallback? onKeepInput;
   final String mode, baseline, initialText, character;
@@ -356,6 +359,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
         _buffer.text,
         remainingMs: _remaining.inMilliseconds.clamp(1, 300000),
         longForm: _paidTake,
+        words: _paidTake ? widget.words : const [],
         selectionStart: _buffer.text.length,
         selectionEnd: _buffer.text.length,
       ),

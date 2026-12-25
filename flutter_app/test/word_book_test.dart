@@ -1,0 +1,386 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart' hide Fake;
+import 'package:material_ui/material_ui.dart';
+import 'package:oshaberi_nikki/data/backup_data.dart';
+import 'package:oshaberi_nikki/domain/models.dart';
+import 'package:oshaberi_nikki/domain/word_book.dart';
+import 'package:oshaberi_nikki/services/subscription.dart';
+import 'package:oshaberi_nikki/services/voice_input.dart';
+import 'package:oshaberi_nikki/ui/app.dart';
+import 'package:oshaberi_nikki/ui/theme_settings.dart';
+import 'package:oshaberi_nikki/ui/word_settings.dart';
+
+import 'billing_fixture.dart' show Fake, info, start;
+import 'fixtures.dart';
+import 'theme_test.dart' show ThemeStore, PreviewAds;
+
+const _list = [
+  RegisteredWord('優菜', 'ゆうな'),
+  RegisteredWord('結翔', 'ゆいと'),
+  RegisteredWord('咲来', 'さくら'),
+  RegisteredWord('陽翔', 'はると'),
+  RegisteredWord('莉子', 'りこ'),
+  RegisteredWord('悠真', 'ゆうま'),
+  RegisteredWord('大輝', 'たいき'),
+  RegisteredWord('麺屋武蔵', 'めんやむさし'),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('words are written only where their reading was heard as kana', () {
+    final book = WordBook(_list);
+    for (final (heard, shown) in [
+      ('ゆうなとカフェに行きました', '優菜とカフェに行きました'),
+      ('今日はゆうなちゃんと電話しました', '今日は優菜ちゃんと電話しました'),
+      ('ゆいとくんと映画を見ました', '結翔くんと映画を見ました'),
+      ('さくらちゃんとお茶をしました', '咲来ちゃんとお茶をしました'),
+      ('ハルトが初めて歩きました', '陽翔が初めて歩きました'),
+      ('もうりこちゃんの誕生日でした', 'もう莉子ちゃんの誕生日でした'),
+      ('昨日ゆうまが宿題をしました', '昨日悠真が宿題をしました'),
+      ('めんやむさしでラーメンを食べました', '麺屋武蔵でラーメンを食べました'),
+      ('ゆうなとゆいととりこ', '優菜と結翔と莉子'),
+      ('ゆうな', '優菜'),
+      // Not the registered word.
+      ('大気が不安定でした', '大気が不安定でした'),
+      ('大樹と遊びました', '大樹と遊びました'),
+      ('おりこうさんでした', 'おりこうさんでした'),
+      ('さくらんぼを食べました', 'さくらんぼを食べました'),
+      ('ハルトマンの本を読みました', 'ハルトマンの本を読みました'),
+      ('ゆうなぎがきれいでした', 'ゆうなぎがきれいでした'),
+      ('行きたいきがする', '行きたいきがする'),
+      ('😊ゆうな😊', '😊優菜😊'),
+      ('', ''),
+    ]) {
+      expect(book.apply(heard), shown, reason: heard);
+    }
+    expect(WordBook().apply('ゆうな'), 'ゆうな');
+    // The longest reading wins and a result is never converted again.
+    expect(
+      WordBook(const [RegisteredWord('春', 'はる'), RegisteredWord('はるの', 'はると')])
+          .apply('はると'),
+      'はるの',
+    );
+  });
+
+  test('readings and stored lists are checked without losing the diary', () {
+    expect(cleanReading(' ユウ　ナ '), 'ゆうな');
+    expect(validReading('らーめん'), isTrue);
+    for (final bad in ['', 'あ', 'ーあ', 'ゆう菜', 'yuna', 'あ' * 31]) {
+      expect(validReading(bad), isFalse, reason: bad);
+    }
+    expect(readWords('broken'), isEmpty);
+    final many = [
+      {'word': 1, 'reading': 'ゆうな'},
+      {'word': '優菜', 'reading': 'ゆうな'},
+      {'word': '夕菜', 'reading': 'ゆうな'},
+      for (var i = 0; i < 120; i++)
+        {
+          'word': '$i',
+          'reading':
+              'あ${String.fromCharCode(0x3042 + i % 60)}'
+              '${String.fromCharCode(0x3042 + i ~/ 60)}',
+        },
+    ];
+    final words = readWords(many);
+    expect(words.length, wordLimit);
+    expect(words.first.word, '優菜');
+  });
+
+  test('backup carries words, keeps old files readable and merges', () {
+    DiaryState state(List<RegisteredWord> words) => DiaryState(
+      revision: 1,
+      entries: {'2026-12-16': diary()},
+      settings: DiarySettings({
+        if (words.isNotEmpty) wordsKey: storedWords(words),
+      }),
+    );
+    // Files without words stay readable by earlier releases.
+    final plain = state([]);
+    expect(utf8.decode(backupBytes(plain)), isNot(contains(wordsKey)));
+    final source = BackupData.decode(
+      backupBytes(
+        state(const [RegisteredWord('優菜', 'ゆうな'), RegisteredWord('莉子', 'りこ')]),
+      ),
+    );
+    final own = state(const [RegisteredWord('夕菜', 'ゆうな')]);
+    final merged = RestorePlan(own, source).apply(own, preferences: true);
+    expect(registeredWords(merged.settings).map((w) => w.word), ['夕菜', '莉子']);
+    final kept = RestorePlan(own, source).apply(own, preferences: false);
+    expect(registeredWords(kept.settings).single.word, '夕菜');
+    final old = BackupData.decode(backupBytes(plain));
+    final after = RestorePlan(own, old).apply(own, preferences: true);
+    expect(registeredWords(after.settings).single.word, '夕菜');
+    for (final bad in [
+      <Object>[],
+      'x',
+      [
+        {'word': '優菜', 'reading': 'YUNA'},
+      ],
+      [
+        {'word': '優菜', 'reading': 'ゆうな', 'extra': 1},
+      ],
+    ]) {
+      final raw = portableData(plain);
+      (raw['preferences'] as Map)[wordsKey] = bad;
+      expect(
+        () => BackupData.decode(utf8.encode(canonicalJson(raw))),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test(
+    'voice shows words for both recognizers and leaves typed text',
+    () async {
+      const channel = MethodChannel('com.daitaina.oshaberi/voice');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var token = '';
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        token = (call.arguments as Map)['token'] as String;
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      Future<void> event(Map<String, dynamic> args) =>
+          messenger.handlePlatformMessage(
+            channel.name,
+            const StandardMethodCodec().encodeMethodCall(
+              MethodCall('event', {'token': token, ...args}),
+            ),
+            (_) {},
+          );
+      final voice = VoiceInput();
+      addTearDown(voice.dispose);
+      await voice.start('ゆうなと', words: _list);
+      // A growing word is judged again from what was really heard.
+      await event({'piece': 'りこ', 'round': 1});
+      expect(voice.text, 'ゆうなと莉子');
+      await event({'piece': 'りこう', 'round': 1});
+      expect(voice.text, 'ゆうなとりこう');
+      await event({'piece': 'りこちゃん', 'round': 1, 'final': true});
+      await event({'piece': 'ゆうまも', 'round': 2});
+      expect(voice.text, 'ゆうなと莉子ちゃん悠真も');
+      await voice.stop();
+      expect(voice.text, 'ゆうなと莉子ちゃん悠真も');
+      await voice.start('', words: _list);
+      await event({'text': 'ゆうなと'});
+      expect(voice.text, '優菜と');
+      await voice.stop();
+      await voice.start('');
+      await event({'text': 'ゆうなと'});
+      expect(voice.text, 'ゆうなと');
+      await voice.stop();
+    },
+  );
+
+  group('settings', () {
+    late CharacterCatalog catalog;
+    setUpAll(() async {
+      catalog = CharacterCatalog(
+        jsonMap(
+          jsonDecode(await rootBundle.loadString('assets/characters.json')),
+        ),
+      );
+      if (Platform.isMacOS) {
+        final font = Directory('/System/Library/Fonts').listSync().firstWhere(
+          (f) => f.path.contains(' W3.ttc') && f.path.contains('角'),
+        );
+        final bytes = ByteData.sublistView(await File(font.path).readAsBytes());
+        for (final family in [
+          'Roboto',
+          'Ahem',
+          'CupertinoSystemText',
+          'CupertinoSystemDisplay',
+          '.SF UI Text',
+          '.SF UI Display',
+        ]) {
+          await (FontLoader(family)..addFont(Future.value(bytes))).load();
+        }
+      }
+      await (FontLoader(
+        'MaterialIcons',
+      )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    });
+    Future<void> shot(WidgetTester t, String name) async {
+      final dir = Platform.environment['WORDS_QA'];
+      if (dir == null) return;
+      final boundary = t.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('capture')),
+      );
+      await t.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        await File('$dir/$name.png').writeAsBytes(bytes!.buffer.asUint8List());
+        image.dispose();
+      });
+    }
+
+    Future<void> mount(
+      WidgetTester t,
+      ThemeStore store,
+      bool member,
+      Size size,
+      double scale,
+    ) async {
+      final old = subscription;
+      final api = Fake(true);
+      if (member) api.current = info(apple: true);
+      final c = Subscription(api, sales: true, clock: () => start);
+      useSubscriptionForTest(c);
+      addTearDown(() {
+        c.dispose();
+        useSubscriptionForTest(old);
+      });
+      await c.refresh();
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: const ValueKey('capture'),
+          child: DiaryApp(
+            store: store,
+            catalog: catalog,
+            ads: PreviewAds(store),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('設定').last);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester t, String key) async {
+      final target = find.byKey(ValueKey(key));
+      await t.ensureVisible(target);
+      await t.pumpAndSettle();
+      await t.tap(target);
+      await t.pumpAndSettle();
+    }
+
+    for (final (size, scale) in [
+      (const Size(393, 852), 1.0),
+      (const Size(320, 568), 1.6),
+    ]) {
+      final large = scale == 1;
+      testWidgets('members add, change and delete words $size', (t) async {
+        final store = ThemeStore();
+        await mount(t, store, true, size, scale);
+        if (large) await shot(t, 'settings');
+        await tap(t, 'setting-premium');
+        expect(find.byType(PremiumPlanPage), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shot(t, 'plan-member-${size.width.toInt()}');
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await tap(t, 'setting-words');
+        await tap(t, 'word-add');
+        if (large) {
+          t.view.viewInsets = const FakeViewPadding(bottom: 336);
+          await t.pumpAndSettle();
+          await shot(t, 'add');
+        }
+        await tap(t, 'word-save');
+        expect(find.text('言葉を入力してください'), findsOneWidget);
+        expect(find.text('ふりがなを入力してください'), findsOneWidget);
+        final word = find.byKey(const ValueKey('word-text'));
+        final reading = find.byKey(const ValueKey('word-reading'));
+        await t.enterText(word, '優菜');
+        await t.enterText(reading, '優菜');
+        await tap(t, 'word-save');
+        expect(find.text('ひらがな2文字以上で\n入力してください'), findsOneWidget);
+        await t.enterText(reading, 'ユウナ');
+        store.fail = true;
+        await tap(t, 'word-save');
+        expect(find.text('保存できませんでした\nもう一度お試しください'), findsOneWidget);
+        store.fail = false;
+        await tap(t, 'word-save');
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('ゆうな'), findsOneWidget);
+        await tap(t, 'word-add');
+        await t.enterText(word, '夕菜');
+        await t.enterText(reading, 'ゆうな');
+        await tap(t, 'word-save');
+        expect(find.text('同じふりがなの言葉があります'), findsOneWidget);
+        await t.enterText(reading, 'ゆな');
+        await tap(t, 'word-save');
+        t.view.viewInsets = FakeViewPadding.zero;
+        await t.pumpAndSettle();
+        await shot(t, 'words-${size.width.toInt()}');
+        await tap(t, 'word-ゆな');
+        await t.enterText(word, '由奈');
+        await tap(t, 'word-save');
+        expect(registeredWords(store.state.settings).map((w) => w.word), [
+          '優菜',
+          '由奈',
+        ]);
+        await tap(t, 'word-ゆな');
+        await tap(t, 'word-delete');
+        expect(registeredWords(store.state.settings).single.word, '優菜');
+        expect(store.state.settings.fields['futureSetting'], 'keep');
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('free plan is offered membership $size', (t) async {
+        final store = ThemeStore();
+        await mount(t, store, false, size, scale);
+        await tap(t, 'setting-words');
+        expect(find.byType(WordSettings), findsNothing);
+        expect(find.text('プレミアムプランの特典です'), findsOneWidget);
+        await t.tap(find.text('プレミアムプランに加入する'));
+        await t.pumpAndSettle();
+        expect(find.byType(PremiumPlanPage), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await shot(t, 'plan-free-${size.width.toInt()}');
+      });
+
+      testWidgets('words stay after membership ends $size', (t) async {
+        final store = ThemeStore();
+        await store.updateSettings(
+          (_) => {wordsKey: storedWords(_list.take(2))},
+        );
+        await mount(t, store, false, size, scale);
+        await tap(t, 'setting-words');
+        expect(find.byKey(const ValueKey('word-paused')), findsOneWidget);
+        await shot(t, 'ended-${size.width.toInt()}');
+        await tap(t, 'word-ゆうな');
+        expect(find.byKey(const ValueKey('word-save')), findsNothing);
+        await tap(t, 'word-delete');
+        expect(registeredWords(store.state.settings).single.word, '結翔');
+        await tap(t, 'word-add');
+        expect(find.text('プレミアムプランの特典です'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+    }
+
+    testWidgets('one hundred words is the limit', (t) async {
+      final store = ThemeStore();
+      await store.updateSettings(
+        (_) => {
+          wordsKey: [
+            for (var i = 0; i < 100; i++)
+              {
+                'word': '言葉$i',
+                'reading':
+                    'あ${String.fromCharCode(0x3042 + i % 50)}'
+                    '${String.fromCharCode(0x3042 + i ~/ 50)}',
+              },
+          ],
+        },
+      );
+      await mount(t, store, true, const Size(393, 852), 1);
+      await tap(t, 'setting-words');
+      expect(find.text('登録は100個までです'), findsOneWidget);
+      await tap(t, 'word-add');
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+  });
+}

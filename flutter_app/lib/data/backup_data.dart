@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 
 import '../domain/models.dart';
 import '../domain/ui_theme.dart';
+import '../domain/word_book.dart';
 
 const backupKey = 'deviceBackupV1';
 const backupLimit = 32 * 1024 * 1024;
@@ -31,6 +32,7 @@ const preferenceKeys = {
   'uiTheme',
   'reminderMinute',
   'selectedCharacterId',
+  wordsKey,
 };
 typedef Fields = Map<String, dynamic>;
 
@@ -116,6 +118,13 @@ Fields _preferences(DiarySettings s) {
   final minute = result['reminderMinute'];
   if (minute is! int || minute < 0 || minute >= 1440) {
     result.remove('reminderMinute');
+  }
+  // Older releases refuse unknown keys, so only files that need it have it.
+  final words = registeredWords(s);
+  if (words.isEmpty) {
+    result.remove(wordsKey);
+  } else {
+    result[wordsKey] = storedWords(words);
   }
   return result;
 }
@@ -296,6 +305,14 @@ class BackupData {
       _strict(prefs['uiTheme'], {'version', 'kind'});
       _require(supportedUiTheme(prefs['uiTheme']));
     }
+    if (prefs.containsKey(wordsKey)) {
+      final raw = prefs[wordsKey];
+      _require(raw is List && raw.isNotEmpty);
+      for (final item in raw) {
+        _strict(item, {'word', 'reading'});
+      }
+      _require(readWords(raw).length == raw.length);
+    }
     return BackupData._(entries, prefs);
   }
 }
@@ -337,7 +354,18 @@ class RestorePlan {
     return current.copy(
       entries: {...current.entries, ...additions},
       settings: preferences
-          ? DiarySettings({...current.settings.fields, ...source.preferences})
+          ? DiarySettings({
+              ...current.settings.fields,
+              ...source.preferences,
+              // Words on this device stay and win over the same reading.
+              if (source.preferences[wordsKey] != null)
+                wordsKey: storedWords(
+                  readWords([
+                    ...storedWords(registeredWords(current.settings)),
+                    ...source.preferences[wordsKey] as List,
+                  ]),
+                ),
+            })
           : null,
     );
   }

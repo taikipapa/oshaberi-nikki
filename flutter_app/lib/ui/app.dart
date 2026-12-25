@@ -21,6 +21,7 @@ import '../data/backup_data.dart';
 import '../services/backup_service.dart';
 import 'backup_page.dart';
 import '../domain/models.dart';
+import '../domain/word_book.dart';
 import '../services/ads.dart';
 import '../services/diary_prompts.dart';
 import 'reminder_settings.dart';
@@ -39,6 +40,7 @@ import 'diary_navigation.dart';
 import 'input_modal.dart';
 import 'diary_scene.dart';
 import 'theme_settings.dart';
+import 'word_settings.dart';
 import 'settings_support.dart';
 import 'diagnostic_dialog.dart';
 import 'terms.dart';
@@ -3708,6 +3710,20 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
     ),
   );
 
+  Future<void> _openWords() async {
+    if (!subscription.active &&
+        registeredWords(widget.store.state.settings).isEmpty) {
+      final join = await showPremiumOffer(context, '言葉の登録');
+      if (join == true && mounted) await _openPlan();
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WordSettings(store: widget.store, openPlan: _openPlan),
+      ),
+    );
+  }
+
   Future<void> _chooseTheme({bool fromPlan = false}) async {
     final app = context.findAncestorStateOfType<_DiaryAppState>();
     Widget selection() => ThemeSelectionPage(
@@ -3802,6 +3818,13 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         'カラーテーマ',
         _chooseTheme,
         subtitle: effectiveTheme(settings)?.label ?? 'クラシック',
+      ),
+      row(
+        'words',
+        Icons.record_voice_over_outlined,
+        '言葉の登録',
+        _openWords,
+        subtitle: 'プレミアムの音声入力で使えます',
       ),
       row(
         'notifications',
@@ -4567,6 +4590,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       baseline: initial,
       initialText: initial,
       voice: _voice,
+      words: registeredWords(widget.store.state.settings),
       onKeepInput: widget.onKeepInput,
       onAccepting: (text) async {
         if (!mounted) return;

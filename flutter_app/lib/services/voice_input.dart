@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/speech_draft.dart';
 import '../domain/speech_join.dart';
+import '../domain/word_book.dart';
 
 /// Both native implementations attach the originating token to every callback.
 /// A permission dialog, stale result or error cannot take over a later session.
@@ -19,6 +20,8 @@ class VoiceInput extends ChangeNotifier {
   final MethodChannel channel;
   final SpeechDraft draft = SpeechDraft();
   final SpeechJoin _join = SpeechJoin();
+  // Applied to this take's display only. Joining always sees the raw words.
+  WordBook _book = WordBook();
   int? _draftToken;
   String? _nativeToken;
   bool _busy = false;
@@ -58,7 +61,7 @@ class VoiceInput extends ChangeNotifier {
       final words = args['text'] as String;
       if (words.trim().isNotEmpty) _ready = true;
       if (words.trim().isNotEmpty || draft.preview.isEmpty) {
-        draft.result(token, words);
+        draft.result(token, _book.apply(words));
       }
     }
     // One recognizer round's own words. Rounds and pauses are joined here so
@@ -72,7 +75,7 @@ class VoiceInput extends ChangeNotifier {
       );
       if (words.isNotEmpty) {
         _ready = true;
-        draft.result(token, words);
+        draft.result(token, _book.apply(words));
       }
     }
     if (args['done'] == true) {
@@ -89,6 +92,7 @@ class VoiceInput extends ChangeNotifier {
     bool longForm = false,
     int? selectionStart,
     int? selectionEnd,
+    List<RegisteredWord> words = const [],
   }) async {
     if (busy || active || _disposed) return;
     _busy = true;
@@ -96,6 +100,7 @@ class VoiceInput extends ChangeNotifier {
     _ready = false;
     _ending = false;
     _join.clear();
+    _book = WordBook(words);
     draft.replace(baseline);
     final token = draft.begin(
       selectionStart: selectionStart,

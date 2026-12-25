@@ -104,7 +104,7 @@ void main() {
           );
           expect(find.text('現在準備中です'), findsNothing);
           expect(find.byType(Scrollable), findsNothing);
-          final count = section == "faq" ? 12 : 17;
+          final count = section == "faq" ? 12 : 18;
           final seen = <int>{};
           double? firstTop;
           for (var page = 0; page < count; page++) {

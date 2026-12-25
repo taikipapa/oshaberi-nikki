@@ -51,6 +51,11 @@ class GuidePage extends StatelessWidget {
     (Icons.color_lens_outlined, 'カラーテーマ', '設定で好きな色を選んで「決定」'),
     (Icons.mic, '音声入力の時間', '無料は合計1分\nプレミアムは合計5分'),
     (Icons.mic, '音声入力の再開', '端末により早く止まることがあります\n残り時間があればマイクで再開'),
+    (
+      Icons.record_voice_over_outlined,
+      '言葉の登録（プレミアム）',
+      'ひらがなやカタカナで出たとき\n登録した言葉に変わります',
+    ),
     ..._connection,
   ];
 

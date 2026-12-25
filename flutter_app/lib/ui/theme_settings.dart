@@ -232,6 +232,7 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
     (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
     (Icons.mic_none, '音声入力を最大5分に延長', '途中で止めても残り時間から再開できます', '音声入力を最大5分に延長'),
+    (Icons.record_voice_over_outlined, '言葉の登録', '名前やお店などをふりがな付きで登録', '言葉の登録'),
     (
       Icons.cloud_off_outlined,
       'オフラインでも最大3日間',

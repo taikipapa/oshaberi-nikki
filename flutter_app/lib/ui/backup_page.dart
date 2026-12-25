@@ -836,7 +836,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   onChanged: (v) => update(() => prefs = v == true),
                   title: const Text('設定も復元する'),
                   subtitle: const Text(
-                    '配色・入力方法・キャラクター・通知時刻を保存時の設定に変更します\n通知のオン／オフは変わりません',
+                    '配色・入力方法・キャラクター・通知時刻を保存時の設定に変更します\n登録した言葉はこの端末に追加します\n通知のオン／オフは変わりません',
                   ),
                 ),
               ],
