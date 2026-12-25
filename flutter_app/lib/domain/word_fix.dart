@@ -81,7 +81,9 @@ WordFix? findWordFix(
   Set<WordFix> declined = const {},
 }) {
   for (final (a, b, c, d) in _changes(before, after)) {
-    final fix = _fix(before, after, a, b, c, d, typed);
+    final fix =
+        _known(before, after, a, b, c, d, words) ??
+        _fix(before, after, a, b, c, d, typed);
     if (fix == null || declined.contains(fix)) continue;
     final taken = words.any(
       (w) =>
@@ -91,6 +93,54 @@ WordFix? findWordFix(
           (fix.kana && w.reading == toHiragana(fix.heard)),
     );
     if (!taken) return fix;
+  }
+  return null;
+}
+
+/// Correcting to a registered word is always a correction of that word, so
+/// mixed letters, a single kanji and any following text are fine.
+WordFix? _known(
+  String before,
+  String after,
+  int a,
+  int b,
+  int c,
+  int d,
+  List<RegisteredWord> words,
+) {
+  if (a == b || c == d) return null;
+  for (final item in words) {
+    final word = item.word;
+    for (final match in word.allMatches(after)) {
+      final left = c - match.start;
+      var right = match.end - d;
+      // A title typed together with the word is not part of it.
+      if (right < 0 &&
+          left >= 0 &&
+          match.end > c &&
+          _title.stringMatch(after.substring(match.end, d)) ==
+              after.substring(match.end, d)) {
+        right = 0;
+      }
+      if (left < 0 || right < 0 || a < left || b + right > before.length) {
+        continue;
+      }
+      if (before.substring(a - left, a) != after.substring(c - left, c) ||
+          before.substring(b, b + right) !=
+              after.substring(match.end - right, match.end)) {
+        continue;
+      }
+      final heard = before.substring(a - left, b + right);
+      // The same sounds never take more letters than the reading. Longer
+      // text was rewritten, not misheard.
+      if (heard == word ||
+          heard.length > item.reading.length ||
+          !_name.hasMatch(heard)) {
+        continue;
+      }
+      final fix = WordFix(heard, word, reading: item.reading);
+      if (fix.kana || validMistake(heard)) return fix;
+    }
   }
   return null;
 }
@@ -161,7 +211,15 @@ WordFix? _fix(
         (_allKanji.hasMatch(s) ||
             _allHiragana.hasMatch(s) ||
             _allKatakana.hasMatch(s));
-    if (!plain(heard) || !plain(word) || !_after.hasMatch(rest)) return null;
+    // The phone may write 大き for 泰生. Longer text was rewritten.
+    final mixed =
+        heard.length > 1 &&
+        heard.length <= word.length + 1 &&
+        _kanji.hasMatch(heard) &&
+        _allKanji.hasMatch(word);
+    if (!(plain(heard) || mixed) || !plain(word) || !_after.hasMatch(rest)) {
+      return null;
+    }
     if (_allHiragana.hasMatch(heard) && _allHiragana.hasMatch(word)) {
       return null;
     }

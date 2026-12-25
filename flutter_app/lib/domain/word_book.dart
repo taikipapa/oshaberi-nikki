@@ -157,6 +157,7 @@ class WordBook {
     for (final mistake in _mistakes) {
       if (!text.startsWith(mistake.$1, at)) continue;
       final rest = text.substring(at + mistake.$1.length);
+      if (!_mixedFits(text.substring(0, at), mistake.$1, rest)) continue;
       // 待機 inside 待機中 is another word, but 大樹 before 先生 is not.
       final ends =
           rest.isEmpty ||
@@ -170,6 +171,31 @@ class WordBook {
     }
     return null;
   }
+
+  /// 大き may stand for a name, but never inside 大きい or 大きな. Kana at either
+  /// end of a mistake need the same surroundings as a reading heard as kana.
+  static bool _mixedFits(String before, String text, String rest) {
+    final titled =
+        _titles.any(rest.startsWith) || _kanjiTitles.any(rest.startsWith);
+    if (_hiragana(text[text.length - 1]) && !titled) {
+      // 大きい itself is an everyday word before any particle.
+      if (_adjective.hasMatch(text)) return false;
+      if (rest.isNotEmpty &&
+          (_hiragana(rest[0]) || _kanji(rest[0])) &&
+          !_after.any(rest.startsWith)) {
+        return false;
+      }
+    }
+    if (_hiragana(text[0]) && before.isNotEmpty) {
+      final last = before[before.length - 1];
+      if (_hiragana(last)) return _before.any(before.endsWith);
+      if (_kanji(last)) return _when.hasMatch(last);
+    }
+    return true;
+  }
+
+  static final _adjective = RegExp(r'[㐀-䶿一-鿿豈-﫿々][ぁ-ゖ]{0,2}い$');
+  static final _when = RegExp('[日時今朝昼夜晩週月年]');
 
   RegisteredWord? _at(String text, String plain, int at) {
     for (final word in _words) {

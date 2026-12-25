@@ -48,6 +48,34 @@ void main() {
     );
   });
 
+  test('a correction to a registered word is always found', () {
+    const words = [
+      RegisteredWord('泰生', 'たいき', ['大樹', '大輝']),
+    ];
+    for (final heard in ['大き', 'たい樹', '体', '待機', '大木', 'タイ樹', 'だい樹']) {
+      for (final rest in ['と遊んだ', 'くんと', '遊んだ', 'ね', '']) {
+        expect(fix('今日は$heard$rest', '今日は泰生$rest', words: words), (
+          heard,
+          '泰生',
+        ), reason: '$heard$rest');
+      }
+    }
+    expect(fix('大きと遊んだ', '泰生くんと遊んだ', words: words), ('大き', '泰生'));
+    expect(fix('大生と遊んだ', '泰生と遊んだ', words: words), ('大生', '泰生'));
+    // Listed already, or rewritten rather than misheard.
+    expect(fix('大樹と遊んだ', '泰生と遊んだ', words: words), isNull);
+    expect(fix('大きな犬と遊んだ', '泰生と遊んだ', words: words), isNull);
+    expect(fix('と遊んだ', '泰生と遊んだ', words: words), isNull);
+  });
+
+  test('mixed letters are found for a new word as well', () {
+    expect(fix('大きと遊んだ', '泰生と遊んだ'), ('大き', '泰生'));
+    expect(fix('大きい犬がいた', '小さい犬がいた'), isNull);
+    expect(fix('食べ物を買った', '飲み物を買った'), isNull);
+    expect(fix('行きは電車', '帰りは電車'), isNull);
+    expect(fix('山に行った', '公園に行った'), isNull);
+  });
+
   test('the reading comes from the keyboard', () {
     final typed = TypedReadings();
     void type(String text, int? from, int? to) =>

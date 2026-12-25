@@ -33,6 +33,28 @@ const _list = [
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('mixed mistakes never change part of an everyday word', () {
+    final book = WordBook(const [
+      RegisteredWord('泰生', 'たいき', ['大き', 'たい樹', '大きい']),
+    ]);
+    for (final (said, shown) in [
+      ('大きと遊んだ', '泰生と遊んだ'),
+      ('大きくんと遊んだ', '泰生くんと遊んだ'),
+      ('今日は大きが来た', '今日は泰生が来た'),
+      ('大き', '泰生'),
+      ('今日たい樹と遊んだ', '今日泰生と遊んだ'),
+      ('大きいくんと遊んだ', '泰生くんと遊んだ'),
+    ]) {
+      expect(book.apply(said), shown);
+    }
+    for (final text in [
+      ...['大きい犬がいた', '大きな犬', '大きくなった', '大きかった', '大きさ', '大きめの服'],
+      ...['大き過ぎる', '大きいと思う', '見たい樹がある', '植えたい樹がある'],
+    ]) {
+      expect(book.apply(text), text);
+    }
+  });
+
   test('words are written only where their reading was heard as kana', () {
     final book = WordBook(_list);
     for (final (heard, shown) in [

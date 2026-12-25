@@ -1092,6 +1092,37 @@ void main() {
     expect(field(t).controller!.text, '泰生くんと遊んだ');
     await t.pumpWidget(const SizedBox());
   });
+  testWidgets('mixed letters corrected to a registered word join its list', (
+    t,
+  ) async {
+    await verifiedMembership();
+    final store = await mount(t);
+    await store.updateSettings(
+      (_) => {
+        wordsKey: storedWords(const [
+          RegisteredWord('泰生', 'たいき', ['大樹', '大輝']),
+        ]),
+      },
+    );
+    await open(t, 'voice');
+    await event(tokens.last, '大きと遊んだ', ready: true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.pumpAndSettle();
+    final f = find.byKey(const ValueKey('modal-input'));
+    await t.tap(f);
+    await t.pumpAndSettle();
+    await t.enterText(f, '泰生と遊んだ');
+    await t.pump();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.text('大き → 泰生'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('fix-yes')));
+    await t.pumpAndSettle();
+    final words = registeredWords(store.state.settings);
+    expect(words.single.mistakes, ['大樹', '大輝', '大き']);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('every corrected word is asked about in turn after OK', (
     t,
   ) async {
