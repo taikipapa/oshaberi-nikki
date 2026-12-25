@@ -6,8 +6,8 @@ import '../services/subscription.dart';
 import 'settings_divider.dart';
 import 'theme_settings.dart' show showPremiumOffer;
 
-/// Words stay on the device after the plan ends. They can still be seen and
-/// deleted, but only members can add or change them.
+/// Only members can open this page. Words stay on the device after the plan
+/// ends and work again when it resumes.
 class WordSettings extends StatefulWidget {
   const WordSettings({super.key, required this.store, required this.openPlan});
   final DiaryStore store;
@@ -35,18 +35,15 @@ class _WordSettingsState extends State<WordSettings> {
   }
 
   Future<void> _edit([RegisteredWord? word]) async {
-    if (word == null && !_billing.active) {
+    // The plan can end while this page is open.
+    if (!_billing.active) {
       final join = await showPremiumOffer(context, '言葉の登録');
       if (join == true && mounted) await widget.openPlan();
       return;
     }
     await showDialog<void>(
       context: context,
-      builder: (_) => _WordDialog(
-        store: widget.store,
-        word: word,
-        editable: _billing.active,
-      ),
+      builder: (_) => _WordDialog(store: widget.store, word: word),
     );
     _changed();
   }
@@ -54,7 +51,6 @@ class _WordSettingsState extends State<WordSettings> {
   @override
   Widget build(BuildContext context) {
     final words = registeredWords(widget.store.state.settings);
-    final active = _billing.active;
     final full = words.length >= wordLimit;
     return Scaffold(
       appBar: AppBar(
@@ -71,30 +67,30 @@ class _WordSettingsState extends State<WordSettings> {
                 Expanded(
                   child: SingleChildScrollView(
                     key: const ValueKey('word-list'),
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _fit(
                           const Text(
-                            '音声入力でふりがなの通りに\nひらがなやカタカナで出たとき\n登録した言葉に変えます\n\n'
-                            '別の漢字で出たときは変わりません',
+                            'よく使う名前や言葉を登録すると\n音声入力の「ゆうな」が「優菜」になります',
                             style: TextStyle(height: 1.45),
                           ),
                         ),
-                        if (!active) ...[
-                          const SizedBox(height: 12),
-                          _fit(
-                            Text(
-                              'プレミアムプランの加入中に使えます\n登録した言葉は残っています',
-                              key: const ValueKey('word-paused'),
-                              style: TextStyle(
-                                height: 1.45,
-                                color: Theme.of(context).colorScheme.error,
+                        const SizedBox(height: 10),
+                        _fit(
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.warning_rounded,
+                                color: Color(0xffe9ad00),
+                                size: 20,
                               ),
-                            ),
+                              SizedBox(width: 8),
+                              Text('別の漢字で出たときは変わりません'),
+                            ],
                           ),
-                        ],
+                        ),
                         const SizedBox(height: 14),
                         Text('${words.length} / $wordLimit個'),
                         const Divider(),
@@ -112,7 +108,7 @@ class _WordSettingsState extends State<WordSettings> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
@@ -120,11 +116,9 @@ class _WordSettingsState extends State<WordSettings> {
                       style: FilledButton.styleFrom(
                         textStyle: Theme.of(context).textTheme.labelLarge,
                       ),
-                      onPressed: full && active ? null : () => _edit(),
+                      onPressed: full ? null : () => _edit(),
                       icon: const Icon(Icons.add),
-                      label: Text(
-                        full && active ? '登録は$wordLimit個までです' : '言葉を追加',
-                      ),
+                      label: Text(full ? '登録は$wordLimit個までです' : '言葉を追加'),
                     ),
                   ),
                 ),
@@ -145,10 +139,9 @@ Widget _fit(Widget child) => FittedBox(
 );
 
 class _WordDialog extends StatefulWidget {
-  const _WordDialog({required this.store, this.word, required this.editable});
+  const _WordDialog({required this.store, this.word});
   final DiaryStore store;
   final RegisteredWord? word;
-  final bool editable;
   @override
   State<_WordDialog> createState() => _WordDialogState();
 }
@@ -238,7 +231,6 @@ class _WordDialogState extends State<_WordDialog> {
           TextField(
             key: const ValueKey('word-text'),
             controller: _word,
-            readOnly: !widget.editable,
             autofocus: widget.word == null,
             textInputAction: TextInputAction.next,
             onSubmitted: (_) => _next.requestFocus(),
@@ -256,7 +248,6 @@ class _WordDialogState extends State<_WordDialog> {
             key: const ValueKey('word-reading'),
             controller: _reading,
             focusNode: _next,
-            readOnly: !widget.editable,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               labelText: 'ふりがな',
@@ -286,14 +277,13 @@ class _WordDialogState extends State<_WordDialog> {
         ),
       TextButton(
         onPressed: _busy ? null : () => Navigator.pop(context),
-        child: Text(widget.editable ? 'キャンセル' : '閉じる'),
+        child: const Text('キャンセル'),
       ),
-      if (widget.editable)
-        TextButton(
-          key: const ValueKey('word-save'),
-          onPressed: _busy ? null : () => _write(delete: false),
-          child: Text(widget.word == null ? '登録' : '保存'),
-        ),
+      TextButton(
+        key: const ValueKey('word-save'),
+        onPressed: _busy ? null : () => _write(delete: false),
+        child: Text(widget.word == null ? '登録' : '保存'),
+      ),
     ],
   );
 }

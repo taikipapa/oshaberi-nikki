@@ -240,6 +240,12 @@ void main() {
       await c.refresh();
       t.view.physicalSize = size;
       t.view.devicePixelRatio = 1;
+      if (scale == 1) {
+        t.view.padding = t.view.viewPadding = const FakeViewPadding(
+          top: 59,
+          bottom: 34,
+        );
+      }
       t.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(t.view.reset);
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
@@ -342,22 +348,18 @@ void main() {
         await shot(t, 'plan-free-${size.width.toInt()}');
       });
 
-      testWidgets('words stay after membership ends $size', (t) async {
+      testWidgets('words stay but are closed after membership $size', (
+        t,
+      ) async {
         final store = ThemeStore();
         await store.updateSettings(
           (_) => {wordsKey: storedWords(_list.take(2))},
         );
         await mount(t, store, false, size, scale);
         await tap(t, 'setting-words');
-        expect(find.byKey(const ValueKey('word-paused')), findsOneWidget);
-        await shot(t, 'ended-${size.width.toInt()}');
-        await tap(t, 'word-ゆうな');
-        expect(find.byKey(const ValueKey('word-save')), findsNothing);
-        await tap(t, 'word-delete');
-        expect(registeredWords(store.state.settings).single.word, '結翔');
-        await tap(t, 'word-add');
+        expect(find.byType(WordSettings), findsNothing);
         expect(find.text('プレミアムプランの特典です'), findsOneWidget);
-        expect(t.takeException(), isNull);
+        expect(registeredWords(store.state.settings), hasLength(2));
       });
     }
 

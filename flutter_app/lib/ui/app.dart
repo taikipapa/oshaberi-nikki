@@ -3711,8 +3711,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
   );
 
   Future<void> _openWords() async {
-    if (!subscription.active &&
-        registeredWords(widget.store.state.settings).isEmpty) {
+    if (!subscription.active) {
       final join = await showPremiumOffer(context, '言葉の登録');
       if (join == true && mounted) await _openPlan();
       return;
@@ -3824,7 +3823,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
         Icons.record_voice_over_outlined,
         '言葉の登録',
         _openWords,
-        subtitle: 'プレミアムの音声入力で使えます',
+        subtitle: '名前やお店などの漢字',
       ),
       row(
         'notifications',
