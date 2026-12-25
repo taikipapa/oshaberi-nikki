@@ -294,6 +294,11 @@ void main() {
           await t.pumpAndSettle();
           await shot(t, 'add');
         }
+        final cancel = t.getRect(find.byKey(const ValueKey('word-cancel')));
+        final save = t.getRect(find.byKey(const ValueKey('word-save')));
+        expect(cancel.size, save.size);
+        expect((cancel.left + save.right) / 2, closeTo(size.width / 2, .01));
+        expect(find.textContaining('例'), findsNWidgets(1)); // Page only.
         await tap(t, 'word-save');
         expect(find.text('言葉を入力してください'), findsOneWidget);
         expect(find.text('ふりがなを入力してください'), findsOneWidget);
@@ -322,6 +327,7 @@ void main() {
         await t.pumpAndSettle();
         await shot(t, 'words-${size.width.toInt()}');
         await tap(t, 'word-ゆな');
+        await shot(t, 'edit-${size.width.toInt()}');
         await t.enterText(word, '由奈');
         await tap(t, 'word-save');
         expect(registeredWords(store.state.settings).map((w) => w.word), [

@@ -150,10 +150,6 @@ class _WordDialog extends StatefulWidget {
   State<_WordDialog> createState() => _WordDialogState();
 }
 
-TextStyle _hint(BuildContext context) => TextStyle(
-  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .5),
-);
-
 class _WordDialogState extends State<_WordDialog> {
   late final _word = TextEditingController(text: widget.word?.word);
   late final _reading = TextEditingController(text: widget.word?.reading);
@@ -240,9 +236,6 @@ class _WordDialogState extends State<_WordDialog> {
             onSubmitted: (_) => _next.requestFocus(),
             decoration: InputDecoration(
               labelText: '言葉',
-              hintText: '例 優菜',
-              hintStyle: _hint(context),
-              floatingLabelBehavior: FloatingLabelBehavior.always,
               errorText: _wordError,
               errorMaxLines: 2,
             ),
@@ -255,9 +248,6 @@ class _WordDialogState extends State<_WordDialog> {
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               labelText: 'ふりがな',
-              hintText: '例 ゆうな',
-              hintStyle: _hint(context),
-              floatingLabelBehavior: FloatingLabelBehavior.always,
               errorText: _readingError,
               errorMaxLines: 2,
             ),
@@ -272,22 +262,29 @@ class _WordDialogState extends State<_WordDialog> {
         ],
       ),
     ),
+    // Equal widths keep each button's touch area the same and apart.
     actions: [
-      if (widget.word != null)
-        TextButton(
-          key: const ValueKey('word-delete'),
-          onPressed: _busy ? null : () => _write(delete: true),
-          child: const Text('削除'),
-        ),
-      TextButton(
-        onPressed: _busy ? null : () => Navigator.pop(context),
-        child: const Text('キャンセル'),
-      ),
-      TextButton(
-        key: const ValueKey('word-save'),
-        onPressed: _busy ? null : () => _write(delete: false),
-        child: Text(widget.word == null ? '登録' : '保存'),
+      Row(
+        children: [
+          if (widget.word != null)
+            _action('word-delete', '削除', () => _write(delete: true)),
+          _action('word-cancel', 'キャンセル', () => Navigator.pop(context)),
+          _action(
+            'word-save',
+            widget.word == null ? '登録' : '保存',
+            () => _write(delete: false),
+          ),
+        ],
       ),
     ],
+  );
+
+  Widget _action(String key, String label, VoidCallback onPressed) => Expanded(
+    child: TextButton(
+      key: ValueKey(key),
+      style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+      onPressed: _busy ? null : onPressed,
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+    ),
   );
 }
