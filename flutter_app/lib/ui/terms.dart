@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import 'settings_divider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -134,7 +135,7 @@ class _TermsPageState extends State<TermsPage> {
                       children: [
                         Icon(_icons[i], size: 22),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(label, style: heading)),
+                        Expanded(child: FitText(label, style: heading)),
                       ],
                     ),
                   ),

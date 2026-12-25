@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/diary_store.dart';
 import '../domain/word_book.dart';
 import '../services/subscription.dart';
+import 'fit_text.dart';
 import 'settings_divider.dart';
 import 'theme_settings.dart' show showPremiumOffer;
 
@@ -122,7 +123,7 @@ class _WordSettingsState extends State<WordSettings> {
                       ),
                       onPressed: full ? null : () => _edit(),
                       icon: const Icon(Icons.add),
-                      label: Text(full ? '登録は$wordLimit個までです' : '言葉を追加'),
+                      label: FitText(full ? '登録は$wordLimit個までです' : '言葉を追加'),
                     ),
                   ),
                 ),
@@ -221,7 +222,7 @@ class _WordDialogState extends State<_WordDialog> {
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
     insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    title: Text(widget.word == null ? '言葉を追加' : '登録した言葉'),
+    title: FitText(widget.word == null ? '言葉を追加' : '登録した言葉'),
     content: SizedBox(
       width: 400,
       child: Column(
@@ -284,7 +285,7 @@ class _WordDialogState extends State<_WordDialog> {
       key: ValueKey(key),
       style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
       onPressed: _busy ? null : onPressed,
-      child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+      child: FitText(label),
     ),
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
@@ -17,6 +19,10 @@ class DiaryNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final navigation = NavigationBarTheme.of(context);
+    // The longest name decides one size for all four, so none of them wraps.
+    final longest = labels.map((l) => l.length).reduce(math.max);
+    final room =
+        (MediaQuery.sizeOf(context).width / labels.length - 6) / longest;
     return NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
@@ -103,6 +109,16 @@ class DiaryNavigation extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   labels[index],
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  textScaler: TextScaler.linear(
+                                    math.min(
+                                          MediaQuery.textScalerOf(context)
+                                              .scale(labelStyle.fontSize!),
+                                          room,
+                                        ) /
+                                        labelStyle.fontSize!,
+                                  ),
                                   key: ValueKey('nav-label-$index'),
                                   textAlign: TextAlign.center,
                                   style: labelStyle,

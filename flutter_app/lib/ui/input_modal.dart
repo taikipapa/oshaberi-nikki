@@ -10,6 +10,7 @@ import 'package:flutter/services.dart'
 import 'dart:math' as math;
 
 import 'diary_scene.dart';
+import 'fit_text.dart';
 import 'theme_catalog.dart';
 import 'theme.dart';
 
@@ -37,7 +38,7 @@ Future<bool> confirmDiscard(
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('保存していない日記があります'),
+        title: const FitText('保存していない日記があります'),
         content: Text(warning),
         actions: [
           TextButton(
@@ -728,7 +729,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                           onPressed: _redo,
                           child: const FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('やり直す'),
+                            child: FitText('やり直す'),
                           ),
                         )
                       : _back(context),
@@ -745,7 +746,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                     onPressed: () => _finish(true),
                     child: const FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('保存'),
+                      child: FitText('保存'),
                     ),
                   ),
                 ),
@@ -771,7 +772,7 @@ class _DiaryInputModalState extends State<DiaryInputModal>
                       : TextButton(
                           key: const ValueKey('input-redo'),
                           onPressed: _redo,
-                          child: const Text('やり直す'),
+                          child: const FitText('やり直す'),
                         ),
                 ),
               ),

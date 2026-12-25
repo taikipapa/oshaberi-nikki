@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import 'settings_divider.dart';
 
 import 'dart:io' show Platform;
@@ -61,7 +62,7 @@ class _BackupWarning extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: FitText(
                 text,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: colors.onErrorContainer, height: 1.45),
@@ -1030,10 +1031,12 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   )
                 else ...[
                   if (local['transaction'] != null)
-                    const Text('保存先を確認中です\n次の保存時にも確認します')
+                    const FitText('保存先を確認中です\n次の保存時にも確認します')
                   else if (local['policyPending'] == true ||
                       local['autoPolicyPending'] == true && enabled)
-                    const Text('保護設定の変更がバックアップに反映されていません\n再保存するまで以前の設定が適用されます'),
+                    const FitText(
+                      '保護設定の変更がバックアップに反映されていません\n再保存するまで以前の設定が適用されます',
+                    ),
                   if (date == null)
                     const ColoredBox(
                       color: Color(0xfffff3bd),
@@ -1047,7 +1050,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                             ),
                             SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: FitText(
                                 'まだバックアップしていません',
                                 style: TextStyle(
                                   color: Color(0xff543900),
@@ -1068,19 +1071,19 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                   FilledButton.icon(
                     onPressed: () => _run(BackupMode.manual),
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('手動バックアップ'),
+                    label: const FitText('手動バックアップ'),
                   ),
-                  const Text('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
+                  const FitText('手動と自動で同じフォルダを選ぶと\nおしゃべり日記.oshaberi を更新します'),
                   const SizedBox(height: 12),
                   SwitchListTile(
                     key: const ValueKey('backup-protected'),
                     contentPadding: EdgeInsets.zero,
                     value: policy?.protected ?? _lastProtection,
-                    title: const Text('パスワード保護'),
+                    title: const FitText('パスワード保護'),
                     subtitle: policy == null
-                        ? const Text('設定を確認してください')
+                        ? const FitText('設定を確認してください')
                         : policy!.protected
-                        ? const Text('暗号化して保存します')
+                        ? const FitText('暗号化して保存します')
                         : null,
                     onChanged: settingsBusy || policy == null
                         ? null
@@ -1137,17 +1140,17 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                     contentPadding: EdgeInsets.zero,
                     value: enabled,
                     onChanged: (v) => v ? _run(BackupMode.setup) : _disable(),
-                    title: const Text('自動バックアップ'),
-                    subtitle: const Text('最初に保存先を選び\n変更後の起動時に確認して更新します'),
+                    title: const FitText('自動バックアップ'),
+                    subtitle: const FitText('最初に保存先を選び\n変更後の起動時に確認して更新します'),
                   ),
                   if (enabled) ...[
                     OutlinedButton(
                       onPressed: () => _run(BackupMode.automatic),
-                      child: const Text('今すぐバックアップ'),
+                      child: const FitText('今すぐバックアップ'),
                     ),
                     TextButton(
                       onPressed: () => _run(BackupMode.setup),
-                      child: const Text('保存先を選び直す'),
+                      child: const FitText('保存先を選び直す'),
                     ),
                   ],
                   const Divider(height: 32),
@@ -1155,7 +1158,7 @@ class BackupPageState extends State<BackupPage> with WidgetsBindingObserver {
                 OutlinedButton.icon(
                   onPressed: () => _run(null),
                   icon: const Icon(Icons.folder_open),
-                  label: const Text('バックアップから復元'),
+                  label: const FitText('バックアップから復元'),
                 ),
               ],
             ],

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/diagnostic_digest.dart';
 import '../services/diagnostics.dart';
 import '../services/trial_snapshot.dart';
+import 'fit_text.dart';
 import 'settings_support.dart';
 
 bool matchesDiagnosticKey(String text, String digest) {
@@ -210,7 +211,7 @@ class _AboutContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('おしゃべり日記', style: Theme.of(context).textTheme.headlineSmall),
+          FitText('おしゃべり日記', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           const DiaryVersionLabel(),
           // The key is also the mark that store checks look for in the binary.

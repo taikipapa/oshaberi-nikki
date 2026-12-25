@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import 'settings_divider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,44 +15,43 @@ import 'theme_catalog.dart';
 import 'settings_support.dart';
 import 'terms.dart';
 
-Future<bool?> showPremiumOffer(BuildContext context, String title) =>
-    showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        scrollable: true,
-        icon: const PremiumMark(size: 36),
-        title: Text(title),
-        contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24),
-              child: Text('プレミアムプランの特典です', textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                textStyle: Theme.of(dialog).textTheme.labelLarge,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-              ),
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('プレミアムプランに加入する', textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: 4),
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('閉じる'),
-            ),
-          ],
+Future<bool?> showPremiumOffer(
+  BuildContext context,
+  String title,
+) => showDialog<bool>(
+  context: context,
+  builder: (dialog) => AlertDialog(
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    scrollable: true,
+    icon: const PremiumMark(size: 36),
+    title: FitText(title, textAlign: TextAlign.center),
+    contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: FitText('プレミアムプランの特典です', textAlign: TextAlign.center),
         ),
-      ),
-    );
+        const SizedBox(height: 20),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            textStyle: Theme.of(dialog).textTheme.labelLarge,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          ),
+          onPressed: () => Navigator.pop(dialog, true),
+          child: const FitText('プレミアムプランに加入する', textAlign: TextAlign.center),
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: const Text('閉じる'),
+        ),
+      ],
+    ),
+  ),
+);
 
 class PremiumMark extends StatelessWidget {
   const PremiumMark({super.key, this.size = 24});
@@ -901,7 +901,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              FitText(
                 kind?.label ?? 'クラシック',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -949,7 +949,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                       children: [
                         const Padding(
                           padding: EdgeInsets.all(16),
-                          child: Text(
+                          child: FitText(
                             'カラーテーマを変更',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -973,7 +973,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                           ),
                         ),
                         if (_error != null)
-                          Text(_error!, textAlign: TextAlign.center),
+                          FitText(_error!, textAlign: TextAlign.center),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: Row(
@@ -992,7 +992,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                                   onPressed: _saving
                                       ? null
                                       : () => Navigator.pop(context),
-                                  child: Text(
+                                  child: FitText(
                                     'キャンセル',
                                     style: theme.textTheme.labelLarge?.copyWith(
                                       color: theme.colorScheme.onSurface,
@@ -1014,7 +1014,7 @@ class _ThemeSelectionPageState extends State<ThemeSelectionPage> {
                                     ),
                                   ),
                                   onPressed: _saving ? null : _save,
-                                  child: Text(
+                                  child: FitText(
                                     '決定',
                                     style: theme.textTheme.labelLarge?.copyWith(
                                       color: softButtonInk(

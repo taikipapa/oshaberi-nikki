@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import '../services/banner_guard.dart';
 
 import 'package:flutter/services.dart';
@@ -14,7 +15,7 @@ class _DiaryVersionLabelState extends State<DiaryVersionLabel> {
   @override
   Widget build(BuildContext context) => FutureBuilder<String?>(
     future: _version,
-    builder: (_, snapshot) => Text(
+    builder: (_, snapshot) => FitText(
       snapshot.hasData
           ? 'バージョン ${snapshot.data}'
           : snapshot.connectionState == ConnectionState.done
@@ -156,7 +157,7 @@ Future<void> _confirmExit(
                 Navigator.pop(dialog, open);
               }
             },
-            child: Text(label, textAlign: TextAlign.center),
+            child: FitText(label, textAlign: TextAlign.center),
           ),
         );
         return Dialog(
@@ -172,7 +173,7 @@ Future<void> _confirmExit(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (guidance == null)
-                    Text(message, textAlign: TextAlign.center)
+                    FitText(message, textAlign: TextAlign.center)
                   else
                     Flexible(
                       child: SingleChildScrollView(
@@ -195,7 +196,7 @@ Future<void> _confirmExit(
                     ),
                   if (hint != null) ...[
                     const SizedBox(height: 12),
-                    Text(hint, style: Theme.of(dialog).textTheme.bodySmall),
+                    FitText(hint, style: Theme.of(dialog).textTheme.bodySmall),
                   ],
                   const SizedBox(height: 16),
                   Row(children: [action('キャンセル', false), action('移動', true)]),

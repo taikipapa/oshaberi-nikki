@@ -369,6 +369,59 @@ void main() {
       });
     }
 
+    for (final (size, scale) in [
+      (const Size(320, 568), 1.0),
+      (const Size(393, 852), 1.6),
+      (const Size(320, 568), 2.4),
+    ]) {
+      testWidgets('labels never wrap $size $scale', (t) async {
+        void check(String page) {
+          for (final e in find.byType(RichText).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            final text = p.text.toPlainText();
+            // The arrow uses another font, so its box sits differently.
+            if (text.trim().isEmpty || text.contains('→')) continue;
+            final lines = p
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: 0, extentOffset: text.length),
+                )
+                .map((b) => (b.bottom / 2).round())
+                .toSet();
+            expect(
+              lines.length,
+              lessThanOrEqualTo(text.split('\n').length),
+              reason: '$page: $text',
+            );
+          }
+          expect(t.takeException(), isNull, reason: page);
+        }
+
+        await mount(t, ThemeStore(), true, size, scale);
+        check('settings');
+        for (final id in [
+          'premium',
+          'theme',
+          'words',
+          'backup',
+          'guide',
+          'faq',
+          'contact',
+          'about',
+        ]) {
+          await tap(t, 'setting-$id');
+          check(id);
+          await t.binding.handlePopRoute();
+          await t.pumpAndSettle();
+        }
+        for (final i in [1, 2, 0]) {
+          await tap(t, 'nav-action-$i');
+          check('tab $i');
+        }
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 5));
+      });
+    }
+
     testWidgets('one hundred words is the limit', (t) async {
       final store = ThemeStore();
       await store.updateSettings(

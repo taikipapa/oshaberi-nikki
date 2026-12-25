@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import 'settings_divider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -78,17 +79,10 @@ class GuidePage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: LayoutBuilder(
                 builder: (context, size) {
-                  final width =
-                      (size.maxWidth - 56) /
-                      MediaQuery.textScalerOf(context).scale(1);
                   return FixedItemPages(
                     topAligned: true,
                     count: items.length,
-                    itemHeight: width >= 260
-                        ? 74
-                        : width >= 160
-                        ? 110
-                        : 156,
+                    itemHeight: 74,
                     itemBuilder: (context, index) {
                       final (icon, title, tip) = items[index];
                       return MergeSemantics(
@@ -112,7 +106,7 @@ class GuidePage extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  FitText(
                                     title,
                                     style: const TextStyle(
                                       fontSize: 17,
@@ -121,7 +115,7 @@ class GuidePage extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
+                                  FitText(
                                     tip,
                                     style: const TextStyle(
                                       fontSize: 14,

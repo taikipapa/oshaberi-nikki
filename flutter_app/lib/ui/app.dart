@@ -1,3 +1,4 @@
+import 'fit_text.dart';
 import '../services/connection_access.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
@@ -1550,7 +1551,7 @@ class _DiaryShellState extends State<DiaryShell> with WidgetsBindingObserver {
                             ),
                           ),
                           onPressed: _openHomeDay,
-                          child: Text(action, textAlign: TextAlign.center),
+                          child: FitText(action, textAlign: TextAlign.center),
                         ),
                       ),
                     ],
@@ -3772,7 +3773,7 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
               id == 'premium' ? const PremiumMark() : Icon(icon),
             ),
             const SizedBox(width: 16),
-            Expanded(child: Text(title)),
+            Expanded(child: FitText(title)),
           ],
         ),
         subtitle: warning
@@ -3787,14 +3788,14 @@ class _DiarySettingsPageState extends State<DiarySettingsPage> {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Expanded(child: Text(notice)),
+                  Expanded(child: FitText(notice)),
                 ],
               )
             : subtitle == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(left: 48),
-                child: Text(subtitle),
+                child: FitText(subtitle),
               ),
         trailing: const Icon(Icons.chevron_right, size: 20),
         onTap: onTap,
@@ -4452,7 +4453,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             height: _primaryHeight,
             child: FilledButton(
               onPressed: _busy ? null : _next,
-              child: const Text('この点数で次へ'),
+              child: const FitText('この点数で次へ'),
             ),
           ),
         ],
@@ -4469,7 +4470,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
             child: FilledButton(
               key: const ValueKey('retry-save'),
               onPressed: _busy ? null : _save,
-              child: const Text('もう一度保存する'),
+              child: const FitText('もう一度保存する'),
             ),
           ),
         ],
@@ -4505,7 +4506,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                   key: const ValueKey('choose-voice'),
                   onPressed: _chooseVoice,
                   icon: const Icon(Icons.mic_none),
-                  label: const Text('音声入力'),
+                  label: const FitText('音声入力'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -4515,7 +4516,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
                   key: const ValueKey('choose-manual'),
                   onPressed: _manualContent,
                   icon: const Icon(Icons.keyboard_outlined),
-                  label: const Text('手入力'),
+                  label: const FitText('手入力'),
                 ),
               ),
             ],
@@ -4527,7 +4528,7 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
           child: FilledButton(
             key: const ValueKey('skip-content'),
             onPressed: _skipContent,
-            child: const Text('日記は書かない'),
+            child: const FitText('日記は書かない'),
           ),
         ),
       ],
