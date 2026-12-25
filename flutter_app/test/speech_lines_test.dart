@@ -119,6 +119,70 @@ void main() {
     expect(lines.words('$saidでも雨'), '$said\nでも雨');
   });
 
+  // A pause between です and が is still the same sentence.
+  for (final (said, more, shown) in [
+    ('今日は少し寒いです', 'が、公園に行きました', '今日は少し寒いですが、\n公園に行きました'),
+    ('今日は朝から寒いです', 'が公園に行きました', '今日は朝から寒いですが\n公園に行きました'),
+    ('今日は少し寒いです。', 'が、公園に行きました', '今日は少し寒いです。が、\n公園に行きました'),
+    ('今日は公園に行きました', 'けど雨でした', '今日は公園に行きましたけど\n雨でした'),
+    ('今日は公園に行ったんだ', 'けれども、雨でした', '今日は公園に行ったんだけれども、\n雨でした'),
+    ('今日はとても寒かった', 'ので家にいました', '今日はとても寒かったので\n家にいました'),
+    ('今日はとても寒いです', 'から家にいました', '今日はとても寒いですから\n家にいました'),
+    ('今日は少し寒いです', 'し、雨も降りました', '今日は少し寒いですし、\n雨も降りました'),
+    ('明日は公園に行きます', 'って言いました', '明日は公園に行きますって\n言いました'),
+    ('今日は近くの公園で泰生', 'が転びました', '今日は近くの公園で泰生が\n転びました'),
+    ('今日はとても楽しかったです', 'が。聞いていました', '今日はとても楽しかったですが。\n聞いていました'),
+    ('明日はきっと晴れると', '思います。楽しみです', '明日はきっと晴れると思います。\n楽しみです'),
+    ('明日はきっと晴れると', '言っていた傘は家', '明日はきっと晴れると言っていた\n傘は家'),
+    // These start a sentence of their own.
+    ('今日は公園に行きました', 'がんばって走った', '今日は公園に行きました\nがんばって走った'),
+    ('今日は公園に行きました', 'からあげも食べた', '今日は公園に行きました\nからあげも食べた'),
+    ('今日は公園に行きました', 'しかし雨でした', '今日は公園に行きました\nしかし雨でした'),
+    ('今日は公園に行きました', 'とても楽しい', '今日は公園に行きました\nとても楽しい'),
+    ('今日は公園に行きました', 'のんびりした', '今日は公園に行きました\nのんびりした'),
+  ]) {
+    test('a pause before $more', () {
+      quiet(500);
+      speak();
+      lines.words(said);
+      quiet(1300);
+      speak(600);
+      // Letters arrive one by one and never leave the start alone.
+      for (var i = 1; i < more.length; i++) {
+        lines.words('$said${more.substring(0, i)}');
+      }
+      expect(lines.words('$said$more'), shown);
+    });
+
+    test('the phone or the writer stopped before $more', () {
+      final own = SpeechLines(now: () => now)..begin('');
+      own.words(said);
+      expect(own.words('$said$more', start: said.length), shown);
+      lines.begin(said);
+      expect('$said${lines.words(more)}', shown);
+    });
+  }
+
+  test('the words in the photo from the phone stay together', () {
+    quiet(500);
+    speak();
+    var raw = '';
+    var shown = '';
+    for (final part in [
+      ...['聞いていると理解はできました', '。', '聞いてると理解はできました。'],
+      ...['理解はできました。知っていると', '思います。', '考えていると', '思います。'],
+    ]) {
+      quiet(1300);
+      speak(600);
+      shown = lines.words(raw += part);
+    }
+    expect(
+      shown,
+      '聞いていると理解はできました。\n聞いてると理解はできました。\n'
+      '理解はできました。\n知っていると思います。\n考えていると思います。',
+    );
+  });
+
   test('lines the recognizer divided are not divided twice', () {
     expect(lines.words('海まで散歩した。\nまた行こう。'), '海まで散歩した。\nまた行こう。');
     expect(lines.words('今日は公園に行きました\n楽しい'), '今日は公園に行きました\n楽しい');

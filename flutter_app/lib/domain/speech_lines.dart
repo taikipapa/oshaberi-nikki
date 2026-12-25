@@ -79,7 +79,7 @@ class SpeechLines {
   }
 
   static const _ending = 'でした|ました|ません|ましょう|でしょう|です|ます';
-  static final _endings = RegExp('(?:$_ending)(?:よね|[よねか])?');
+  static final _endings = RegExp('(?:$_ending)(?:よね|[よね]|か(?!ら))?');
   static final _ended = RegExp('(?:(?:$_ending)(?:よね|[よねか])?|[。！？])\$');
   // ですけど, ましたら and the like are still the same sentence.
   static final _continues = RegExp(
@@ -87,6 +87,24 @@ class SpeechLines {
     '[がけかのしとっらりぐでてはもをにへねよなだ、。！？]',
   );
   static final _never = RegExp('^(?:$_ending|[ーっゃゅょぁぃぅぇぉんをッャュョァィゥェォン、。！？])');
+
+  // Said after a pause, these still belong to the words before it. がんばる
+  // and からあげ start a sentence of their own.
+  static final _joins = RegExp('^(?:を|が(?![んっらー]))');
+  static final _verb = RegExp(r'[ただすんいるうくむぶぐつ]$');
+  static final _joinsVerb = RegExp(
+    '^(?:けれども|けれど|けども|けど|ので|のに|から(?![だいあおっ])|って|'
+    'し(?=[、一-鿿々])|と(?=思|言|いう|いっ|おも))',
+  );
+
+  /// 知っていると|思います is one phrase, so it ends after its verb.
+  static final _quote = RegExp('^(?:思|言(?!葉)|おも[いうっわ]|いいま)');
+  static final _quoted = RegExp(
+    '^(?:思|言|おも|い)(?:って(?:い?ま(?:す|した)|い?[るた])?|った|う|'
+    'い(?:ます|ました|ません(?:でした)?)?|わ(?:れ)?(?:ます|ました|ない|た)?)?[、。！？]*',
+  );
+  static bool _quotes(String said, String next) =>
+      said.length > 1 && said.endsWith('と') && _quote.hasMatch(next);
 
   // Good places to divide a sentence that is wider than one line.
   static final _clause = RegExp(
@@ -112,6 +130,7 @@ class SpeechLines {
     final said = raw.substring(math.max(from, at - 8), at);
     final next = raw.substring(at, math.min(raw.length, at + 8));
     if (_ended.hasMatch(said) && !_continues.hasMatch(next)) return 30;
+    if (_quotes(said, next)) return 0;
     final opens = _opens.hasMatch(next);
     if (_clause.hasMatch(said) && (opens || !_clauseGoesOn.hasMatch(next))) {
       return 20;
@@ -132,10 +151,11 @@ class SpeechLines {
     var from = 0;
     var used = _before.length;
     if (used >= shortest) {
-      if (raw[0] != '\n') cuts.add(0);
+      from = _tidy(raw, 0, before: _before);
+      if (from < raw.length && raw[from] != '\n') cuts.add(from);
       used = 0;
     }
-    for (var i = 1; i < raw.length; i++) {
+    for (var i = from + 1; i < raw.length; i++) {
       // A recognizer may divide lines itself.
       if (raw[i] == '\n') continue;
       if (raw[i - 1] == '\n') {
@@ -179,12 +199,18 @@ class SpeechLines {
   }
 
   /// Late words can leave a mark inside まし|た. Finish that word first.
-  static int _tidy(String raw, int at) {
+  static int _tidy(String raw, int at, {String before = ''}) {
     for (final match in _endings.allMatches(raw)) {
       if (match.start < at && at < match.end) at = match.end;
     }
     while (at < raw.length) {
-      final match = _never.firstMatch(raw.substring(at));
+      final next = raw.substring(at);
+      final said = at == 0 ? before : raw.substring(0, at);
+      final match =
+          (_quotes(said, next) ? _quoted.firstMatch(next) : null) ??
+          _joins.firstMatch(next) ??
+          (_verb.hasMatch(said) ? _joinsVerb.firstMatch(next) : null) ??
+          _never.firstMatch(next);
       if (match == null) break;
       at += match.end;
     }
