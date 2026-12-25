@@ -1070,6 +1070,78 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
+  testWidgets('the question about corrected words can be turned off', (
+    t,
+  ) async {
+    await verifiedMembership();
+    final store = await mount(t);
+    await store.updateSettings((_) => {askFixedWordsKey: false});
+    await open(t, 'voice');
+    await event(tokens.last, '大樹くんと遊んだ', ready: true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.pumpAndSettle();
+    final f = find.byKey(const ValueKey('modal-input'));
+    await t.tap(f);
+    await t.pumpAndSettle();
+    await t.enterText(f, '泰生くんと遊んだ');
+    await t.pump();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.text('次からこう出しますか？'), findsNothing);
+    expect(field(t).controller!.text, '泰生くんと遊んだ');
+    await t.pumpWidget(const SizedBox());
+  });
+  testWidgets('every corrected word is asked about in turn after OK', (
+    t,
+  ) async {
+    await verifiedMembership();
+    final store = await mount(t, size: const Size(393, 852));
+    await open(t, 'voice');
+    await event(tokens.last, '優奈ちゃんと健太くんと翔くんと優奈ちゃんの家', ready: true);
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('voice-stop')));
+    await t.pumpAndSettle();
+    final f = find.byKey(const ValueKey('modal-input'));
+    await t.tap(f);
+    await t.pumpAndSettle();
+    final spoken = field(t).controller!.text;
+    await t.enterText(f, spoken.replaceAll('優奈', 'ゆうな'));
+    await t.pump(const Duration(seconds: 1));
+    await t.enterText(
+      f,
+      spoken
+          .replaceAll('優奈', 'ゆうな')
+          .replaceAll('健太', '謙太')
+          .replaceAll('翔', '奨'),
+    );
+    await t.pump(const Duration(seconds: 1));
+    final ask = find.text('次からこう出しますか？');
+    expect(ask, findsNothing);
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.text('優奈 → ゆうな'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('fix-yes')));
+    await t.pumpAndSettle();
+    expect(find.text('健太 → 謙太'), findsOneWidget);
+    // Refusing one still asks about the next.
+    await t.tap(find.byKey(const ValueKey('fix-no')));
+    await t.pumpAndSettle();
+    expect(find.text('翔 → 奨'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('fix-reading')), 'ショウ');
+    await t.tap(find.byKey(const ValueKey('fix-yes')));
+    await t.pumpAndSettle();
+    // The same name in two places is one question.
+    expect(ask, findsNothing);
+    expect(
+      [
+        for (final w in registeredWords(store.state.settings))
+          (w.word, w.reading, w.mistakes.single),
+      ],
+      [('ゆうな', 'ゆうな', '優奈'), ('奨', 'しょう', '翔')],
+    );
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets('a minute of silence closes the microphone for free', (t) async {
     await mount(t);
     await open(t, 'voice');

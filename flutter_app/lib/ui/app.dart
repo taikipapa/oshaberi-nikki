@@ -4611,7 +4611,9 @@ class _DiaryEditorState extends State<DiaryEditor> with WidgetsBindingObserver {
       voice: _voice,
       words: registeredWords(widget.store.state.settings),
       tip: tip,
-      onWordFixed: (context, fix) => offerWord(context, widget.store, fix),
+      onWordFixed: asksFixedWords(widget.store.state.settings)
+          ? (context, fix) => offerWord(context, widget.store, fix)
+          : null,
       onKeepInput: widget.onKeepInput,
       onAccepting: (text) async {
         if (!mounted) return;

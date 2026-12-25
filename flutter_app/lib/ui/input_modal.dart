@@ -281,18 +281,20 @@ class _DiaryInputModalState extends State<DiaryInputModal>
   static final _asked = <WordFix>{};
   Future<void> _offerWord(String before) async {
     final ask = widget.onWordFixed;
-    if (ask == null || !_billing.active) return;
-    final fix = findWordFix(
-      before,
-      _buffer.text,
-      words: _words,
-      typed: _typed,
-      declined: _asked,
-    );
-    if (fix == null) return;
-    _asked.add(fix);
-    final words = await ask(context, fix);
-    if (mounted) _words = words;
+    final after = _buffer.text;
+    // One question for each corrected word, in the order they were written.
+    while (mounted && ask != null && _billing.active) {
+      final fix = findWordFix(
+        before,
+        after,
+        words: _words,
+        typed: _typed,
+        declined: _asked,
+      );
+      if (fix == null) return;
+      _asked.add(fix);
+      _words = await ask(context, fix);
+    }
   }
 
   void _stopClock() {

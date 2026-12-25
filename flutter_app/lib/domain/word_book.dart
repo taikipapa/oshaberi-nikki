@@ -94,6 +94,12 @@ List<RegisteredWord> mergeWords(
 
 List<RegisteredWord> registeredWords(DiarySettings settings) =>
     readWords(settings.fields[wordsKey]);
+
+/// Whether a word corrected after speaking is offered for registration. This
+/// belongs to the device and is not part of a backup.
+const askFixedWordsKey = 'askFixedWords';
+bool asksFixedWords(DiarySettings settings) =>
+    settings.fields[askFixedWordsKey] != false;
 List<Map<String, dynamic>> storedWords(Iterable<RegisteredWord> words) => [
   for (final word in words) word.toJson(),
 ];

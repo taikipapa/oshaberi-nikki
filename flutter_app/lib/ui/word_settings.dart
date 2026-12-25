@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/diary_store.dart';
+import '../data/word_history.dart';
 import '../domain/word_book.dart';
 import '../domain/word_fix.dart';
 import '../services/subscription.dart';
@@ -70,14 +71,15 @@ class _WordSettingsState extends State<WordSettings> {
     _changed();
   }
 
-  Future<void> _removeMistake(RegisteredWord word, String text) async {
-    if (!await _member()) return;
+  late final _history = WordHistory.of(widget.store);
+  bool _working = false;
+
+  // Nothing is asked before deleting. The arrows bring it back.
+  Future<void> _run(Future<void> Function() change) async {
+    if (_working || !await _member() || !mounted) return;
+    setState(() => _working = true);
     try {
-      await _changeMistakes(
-        widget.store,
-        word.reading,
-        (list) => list.where((item) => item != text).toList(),
-      );
+      await change();
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -85,7 +87,7 @@ class _WordSettingsState extends State<WordSettings> {
         );
       }
     }
-    _changed();
+    if (mounted) setState(() => _working = false);
   }
 
   Widget _item(RegisteredWord word) {
@@ -109,6 +111,16 @@ class _WordSettingsState extends State<WordSettings> {
                   tooltip: '${word.word}を編集',
                   icon: const Icon(Icons.edit_outlined, size: 20),
                   onPressed: () => _edit(word),
+                ),
+                IconButton(
+                  key: ValueKey('word-delete-$id'),
+                  tooltip: '${word.word}を削除',
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  onPressed: () => _run(
+                    () => _history.change(
+                      (words) => words..removeWhere((w) => w.reading == id),
+                    ),
+                  ),
                 ),
                 Icon(open ? Icons.expand_less : Icons.expand_more),
               ],
@@ -135,8 +147,14 @@ class _WordSettingsState extends State<WordSettings> {
                       IconButton(
                         key: ValueKey('mistake-delete-$text'),
                         tooltip: '$textを削除',
-                        icon: const Icon(Icons.close, size: 20),
-                        onPressed: () => _removeMistake(word, text),
+                        icon: const Icon(Icons.delete_outline, size: 20),
+                        onPressed: () => _run(
+                          () => _changeMistakes(
+                            widget.store,
+                            id,
+                            (list) => list.where((t) => t != text).toList(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -167,7 +185,25 @@ class _WordSettingsState extends State<WordSettings> {
     return Scaffold(
       appBar: AppBar(
         bottom: const SettingsDivider(),
-        title: const Text('言葉の登録'),
+        title: const FitText('言葉の登録'),
+        actions: [
+          IconButton(
+            key: const ValueKey('word-undo'),
+            tooltip: '元に戻す',
+            onPressed: !_working && _history.canUndo
+                ? () => _run(_history.undo)
+                : null,
+            icon: const Icon(Icons.undo_rounded),
+          ),
+          IconButton(
+            key: const ValueKey('word-redo'),
+            tooltip: '元に戻した操作をもう一度行う',
+            onPressed: !_working && _history.canRedo
+                ? () => _run(_history.redo)
+                : null,
+            icon: const Icon(Icons.redo_rounded),
+          ),
+        ],
       ),
       body: SafeArea(
         top: false,
@@ -207,7 +243,21 @@ class _WordSettingsState extends State<WordSettings> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 6),
+                        SwitchListTile(
+                          key: const ValueKey('word-ask'),
+                          contentPadding: EdgeInsets.zero,
+                          value: asksFixedWords(widget.store.state.settings),
+                          onChanged: _working
+                              ? null
+                              : (value) => _run(
+                                  () => widget.store.updateSettings(
+                                    (_) => {askFixedWordsKey: value},
+                                  ),
+                                ),
+                          title: const FitText('直した言葉の登録を聞く'),
+                          subtitle: const FitText('音声の文章を直してOKを押した時'),
+                        ),
                         const Divider(height: 1),
                         if (words.isEmpty) const _Sample(),
                         for (final word in words) _item(word),
@@ -286,15 +336,13 @@ Future<void> _changeMistakes(
   DiaryStore store,
   String reading,
   List<String> Function(List<String>) change,
-) => store.updateSettings(
-  (settings) => {
-    wordsKey: storedWords([
-      for (final word in registeredWords(settings))
-        word.reading == reading
-            ? RegisteredWord(word.word, reading, change(word.mistakes))
-            : word,
-    ]),
-  },
+) => WordHistory.of(store).change(
+  (words) => [
+    for (final word in words)
+      word.reading == reading
+          ? RegisteredWord(word.word, reading, change(word.mistakes))
+          : word,
+  ],
 );
 
 class _WordDialog extends StatefulWidget {
@@ -319,54 +367,45 @@ class _WordDialogState extends State<_WordDialog> {
     super.dispose();
   }
 
-  Future<void> _write({required bool delete}) async {
+  Future<void> _write() async {
     if (_busy) return;
     final word = cleanWord(_word.text), reading = cleanReading(_reading.text);
     final old = widget.word?.reading;
-    if (!delete) {
-      final others = registeredWords(widget.store.state.settings)
-          .where((w) => w.reading != old);
-      final taken = others.any((w) => w.reading == reading);
-      final mistaken = others.any((w) => w.mistakes.contains(word));
-      setState(() {
-        _saveError = null;
-        _wordError = word.isEmpty
-            ? '言葉を入力してください'
-            : !validWord(word)
-            ? '$wordLength文字までです'
-            : mistaken
-            ? 'まちがって出る漢字に\n登録されています'
-            : null;
-        _readingError = reading.isEmpty
-            ? 'ふりがなを入力してください'
-            : reading.length > wordLength
-            ? '$wordLength文字までです'
-            : !validReading(reading)
-            ? 'ひらがな2文字以上で\n入力してください'
-            : taken
-            ? '同じふりがなの言葉があります'
-            : null;
-      });
-      if (_wordError != null || _readingError != null) return;
-    }
+    final others = registeredWords(widget.store.state.settings)
+        .where((w) => w.reading != old);
+    final taken = others.any((w) => w.reading == reading);
+    final mistaken = others.any((w) => w.mistakes.contains(word));
+    setState(() {
+      _saveError = null;
+      _wordError = word.isEmpty
+          ? '言葉を入力してください'
+          : !validWord(word)
+          ? '$wordLength文字までです'
+          : mistaken
+          ? 'まちがって出る漢字に\n登録されています'
+          : null;
+      _readingError = reading.isEmpty
+          ? 'ふりがなを入力してください'
+          : reading.length > wordLength
+          ? '$wordLength文字までです'
+          : !validReading(reading)
+          ? 'ひらがな2文字以上で\n入力してください'
+          : taken
+          ? '同じふりがなの言葉があります'
+          : null;
+    });
+    if (_wordError != null || _readingError != null) return;
     setState(() => _busy = true);
     try {
-      await widget.store.updateSettings((settings) {
-        final words = registeredWords(settings).toList();
+      await WordHistory.of(widget.store).change((words) {
         final at = words.indexWhere((w) => w.reading == old);
         final item = RegisteredWord(word, reading, [
           if (at >= 0) ...words[at].mistakes.where((text) => text != word),
         ]);
-        if (delete) {
-          if (at >= 0) words.removeAt(at);
-        } else if (at >= 0) {
-          words[at] = item;
-        } else {
-          words.add(item);
-        }
-        return {wordsKey: storedWords(words)};
+        at >= 0 ? words[at] = item : words.add(item);
+        return words;
       });
-      if (mounted) Navigator.pop(context, delete ? null : reading);
+      if (mounted) Navigator.pop(context, reading);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -426,14 +465,8 @@ class _WordDialogState extends State<_WordDialog> {
     actions: [
       Row(
         children: [
-          if (widget.word != null)
-            _action('word-delete', '削除', () => _write(delete: true)),
           _action('word-cancel', 'キャンセル', () => Navigator.pop(context)),
-          _action(
-            'word-save',
-            widget.word == null ? '登録' : '保存',
-            () => _write(delete: false),
-          ),
+          _action('word-save', widget.word == null ? '登録' : '保存', _write),
         ],
       ),
     ],
@@ -501,8 +534,7 @@ class _FixDialogState extends State<_FixDialog> {
     }
     setState(() => _busy = true);
     try {
-      await widget.store.updateSettings((settings) {
-        final words = registeredWords(settings).toList();
+      await WordHistory.of(widget.store).change((words) {
         final at = words.indexWhere((w) => w.word == fix.word);
         if (at < 0 || fix.kana) {
           words.add(
@@ -515,7 +547,7 @@ class _FixDialogState extends State<_FixDialog> {
             fix.heard,
           ]);
         }
-        return {wordsKey: storedWords(words)};
+        return words;
       });
       if (mounted) Navigator.pop(context);
     } catch (_) {

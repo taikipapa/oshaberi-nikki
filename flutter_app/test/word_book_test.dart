@@ -473,8 +473,51 @@ void main() {
         await tap(t, 'word-ゆいな');
         expect(find.textContaining('まちがって出る漢字'), findsNothing);
         await tap(t, 'word-edit-ゆいな');
-        await tap(t, 'word-delete');
+        expect(find.text('削除'), findsNothing);
+        await tap(t, 'word-cancel');
+        await tap(t, 'word-delete-ゆいな');
         expect(registeredWords(store.state.settings).single.word, '優菜');
+        expect(find.byType(SnackBar), findsNothing);
+        await shot(t, 'deleted-${size.width.toInt()}');
+        // Two deletions come back one by one, with their lists.
+        await tap(t, 'word-undo');
+        expect(mistakes(), ['結奈']);
+        await tap(t, 'word-undo');
+        expect(mistakes(), ['由奈子', '結奈']);
+        // Before that came a corrected reading and two added mistakes.
+        await tap(t, 'word-undo');
+        await tap(t, 'word-undo');
+        expect(mistakes(), ['由奈子']);
+        await tap(t, 'word-undo');
+        expect(mistakes(), isEmpty);
+        for (var i = 0; i < 3; i++) {
+          await tap(t, 'word-redo');
+        }
+        expect(mistakes(), ['由奈子', '結奈']);
+        // Leaving the page forgets nothing.
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await tap(t, 'setting-words');
+        await tap(t, 'word-redo');
+        expect(mistakes(), ['結奈']);
+        store.fail = true;
+        await tap(t, 'word-redo');
+        expect(mistakes(), ['結奈']);
+        store.fail = false;
+        await tap(t, 'word-redo');
+        expect(registeredWords(store.state.settings).single.word, '優菜');
+        IconButton button(String key) =>
+            t.widget<IconButton>(find.byKey(ValueKey(key)));
+        expect(button('word-redo').onPressed, isNull);
+        // Words changed elsewhere, such as by a backup, are never undone.
+        await store.updateSettings(
+          (_) => {wordsKey: storedWords(_list.take(2))},
+        );
+        await tap(t, 'word-ask');
+        expect(asksFixedWords(store.state.settings), isFalse);
+        expect(button('word-undo').onPressed, isNull);
+        await tap(t, 'word-ask');
+        expect(asksFixedWords(store.state.settings), isTrue);
         expect(store.state.settings.fields['futureSetting'], 'keep');
         expect(t.takeException(), isNull);
       });
