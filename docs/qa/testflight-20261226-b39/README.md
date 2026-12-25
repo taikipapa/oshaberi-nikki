@@ -9,3 +9,4 @@
 - AdMobのiOS 1.0.6は35の時にONを確認した。39の作成時には見直していない。審査に出す前にOFFにして再読込で確認する。
 - Xcodeの警告は 2027年4月からのiOS 27 SDK要件と GoogleMobileAds・UserMessagingPlatform のdSYM不足（以前と同じ）。
 - 証跡は ~/Library/Developer/OshaberiNikkiQA/testflight-20261226-b39-2919b34 に保管。
+- 途中のデータと送信用の一時ファイル 38のArchiveは片付け済み。38と39の dSYM は各証跡に残した。
