@@ -14,6 +14,7 @@ import 'theme.dart';
 import 'theme_catalog.dart';
 import 'settings_support.dart';
 import 'terms.dart';
+import 'word_settings.dart';
 
 Future<bool?> showPremiumOffer(
   BuildContext context,
@@ -228,11 +229,21 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
     }
   }
 
+  Future<void> _openWords() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => WordSettings(
+        store: widget.store,
+        // This plan page is right below.
+        openPlan: () async => Navigator.of(context).pop(),
+      ),
+    ),
+  );
+
   static const _benefits = [
     (Icons.block, '広告なし', 'バナーや動画広告を表示しません', '広告なし'),
     (Icons.insights_rounded, 'データ分析', '日ごとや曜日ごとの点数を振り返れます', '点数のデータ分析'),
     (Icons.mic_none, '音声入力を最大5分に延長', '途中で止めても残り時間から再開できます', '音声入力を最大5分に延長'),
-    (Icons.record_voice_over_outlined, '言葉の登録', '名前やお店などをふりがな付きで登録', '言葉の登録'),
+    (Icons.record_voice_over_outlined, '言葉の登録', '名前やお店などの言葉を登録できます', '言葉の登録'),
     (
       Icons.cloud_off_outlined,
       'オフラインでも最大3日間',
@@ -369,11 +380,18 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                 Widget benefit((IconData, String, String, String) item) {
                   final (icon, title, detail, short) = item;
                   final characters = icon == Icons.people_outline;
+                  final words = icon == Icons.record_voice_over_outlined;
                   final interactive =
                       active &&
-                      (characters || icon == Icons.color_lens_outlined);
+                      (characters ||
+                          words ||
+                          icon == Icons.color_lens_outlined);
                   final name = interactive
-                      ? (characters ? 'キャラクターを選ぶ' : 'カラーテーマを選ぶ')
+                      ? (characters
+                            ? 'キャラクターを選ぶ'
+                            : words
+                            ? '言葉を登録する'
+                            : 'カラーテーマを選ぶ')
                       : (compact ? short : title);
                   final row = Row(
                     children: [
@@ -436,7 +454,11 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                       button: true,
                       child: InkWell(
                         key: ValueKey(
-                          characters ? 'premium-character' : 'premium-theme',
+                          characters
+                              ? 'premium-character'
+                              : words
+                              ? 'premium-words'
+                              : 'premium-theme',
                         ),
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
@@ -447,6 +469,8 @@ class _PremiumPlanPageState extends State<PremiumPlanPage> {
                           }
                           if (characters) {
                             widget.chooseCharacter?.call();
+                          } else if (words) {
+                            _openWords();
                           } else {
                             widget.chooseTheme();
                           }

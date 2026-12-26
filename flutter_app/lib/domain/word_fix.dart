@@ -127,12 +127,12 @@ WordFix? findWrongWord(
             before.substring(b, match.end) != after.substring(d, d + right)) {
           continue;
         }
-        final said = mistakeKey(after.substring(c - left, d + right));
+        final said = _bare(after.substring(c - left, d + right));
         // The longest entry is the one that was used.
         final texts = item.mistakes.toList()
           ..sort((x, y) => y.length.compareTo(x.length));
         for (final text in texts) {
-          final key = mistakeKey(text);
+          final key = _bare(text);
           if (said != key && !(key.length > 1 && said.startsWith(key))) {
             continue;
           }
@@ -144,6 +144,9 @@ WordFix? findWrongWord(
   }
   return null;
 }
+
+/// M1 and M 1 are the same mistake.
+String _bare(String text) => mistakeKey(text.replaceAll(RegExp(r'\s'), ''));
 
 /// Correcting to a registered word is always a correction of that word, so
 /// mixed letters, a single kanji and any following text are fine.
@@ -184,7 +187,8 @@ WordFix? _known(
       // The same sounds never take more letters than the reading. Longer
       // text was rewritten, not misheard.
       if (heard == word ||
-          heard.length > item.reading.length ||
+          heard.length >
+              (item.reading.isEmpty ? word.length * 3 : item.reading.length) ||
           !(_name.hasMatch(heard) || _latinName.hasMatch(heard))) {
         continue;
       }

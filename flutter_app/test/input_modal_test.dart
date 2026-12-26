@@ -1127,7 +1127,7 @@ void main() {
     await verifiedMembership();
     final store = await mount(t, size: const Size(393, 852));
     await open(t, 'voice');
-    await event(tokens.last, '今日はM1を見た', ready: true);
+    await event(tokens.last, '今日はM 1を見た', ready: true);
     await t.pump();
     await t.tap(find.byKey(const ValueKey('voice-stop')));
     await t.pumpAndSettle();
@@ -1138,14 +1138,15 @@ void main() {
     await t.pump();
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
-    expect(find.text('M1 → M-1'), findsOneWidget);
-    await t.enterText(find.byKey(const ValueKey('fix-reading')), 'えむわん');
+    expect(find.text('M 1 → M-1'), findsOneWidget);
+    // It is replaced as written, so no reading is asked for.
+    expect(find.byKey(const ValueKey('fix-reading')), findsNothing);
     await capture(t, 'word-latin');
     await t.tap(find.byKey(const ValueKey('fix-yes')));
     await t.pumpAndSettle();
     final word = registeredWords(store.state.settings).single;
-    expect((word.word, word.reading), ('M-1', 'えむわん'));
-    expect(word.mistakes, ['M1']);
+    expect((word.word, word.reading), ('M-1', ''));
+    expect(word.mistakes, ['M 1']);
     await t.pumpWidget(const SizedBox());
   });
 

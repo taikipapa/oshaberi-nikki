@@ -5,8 +5,12 @@ class RegisteredWord {
   const RegisteredWord(this.word, this.reading, [this.mistakes = const []]);
   final String word;
 
-  /// Always hiragana, so one entry covers both kinds of kana.
+  /// Always hiragana, so one entry covers both kinds of kana. Empty when a
+  /// word such as M-1 was registered without one.
   final String reading;
+
+  /// Tells entries apart. A reading is only hiragana, so the two never meet.
+  String get id => reading.isEmpty ? word : reading;
 
   /// What the phone writes instead, such as a more common name.
   final List<String> mistakes;
@@ -31,6 +35,10 @@ String cleanWord(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
 /// One letter would match inside almost every sentence.
 bool validReading(String reading) =>
     reading.length <= wordLength && RegExp(r'^[ぁ-ゖ][ぁ-ゖー]+$').hasMatch(reading);
+
+/// M-1 is replaced as written, so only other words need a reading.
+bool needsReading(String word) =>
+    !RegExp('[A-Za-zＡ-Ｚａ-ｚ0-9０-９]').hasMatch(word);
 bool validWord(String word) =>
     word.isNotEmpty && word.length <= wordLength && cleanWord(word) == word;
 
@@ -60,14 +68,12 @@ List<RegisteredWord> readWords(Object? stored) {
       if (word is String &&
           reading is String &&
           validWord(word) &&
-          validReading(reading)) {
+          (validReading(reading) || reading.isEmpty && !needsReading(word))) {
         final mistakes = item['mistakes'];
-        words.putIfAbsent(
-          reading,
-          () => RegisteredWord(word, reading, [
-            if (mistakes is List) ...mistakes.whereType<String>(),
-          ]),
-        );
+        final entry = RegisteredWord(word, reading, [
+          if (mistakes is List) ...mistakes.whereType<String>(),
+        ]);
+        words.putIfAbsent(entry.id, () => entry);
       }
     }
   }
@@ -95,18 +101,35 @@ List<RegisteredWord> readWords(Object? stored) {
 List<RegisteredWord> mergeWords(
   List<RegisteredWord> own,
   List<RegisteredWord> added,
-) => readWords(
-  storedWords([
-    for (final word in own)
-      RegisteredWord(word.word, word.reading, [
-        ...word.mistakes,
-        for (final other in added)
-          if (other.reading == word.reading && other.word == word.word)
-            ...other.mistakes,
-      ]),
-    ...added,
-  ]),
-);
+) {
+  bool same(RegisteredWord a, RegisteredWord b) =>
+      a.word == b.word &&
+      (a.reading == b.reading || a.reading.isEmpty || b.reading.isEmpty);
+  // A word without a reading takes the one the other side knows.
+  String reading(RegisteredWord word) {
+    if (word.reading.isNotEmpty) return word.reading;
+    for (final other in added) {
+      if (other.word == word.word &&
+          !own.any((w) => w.reading == other.reading)) {
+        return other.reading;
+      }
+    }
+    return '';
+  }
+
+  return readWords(
+    storedWords([
+      for (final word in own)
+        RegisteredWord(word.word, reading(word), [
+          ...word.mistakes,
+          for (final other in added)
+            if (same(word, other)) ...other.mistakes,
+        ]),
+      for (final other in added)
+        if (!own.any((word) => same(word, other))) other,
+    ]),
+  );
+}
 
 List<RegisteredWord> registeredWords(DiarySettings settings) =>
     readWords(settings.fields[wordsKey]);
@@ -129,7 +152,8 @@ class WordBook {
     // The longest reading wins, so はると is not taken as はる.
     : _words = [
         for (final word in words) ...[
-          (reading: word.reading, word: word.word, listed: false),
+          if (word.reading.isNotEmpty)
+            (reading: word.reading, word: word.word, listed: false),
           for (final text in word.mistakes)
             if (_oneKana(text))
               (reading: toHiragana(text), word: word.word, listed: true),
@@ -138,12 +162,34 @@ class WordBook {
       _mistakes = [
         for (final word in words)
           for (final text in word.mistakes)
-            if (!_oneKana(text)) (text, word.word),
+            if (!_oneKana(text)) (text, _spaced(text), word.word),
       ]..sort((a, b) => b.$1.length.compareTo(a.$1.length));
   final List<_Reading> _words;
   static bool _oneKana(String text) =>
       text.split('').every(_hiragana) || text.split('').every(_katakana);
-  final List<(String, String)> _mistakes;
+  final List<(String, RegExp, String)> _mistakes;
+
+  /// The phone writes both M1 and M 1 for the same sounds.
+  static RegExp _spaced(String text) {
+    if (!_latin.hasMatch(text)) return RegExp(RegExp.escape(text));
+    final out = StringBuffer();
+    String? last;
+    var space = false;
+    for (final c in text.split('')) {
+      if (c == ' ') {
+        space = true;
+        continue;
+      }
+      if (last != null &&
+          (space || _digit.hasMatch(last) != _digit.hasMatch(c))) {
+        out.write('[ 　]?');
+      }
+      out.write(RegExp.escape(c));
+      last = c;
+      space = false;
+    }
+    return RegExp(out.toString());
+  }
 
   static const _titles = ['ちゃん', 'くん', 'さん', 'さま', 'せんせい'];
   static const _kanjiTitles = ['君', '様', '先生', '達', '兄', '姉'];
@@ -162,7 +208,7 @@ class WordBook {
   static bool _katakana(String c) => RegExp(r'[ァ-ヶー]').hasMatch(c);
 
   String apply(String text) {
-    if (_words.isEmpty) return text;
+    if (_words.isEmpty && _mistakes.isEmpty) return text;
     final plain = toHiragana(text);
     final out = StringBuffer();
     var at = 0;
@@ -181,8 +227,10 @@ class WordBook {
   }
 
   (String, String)? _mistakeAt(String text, int at) {
-    for (final mistake in _mistakes) {
-      if (!text.startsWith(mistake.$1, at)) continue;
+    for (final (_, pattern, word) in _mistakes) {
+      final heard = pattern.matchAsPrefix(text, at)?[0];
+      if (heard == null) continue;
+      final mistake = (heard, word);
       final rest = text.substring(at + mistake.$1.length);
       if (_partOfWord(text, at, mistake.$1, rest) ||
           _written(text, at, mistake)) {
@@ -195,7 +243,7 @@ class WordBook {
           !_kanji(rest[0]) ||
           !_kanji(mistake.$1[mistake.$1.length - 1]) ||
           _kanjiTitles.any(rest.startsWith) ||
-          _mistakes.any((other) => rest.startsWith(other.$1));
+          _mistakes.any((other) => rest.startsWith(other.$2));
       // A single kanji is part of too many words to change after another one.
       final starts = mistake.$1.length > 1 || at == 0 || !_kanji(text[at - 1]);
       if (starts && ends) return mistake;

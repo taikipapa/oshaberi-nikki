@@ -133,6 +133,11 @@ void main() {
     expect(fix('m1を', 'M-1を', words: words), ('m1', 'M-1'));
     expect(fix('M1を', 'M-1を', words: words), isNull);
     expect(findWrongWord('M-1の車', 'M1の車', words: words)?.heard, 'M1');
+    const bare = [
+      RegisteredWord('M-1', '', ['M 1']),
+    ];
+    expect(fix('エム1を', 'M-1を', words: bare), ('エム1', 'M-1'));
+    expect(findWrongWord('M-1の車', 'M1の車', words: bare)?.heard, 'M 1');
   });
 
   test('mixed letters are found for a new word as well', () {

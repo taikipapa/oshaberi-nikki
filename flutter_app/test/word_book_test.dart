@@ -117,6 +117,52 @@ void main() {
     }
   });
 
+  test('words with letters or numbers need no reading', () {
+    for (final listed in ['M1', 'M 1']) {
+      final book = WordBook([
+        RegisteredWord('M-1', '', [listed]),
+      ]);
+      for (final (said, shown) in [
+        ('今日はM1を見た', '今日はM-1を見た'),
+        ('今日はM 1を見た', '今日はM-1を見た'),
+        ('M 1グランプリ', 'M-1グランプリ'),
+        ('M-1を見た', 'M-1を見た'),
+        ('M 10の車', 'M 10の車'),
+        ('AM 1時', 'AM 1時'),
+        ('えむわんを見た', 'えむわんを見た'),
+      ]) {
+        expect(book.apply(said), shown, reason: '$listed $said');
+      }
+    }
+    final long = WordBook(const [
+      RegisteredWord('M1グランプリ', '', ['M 1']),
+    ]);
+    expect(long.apply('M1グランプリ'), 'M1グランプリ');
+    expect(WordBook(const [RegisteredWord('M-1', '')]).apply('M1'), 'M1');
+    final stored = [
+      {
+        'word': 'M-1',
+        'reading': '',
+        'mistakes': ['M1'],
+      },
+      {'word': '泰生', 'reading': ''},
+      {'word': 'LINE', 'reading': ''},
+      {'word': 'LINE', 'reading': ''},
+    ];
+    expect(readWords(stored).map((w) => w.id), ['M-1', 'LINE']);
+    // The same word on both devices stays one entry and gains the reading.
+    const bare = RegisteredWord('M-1', '', ['M1']);
+    const full = RegisteredWord('M-1', 'えむわん', ['エム1']);
+    for (final pair in [
+      ([bare], [full]),
+      ([full], [bare]),
+    ]) {
+      final word = mergeWords(pair.$1, pair.$2).single;
+      expect(word.reading, 'えむわん');
+      expect(word.mistakes, unorderedEquals(['M1', 'エム1']));
+    }
+  });
+
   test('ordinary sentences stay as they are', () {
     final speech = jsonDecode(
       File('assets/characters.json').readAsStringSync(),
@@ -271,13 +317,19 @@ void main() {
         state(const [
           RegisteredWord('優菜', 'ゆうな'),
           RegisteredWord('莉子', 'りこ', ['理子']),
+          RegisteredWord('M-1', '', ['M 1']),
         ]),
       ),
     );
     final own = state(const [RegisteredWord('夕菜', 'ゆうな')]);
     final merged = RestorePlan(own, source).apply(own, preferences: true);
-    expect(registeredWords(merged.settings).map((w) => w.word), ['夕菜', '莉子']);
-    expect(registeredWords(merged.settings).last.mistakes, ['理子']);
+    expect(registeredWords(merged.settings).map((w) => w.word), [
+      '夕菜',
+      '莉子',
+      'M-1',
+    ]);
+    expect(registeredWords(merged.settings)[1].mistakes, ['理子']);
+    expect(registeredWords(merged.settings).last.mistakes, ['M 1']);
     final kept = RestorePlan(own, source).apply(own, preferences: false);
     expect(registeredWords(kept.settings).single.word, '夕菜');
     final old = BackupData.decode(backupBytes(plain));
@@ -288,6 +340,9 @@ void main() {
       'x',
       [
         {'word': '優菜', 'reading': 'YUNA'},
+      ],
+      [
+        {'word': '優菜', 'reading': ''},
       ],
       [
         {'word': '優菜', 'reading': 'ゆうな', 'extra': 1},
@@ -462,6 +517,13 @@ void main() {
         expect(find.byType(PremiumPlanPage), findsOneWidget);
         expect(t.takeException(), isNull);
         await shot(t, 'plan-member-${size.width.toInt()}');
+        // The benefit opens the page, and back returns to the plan.
+        await tap(t, 'premium-words');
+        expect(find.byKey(const ValueKey('word-add')), findsOneWidget);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(find.byType(WordSettings), findsNothing);
+        expect(find.byType(PremiumPlanPage), findsOneWidget);
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
         await tap(t, 'setting-words');
@@ -485,10 +547,11 @@ void main() {
         expect(find.textContaining('例'), findsNWidgets(1)); // Page only.
         await tap(t, 'word-save');
         expect(find.text('言葉を入力してください'), findsOneWidget);
-        expect(find.text('ふりがなを入力してください'), findsOneWidget);
         final word = find.byKey(const ValueKey('word-text'));
         final reading = find.byKey(const ValueKey('word-reading'));
         await t.enterText(word, '優菜');
+        await tap(t, 'word-save');
+        expect(find.text('ふりがなを入力してください'), findsOneWidget);
         await t.enterText(reading, '優菜');
         await tap(t, 'word-save');
         expect(find.text('ひらがな2文字以上で\n入力してください'), findsOneWidget);
@@ -728,6 +791,38 @@ void main() {
         await t.pump(const Duration(seconds: 5));
       });
     }
+
+    testWidgets('a word with numbers is registered without a reading', (
+      t,
+    ) async {
+      final store = ThemeStore();
+      await mount(t, store, true, const Size(393, 852), 1);
+      await tap(t, 'setting-words');
+      final word = find.byKey(const ValueKey('word-text'));
+      await tap(t, 'word-add');
+      await t.enterText(word, 'M-1');
+      await tap(t, 'word-save');
+      expect(find.byType(AlertDialog), findsNothing);
+      // It opens by itself, because the mistakes do the work.
+      await tap(t, 'mistake-add-M-1');
+      await t.enterText(find.byKey(const ValueKey('mistake-text')), 'M1');
+      await tap(t, 'mistake-save');
+      await shot(t, 'no-reading');
+      await tap(t, 'word-add');
+      await t.enterText(word, 'M-1');
+      await tap(t, 'word-save');
+      expect(find.text('すでに登録されています'), findsOneWidget);
+      await tap(t, 'word-cancel');
+      // A reading can still be added later.
+      await tap(t, 'word-edit-M-1');
+      await t.enterText(find.byKey(const ValueKey('word-reading')), 'えむわん');
+      await tap(t, 'word-save');
+      final saved = registeredWords(store.state.settings).single;
+      expect((saved.word, saved.reading), ('M-1', 'えむわん'));
+      expect(saved.mistakes, ['M1']);
+      await tap(t, 'word-delete-えむわん');
+      expect(registeredWords(store.state.settings), isEmpty);
+    });
 
     testWidgets('more than one hundred words can be registered', (t) async {
       final store = ThemeStore();

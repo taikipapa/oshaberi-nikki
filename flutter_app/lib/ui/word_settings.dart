@@ -38,7 +38,7 @@ class _WordSettingsState extends State<WordSettings> {
     if (mounted) setState(() {});
   }
 
-  // Readings of the words whose mistakes are shown. All start closed.
+  // The words whose mistakes are shown. All start closed.
   final _open = <String>{};
 
   // The plan can end while this page is open.
@@ -56,7 +56,11 @@ class _WordSettingsState extends State<WordSettings> {
       builder: (_) => _WordDialog(store: widget.store, word: word),
     );
     // Keep an open word open when its reading is corrected.
-    if (word != null && reading != null && _open.remove(word.reading)) {
+    if (word != null && reading != null && _open.remove(word.id)) {
+      _open.add(reading);
+    }
+    // Without a reading, only the words listed inside it are replaced.
+    if (word == null && reading != null && !validReading(reading)) {
       _open.add(reading);
     }
     _changed();
@@ -91,8 +95,8 @@ class _WordSettingsState extends State<WordSettings> {
   }
 
   Widget _item(RegisteredWord word) {
-    final open = _open.contains(word.reading);
-    final id = word.reading;
+    final id = word.id;
+    final open = _open.contains(id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,7 +106,7 @@ class _WordSettingsState extends State<WordSettings> {
             key: ValueKey('word-$id'),
             contentPadding: EdgeInsets.zero,
             title: Text(word.word),
-            subtitle: Text(word.reading),
+            subtitle: word.reading.isEmpty ? null : Text(word.reading),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -118,7 +122,7 @@ class _WordSettingsState extends State<WordSettings> {
                   icon: const Icon(Icons.delete_outline, size: 20),
                   onPressed: () => _run(
                     () => _history.change(
-                      (words) => words..removeWhere((w) => w.reading == id),
+                      (words) => words..removeWhere((w) => w.id == id),
                     ),
                   ),
                 ),
@@ -334,13 +338,13 @@ Widget _fit(Widget child) => FittedBox(
 
 Future<void> _changeMistakes(
   DiaryStore store,
-  String reading,
+  String id,
   List<String> Function(List<String>) change,
 ) => WordHistory.of(store).change(
   (words) => [
     for (final word in words)
-      word.reading == reading
-          ? RegisteredWord(word.word, reading, change(word.mistakes))
+      word.id == id
+          ? RegisteredWord(word.word, word.reading, change(word.mistakes))
           : word,
   ],
 );
@@ -370,10 +374,14 @@ class _WordDialogState extends State<_WordDialog> {
   Future<void> _write() async {
     if (_busy) return;
     final word = cleanWord(_word.text), reading = cleanReading(_reading.text);
-    final old = widget.word?.reading;
+    final old = widget.word?.id;
     final others = registeredWords(widget.store.state.settings)
-        .where((w) => w.reading != old);
-    final taken = others.any((w) => w.reading == reading);
+        .where((w) => w.id != old);
+    final optional = reading.isEmpty && !needsReading(word);
+    final taken = !optional && others.any((w) => w.reading == reading);
+    final twice = others.any(
+      (w) => w.word == word && (optional || w.reading.isEmpty),
+    );
     final mistaken = others.any(
       (w) => w.mistakes.any((t) => mistakeKey(t) == mistakeKey(word)),
     );
@@ -388,8 +396,12 @@ class _WordDialogState extends State<_WordDialog> {
           ? '$wordLength文字までです'
           : mistaken
           ? '間違って出る言葉に\n登録されています'
+          : twice
+          ? 'すでに登録されています'
           : null;
-      _readingError = reading.isEmpty
+      _readingError = optional || (word.isEmpty && reading.isEmpty)
+          ? null
+          : reading.isEmpty
           ? 'ふりがなを入力してください'
           : reading.length > wordLength
           ? '$wordLength文字までです'
@@ -405,7 +417,7 @@ class _WordDialogState extends State<_WordDialog> {
     setState(() => _busy = true);
     try {
       await WordHistory.of(widget.store).change((words) {
-        final at = words.indexWhere((w) => w.reading == old);
+        final at = words.indexWhere((w) => w.id == old);
         final item = RegisteredWord(word, reading, [
           if (at >= 0)
             ...words[at].mistakes.where(
@@ -415,7 +427,7 @@ class _WordDialogState extends State<_WordDialog> {
         at >= 0 ? words[at] = item : words.add(item);
         return words;
       });
-      if (mounted) Navigator.pop(context, reading);
+      if (mounted) Navigator.pop(context, reading.isEmpty ? word : reading);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -514,7 +526,8 @@ class _FixDialogState extends State<_FixDialog> {
   late final _reading = TextEditingController(text: widget.fix.reading);
   late final _known = registeredWords(widget.store.state.settings)
       .any((w) => w.word == widget.fix.word);
-  late final _ask = !widget.fix.kana && !_known;
+  late final _ask =
+      !widget.fix.kana && !_known && needsReading(widget.fix.word);
   String? _error;
   bool _busy = false;
   @override
@@ -528,7 +541,9 @@ class _FixDialogState extends State<_FixDialog> {
     final fix = widget.fix;
     final reading = fix.kana
         ? toHiragana(fix.heard)
-        : cleanReading(_reading.text);
+        : _ask
+        ? cleanReading(_reading.text)
+        : '';
     if (_ask) {
       final taken = registeredWords(widget.store.state.settings)
           .any((w) => w.reading == reading);
@@ -770,7 +785,7 @@ class _MistakeDialogState extends State<_MistakeDialog> {
     try {
       await _changeMistakes(
         widget.store,
-        widget.word.reading,
+        widget.word.id,
         (list) => [...list, text],
       );
       if (mounted) Navigator.pop(context);
