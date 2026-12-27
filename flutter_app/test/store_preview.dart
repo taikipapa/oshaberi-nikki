@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oshaberi_nikki/data/backup_data.dart';
 import 'package:oshaberi_nikki/domain/models.dart';
 import 'package:oshaberi_nikki/domain/ui_theme.dart';
+import 'package:oshaberi_nikki/domain/word_book.dart';
 import 'package:oshaberi_nikki/services/backup_service.dart';
 import 'package:oshaberi_nikki/services/diary_prompts.dart';
 import 'package:oshaberi_nikki/ui/app.dart';
@@ -103,6 +104,7 @@ void main() {
     bool premium = false,
     UiThemeKind? kind,
     (int, String)? today,
+    List<RegisteredWord> words = const [],
   }) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     t.view.physicalSize = const Size(1206, 2622);
@@ -140,6 +142,7 @@ void main() {
           for (final (i, id) in favourites.indexed)
             id: {'days': favourites.length - i, 'lastDay': '2026-12-01'},
         },
+        if (words.isNotEmpty) wordsKey: storedWords(words),
         if (kind != null) 'uiTheme': uiThemeUpdate(null, kind),
       },
     );
@@ -299,5 +302,26 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('バックアップ').first);
     await shot(t, 'backup');
+  });
+  screen('words', (t) async {
+    await mount(
+      t,
+      'miria',
+      premium: true,
+      words: const [
+        RegisteredWord('優菜', 'ゆうな', ['優奈', '夕菜']),
+        RegisteredWord('蒼真', 'そうま', ['相馬']),
+        RegisteredWord('ひだまり珈琲', 'ひだまりこーひー', []),
+      ],
+    );
+    await t.tap(find.text('設定').last);
+    await t.pumpAndSettle();
+    final row = find.byKey(const ValueKey('setting-words'));
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('word-ゆうな')));
+    await shot(t, 'words');
   });
 }

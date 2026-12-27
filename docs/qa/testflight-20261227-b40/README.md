@@ -10,3 +10,10 @@
 - Xcodeの警告は 2027年4月からのiOS 27 SDK要件と GoogleMobileAds・UserMessagingPlatform のdSYM不足（以前と同じ）。
 - 証跡は ~/Library/Developer/OshaberiNikkiQA/testflight-20261227-b40-d068f31e に保管。
 - 途中のデータと送信用の一時ファイル 39のArchiveは片付け済み。39と40の dSYM は各証跡に残した。
+
+## 本番審査（12月27日）
+
+- 本人が実機で合格と確認し 提出を指示。
+- AdMobのiOS 1.0.6をOFFにし 再読込でOFFを確認してから提出。
+- 14:11 JST頃に1.0.6（40）を提出し「審査待ち」を再読込で確認。自動でリリース・全員へ一度に配信・評価は維持。
+- 文章と画像は [store/ios-1.0.6-b40-ja](../../../store/ios-1.0.6-b40-ja/README.md)。審査の結果は未確認。
