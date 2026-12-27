@@ -4,7 +4,7 @@
 - ソース 54c091e。通常販売・本番広告。`verify_store_bundle.py --production` 合格。アップロード鍵の署名も合格。
 - AAB 153,050,504バイト SHA-256 `ffcebf2e56fefd5b9b114d8db3c049334895444c651bd78af3235fcf36a7fa6e`。証跡は `~/Library/Developer/OshaberiNikkiQA/android19-54c091e/`。デスクトップに同じファイルを置いた。
 - AdMobのテスト用アプリにAndroid 1.0.6を追加し 再読込でONを確認（12月27日）。製品版の審査に出す前にOFFへ戻す。
-- 内部テストは未公開。Play Consoleのファイル欄には 道具の大きさの上限で入れられないため 本人がファイルを入れた後に続ける。
+- 本人がファイルを入れ 19 (1.0.6) とリリースノートを照合して 12月27日15:29 JSTに内部テストへ公開。再読込で確認済み。再送しない。
 - 製品版用の文章と画像は [store/google-play-1.0.6-ja](../../../store/google-play-1.0.6-ja/README.md)。
 
 ## 使い捨てエミュレーター（API 36）での確認
